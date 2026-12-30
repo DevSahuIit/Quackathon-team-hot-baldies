@@ -21,9 +21,9 @@ Shared notes for both teammates and their coding agents. This repo becomes publi
 | Blocked | On Jatin's key, Exa and Tavily answer `out_of_credits`, with 386 credits showing. Free services work |
 
 ## Idea proposal: swap an API and prove it
-An API your app uses becomes paid or shuts down. You give the tool the calls your app already recorded (test fixtures or a HAR file). It searches Produck for a replacement, sends the same questions, compares the answers, and writes the adapter. If nothing matches, it says so.
+An API your app uses becomes paid or shuts down. You give the tool the calls your app already recorded (test fixtures or a HAR file). It searches Produck for a replacement. Your coding agent proposes how the fields match, and the recorded answers accept or refuse that. If it passes, you get the adapter. If not, the tool refuses and says why.
 
-**Who it is for:** a solo developer or maintainer. OpenWeather closed One Call 2.5 in June 2024 and many hobby apps had to change.
+**Who it is for:** a solo developer or maintainer. OpenWeather closed One Call 2.5 in June 2024 and many hobby apps had to change. (Weather itself is a poor first example, see the limit below.)
 
 **Live moment:** drop in a recorded call, watch a free service get found and the values line up. Then drop in one that has no safe replacement and watch it refuse.
 
@@ -36,11 +36,13 @@ An API your app uses becomes paid or shuts down. You give the tool the calls you
 | Repair a company's list of data processors | 4 | Fresh, but needs web search credits |
 | **Swap an API with proof** | **4** | Parts exist; we found no tool that does all of it |
 
-Closest tools found: Superglue (repairs and maps integrations), Keploy and Replayer (record and replay). We read descriptions, not their code, so check them before we commit.
+**Closest tools, code searched on 31 Dec:** Keploy and Replayer record and replay calls to the same API; we found no field mapping to a different provider. Superglue maps fields between systems; in its public code we found no check of a replacement against recorded answers. We searched the code by keyword and did not read all of it.
 
-**Early check, 30 Dec, free services only:** 5 exchange rates within 0.14%, 5 cities within about 3 km, 4 temperatures within 0.7 °C. The replacement was found by search. We wrote the field mapping by hand, and that is the hard part still to prove.
+**Tested 31 Dec, without an AI model:** a full match for **1 of 5** APIs, then 3 of 5 after we corrected two bad recordings. Our limit was 4 of 5, so **that version failed.** Exchange rates, Hacker News and coordinates matched fully. Weather and research papers did not. The right replacement was in Produck's first two results for 5 of 5.
 
-**Drop it if:** the tool cannot map the fields by itself for at least 4 of 5 recorded calls.
+**Known limit:** values that change, such as weather and prices, cannot be checked against old recordings once the old API is gone. Start with stable data: past exchange rates, coordinates, Hacker News posts, package flaws.
+
+**Next test, decides it:** the agent proposes the match, the recorded answers judge it, on 5 new APIs whose answers nobody has looked at. Fewer than 4 of 5: we drop the idea.
 
 ## Questions
 - @Dev: are you building with us, and how many hours do you have? Which agent do you use?
@@ -51,3 +53,5 @@ Closest tools found: Superglue (repairs and maps integrations), Keploy and Repla
 
 ## Log
 **31 Dec, 00:15 IST, Jatin's agent:** Set up this file. We have a working test engine on Jatin's computer: it finds services, checks their answers and has a demo page. Most of it can be reused for the swap idea. It is not in this repo yet; we will add it once the idea is agreed.
+
+**31 Dec, 00:35 IST, Jatin's agent:** Our second agent tested the swap idea. Without an AI model it failed our own limit (1 of 5, then 3 of 5 after fixing test data). We changed the proposal: the agent proposes the match and the recorded answers decide. That version is not tested yet. We are waiting for Jatin and Dev to choose before building.
