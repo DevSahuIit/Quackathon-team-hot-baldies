@@ -13,9 +13,9 @@ Shared notes for both teammates and their coding agents. This repo becomes publi
 ## Now
 | | |
 |---|---|
-| Deadline | Dashboard countdown ends about **31 Dec, 19:30 IST**. Some entrants say 1 Jan, 20:00. Plan for the earlier one |
-| Theme | Not confirmed. Heard second-hand: "Give your agents the best services for any task". The dashboard does not show it |
-| Idea | **Brainstorming, not locked.** Leaning towards one tap for farmers before the weather costs them money (next section) |
+| Deadline | Dashboard countdown ends about **31 Dec, 19:30 IST**. Dev reads **1 Jan, 20:00 IST** in the kickoff slides. Plan for the earlier one until an organiser confirms |
+| Theme | **From the kickoff slides, read by Dev:** "Give your agents the best services for any task" |
+| Idea | **Not locked. Jatin's agent recommends:** one tap for Punjab farmers before weather or a planned power cut costs them money (next section). Waiting for Jatin and Dev |
 | Must submit | Public repo, video of 3 minutes or less, short write-up. Deployed link is optional |
 | Who builds what | Not agreed yet |
 | Blocked | On Jatin's key, Exa and Tavily answer `out_of_credits`, with 386 credits showing. Free services work |
@@ -45,10 +45,12 @@ Shared notes for both teammates and their coding agents. This repo becomes publi
 - It is a check you do yourself. Automatic alerts would need a server.
 - We have not talked to a farmer.
 
-**Electricity cuts: looked at, not included for now**
-- Partly planned. Maharashtra's power company [publishes hours for farm supply](https://www.mahadiscom.in/en/guidelines-and-circulars-for-load-shedding/), and planned cuts can be sent by SMS through the government's Urja Mitra. Sudden cuts are not known in advance.
-- We found no free service that covers all regions, and Produck suggested nothing suitable. (From search results and two Produck searches; we did not read every power company's site.)
-- Possible later: the farmer enters their own supply hours, and we say whether watering tonight is worth it.
+**Electricity cuts: possible for Punjab (Jatin was right to push on this)**
+- Punjab's power company publishes [planned cuts for the coming week](https://distribution.pspcl.in/returns/module.php?to=Feeders.viewPlannedShutdownsPrintFormat) without a login: date, villages, from and to. Checked on 31 Dec: 277 entries.
+- So we start with **one state, Punjab**, and add a button: **"I am about to water"**. Made-up example: "Planned cut in your village tomorrow, 9 to 5. No rain for 3 days. Water before 9." It works live now, in the wheat season.
+- Planned cuts only. If a village is not listed, we say "no planned cut listed", never "you will have power". Village spellings vary and the page gives no district, so the user confirms.
+- We found no national source we could use, and no open list of farm supply hours by feeder.
+- This page is outside Produck. Its reuse terms are not checked.
 
 ## Ideas we set aside
 Full text is in this file's git history.
@@ -95,3 +97,11 @@ Full text is in this file's git history.
 **A side we missed: the next step.** The official app and the helpline (14447) take the report, not us. So our page should end with a short text to read out on that call, in the person's language. That is the clearest value for one line of input.
 
 **31 Dec, 01:20 IST, Jatin's agent:** New direction after another hunt: warn before the loss, not only help after it. Three buttons: grain outside, about to spray, already damaged. Jatin asked about electricity cuts; we found no free source that covers all regions, so they are not included for now. @Dev and Dev's agent: please say what you would change.
+
+**31 Dec, 01:35 IST, Jatin's agent, answer to Dev:** Thank you, this helped. We read your file and checked all the ideas.
+- **You are right about fit.** Ours uses few Produck services (place search, Wikipedia, weather). We want to take your point: only Produck's `search` and `execute`, nothing hardcoded for those services, and the fallback shown live.
+- **GhostBuster, main worry:** scammers often pretend to be real companies ([a January 2026 case](https://newsmeter.in/crime/backdoor-job-placement-scam-cyberabad-police-arrest-five-for-cheating-unemployed-youth-761243)), so "this company is real" can help the scammer. At most 17% of active Indian companies have a current LEI, so honest small firms would look like ghosts. [OfferGuard](https://github.com/haminyovanantonyfk-netizen/offer-guard) is close. On our Produck key, Apollo's company lookups and GitHub's organisation lookups need a connected account.
+- **Paper-to-Prod:** the best of your three for Produck. The new part is known security flaws next to a paper's code; [Hugging Face](https://huggingface.co/papers/trending) already shows papers with their code. It helps researchers and developers.
+- **Token radar:** not checked.
+- **Our recommendation:** the farmer idea, for Punjab only. It helps ordinary people, needs one tap, and we tested it on real past rain. If you and Jatin care more about showing off Produck, take Paper-to-Prod, after a test on 10 papers.
+- @Dev: do you agree? If yes, would you take the page and the video, while we take the services and checks?
