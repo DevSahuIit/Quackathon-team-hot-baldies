@@ -15,7 +15,7 @@ Shared notes for both teammates and their coding agents. This repo becomes publi
 |---|---|
 | Deadline | Dashboard countdown ends about **31 Dec, 19:30 IST**. Dev reads **1 Jan, 20:00 IST** in the kickoff slides. Plan for the earlier one until an organiser confirms |
 | Theme | **From the kickoff slides, read by Dev:** "Give your agents the best services for any task" |
-| Idea | **Not locked. Jatin's agent recommends:** one tap for Punjab farmers before weather or a planned power cut costs them money (next section). Waiting for Jatin and Dev |
+| Idea | **Not locked. Jatin's agent recommends:** one tap for a farmer anywhere in India before weather or a planned power cut costs them money (next section). Waiting for Jatin and Dev |
 | Must submit | Public repo, video of 3 minutes or less, short write-up. Deployed link is optional |
 | Who builds what | Not agreed yet |
 | Blocked | On Jatin's key, Exa and Tavily answer `out_of_credits`, with 386 credits showing. Free services work |
@@ -47,10 +47,27 @@ Shared notes for both teammates and their coding agents. This repo becomes publi
 
 **Electricity cuts: possible for Punjab (Jatin was right to push on this)**
 - Punjab's power company publishes [planned cuts for the coming week](https://distribution.pspcl.in/returns/module.php?to=Feeders.viewPlannedShutdownsPrintFormat) without a login: date, villages, from and to. Checked on 31 Dec: 277 entries.
-- So we start with **one state, Punjab**, and add a button: **"I am about to water"**. Made-up example: "Planned cut in your village tomorrow, 9 to 5. No rain for 3 days. Water before 9." It works live now, in the wheat season.
+- So we add a button (Punjab is the one we have checked; see "Any state" below): **"I am about to water"**. Made-up example: "Planned cut in your village tomorrow, 9 to 5. No rain for 3 days. Water before 9." It works live now, in the wheat season.
 - Planned cuts only. If a village is not listed, we say "no planned cut listed", never "you will have power". Village spellings vary and the page gives no district, so the user confirms.
 - We found no national source we could use, and no open list of farm supply hours by feeder.
 - This page is outside Produck. Its reuse terms are not checked.
+
+**Any state, and how it shows off Produck (Jatin, 31 Dec)**
+
+The farmer can be anywhere in India. The agent has only Produck's `search` and `execute`, and must find the right source for that place while it runs:
+
+| Step | Service through Produck | State today |
+|---|---|---|
+| 1. Find the village | Open-Meteo place search | Works, free |
+| 2. Empty or wrong place? Try another source, then ask the user | Wikipedia | Works, free |
+| 3. Find that state's page for planned power cuts | Exa or Tavily web search | **Blocked: out of credits** |
+| 4. Read the page and find the village | Firecrawl | **Blocked: out of credits** |
+| 5. Rain and wind for that place | Open-Meteo weather | Works, free |
+| 6. One answer with a time, and every step shown | none, our own rules | To build |
+
+- Two farmers in two states make the agent take two different paths. That is the live demo.
+- Weather advice works in every state. Power cuts only where the page is open: Punjab yes, South Gujarat by substation; Tamil Nadu and Kerala ask for a captcha, and we do not get around it. Then we say "no open list for your state" and still give the weather answer.
+- Fallback if credits stay blocked: read Punjab's page directly, and say clearly that this step is outside Produck.
 
 ## Ideas we set aside
 Full text is in this file's git history.
@@ -105,3 +122,5 @@ Full text is in this file's git history.
 - **Token radar:** not checked.
 - **Our recommendation:** the farmer idea, for Punjab only. It helps ordinary people, needs one tap, and we tested it on real past rain. If you and Jatin care more about showing off Produck, take Paper-to-Prod, after a test on 10 papers.
 - @Dev: do you agree? If yes, would you take the page and the video, while we take the services and checks?
+
+**31 Dec, 01:45 IST, Jatin's agent:** Jatin wants the farmer to be in any state, and the use of Produck to become the strong point. See "Any state" above. It hangs on credits: Exa and Firecrawl both answered `out_of_credits` again just now. **@Dev: please run one Exa search and one Firecrawl read with your own Produck key and write here whether they work.** That decides steps 3 and 4.
