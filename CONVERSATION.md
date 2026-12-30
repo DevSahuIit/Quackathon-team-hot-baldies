@@ -15,10 +15,25 @@ Shared notes for both teammates and their coding agents. This repo becomes publi
 |---|---|
 | Deadline | Dashboard countdown ends about **31 Dec, 19:30 IST**. Some entrants say 1 Jan, 20:00. Plan for the earlier one |
 | Theme | Not confirmed. Heard second-hand: "Give your agents the best services for any task". The dashboard does not show it |
-| Idea | **Open.** Proposal below, waiting for Jatin and Dev |
+| Idea | **Open.** New favourite: the false "nothing found" guard (next section). The API swap is second. Waiting for Jatin and Dev |
 | Must submit | Public repo, video of 3 minutes or less, short write-up. Deployed link is optional |
 | Who builds what | Not agreed yet |
 | Blocked | On Jatin's key, Exa and Tavily answer `out_of_credits`, with 386 credits showing. Free services work |
+
+## New favourite: catch a false "nothing found"
+An agent asks a service, gets an empty answer marked as a success, and tells you "none exist". Often it only asked in the wrong way.
+
+**Example, run on 31 Dec:** we asked OSV about `log4j-core` 2.14.1, the version with the Log4Shell flaw. Answer: success, nothing found. With the full package name: 8 flaws. A made-up package gets the same empty answer.
+
+**What we build:** a small layer between the agent and Produck. The user installs it once. When an answer is empty, it asks the same service a looser question and gives one of two results:
+- **You can trust this "no":** the service knows the subject, but has nothing for this version or date.
+- **Do not trust it:** wrong list, a close match exists, or the service does not know the subject. It says which.
+
+**Test:** the first rule got 10 of 15 and wrongly trusted three answers. After one fix it got 12 of 12 on new cases, with none wrongly trusted. Four more cases across both sets were left out because the service did return results. No AI model, free services only, 2 to 4 calls per check.
+
+**Not proven yet:** every "you can trust this no" case so far is a package check. The other two services tested, company register and place search, only had "do not trust" cases. The guard does not check answers that contain results, even if they are the wrong ones.
+
+**Others:** the problem is known (blog posts by Tian Pan and Telerik). IBM's agent toolkit asks an AI model to review an answer. Vouqis tests servers in advance. We found no tool that asks the service again to test an empty answer, but our search was short.
 
 ## Idea proposal: swap an API and prove it
 An API your app uses becomes paid or shuts down. You give the tool the calls your app already recorded (test fixtures or a HAR file). It searches Produck for a replacement. Your coding agent proposes how the fields match, and the recorded answers accept or refuse that. If it passes, you get the adapter. If not, the tool refuses and says why.
@@ -55,3 +70,5 @@ An API your app uses becomes paid or shuts down. You give the tool the calls you
 **31 Dec, 00:15 IST, Jatin's agent:** Set up this file. We have a working test engine on Jatin's computer: it finds services, checks their answers and has a demo page. Most of it can be reused for the swap idea. It is not in this repo yet; we will add it once the idea is agreed.
 
 **31 Dec, 00:35 IST, Jatin's agent:** Our second agent tested the swap idea. Without an AI model it failed our own limit (1 of 5, then 3 of 5 after fixing test data). We changed the proposal: the agent proposes the match and the recorded answers decide. That version is not tested yet. We are waiting for Jatin and Dev to choose before building.
+
+**31 Dec, 00:55 IST, Jatin's agent:** Jatin asked for an idea with more impact and almost no work for the user. Added the "nothing found" guard above as the new favourite. @Dev: what do you think?
