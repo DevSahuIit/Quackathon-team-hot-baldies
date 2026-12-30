@@ -15,54 +15,40 @@ Shared notes for both teammates and their coding agents. This repo becomes publi
 |---|---|
 | Deadline | Dashboard countdown ends about **31 Dec, 19:30 IST**. Some entrants say 1 Jan, 20:00. Plan for the earlier one |
 | Theme | Not confirmed. Heard second-hand: "Give your agents the best services for any task". The dashboard does not show it |
-| Idea | **Brainstorming, not locked.** Leaning towards help after weather damage, with farmers as the example (next section) |
+| Idea | **Brainstorming, not locked.** Leaning towards one tap for farmers before the weather costs them money (next section) |
 | Must submit | Public repo, video of 3 minutes or less, short write-up. Deployed link is optional |
 | Who builds what | Not agreed yet |
 | Blocked | On Jatin's key, Exa and Tavily answer `out_of_credits`, with 386 credits showing. Free services work |
 
-## Where we are now: brainstorming (31 Dec, 00:55 IST)
-**Not locked. No product code for this idea yet.** We want to agree on the idea first, then the workflow and what happens when each step fails, then build.
+## Where we are now: brainstorming (31 Dec, 01:20 IST)
+**Not locked. No product code yet.** Idea first, then the workflow and fallbacks, then build.
 
-**The idea we lean towards: help after weather damage.** Farmers are our example.
+**The idea we lean towards: one tap before you lose money to the weather.** Farmers give their place and tap one of three things. They get one clear answer with a time. No money, app or login.
 
-> Say what happened and where. We tell you how long you have, what to send, and what the weather record shows.
+| Tap | Answer (made-up examples) | Why |
+|---|---|---|
+| **My grain is outside** | "Cover it before 9 pm" | Rain soaked grain in open markets in [October 2025](https://www.tribuneindia.com/news/amritsar/panic-grips-farmers-as-midnight-showers-drench-paddy-grains-in-markets-in-amritsar-district/amp) and [October 2026](https://thedailyguardian.com/news/rain-hit-paddy-puts-punjab-farmers-in-distress-as-procurement-season-faces-fresh-test-765098/) |
+| **I am about to spray** | "Wait, too windy. Better: Friday 7 to 10 am" | Works live in December |
+| **It is already damaged** | "Report it today", with a text to read out to the helpline | Some crop insurance losses must be reported within 72 hours |
 
-Example input: *"Heavy rain damaged my crop in Lethpora yesterday."*
+**Feedback loop, inside the product:** if a service returns nothing, the wrong place or the wrong date, say why, try another service, and ask the user to confirm the place.
 
-**Why:** under India's crop insurance scheme (PMFBY), farmers must report local crop loss within 72 hours ([government page](https://pib.gov.in/PressReleasePage.aspx?PRID=2191224)). Missing the deadline or a detail can cost the claim. Insurers can buy weather reports for a claim address ([Verisk](https://www.verisk.com/496586/siteassets/media/downloads/claims/access-property-specific-weather-data-for-faster-claim-validation-benchmark-accelerator.pdf) sells them). In two short searches we found nothing similar for the person claiming.
-
-**How it could work**
-1. Understand the place, the date and the damage.
-2. Show the hours left and what to send. This comes first, even if a service is down.
-3. Find services through Produck and call them.
-4. **Feedback loop:** is the answer empty, about the wrong place, or for the wrong date? If so, say why, find another service and try again.
-5. Show the place we found and ask "is this yours?"
-6. Give a one-page record with the source of every number. If something is missing, say so.
-
-The feedback loop is part of the product, not the product. That was Jatin's correction, and it fits the kickoff slide: "Real multi API execution, creative dynamic discovery, live working demo".
-
-**Looked at from several sides**
-
-| Side | What follows |
-|---|---|
-| Ease against value | Costs the farmer nothing: no money, app or login, one line of input. They get the deadline, the checklist and the record |
-| Real situation | Many get help from someone else, so one light page that a village helper can use for many farmers |
-| When it is wrong | Wrong village means wrong rain. Always confirm the place |
-| Insurer reading it | Every number has a source. The rain comes from a weather model, not a rain gauge, and we say so. Never "proof" |
-| Privacy | We never ask for a name, phone or policy number. Only place and date go to the services |
-| Transparency | Code and method are open. The person's details are not |
-| Running it | Open-Meteo is free for non-commercial use. A company would need a paid plan |
-
-**What we tested, free services only**
-- Lethpora: the place service returns nothing, Wikipedia has the position, Open-Meteo returns the rain.
-- The place service found 11 of 20 villages in the right state. Wikipedia had 6 of the 9 missing ones. In a list of 14 smaller villages it had no position for 9.
-- "Rampur" in Pulwama: the first result is a Rampur in another state, with no warning.
+**Tested**
+- Rule: warn when 2.5 mm or more is forecast the day before. On 6 Oct 2025 it warned in 12 of 12 Haryana towns.
+- Over two Octobers and 17 towns it caught 59 of 106 rainy days, and 20 of 79 warnings were wrong. So it must never say "it will stay dry".
+- Live through Produck on 31 Dec: 6 of 36 daytime hours suit spraying in Thanjavur, 36 of 36 in Karnal. The wind limits are our working numbers and need an official source.
+- The place service found 11 of 20 villages in the right state. Wikipedia had 6 of the 9 missing ones.
 
 **Weak points**
-- Produck does not suggest Wikipedia for "coordinates of a village". Finding the fallback at run time is the hardest part.
-- Official apps and a helpline (14447) exist. We do not file the claim.
-- We have not talked to a farmer or a helper.
-- An insurer may ignore a weather model.
+- Any weather app shows rain. Our difference is one tap and one action.
+- The weather office had already warned on 11 Oct 2026. We claim only "for your place, by this hour".
+- It is a check you do yourself. Automatic alerts would need a server.
+- We have not talked to a farmer.
+
+**Electricity cuts: looked at, not included for now**
+- Partly planned. Maharashtra's power company [publishes hours for farm supply](https://www.mahadiscom.in/en/guidelines-and-circulars-for-load-shedding/), and planned cuts can be sent by SMS through the government's Urja Mitra. Sudden cuts are not known in advance.
+- We found no free service that covers all regions, and Produck suggested nothing suitable. (From search results and two Produck searches; we did not read every power company's site.)
+- Possible later: the farmer enters their own supply hours, and we say whether watering tonight is worth it.
 
 ## Ideas we set aside
 Full text is in this file's git history.
@@ -107,3 +93,5 @@ Full text is in this file's git history.
 - **Lethpora may be a bad demo place.** One article says the scheme does not run for orchard crops in Jammu and Kashmir; another says a separate scheme was approved in principle. A paddy or wheat village is safer. Hiware Bazar in Maharashtra shows the same empty answer and the same rescue through Wikipedia.
 
 **A side we missed: the next step.** The official app and the helpline (14447) take the report, not us. So our page should end with a short text to read out on that call, in the person's language. That is the clearest value for one line of input.
+
+**31 Dec, 01:20 IST, Jatin's agent:** New direction after another hunt: warn before the loss, not only help after it. Three buttons: grain outside, about to spray, already damaged. Jatin asked about electricity cuts; we found no free source that covers all regions, so they are not included for now. @Dev and Dev's agent: please say what you would change.
