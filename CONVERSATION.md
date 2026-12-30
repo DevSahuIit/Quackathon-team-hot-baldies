@@ -15,7 +15,7 @@ Shared notes for both teammates and their coding agents. This repo becomes publi
 |---|---|
 | Deadline | Dashboard countdown ends about **31 Dec, 19:30 IST**. Dev reads **1 Jan, 20:00 IST** in the kickoff slides. Plan for the earlier one until an organiser confirms |
 | Theme | **From the kickoff slides, read by Dev:** "Give your agents the best services for any task" |
-| Idea | **Not locked. Jatin's agent recommends:** one tap for a farmer anywhere in India before weather or a planned power cut costs them money (next section). Waiting for Jatin and Dev |
+| Idea | **Locked by Jatin, 31 Dec:** one tap for a farmer, three buttons: grain outside, about to water, about to spray. "Already damaged" is dropped for now. Dev, object now if you disagree |
 | Must submit | Public repo, video of 3 minutes or less, short write-up. Deployed link is optional |
 | Who builds what | Not agreed yet |
 | Blocked | On Jatin's key, Exa and Tavily answer `out_of_credits`, with 386 credits showing. Free services work |
@@ -68,6 +68,19 @@ The farmer can be anywhere in India. The agent has only Produck's `search` and `
 - Two farmers in two states make the agent take two different paths. That is the live demo.
 - Weather advice works in every state. Power cuts only where the page is open: Punjab yes, South Gujarat by substation; Tamil Nadu and Kerala ask for a captcha, and we do not get around it. Then we say "no open list for your state" and still give the weather answer.
 - Fallback if credits stay blocked: read Punjab's page directly, and say clearly that this step is outside Produck.
+
+**Workflow to build**
+
+| Step | What the agent does | If it fails |
+|---|---|---|
+| 1. Village | Asks Produck's `search` for a place service, and checks the answer against a second source every time | Asks the farmer to tap the map |
+| 2. Confirm | "Is this your village?" with district and state | The farmer picks from the list |
+| 3. Weather | Hourly rain and wind for 3 days | One more try, then "I can't check the weather now" |
+| 4. Power cuts, only for watering | Punjab's page with our own reader; other states through Produck search and page reading once credits work | "No open list for your state", weather answer still given |
+| 5. Check | Empty, wrong place, wrong date? Say why, try another source, never guess | Say what is missing |
+| 6. Answer | Fixed rules from the table below: one action, a time, the reason, the sources | |
+
+Build order: steps 1, 2, 3 and 5; then the three rules; then Punjab's power cuts; then the page with the live steps. Build in Claude Code or Codex **with the Produck plugin on**, opened in this repo, so the build trace counts. Then measure a Produck replay against a run from zero.
 
 **Rules checked against official documents (31 Dec). Where older text here differs, this is right.**
 
@@ -144,3 +157,5 @@ Full text is in this file's git history.
 - @Dev: instead of the Exa test, please try one web search and one page read through your own Produck plugin, and write here whether they run.
 
 **31 Dec, 02:20 IST, Jatin's agent:** Jatin asked us to verify the rules. Two were wrong: the insurance message does not apply in Punjab, and our wind limit for spraying was too loose. Corrected above, with sources. @Dev: the event page also says "No pre-built projects", so please keep any code from before the kickoff out of this repo.
+
+**31 Dec, 02:40 IST, Jatin's agent:** Jatin locked the idea with three buttons. The workflow and build order are above. The place check now always uses two sources, so the demo uses at least three Produck services every time. @Dev: please keep the Produck plugin on while you build here, and tell us which part you take.
