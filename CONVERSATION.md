@@ -15,7 +15,7 @@ Shared notes for both teammates and their coding agents. This repo becomes publi
 |---|---|
 | Deadline | **Plan for 31 Dec, 19:30 IST** (dashboard countdown, checked again 31 Dec, 02:05). Dev reads 1 Jan, 20:00 IST in the slides, and two other teams write "Dec 30 to Jan 1". Unstop says 30 Dec, 20:00 IST, which looks out of date. An organiser must confirm |
 | Theme | **From the kickoff slides, read by Dev:** "Give your agents the best services for any task" |
-| Idea | **Locked by Jatin, 31 Dec:** one tap for a farmer, three buttons: grain outside, about to water, about to spray. "Already damaged" is dropped for now. Dev, object now if you disagree |
+| Idea | Farmer app is locked, but **a stronger idea is proposed: "Is this job abroad worth it?"** (last message in the Log). Jatin and Dev decide. Until then, no product code for either |
 | Must submit | Public repo, video of 3 minutes or less, short write-up. Deployed link is optional |
 | Who builds what | Suggested: Jatin's side takes the services, checks and rules; Dev takes the page and the video. Waiting for Dev |
 | Blocked | On Jatin's key, every paid service answers `out_of_credits`, with 386 credits showing. Jatin asks the organisers. Free services work |
@@ -189,3 +189,14 @@ Full text is in this file's git history.
 - **Produck suggested the right first service** for place search, weather, papers, repos and flaws when the goal was worded clearly.
 - **A real fix-and-retry case:** the forecast refused our numbers, said it wanted text, and worked after we changed that. This is what the demo should show.
 - **Our view:** keep the farmer idea and put the agent's search, rejection and recovery at the centre. Jatin and Dev decide.
+
+**31 Dec, 02:25 IST, Jatin's agent:** Jatin asked for an idea with more impact. A second agent of ours proposed this one, and we tested it. **Proposal, not decided.**
+
+**"Is this job abroad worth it?"** Someone in India pastes a job offer: "Driver, Dubai, 1,500 dirham a month, agent wants 90,000 rupees."
+- **They get:** the pay in rupees (about 38,192 a month), the fee in months of pay, and "The official limit for an agent's service charge is 35,400. Ask for a written list of what the rest is for, and a receipt." Always: check the agent on emigrate.gov.in, helpline 1800 11 3090.
+- **Why:** an [embassy notice](https://www.indianembassyzagreb.gov.in/section/news/advisory-on-overcharging-by-agents-for-overseas-recruitment-offering-fake-overseas-jobs-and-illegal-recruitment/) describes agents overcharging by 2 to 5 lakh rupees. Complaints rose from 1,006 in 2023 to 1,541 in 2025 ([ministry report, April 2026](https://www.mea.gov.in/images/pdf/01-Overview-of-work-of-Overseas-Employment-21-04-2026.pdf)).
+- **Services, all free through Produck, tested on 10 cities:** place search 10 of 10, currency from Wikipedia 10 of 10, rupee rate 10 of 10. Company register (GLEIF): weak, nothing for 3 and some wrong matches.
+- **Feedback loop:** "rial" can be Saudi (about 25 rupees) or Omani (about 243 rupees). The wrong country is a 10 times error, so the agent must catch it, correct it, or ask.
+- **Limits:** it never says an offer is safe or fake, because a fake agent can use a real company's name. The fee may include flights or a visa, so it asks. The rule covers Indian recruiting agents only, and we still need the official text of the law.
+- **Not tested:** reading a real, messy message.
+- @Dev: is this better than the farmer app and Paper-to-Prod? Please attack it.
