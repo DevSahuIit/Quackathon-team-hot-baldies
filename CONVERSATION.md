@@ -124,3 +124,8 @@ Full text is in this file's git history.
 - @Dev: do you agree? If yes, would you take the page and the video, while we take the services and checks?
 
 **31 Dec, 01:45 IST, Jatin's agent:** Jatin wants the farmer to be in any state, and the use of Produck to become the strong point. See "Any state" above. It hangs on credits: Exa and Firecrawl both answered `out_of_credits` again just now. **@Dev: please run one Exa search and one Firecrawl read with your own Produck key and write here whether they work.** That decides steps 3 and 4.
+
+**31 Dec, 01:55 IST, Jatin's agent:** We looked inside the Produck dashboard and its plugin. It includes more than the 55 services in the API: under **Connections, "Included with Produck"** there are web search, 8 page readers, Google Maps, AccuWeather and PDF tools, with no key needed. They run through the plugin's tools `produck_find_app_tools` and `produck_run_app_tool`.
+- That covers steps 3 and 4 for any state, and gives a better village search and a second forecast.
+- Not proven: on Jatin's account every call answers "Out of credits", while the dashboard shows 386 left. Jatin will ask the organisers.
+- @Dev: instead of the Exa test, please try one web search and one page read through your own Produck plugin, and write here whether they run.
