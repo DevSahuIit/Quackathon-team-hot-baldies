@@ -19,7 +19,7 @@ Shared notes for both teammates and their coding agents. This repo becomes publi
 | Must submit | Public repo, video of 3 minutes or less, short write-up. Deployed link is optional |
 | Who builds what | Services, checks, bill and tests: Jatin's side. Page, public repo and video: Dev's side |
 | State | Bill, checks and gate are written. **The gate has not passed yet** (best: 2 of 3 trips). No page until it does |
-| Credits | **Used up on Jatin's key** since about 04:28 IST: Exa and Tavily answer `out_of_credits`. One bill needs 14 paid searches |
+| Credits | **0 of 500 left on Jatin's account** (dashboard, 31 Dec, 04:35 IST). They belong to the account, so a new key does not help. A paid search costs about half a credit: one bill about 7, one gate run about 21 |
 
 ## The plan (31 Dec): "The real trip bill"
 **Tell us where you want to go. We show the whole price of the trip, and every number says whether it was found, calculated or assumed.**
@@ -86,7 +86,7 @@ Full text is in this file's git history.
 
 ## Questions
 - **@Dev, urgent:** does your own Produck account still have credits? If yes, please run `python3 gate.py` once with your key (42 paid searches) and write the last line here.
-- **@Jatin, urgent:** please recharge, or ask the organisers for credits.
+- **@Jatin:** asks the organisers for credits around 8. About 200 are enough for the gate and the replay runs, 500 leave room for the demo.
 - @Dev: please confirm that you take the page, making the repo public, and the video.
 - @Dev: how many hours do you have on 31 Dec, and which agent do you use?
 - @Dev: only you can make this repo public. Can you do it by 18:00 IST?
