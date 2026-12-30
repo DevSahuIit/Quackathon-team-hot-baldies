@@ -22,6 +22,12 @@ def dated(url, text, today):
             first = read_date(m[m.lastindex - 1], last) if last else None
             if not first or first < today or not 1 <= (last - first).days <= 30:
                 continue
+            if rx is EXPEDIA:
+                if re.search(r'dorm|hostel|\bbunk', text[max(0, m.start() - 60):m.start()], re.I):
+                    continue
+                total = rupees(re.findall(PRICE, m[0])[-1])  # the first number must be one night: times nights plus tax gives the total
+                if not .99 <= total / (rupees(m[1]) * (last - first).days) <= 1.25:
+                    continue
             v = rupees(m[1]) if not m[1].endswith('INR') else int(re.sub(r'\D', '', m[1]))
             out.append(dict(rs=v, day=first, url=url, quote=m[0][:140]))
     return out
@@ -35,28 +41,43 @@ def undated(text):
 
 def searches(place, go):
     mon = go.strftime('%B %Y')
-    return [lambda: S.exa(f'3 star hotels in {place}', 5, 8000, ['expedia.co.in']),
-            lambda: S.exa(f'{place} hotels price {go.day} {mon} total includes taxes & fees', 5, 8000, ['expedia.co.in']),
+    return [lambda: S.exa(f'3 star hotels in {place}', 5, 7000, ['expedia.co.in']),
+            lambda: S.exa(f'best hotels in {place} India', 5, 7000, ['expedia.co.in']),
+            lambda: S.exa(f'{place} hotels price {go.day} {mon} total includes taxes & fees', 5, 7000, ['expedia.co.in']),
             lambda: S.tavily(f'{place} 3 star hotel price per night {mon}')]
 
 
 def _q(v, p):
     v = sorted(v)
+    if p == .5:
+        return round((v[(len(v) - 1) // 2] + v[len(v) // 2]) / 2)
     return v[round((len(v) - 1) * p)]
 
 
-def choose(pages, go, back, today):
-    """An ordinary room (1,000 to 7,500 a night): dated on the trip nights, else within a week, else an assumed range."""
+def about(url, names):
+    """The address must name the place: a search for Calangute also returns hotels in other towns."""
+    slug = re.sub(r'[^a-z]', '', url.split('/', 3)[-1].lower())
+    return any(re.sub(r'[^a-z]', '', n.lower()) in slug for n in names)
+
+
+def choose(pages, go, back, today, names):
+    """An ordinary room (1,000 to 7,500 a night). At least three dated prices, as close to the trip as possible, else an assumed range.
+    New Year prices (20 December to 5 January) are only used for a trip in those days."""
+    pages = [p for p in pages if about(p[0], names)]
     all_ = {(x['rs'], x['day']): x for u, t in pages for x in dated(u, t, today) if 1000 <= x['rs'] <= 7500}.values()
+    peak = lambda d: (d.month, d.day) >= (12, 20) or (d.month, d.day) <= (1, 5)
+    all_ = [x for x in all_ if peak(x['day']) == peak(go)]
     trip = [x for x in all_ if go <= x['day'] < back]
-    near = [x for x in all_ if abs((x['day'] - go).days) <= 7 or go <= x['day'] < back]
-    pool, exact = (trip, True) if len(trip) >= 3 else (near, False)
-    if pool:
+    pool, exact = trip, 0
+    for reach in (7, 21):
+        if len(pool) < 3:
+            pool, exact = [x for x in all_ if -reach <= (x['day'] - go).days <= reach + (back - go).days], reach
+    if len(pool) >= 3:
         v = [x['rs'] for x in pool]
         mid = _q(v, .5)
         best = min(pool, key=lambda x: abs(x['rs'] - mid))
         return dict(likely=mid, low=_q(v, .1), high=_q(v, .9), n=len(pool), exact=exact, day=str(best['day']), url=best['url'], quote=best['quote'])
-    v = [x for _, t in pages for x in undated(t)]
+    v = [x for _, t in pages for x in undated(t)] + [x['rs'] for x in all_]
     if len(v) >= 3:
         return dict(likely=_q(v, .5), low=_q(v, .1), high=_q(v, .9), n=len(v), exact=None, day=None, url=pages[-1][0], quote=None)
     return None

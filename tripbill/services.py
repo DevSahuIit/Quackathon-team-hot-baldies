@@ -6,6 +6,7 @@ BASE = 'https://agentic.tryproduck.com/api/v1/'
 KEY_FILE = Path('~/.config/agent-secrets/produck_key').expanduser()
 CALLS = []  # one entry per call: service, seconds, ok. The page shows it live, the gate counts it.
 _lock = threading.Lock()
+_few = threading.Semaphore(3)  # Produck holds credits for every open call, so many at once run into "out of credits"
 
 
 def key():
@@ -16,30 +17,33 @@ def key():
 
 
 def call(route, args, timeout=20):
-    """Return the answer of the service, or None. A busy service gets one more try."""
+    """Return the answer of the service, or None. Held credits and busy services: wait and try again, 4 times at most."""
     body = json.dumps({'route_id': route, **args}).encode()
     head = {'Authorization': f'Bearer {key()}', 'Content-Type': 'application/json', 'User-Agent': 'tripbill/0.1'}
-    t0, out, status = time.time(), None, 0
-    for wait in (0, 1):
+    t0, out, status, why = time.time(), None, 0, None
+    for wait in (0, 2, 4, 6, 8):
         time.sleep(wait)
         try:
-            with urllib.request.urlopen(urllib.request.Request(BASE + 'call', body, head), timeout=timeout) as r:
+            with _few, urllib.request.urlopen(urllib.request.Request(BASE + 'call', body, head), timeout=timeout) as r:
                 reply = json.loads(r.read())
             status, out = reply.get('status', 200), reply.get('body')
+            why = 'reply cut at 50,000 characters, ask for less' if reply.get('body_truncated') else None
         except urllib.error.HTTPError as e:
-            status, out = e.code, None
+            status, out, why = e.code, None, e.read(300).decode(errors='replace')
         except (OSError, ValueError):
             status, out = 0, None
-        if status not in (0, 429, 502, 503, 504):
+        if status not in (0, 429, 502, 503, 504) and not (status == 402 and 'held by pending' in (why or '')):
             break
     good = status == 200 and isinstance(out, (dict, list))
     with _lock:
-        CALLS.append(dict(service=route.split(':')[0], seconds=round(time.time() - t0, 1), ok=good, status=status))
+        CALLS.append(dict(service=route.split(':')[0], seconds=round(time.time() - t0, 1), ok=good, status=status, why=None if good else why))
     return out if good else None
 
 
 def _pages(reply, field):
-    return [(x['url'], re.sub(r'[ \t\r\n]+', ' ', x.get(field) or '')) for x in (reply or {}).get('results', [])]
+    if reply is None:
+        return None  # the search failed, which is not the same as finding nothing
+    return [(x['url'], re.sub(r'[ \t\r\n]+', ' ', x.get(field) or '')) for x in reply.get('results', [])]
 
 
 def exa(query, n=5, chars=6000, domains=None):

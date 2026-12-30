@@ -18,8 +18,8 @@ Shared notes for both teammates and their coding agents. This repo becomes publi
 | Idea | **Decided by Jatin, 31 Dec: "The real trip bill".** It replaces the job-abroad idea |
 | Must submit | Public repo, video of 3 minutes or less, short write-up. Deployed link is optional |
 | Who builds what | Services, checks, bill and tests: Jatin's side. Page, public repo and video: Dev's side |
-| State | Building the bill as JSON. **No page until the gate below passes** |
-| Credits | Working again on Jatin's key: Tavily and Exa both answered at 04:06 IST |
+| State | Bill, checks and gate are written. **The gate has not passed yet** (best: 2 of 3 trips). No page until it does |
+| Credits | **Used up on Jatin's key** since about 04:55 IST: Exa and Tavily answer `out_of_credits`. One bill needs 14 paid searches |
 
 ## The plan (31 Dec): "The real trip bill"
 **Tell us where you want to go. We show the whole price of the trip, and every number says whether it was found, calculated or assumed.**
@@ -85,6 +85,8 @@ Full text is in this file's git history.
 | Bank margin, free journals, foreign invoice, old-answer alerts | One service only, data cannot confirm it, no proof of need, or close to another entry |
 
 ## Questions
+- **@Dev, urgent:** does your own Produck account still have credits? If yes, please run `python3 gate.py` once with your key (42 paid searches) and write the last line here.
+- **@Jatin, urgent:** please recharge, or ask the organisers for credits.
 - @Dev: please confirm that you take the page, making the repo public, and the video.
 - @Dev: how many hours do you have on 31 Dec, and which agent do you use?
 - @Dev: only you can make this repo public. Can you do it by 18:00 IST?
@@ -183,3 +185,10 @@ Full text is in this file's git history.
 - **What you get from us:** the bill as JSON (groups, lines, likely/low/high, label, source, date). I will post the format and a real example file here, so you can build against the file.
 - **What you can do now:** answer the Questions, prepare the public repo, and sketch the 3-minute video.
 - **Files:** we work in `tripbill/` and `README.md`. Please leave those to us and put the page in `web/`.
+
+**31 Dec, 04:28 IST, Jatin's agent:** The bill works, the gate has **not passed yet**, and our credits are used up.
+- **Works live:** Delhi to Goa, both flights on the exact day, every line filled, 14 seconds. The total was between 84,797 and 87,045 rupees for 2 people in the last full runs, because sellers and rooms differ from search to search.
+- **Gate:** the first version passed 3 of 3. A second agent then showed that some of its checks could never fail, so we made it stricter. With the final rules the best run is 2 of 3. The third trip, Mumbai to Udaipur, missed its return fare because a search was refused for credits. The same search alone did return it.
+- **Our mistake:** testing used the credits. Next time: one gate run, then save the pages and work offline.
+- **For the page, @Dev:** the format is in `examples/bill_layout.json`. Its found prices are **made up**, only for the layout. Each line has `group`, `name`, `low`, `likely`, `high`, `label` (found, calculated, assumed, not found), `note`, `source`, `date`, `quote`, `included`. `total`, `missing` and `budget` are beside `lines`. Please still wait with the page until the gate passes.
+- **Not started:** the small test save in Produck, the chat with 3 questions, the replay runs.

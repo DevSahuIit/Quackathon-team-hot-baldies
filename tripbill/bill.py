@@ -14,12 +14,12 @@ GOA_TARIFF = 'https://daijiworld.com/news/newsDisplay?newsID=1326782'
 GST = 'https://goa-tourism.com/stay/calangute-residency/'
 
 
-def memo(key, f):
+def memo(key, f, keep=lambda v: True):
     with _lock:
         if key in MEMO:
             return MEMO[key]
     v = f()
-    if v:
+    if v and keep(v):
         with _lock:
             MEMO[key] = v
     return v
@@ -52,9 +52,10 @@ def look_up(trip, pool):
     if room_key not in MEMO:
         jobs['room'] = [pool.submit(f) for f in rooms.searches(stay, go)]
     spot = pool.submit(memo, ('spot', stay), lambda: S.locate(stay))
-    got = {k: [p for j in v for p in j.result()] for k, v in jobs.items()}
-    r = {k: memo(('fare', *leg), lambda: _keep(fares.choose(got[k], *leg, usd.result()))) for k, leg in legs.items()}
-    r['room'] = memo(room_key, lambda: rooms.choose(got['room'], go, back, today))
+    got = {k: [p for j in v for p in j.result() or []] for k, v in jobs.items()}
+    whole = {k: all(j.result() is not None for j in v) for k, v in jobs.items()}  # after a failed search, only an exact answer is remembered
+    r = {k: memo(('fare', *leg), lambda: _keep(fares.choose(got[k], *leg, usd.result())), lambda v: v['exact'] or whole[k]) for k, leg in legs.items()}
+    r['room'] = memo(room_key, lambda: rooms.choose(got['room'], go, back, today, (stay, trip['to'])), lambda v: v['exact'] == 0 or whole['room'])
     return r, spot.result(), stay
 
 
@@ -90,7 +91,7 @@ def make(frm, to, go, back, people, budget=None):
             L.append(line('flight_' + k, must, name, None, None, f'No dated one-way fare found for {day}.', dep))
             continue
         air = ' to '.join(places.NAME.get(c, c) for c in f['airport']) if f['airport'] else 'airport not stated with this fare'
-        note = f"{f['likely']:,} a person, one way, " + ('exact day' if f['exact'] else f"NEARBY DATE {f['day']}") + f". {f['sellers']} seller(s). {air}."
+        note = f"{f['likely']:,} a person, {'one way' if 'way' in f['quote'].lower() else 'read as one way'}, " + ('exact day' if f['exact'] else f"NEARBY DATE {f['day']}") + f". {f['sellers']} seller(s). {air}. Seen {today}, prices move."
         if f['range']:
             note += ' Sellers are far apart, so this is a range.'
         L.append(line('flight_' + k, must, name, [f[x] * n for x in ('low', 'likely', 'high')], 'found', note, dep, f['url'], f['day'], quote=f['quote']))
@@ -99,12 +100,15 @@ def make(frm, to, go, back, people, budget=None):
                   'Low: the fare includes a bag. High: a bag each. The cheapest fares are often cabin bag only.', ['people']))
     L.append(line('booking', must, 'Booking fee', (0, 350 * n, 500 * 2 * n), 'assumed', 'About 200 to 500 a person on booking sites, shown only when you pay.', ['people']))
 
-    arrive = got['out']['airport'][1] if got['out'] and got['out']['airport'] else places.codes(places.gateway(to))[0]
+    arrive = got['out']['airport'][1] if got['out'] and got['out']['airport'] else None
+    unsure, arrive = arrive is None, arrive or places.codes(places.gateway(to))[0]
     if spot:
         km = road_km(places.SPOT[arrive], spot)
         v = [(300 + km * x) * 2 * cars for x in KM_CAR]
-        note = f'{places.NAME.get(arrive, arrive)} to {stay}: about {km} km each way, {cars} car(s), 18 to 43 rupees a km (assumed rate).'
-        L.append(line('ride_there', must, 'Airport rides at the destination', v, 'calculated', note, ['people', 'from', 'to', 'go'], GOA_TARIFF if to == 'Goa' else None, today))
+        note = f'{places.NAME.get(arrive, arrive)} to {stay}: about {km} km each way, {cars} car(s), 300 plus 18 to 43 rupees a km. Our own rate and distance (straight line x 1.35).'
+        if unsure and len(places.codes(places.gateway(to))) > 1:
+            note += ' The fare does not say which airport, so this one is a guess.'
+        L.append(line('ride_there', must, 'Airport rides at the destination', v, 'assumed', note, ['people', 'from', 'to', 'go'], GOA_TARIFF if to == 'Goa' else None, '2026-09-26' if to == 'Goa' else None))
     else:
         L.append(line('ride_there', must, 'Airport rides at the destination', None, None, 'We could not find where this place is.', ['people', 'from', 'to', 'go']))
     L.append(line('ride_home', must, 'Airport rides at home', (130 * n, 1000 * cars, 2000 * cars), 'assumed', 'Low: metro or bus. Likely: a prepaid taxi, both ways.', ['people']))
@@ -112,10 +116,10 @@ def make(frm, to, go, back, people, budget=None):
     r, dep = got['room'], ['people', 'to', 'go', 'back']
     if r:
         rn = n_rooms * nights
-        how = {True: 'dated prices on your nights', False: 'NEARBY DATE prices, within a week', None: 'undated prices, so this is an assumed range'}[r['exact']]
-        L.append(line('room', must, f'Room in {stay}, {nights} nights', [r[x] * rn for x in ('low', 'likely', 'high')], 'assumed' if r['exact'] is None else 'found',
+        how = {0: 'dated prices on your nights', 7: 'NEARBY DATE prices, within a week', 21: 'NEARBY DATE prices, within three weeks', None: 'prices, most without a date, so this is an assumed range'}[r['exact']]
+        L.append(line('room', must, f'Room in {stay}, {nights} nights', [r[x] * rn for x in ('low', 'likely', 'high')], 'assumed' if r['exact'] is None else 'calculated',
                       f"{r['likely']:,} a room and night before tax, {n_rooms} room(s). Middle of {r['n']} {how}. Rooms of 1,000 to 7,500 only.", dep, r['url'], r['day'], quote=r['quote']))
-        L.append(line('room_tax', must, 'Room tax (GST)', [r[x] * rn * room_tax(r[x]) for x in ('low', 'likely', 'high')], 'calculated', 'None up to 1,000 a night, 5% up to 7,500, 18% above.', dep, GST, today))
+        L.append(line('room_tax', must, 'Room tax (GST)', [r[x] * rn * room_tax(r[x]) for x in ('low', 'likely', 'high')], 'calculated', 'None up to 1,000 a night, 5% up to 7,500, 18% above.', dep, GST, '2026-12-30'))
     else:
         L.append(line('room', must, f'Room in {stay}, {nights} nights', None, None, 'No room price found.', dep))
         L.append(line('room_tax', must, 'Room tax (GST)', None, None, 'Needs the room price.', dep))

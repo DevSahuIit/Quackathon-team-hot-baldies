@@ -76,6 +76,17 @@ CASES = [
  H('good: expedia, one night', 'The price is ₹12,690 ₹14,974 total includes taxes & fees 13 Jan - 14 Jan 2027', 12690, day='2027-01-13', format='real'),
  H('good: room, plain words', 'Double room ₹3,200 per room per night, 8 Jan - 12 Jan 2027', 3200),
  H('good: room, Indian comma style', 'Villa ₹1,25,000 per night, 8 Jan - 9 Jan 2027', 125000),
+
+ # ---- found by the review of the first gate run
+ F('heading counts for the second row too', 'Round trip fares: Thu, 7 Jan ₹14,000 Fri, 8 Jan ₹14,200', None),
+ F('two travellers in the heading, second row', 'Total for 2 travellers: Thu, 7 Jan ₹14,000 Fri, 8 Jan ₹16,512', None, also=[8256]),
+ F('two adults after the price', 'Fri, 8 Jan ₹16,512 (2 adults)', None, also=[8256]),
+ F('a destination we do not know', 'Delhi to Goa from ₹7,000. Delhi to Dubai Fri, 8 Jan ₹12,400', None),
+ F('reverse with a hyphen', 'Goa - Delhi: Fri, 8 Jan ₹3,999', None),
+ F('checked long ago', 'Fares checked in March 2026. ₹ 3,900 Oneway fare on 8 January', None, url=MMT),
+ F('business class', 'Business class: Fri, 8 Jan ₹38,000', None),
+ H('expedia: the first number is two nights', 'price is ₹7,000 ₹7,350 total includes taxes & fees 8 Jan - 10 Jan 2027', None, also=[3500]),
+ H('expedia: dorm bed', 'Hostel dorm bed price is ₹1,100 ₹1,155 total includes taxes & fees 8 Jan - 9 Jan 2027', None),
 ]
 
 # These three mistakes need more than one page, so they cannot be a row in CASES.

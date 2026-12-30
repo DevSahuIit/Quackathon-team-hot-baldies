@@ -1,0 +1,33 @@
+"""python3 tests/test_bill.py : the bill and the gate with made-up services, offline. Uses BILLS-like and CHANGES cases."""
+import datetime as D, sys
+from pathlib import Path
+sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).parent.parent)]
+import bad_inputs as B, gate
+from tripbill import bill, services as S
+down, asked, bad = set(), [], []
+def pages(kind, q):
+    asked.append(kind)
+    if kind in down: return None
+    if kind == 'room':
+        return [('https://www.expedia.co.in/Calangute-Hotels', ' '.join(f'The price is ₹{4000 + i:,} ₹{round((4000 + i) * 1.05):,} total includes taxes & fees {d} Jan - {d + 1} Jan 2027' for i, d in enumerate(range(7, 21))))]
+    a, b = ('goa', 'delhi') if q.lower().startswith('goa') else ('delhi', 'goa')
+    return [(f'https://www.ixigo.com/{a}-{b}-flights', ' '.join(f'{d} Jan ₹{8000 + d:,}' for d in range(7, 21)))]
+S.exa = lambda q, n=5, chars=0, domains=None: pages('room' if 'hotel' in q else 'fare', q)
+S.tavily = lambda q, n=8, domains=None: pages('room' if 'hotel' in q else 'fare', q)
+S.rate = lambda c: 90.0
+S.locate = lambda p: (15.54, 73.75)
+def ok(name, x):
+    if not x: bad.append(name); print('FAIL', name)
+T = dict(frm='Delhi', to='Goa', go='2027-01-08', back='2027-01-12', people=2)
+b = bill.make(**T); ok('a full bill passes', not gate.check(b, 5))
+asked.clear(); c = bill.make(**{**T, 'people': 3}); ok('3 people asks nothing', not asked and not gate.check_change(b, c, 0))
+for i in ('ride_there', 'food', 'room'):
+    d = bill.make(**{**T, 'people': 3}); next(l for l in d['lines'] if l['id'] == i)['likely'] = 1
+    ok(f'the gate sees a wrong {i}', gate.check_change(b, d, 0))
+asked.clear(); bill.make(**{**T, 'go': '2027-01-15', 'back': '2027-01-19'}); ok('a week later asks for both fares and the room', asked.count('fare') == 10 and asked.count('room') == 4)
+asked.clear(); bill.make(**{**T, 'back': '2027-01-13'}); ok('one more night asks for the way back and the room', asked.count('fare') == 5 and asked.count('room') == 4)
+for k in ('room', 'fare'):
+    bill.MEMO.clear(); down.add(k); m = bill.make(**T); ok(f'{k} missing: the gate fails', gate.check(m, 5) and m['missing'])
+    down.clear(); asked.clear(); m = bill.make(**T); ok(f'{k} is asked again after a failure', set(asked) == {k} and not m['missing'])
+bill.MEMO.clear(); m = bill.make('Goa', 'Mumbai', '2027-01-08', '2027-01-12', 2); ok('a trip without fares does not crash', 'flight_out' in m['missing'])
+print('bill tests:', 'all passed' if not bad else f'{len(bad)} failed'); sys.exit(bool(bad))

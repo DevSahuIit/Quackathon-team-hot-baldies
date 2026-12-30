@@ -17,11 +17,13 @@ PRICE = r'(?:₹|\bRs\.?|\bINR)\s?\d[\d,]*(?:\.\d+)?'
 CITY = {n: re.compile(rf'(?<![a-z])(?:{v[1]})(?![a-z])', re.I) for n, v in AIR.items()}
 CODE = {c: n for n, v in AIR.items() for c in v[0].split()}
 _any = '|'.join(v[1] for v in AIR.values())
-PAIR = re.compile(rf'(?<![a-z])({_any})\s*(?:\([^)]{{2,12}}\))?\s*(?:to|→|–|->)\s*({_any})(?![a-z])', re.I)
+PAIR = re.compile(rf'(?<![a-z])({_any})\s*(?:\([^)]{{2,12}}\))?\s*(?:to|→|–|->|-)\s*({_any})(?![a-z])', re.I)
+AWAY = r'Dubai|Abu Dhabi|Sharjah|Doha|Muscat|Singapore|Bangkok|Phuket|London|Kathmandu|Colombo|Male|Bali|Kuala Lumpur'
+OTHER = re.compile(rf'(?<![A-Za-z])((?i:{_any}))\s+to\s+(?!(?i:{_any})(?![a-z]))([A-Z][a-z]+)|(?:{AWAY})\s*(?:to|-|–)\s*((?i:{_any}))')
 CPAIR = re.compile(r'\b([A-Z]{3})\s*(?:to|→|–|-|->)\s*([A-Z]{3})\b')
 MENU = re.compile(r'one[- ]?way\s*[|/,]?\s*round[- ]?trip\s*[|/,]?\s*(?:multi[- ]?city)?', re.I)
 NOT_A_FARE = re.compile(r'round[- ]?trip|\breturn\b|two[- ]?way|\bsave\b|\boff\b|cashback|discount|coupon|\bemi\b|/\s?month|per month|'
-                        r'total for|for \d+ (?:travell?ers|adults|people|passengers|persons)|\bfee\b|\bbag', re.I)
+                        r'total for|\b\d+ (?:travell?ers|adults|people|passengers|persons)|business|first class|premium|\bfee\b|\bbag', re.I)
 
 
 def rupees(s):
@@ -66,6 +68,9 @@ def old_page(url, text, want, today):
     same = {int(y) for y in re.findall(rf'{want.strftime("%b")}[a-z]*,?\s+(20\d\d)', text, re.I)}
     if same and want.year not in same:
         return True
+    m = re.search(rf'(?:checked|updated|as of|seen)\D{{0,15}}?({_M})\s+(20\d\d)', text, re.I)
+    if m and (today.year - int(m[2])) * 12 + today.month - 1 - M.index(m[1][:3].lower()) > 1:
+        return True
     m = re.search(rf'last updated (?:at|on)?:?\s*(\d{{1,2}}\s+{_M}\s+20\d\d)', text, re.I)
     if m:
         seen = read_date(m[1], today)
@@ -106,6 +111,7 @@ def page_fares(url, text, a, b, want, today=None):
     text = MENU.sub(lambda m: ' ' * len(m[0]), text)
     out, used, leg = [], [], url_leg(url)
     marks = sorted([(m.start(), city_of(m[1]), city_of(m[2])) for m in PAIR.finditer(text)] +
+                   [(m.start(), '?', '?') for m in OTHER.finditer(text)] +
                    [(m.start(), CODE[m[1]], CODE[m[2]]) for m in CPAIR.finditer(text) if m[1] in CODE and m[2] in CODE])
 
     def way(pos):
@@ -139,7 +145,8 @@ def page_fares(url, text, a, b, want, today=None):
     for t in toks + [(10 ** 9, 10 ** 9, 'x')]:
         if run and (t[2] == 'x' or not re.fullmatch(r'[\s|:]*(?:Fare From|From)?[\s|:]*', text[run[-1][1]:t[0]]) or t[2] == run[-1][2]):
             if run[0][2] == 'd' and not re.search(rf'{DATE}\s*[-–]\s*$', text[max(0, run[0][0] - 40):run[0][0]], re.I):
-                for x, y in zip(run[::2], run[1::2]):
+                head = re.split(rf'\.\s|{PRICE}', text[max(0, run[0][0] - 70):run[0][0]])[-1]  # a heading counts for its whole list
+                for x, y in zip(run[::2], run[1::2]) if not NOT_A_FARE.search(head) else ():
                     m = re.compile(r'.*', re.S).match(text, x[0], y[1])
                     add(m, text[x[0]:x[1]], text[y[0]:y[1]])
             run = []

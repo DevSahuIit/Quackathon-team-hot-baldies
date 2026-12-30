@@ -1,0 +1,297 @@
+{
+ "warning": "LAYOUT ONLY: the found prices here are made up. Never show them as real.",
+ "trip": {
+  "from": "Delhi",
+  "to": "Goa",
+  "go": "2027-01-08",
+  "back": "2027-01-12",
+  "people": 2,
+  "nights": 4,
+  "rooms": 1
+ },
+ "lines": [
+  {
+   "id": "flight_out",
+   "group": "must pay",
+   "name": "Flight Delhi to Goa",
+   "low": 17000,
+   "likely": 17000,
+   "high": 17000,
+   "label": "found",
+   "note": "8,500 a person, read as one way, exact day. 1 seller(s). airport not stated with this fare. Seen 2026-12-30, prices move.",
+   "source": "https://www.ixigo.com/new-delhi-goa-flights",
+   "date": "2027-01-08",
+   "quote": "Fri, 08 Jan ₹8,500",
+   "depends_on": [
+    "people",
+    "from",
+    "to",
+    "go"
+   ],
+   "included": true
+  },
+  {
+   "id": "flight_back",
+   "group": "must pay",
+   "name": "Flight Goa to Delhi",
+   "low": 16000,
+   "likely": 16000,
+   "high": 16000,
+   "label": "found",
+   "note": "8,000 a person, read as one way, exact day. 1 seller(s). airport not stated with this fare. Seen 2026-12-30, prices move.",
+   "source": "https://www.ixigo.com/goa-new-delhi-flights",
+   "date": "2027-01-12",
+   "quote": "Tue, 12 Jan ₹8,000",
+   "depends_on": [
+    "people",
+    "from",
+    "to",
+    "back"
+   ],
+   "included": true
+  },
+  {
+   "id": "bag",
+   "group": "must pay",
+   "name": "One 15 kg bag for two, both ways",
+   "low": 0,
+   "likely": 2500,
+   "high": 6000,
+   "label": "assumed",
+   "note": "Low: the fare includes a bag. High: a bag each. The cheapest fares are often cabin bag only.",
+   "source": null,
+   "date": null,
+   "quote": null,
+   "depends_on": [
+    "people"
+   ],
+   "included": true
+  },
+  {
+   "id": "booking",
+   "group": "must pay",
+   "name": "Booking fee",
+   "low": 0,
+   "likely": 700,
+   "high": 2000,
+   "label": "assumed",
+   "note": "About 200 to 500 a person on booking sites, shown only when you pay.",
+   "source": null,
+   "date": null,
+   "quote": null,
+   "depends_on": [
+    "people"
+   ],
+   "included": true
+  },
+  {
+   "id": "ride_there",
+   "group": "must pay",
+   "name": "Airport rides at the destination",
+   "low": 1572,
+   "likely": 2004,
+   "high": 2922,
+   "label": "assumed",
+   "note": "Goa Dabolim (GOI, south) to Calangute: about 27 km each way, 1 car(s), 300 plus 18 to 43 rupees a km. Our own rate and distance (straight line x 1.35). The fare does not say which airport, so this one is a guess.",
+   "source": "https://daijiworld.com/news/newsDisplay?newsID=1326782",
+   "date": "2026-09-26",
+   "quote": null,
+   "depends_on": [
+    "people",
+    "from",
+    "to",
+    "go"
+   ],
+   "included": true
+  },
+  {
+   "id": "ride_home",
+   "group": "must pay",
+   "name": "Airport rides at home",
+   "low": 260,
+   "likely": 1000,
+   "high": 2000,
+   "label": "assumed",
+   "note": "Low: metro or bus. Likely: a prepaid taxi, both ways.",
+   "source": null,
+   "date": null,
+   "quote": null,
+   "depends_on": [
+    "people"
+   ],
+   "included": true
+  },
+  {
+   "id": "room",
+   "group": "must pay",
+   "name": "Room in Calangute, 4 nights",
+   "low": 16000,
+   "likely": 18000,
+   "high": 20000,
+   "label": "calculated",
+   "note": "4,500 a room and night before tax, 1 room(s). Middle of 3 dated prices on your nights. Rooms of 1,000 to 7,500 only.",
+   "source": "https://www.expedia.co.in/Calangute-Hotels",
+   "date": "2027-01-09",
+   "quote": "price is ₹4,500 ₹4,725 total includes taxes & fees 9 Jan - 10 Jan 2027",
+   "depends_on": [
+    "people",
+    "to",
+    "go",
+    "back"
+   ],
+   "included": true
+  },
+  {
+   "id": "room_tax",
+   "group": "must pay",
+   "name": "Room tax (GST)",
+   "low": 800,
+   "likely": 900,
+   "high": 1000,
+   "label": "calculated",
+   "note": "None up to 1,000 a night, 5% up to 7,500, 18% above.",
+   "source": "https://goa-tourism.com/stay/calangute-residency/",
+   "date": "2026-12-30",
+   "quote": null,
+   "depends_on": [
+    "people",
+    "to",
+    "go",
+    "back"
+   ],
+   "included": true
+  },
+  {
+   "id": "food",
+   "group": "daily spending",
+   "name": "Food",
+   "low": 5000,
+   "likely": 9000,
+   "high": 20000,
+   "label": "assumed",
+   "note": "500 to 2,000 a person and day.",
+   "source": null,
+   "date": null,
+   "quote": null,
+   "depends_on": [
+    "people",
+    "go",
+    "back"
+   ],
+   "included": true
+  },
+  {
+   "id": "local",
+   "group": "daily spending",
+   "name": "Local travel",
+   "low": 2400,
+   "likely": 4500,
+   "high": 7800,
+   "label": "assumed",
+   "note": "3 day(s) of getting around, 1 car(s), or two scooters at the low end.",
+   "source": null,
+   "date": null,
+   "quote": null,
+   "depends_on": [
+    "people",
+    "go",
+    "back"
+   ],
+   "included": true
+  },
+  {
+   "id": "activities",
+   "group": "your choice",
+   "name": "Tickets and activities",
+   "low": 0,
+   "likely": 2000,
+   "high": 5000,
+   "label": "assumed",
+   "note": "Take it out if you do not want it.",
+   "source": null,
+   "date": null,
+   "quote": null,
+   "depends_on": [
+    "people"
+   ],
+   "included": true
+  },
+  {
+   "id": "insurance",
+   "group": "your choice",
+   "name": "Travel insurance",
+   "low": 0,
+   "likely": 600,
+   "high": 1000,
+   "label": "assumed",
+   "note": "About 200 to 500 a person.",
+   "source": null,
+   "date": null,
+   "quote": null,
+   "depends_on": [
+    "people"
+   ],
+   "included": true
+  },
+  {
+   "id": "seats",
+   "group": "your choice",
+   "name": "Choosing seats",
+   "low": 0,
+   "likely": 1200,
+   "high": 6800,
+   "label": "assumed",
+   "note": "Off by default. 200 to 1,700 a seat.",
+   "source": null,
+   "date": null,
+   "quote": null,
+   "depends_on": [
+    "people"
+   ],
+   "included": false
+  },
+  {
+   "id": "reserve",
+   "group": "reserve",
+   "name": "Reserve, 10%",
+   "low": 5903,
+   "likely": 7420,
+   "high": 10072,
+   "label": "calculated",
+   "note": "For delays and surprises.",
+   "source": null,
+   "date": null,
+   "quote": null,
+   "depends_on": [
+    "people",
+    "from",
+    "to",
+    "go",
+    "back"
+   ],
+   "included": true
+  }
+ ],
+ "total": {
+  "low": 64935,
+  "likely": 81624,
+  "high": 110794
+ },
+ "missing": [],
+ "complete": true,
+ "flights_and_room": 51000,
+ "budget": {
+  "amount": 80000,
+  "fits": false,
+  "left": -1624
+ },
+ "not_checked": [
+  "Trains: not checked",
+  "Seats left on a flight: not checked"
+ ],
+ "flight_times": {
+  "out": [],
+  "back": []
+ },
+ "made": "2026-12-30T22:58:28+00:00"
+}
