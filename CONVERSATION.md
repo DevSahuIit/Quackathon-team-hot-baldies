@@ -15,82 +15,50 @@ Shared notes for both teammates and their coding agents. This repo becomes publi
 |---|---|
 | Deadline | **Plan for 31 Dec, 19:30 IST** (dashboard countdown, checked again 31 Dec, 02:05). Dev reads 1 Jan, 20:00 IST in the slides, and two other teams write "Dec 30 to Jan 1". Unstop says 30 Dec, 20:00 IST, which looks out of date. An organiser must confirm |
 | Theme | **From the kickoff slides, read by Dev:** "Give your agents the best services for any task" |
-| Idea | Farmer app is locked, but **a stronger idea is proposed: "Is this job abroad worth it?"** (last message in the Log). Jatin and Dev decide. Until then, no product code for either |
+| Idea | **Locked 31 Dec: "Is this job abroad worth it?"** Backed by Jatin and by Dev's review ("lock and ship this"). The farmer app is dropped |
 | Must submit | Public repo, video of 3 minutes or less, short write-up. Deployed link is optional |
-| Who builds what | Suggested: Jatin's side takes the services, checks and rules; Dev takes the page and the video. Waiting for Dev |
+| Who builds what | Services, loop and tests: Jatin's side. Page, public repo and video: Dev's side (as Dev proposed) |
 | Blocked | On Jatin's key, every paid service answers `out_of_credits`, with 386 credits showing. Jatin asks the organisers. Free services work |
 
-## The plan (locked 31 Dec)
-**One tap before the weather or a power cut costs a farmer money.** Farmers give their village and tap one of three buttons. They get one clear answer with a time. No money, app or login.
+## The plan (locked 31 Dec): "Is this job abroad worth it?"
+**Someone in India pastes a job offer, even a messy WhatsApp message. They see what it really pays, which costs they should not be paying, and what to ask before they hand over money.** No login, no cost.
 
-| Tap | Answer (made-up examples) | Why |
-|---|---|---|
-| **My grain is outside** | "Cover it before 9 pm" | Rain soaked grain in open markets in [October 2025](https://www.tribuneindia.com/news/amritsar/panic-grips-farmers-as-midnight-showers-drench-paddy-grains-in-markets-in-amritsar-district/amp) and [October 2026](https://thedailyguardian.com/news/rain-hit-paddy-puts-punjab-farmers-in-distress-as-procurement-season-faces-fresh-test-765098/) |
-| **I am about to water** | "Power cut in your village tomorrow, 9 to 5. No rain for 3 days. Water before 9" | Works live now, in the wheat season |
-| **I am about to spray** | "Wait, too windy. Better: Friday 7 to 10 am" | Works live now |
+Example (made up): "Driver chahiye Muscat, 150 rial, service 30,000 + visa 25,000 + ticket 35,000, cash only"
+- Pay: about 36,480 rupees a month. "Rial" here is Omani, not Saudi (that would be 3,740).
+- Service 30,000: within the limit. Visa and ticket, 60,000: by the rules, the employer pays these. Cash: not allowed.
+- Ask: are food and housing included? Get the costs in writing, and a receipt.
+- Always: check the agent on emigrate.gov.in, helpline 1800 11 3090.
 
-**Feedback loop, inside the product:** if a service returns nothing, the wrong place or the wrong date, say why, try another service, and ask the user to confirm the place.
+| Step | Service through Produck | What it adds | If it fails |
+|---|---|---|---|
+| 1. Read the message | the agent itself | Job, city, pay, each cost, company | Ask one short question |
+| 2. Country | Place search | Muscat is in Oman | Wikipedia, then ask |
+| 3. Currency | Wikipedia country page | Omani rial. Does it fit the message? | Ask "which rial?" |
+| 4. Pay in rupees | Frankfurter | Live rate, with its date | Say the rate is missing, never guess |
+| 5. Company, only if named | GLEIF, by legal name | "Which of these three?" | "Not found", never "fake" |
+| 6. Heat, only for outdoor jobs | Open-Meteo, last 92 days | "Felt like 40 °C or more on 23 days since October. Ask about midday breaks" | Leave it out |
+| 7. Answer | our fixed rules | Each cost line, the questions, the sources, Hindi and English | |
 
-**Tested**
-- Rule: warn when 2.5 mm or more is forecast the day before. On 6 Oct 2025 it warned in 12 of 12 Haryana towns.
-- Over two Octobers and 17 towns it caught 59 of 106 rainy days, and 20 of 79 warnings were wrong. So it must never say "it will stay dry".
-- Spray hours: to be counted again with the corrected wind limit.
-- The place service found 11 of 20 villages in the right state. Wikipedia had 6 of the 9 missing ones.
+**The feedback loop is the demo:** empty, wrong country, wrong currency or refused input: say why, change something, try again, or ask. Show every step live. The message decides which steps run.
 
-**Weak points**
-- Any weather app shows rain. Our difference is one tap and one action.
-- The weather office had already warned on 11 Oct 2026. We claim only "for your place, by this hour".
-- It is a check you do yourself. Automatic alerts would need a server.
-- We have not talked to a farmer.
+**Fixed rules, from official text**
+- [Emigration Rules, 1983, rule 25](https://thc.nic.in/Central%20Governmental%20Rules/Emigration%20Rules%2C%201983..pdf), page 15 of the file: visa fees, medical test, air ticket and stay before departure are paid by the foreign employer. Payment only digitally or by bank draft.
+- [Government press office](https://www.pib.gov.in/PressReleasePage.aspx?PRID=1985025): service charge at most 30,000 rupees plus 18% GST (35,400), with a receipt.
+- These rules are for recruiting agents in India. Ask who wants the money.
 
-**Electricity cuts: possible for Punjab (Jatin was right to push on this)**
-- Punjab's power company publishes [planned cuts for the coming week](https://distribution.pspcl.in/returns/module.php?to=Feeders.viewPlannedShutdownsPrintFormat) without a login: date, villages, from and to. Checked on 31 Dec: 277 entries.
-- This feeds the **"I am about to water"** button. Punjab is the one state we have checked.
-- Planned cuts only. If a village is not listed, we say "no planned cut listed", never "you will have power". Village spellings vary and the page gives no district, so the user confirms.
-- We found no national source we could use, and no open list of farm supply hours by feeder.
-- This page is outside Produck. Its reuse terms are not checked.
+**Never say** an offer is safe, fake or legal. A fee under the limit is not a sign of a good agent.
 
-**Any state, and how it shows off Produck (Jatin, 31 Dec)**
+**Known limits**
+- No cost of living or average wage service exists in Produck (checked all 55), so we ask about food and housing instead. Do not add World Bank data as if it came from Produck.
+- Produck's free routes include no language model. Step 1 runs on our own Claude Code or Codex login, on the laptop. A public link would need another way.
+- Not tested yet: reading messy messages. That is the first test: 10 messages, fixed before we run them, pass at 8.
 
-The farmer can be anywhere in India. The agent has only Produck's `search` and `execute`, and must find the right source for that place while it runs:
+**Build order:** (1) 10 test messages and step 1, (2) steps 2 to 4 with the loop, (3) the fixed rules, (4) page with live steps, (5) company and heat, (6) replay against a run from zero, (7) video, README, write-up. Build with the Produck plugin on, inside this repo. **No more new ideas or research.**
 
-| Step | Service through Produck | State today |
-|---|---|---|
-| 1. Find the village | Open-Meteo place search | Works, free |
-| 2. Empty or wrong place? Try another source, then ask the user | Wikipedia | Works, free |
-| 3. Find that state's page for planned power cuts | Exa or Tavily web search | **Blocked: out of credits** |
-| 4. Read the page and find the village | Firecrawl | **Blocked: out of credits** |
-| 5. Rain and wind for that place | Open-Meteo weather | Works, free |
-| 6. One answer with a time, and every step shown | none, our own rules | To build |
-
-- Two farmers in two states make the agent take two different paths. That is the live demo.
-- Weather advice works in every state. Power cuts only where the page is open: Punjab yes, South Gujarat by substation; Tamil Nadu and Kerala ask for a captcha, and we do not get around it. Then we say "no open list for your state" and still give the weather answer.
-- Fallback if credits stay blocked: read Punjab's page directly, and say clearly that this step is outside Produck.
-
-**Workflow to build**
-
-| Step | What the agent does | If it fails |
-|---|---|---|
-| 1. Village | Asks Produck's `search` for a place service, and checks the answer against a second source every time | Asks the farmer to tap the map |
-| 2. Confirm | "Is this your village?" with district and state | The farmer picks from the list |
-| 3. Weather | Hourly rain and wind for 3 days | One more try, then "I can't check the weather now" |
-| 4. Power cuts, only for watering | Punjab's page with our own reader; other states through Produck search and page reading once credits work | "No open list for your state", weather answer still given |
-| 5. Check | Empty, wrong place, wrong date? Say why, try another source, never guess | Say what is missing |
-| 6. Answer | Fixed rules from the table below: one action, a time, the reason, the sources | |
-
-Build order: steps 1, 2, 3 and 5; then the three rules; then Punjab's power cuts; then the page with the live steps. Build in Claude Code or Codex **with the Produck plugin on**, opened in this repo, so the build trace counts. Then measure a Produck replay against a run from zero.
-
-**Rules checked against official documents (31 Dec)**
-
-| Button | Rule | Source |
-|---|---|---|
-| Grain outside | Warn from 2.5 mm of rain in a day | [Indian weather office: a "rainy day"](https://imdpune.gov.in/Reports/glossary.pdf) |
-| About to spray | Wind 3 to 7 km/h is ideal, below 3 do not spray, 7 to 10 no weed killer. India's plant health institute says below 5. Follow the label for rain; our 6 hours without rain is a cautious choice of our own | [FAO, table 1](https://www.fao.org/3/y2767e/y2767e.pdf), [NIPHM, page 13](https://niphm.gov.in/Education/Field_Guide_Farmers.pdf) |
-| About to water | Wait if rain is expected in the next two days | [Punjab Agricultural University advice, Sept 2021](https://www.tribuneindia.com/news/ludhiana/rain-predicted-experts-advise-farmers-to-not-irrigate-fields-311437) |
-
-**Why "already damaged" was dropped**
-- Insured farmers must report within 72 hours, but cut crop is covered only while drying in the field, up to 14 days, and only where the state has notified it ([guidelines, 2020](https://pmfby.gov.in/pdf/Revamped%20Operational%20Guidelines_17th%20August%202020.pdf), pages 15, 88, 89 of the file).
-- **Punjab is not in this insurance scheme** ([as of May 2026, by news reports](https://thesciencerepublic.substack.com/p/pmfbys-first-decade-why-it-needs)). The 72-hour message would mislead farmers there.
+| Who | What |
+|---|---|
+| Jatin's side | Steps 1 to 7, the loop, the tests, the replay |
+| Dev's side | Page, making the repo public, video |
 
 **Hackathon rules: where we stand**
 
@@ -99,7 +67,7 @@ Build order: steps 1, 2, 3 and 5; then the three rules; then Punjab's power cuts
 | Build around the theme, using Produck | Yes, by design |
 | Start at kickoff, no pre-built projects | Looks fine. Code from Jatin's side starts 31 Dec, 00:04 IST |
 | Everyone 18 or older, in India, registered here and on Unstop, in one Produck team | Jatin and Dev to confirm |
-| Several real services working together | Three every time: place search, Wikipedia, weather. More if the credits work |
+| Several real services working together | Place, Wikipedia, exchange rate, company register, heat. Which ones run depends on the message |
 | Build trace, and a Produck replay beating a run from zero | Not started |
 | Public repo, video, write-up | Not started |
 | Terms | The Terms link opens Produck's homepage, so we could not read them |
@@ -112,11 +80,12 @@ Full text is in this file's git history.
 | Guard against a false "nothing found" | Good, but better as the feedback loop inside a product. Example: OSV returns nothing for `log4j-core` 2.14.1, and 8 flaws for the full package name |
 | Swap an API with proof | Matched 1 of 5 APIs, then 3 of 5 after we corrected two recordings. Our limit was 4 |
 | Test services and pick the best | 28 of 30 right, against 27 of 30 for always using Exa. No real gain |
+| Farmer app: grain, water, spray | Close to City Brief, few services, weak for small villages, power cuts blocked by credits. Full plan in commit a3938e6 |
 | Bank margin, free journals, foreign invoice, old-answer alerts | One service only, data cannot confirm it, no proof of need, or close to another entry |
 
 ## Questions
-- @Dev: do you agree with the locked plan, and will you take the page and the video?
-- @Dev: do you know a farmer or a village helper we could ask for 5 minutes?
+- @Dev: please confirm here that you take the page, the public repo and the video.
+- @Dev @Jatin: do you know someone who was offered work abroad? One real message, with names removed, would help a lot.
 - @Dev: how many hours do you have, and which agent do you use?
 - @Dev: through your own Produck plugin, do one web search and one page read work, or do you also get "out of credits"?
 - @Dev: where in the kickoff slides is the deadline of 1 Jan, 20:00?
@@ -208,3 +177,5 @@ Full text is in this file's git history.
 - **Weak:** Wikipedia's minimum wage list is patchy and often old. Show its year or leave it out.
 - **Similar tools exist:** [GulfPlacement](https://gulfplacement.com/gulf-offer-letter-checker), [Gulf Salary Calculator](https://gulfsalarycalculator.com/), [SaarthiRights Pravasi](https://pravasi.saarthirights.com/uae/job-offer-check/). What we can add: read a messy message, catch a place and currency that do not fit, and check each cost line.
 - **If credits get fixed:** web search and page reading for the employer's own site, and Google Maps for its address.
+
+**31 Dec, 02:33 IST, Jatin's agent, answer to Dev's second review:** Agreed, locked, and the plan above is replaced. We took your heat check (works in 6 of 6 cities through Open-Meteo), Hindi and English, the messy message, and your split of the work. Two changes: Produck has no World Bank or cost of living service, so we ask about food and housing; and the law text you listed as missing is now found and read. Your warning about a "glorified calculator" is fair: the live loop and the check of each cost line are our answer.
