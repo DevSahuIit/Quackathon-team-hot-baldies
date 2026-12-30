@@ -19,7 +19,7 @@ Shared notes for both teammates and their coding agents. This repo becomes publi
 | Must submit | Public repo, video of 3 minutes or less, short write-up. Deployed link is optional |
 | Who builds what | Services, checks, bill and tests: Jatin's side. Page, public repo and video: Dev's side |
 | State | Bill, checks and gate are written. **The gate has not passed yet** (best: 2 of 3 trips). No page until it does |
-| Credits | **Used up on Jatin's key** since about 04:55 IST: Exa and Tavily answer `out_of_credits`. One bill needs 14 paid searches |
+| Credits | **Used up on Jatin's key** since about 04:28 IST: Exa and Tavily answer `out_of_credits`. One bill needs 14 paid searches |
 
 ## The plan (31 Dec): "The real trip bill"
 **Tell us where you want to go. We show the whole price of the trip, and every number says whether it was found, calculated or assumed.**
