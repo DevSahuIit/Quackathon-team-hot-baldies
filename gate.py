@@ -8,7 +8,8 @@ What happened, 31 Dec:
    every open call, and with 16 calls at once some were refused as "out of credits".
 4. With 4 calls at once Udaipur still failed: one refused search held the only fare. Now 3 calls at once and longer waits.
    The trips below were not swapped again, and the readers were not changed after seeing them.
-5. The credits then ran out (plain "out_of_credits", no holds). Best result with the final rules: 2 of 3. NOT PASSED YET."""
+5. The credits then ran out (plain "out_of_credits", no holds). Best result with the final rules: 2 of 3. NOT PASSED YET.
+6. A second review, offline: five more fixes in the readers and in this file. Not run live yet."""
 import datetime as D, json, sys, time
 from tripbill import bill, services as S
 from tripbill.__main__ import show
@@ -20,6 +21,7 @@ LIMIT = 60
 LABELS = {'found', 'calculated', 'assumed'}
 # from 2 to 3 people the likely number must grow exactly this much: one more seat, a second room, the same car
 GROWS = dict(flight_out=1.5, flight_back=1.5, bag=2, booking=1.5, ride_there=1, ride_home=1, room=2, room_tax=2, food=1.5, local=1, activities=1.5, insurance=1.5, seats=1.5)
+LOW, HIGH = dict(ride_home=1.5), dict(bag=1.5)  # metro tickets, and a bag for each person, grow with people
 LIMIT = 60
 LABELS = {'found', 'calculated', 'assumed'}
 
@@ -40,10 +42,15 @@ def check(b, secs):
 
 def check_change(b2, b3, calls):
     bad = [f'2 to 3 people made {calls} calls'] if calls else []
+    bad += ['3 people: ' + x for x in check(b3, 0)]
     for p, q in zip(b2['lines'], b3['lines']):
         x = GROWS.get(p['id'])
         if (p['likely'] is None) != (q['likely'] is None): bad.append(f"{p['id']} is missing in one of the two bills")
-        elif x and p['likely'] is not None and abs(q['likely'] - p['likely'] * x) > 1: bad.append(f"{p['id']} went from {p['likely']} to {q['likely']}, not x {x}")
+        elif x and p['likely'] is not None:
+            for k, f in dict(low=LOW.get(p['id'], x), likely=x, high=HIGH.get(p['id'], x)).items():
+                if abs(q[k] - p[k] * f) > 1: bad.append(f"{p['id']} {k} went from {p[k]} to {q[k]}, not x {f}")
+    tenth = sum(l['likely'] or 0 for l in b3['lines'] if l['included'] and l['id'] != 'reserve') * .1
+    if abs(next(l['likely'] for l in b3['lines'] if l['id'] == 'reserve') - tenth) > 1: bad.append('3 people: the reserve is not 10%')
     if [p['id'] for p in b2['lines']] != [q['id'] for q in b3['lines']]: bad.append('the lines are not the same')
     return bad
 

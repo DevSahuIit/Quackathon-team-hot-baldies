@@ -56,17 +56,17 @@ def _q(v, p):
 
 def about(url, names):
     """The address must name the place: a search for Calangute also returns hotels in other towns."""
-    slug = re.sub(r'[^a-z]', '', url.split('/', 3)[-1].lower())
-    return any(re.sub(r'[^a-z]', '', n.lower()) in slug for n in names)
+    slug = '-' + '-'.join(re.findall(r'[a-z]+', url.split('/', 3)[-1].lower())) + '-'
+    return any('-' + '-'.join(re.findall(r'[a-z]+', n.lower())) + '-' in slug for n in names)
 
 
 def choose(pages, go, back, today, names):
     """An ordinary room (1,000 to 7,500 a night). At least three dated prices, as close to the trip as possible, else an assumed range.
-    New Year prices (20 December to 5 January) are only used for a trip in those days."""
+    Prices on the trip nights always count. A nearby New Year price (20 December to 5 January) only counts for a trip that starts in those days."""
     pages = [p for p in pages if about(p[0], names)]
     all_ = {(x['rs'], x['day']): x for u, t in pages for x in dated(u, t, today) if 1000 <= x['rs'] <= 7500}.values()
     peak = lambda d: (d.month, d.day) >= (12, 20) or (d.month, d.day) <= (1, 5)
-    all_ = [x for x in all_ if peak(x['day']) == peak(go)]
+    all_ = [x for x in all_ if go <= x['day'] < back or peak(x['day']) == peak(go)]
     trip = [x for x in all_ if go <= x['day'] < back]
     pool, exact = trip, 0
     for reach in (7, 21):

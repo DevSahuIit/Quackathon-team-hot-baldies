@@ -24,4 +24,16 @@ Needs Python 3.10 or newer and a Produck API key. No other packages.
 - On 12 flights on less common routes and later dates, we found the exact-day fare for 7.
 
 ## Status
-**The gate has not passed yet with the final rules.** `gate.py` says what happened in each run. The code began as a lab prototype on 31 December, after kickoff, and was moved here the same night. AI coding agents wrote it with us.
+**The gate has not passed yet with the final rules.** Best full run: 2 of 3 trips. `gate.py` says what happened in each run.
+
+Four other trips were used in earlier runs and then moved out of the main list. Their last results, from a run where Produck refused 2 to 5 searches per trip for credits:
+
+| Trip | Last result |
+|---|---|
+| Mumbai to Jaipur, 15 to 18 Jan | passed |
+| Delhi to Srinagar, 19 to 23 Jan | failed: the room had to be searched again for 3 people |
+| Mumbai to Kochi, 22 to 26 Jan | failed: return fare only for a nearby day |
+| Bengaluru to Jaipur, 29 Jan to 1 Feb | failed: outward fare only for a nearby day |
+
+Run them again with `python3 gate.py more`.
+ The code began as a lab prototype on 31 December, after kickoff, and was moved here the same night. AI coding agents wrote it with us.

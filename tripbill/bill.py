@@ -55,7 +55,7 @@ def look_up(trip, pool):
     got = {k: [p for j in v for p in j.result() or []] for k, v in jobs.items()}
     whole = {k: all(j.result() is not None for j in v) for k, v in jobs.items()}  # after a failed search, only an exact answer is remembered
     r = {k: memo(('fare', *leg), lambda: _keep(fares.choose(got[k], *leg, usd.result())), lambda v: v['exact'] or whole[k]) for k, leg in legs.items()}
-    r['room'] = memo(room_key, lambda: rooms.choose(got['room'], go, back, today, (stay, trip['to'])), lambda v: v['exact'] == 0 or whole['room'])
+    r['room'] = memo(room_key, lambda: rooms.choose(got['room'], go, back, today, (stay,)), lambda v: v['exact'] == 0 or whole['room'])
     return r, spot.result(), stay
 
 
@@ -91,7 +91,7 @@ def make(frm, to, go, back, people, budget=None):
             L.append(line('flight_' + k, must, name, None, None, f'No dated one-way fare found for {day}.', dep))
             continue
         air = ' to '.join(places.NAME.get(c, c) for c in f['airport']) if f['airport'] else 'airport not stated with this fare'
-        note = f"{f['likely']:,} a person, {'one way' if 'way' in f['quote'].lower() else 'read as one way'}, " + ('exact day' if f['exact'] else f"NEARBY DATE {f['day']}") + f". {f['sellers']} seller(s). {air}. Seen {today}, prices move."
+        note = f"{f['likely']:,} a person, {'one way' if 'way' in f['quote'].lower() else 'read as one way'}, " + ('exact day' if f['exact'] else f"NEARBY DATE {f['day']}") + f". {f['sellers']} seller(s). {air}. From a stored copy of the page read {today}" + (f", which says its prices are from {f['seen']}" if f['seen'] else '') + '. Prices move.'
         if f['range']:
             note += ' Sellers are far apart, so this is a range.'
         L.append(line('flight_' + k, must, name, [f[x] * n for x in ('low', 'likely', 'high')], 'found', note, dep, f['url'], f['day'], quote=f['quote']))

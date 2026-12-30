@@ -87,6 +87,12 @@ CASES = [
  F('business class', 'Business class: Fri, 8 Jan ₹38,000', None),
  H('expedia: the first number is two nights', 'price is ₹7,000 ₹7,350 total includes taxes & fees 8 Jan - 10 Jan 2027', None, also=[3500]),
  H('expedia: dorm bed', 'Hostel dorm bed price is ₹1,100 ₹1,155 total includes taxes & fees 8 Jan - 9 Jan 2027', None),
+ # ---- second review
+ F('heading, with the airline between rows', 'Round trip fares: Thu, 7 Jan ₹14,000 IndiGo Fri, 8 Jan ₹14,200 IndiGo', None),
+ F('heading, price before date', 'Round trip: ₹14,000 on 7 January ₹14,200 on 8 January', None),
+ F('unknown destination with a dash', 'Delhi to Goa from ₹7,000. Delhi - Dubai Fri, 8 Jan ₹12,400', None),
+ F('unknown start', 'Frankfurt to Goa Fri, 8 Jan ₹32,400', None),
+ F('a good heading ends a bad one', 'Round trip fares: Thu, 7 Jan ₹14,000. One way fares: Fri, 8 Jan ₹8,256', 8256),
 ]
 
 # These three mistakes need more than one page, so they cannot be a row in CASES.

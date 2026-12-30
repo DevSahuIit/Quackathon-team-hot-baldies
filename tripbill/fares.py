@@ -18,8 +18,12 @@ CITY = {n: re.compile(rf'(?<![a-z])(?:{v[1]})(?![a-z])', re.I) for n, v in AIR.i
 CODE = {c: n for n, v in AIR.items() for c in v[0].split()}
 _any = '|'.join(v[1] for v in AIR.values())
 PAIR = re.compile(rf'(?<![a-z])({_any})\s*(?:\([^)]{{2,12}}\))?\s*(?:to|→|–|->|-)\s*({_any})(?![a-z])', re.I)
-AWAY = r'Dubai|Abu Dhabi|Sharjah|Doha|Muscat|Singapore|Bangkok|Phuket|London|Kathmandu|Colombo|Male|Bali|Kuala Lumpur'
-OTHER = re.compile(rf'(?<![A-Za-z])((?i:{_any}))\s+to\s+(?!(?i:{_any})(?![a-z]))([A-Z][a-z]+)|(?:{AWAY})\s*(?:to|-|–)\s*((?i:{_any}))')
+# a route with a place we do not know: "Delhi - Dubai", "Frankfurt to Goa". Ordinary words before or after "to" are not places.
+OTHER = re.compile(rf'(?<![A-Za-z])((?i:{_any}))\s*(?:\([^)]{{2,12}}\))?\s+(?:to|-|–)\s+([A-Z][a-z]+)|(?<![A-Za-z])([A-Z][a-z]+)\s+(?:to|-|–)\s+((?i:{_any}))(?![a-z])')
+NO_PLACE = set('Flight Flights Fly Flying Welcome Travel Trip Trips Back Cheap Cheapest Guide Fare Fares Ticket Tickets Return Book Booking How Way Distance Route Routes '
+               'Airport Airlines Air India Express Indi Indigo Akasa Time Schedule Status Non Direct One Best Hotels Search Find View Check Next Get Search Holiday Compare '
+               'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec January February March April June July August September October November December Mon Tue Wed Thu Fri Sat Sun'.split())
+HEADING = re.compile(r'([A-Za-z][A-Za-z0-9 ]{2,40}):(?=\s)')
 CPAIR = re.compile(r'\b([A-Z]{3})\s*(?:to|→|–|-|->)\s*([A-Z]{3})\b')
 MENU = re.compile(r'one[- ]?way\s*[|/,]?\s*round[- ]?trip\s*[|/,]?\s*(?:multi[- ]?city)?', re.I)
 NOT_A_FARE = re.compile(r'round[- ]?trip|\breturn\b|two[- ]?way|\bsave\b|\boff\b|cashback|discount|coupon|\bemi\b|/\s?month|per month|'
@@ -103,6 +107,12 @@ def exa_table(url, text, a, b, want, usd):
     return fares, flights
 
 
+def other_routes(text):
+    known = [m.span() for m in PAIR.finditer(text)]
+    return [(m.start(), '?', '?') for m in OTHER.finditer(text)
+            if (m[2] or m[3]) not in NO_PLACE and not city_of(m[2] or m[3]) and not any(s < m.end() and m.start() < e for s, e in known)]
+
+
 def page_fares(url, text, a, b, want, today=None):
     """Every fare on a seller's page that clearly runs from a to b."""
     today = today or D.date.today()
@@ -111,20 +121,30 @@ def page_fares(url, text, a, b, want, today=None):
     text = MENU.sub(lambda m: ' ' * len(m[0]), text)
     out, used, leg = [], [], url_leg(url)
     marks = sorted([(m.start(), city_of(m[1]), city_of(m[2])) for m in PAIR.finditer(text)] +
-                   [(m.start(), '?', '?') for m in OTHER.finditer(text)] +
+                   other_routes(text) +
                    [(m.start(), CODE[m[1]], CODE[m[2]]) for m in CPAIR.finditer(text) if m[1] in CODE and m[2] in CODE])
 
     def way(pos):
         last = [x for x in marks if x[0] <= pos]
         return last[-1][1:] if last else leg
 
+    heads = [(m.start(), m.end(), bool(NOT_A_FARE.search(m[1]))) for m in HEADING.finditer(text) if not re.search(r'depart|seen|from$', m[1], re.I)]
+
+    def under_bad_heading(pos):
+        """A heading like "Round trip fares:" counts until the next heading or the next route."""
+        last = [h for h in heads if h[1] <= pos]
+        return bool(last) and last[-1][2] and not any(last[-1][1] < x[0] <= pos for x in marks)
+
+    stamp = re.search(rf'last updated (?:at|on)?:?\s*(\d{{1,2}}\s+{_M}\s+20\d\d(?:\s+\d\d:\d\d)?)', text, re.I)
+
     def add(m, day, price, own=None, airport=None):
         if any(s < m.end() and m.start() < e for s, e in used):
             return
         used.append(m.span())
         d, v = read_date(day, want), rupees(price)
-        if d and 1200 <= v <= 60000 and (own or way(m.start())) == (a, b) and not NOT_A_FARE.search(near_words(text, *m.span())):
-            out.append(dict(rs=v, day=d, airport=airport, quote=m[0][:140]))
+        if d and 1200 <= v <= 60000 and (own or way(m.start())) == (a, b) and not NOT_A_FARE.search(near_words(text, *m.span())) \
+                and (own or not under_bad_heading(m.start())):
+            out.append(dict(rs=v, day=d, airport=airport, quote=m[0][:140], seen=stamp and stamp[1]))
 
     # 1. rows that name both airports: "Delhi (DEL) to Goa (GOX) ... Depart: Fri, Jan 08 2027 ... From ₹9,438"
     for m in re.finditer(rf'\(([A-Z]{{3}})\)\s*(?:to|\|)\s*[A-Za-z ]+\(([A-Z]{{3}})\)(?:(?!₹|\([A-Z]{{3}}\)).){{0,60}}?Depart:\s*({DATE})(?:(?!Depart|\([A-Z]{{3}}\)).){{0,45}}?({PRICE})', text, re.I):
@@ -196,6 +216,6 @@ def choose(pages, a, b, want, usd):
             continue
         s = summary([(x['url'], x['rs']) for x in hit])
         best = min(hit, key=lambda x: (abs(x['rs'] - s['likely']), x['airport'] is None))
-        return dict(s, exact=off == 0, day=str(best['day']), url=best['url'], quote=best['quote'], airport=best['airport'],
+        return dict(s, exact=off == 0, day=str(best['day']), url=best['url'], quote=best['quote'], airport=best['airport'], seen=best.get('seen'),
                     others=sorted({(site(x['url']), x['rs']) for x in hit}), flights=flights)
     return dict(found=False, flights=flights) if flights else None

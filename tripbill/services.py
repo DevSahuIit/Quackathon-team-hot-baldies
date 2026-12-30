@@ -22,6 +22,8 @@ def call(route, args, timeout=20):
     head = {'Authorization': f'Bearer {key()}', 'Content-Type': 'application/json', 'User-Agent': 'tripbill/0.1'}
     t0, out, status, why = time.time(), None, 0, None
     for wait in (0, 2, 4, 6, 8):
+        if time.time() - t0 + wait > 30:
+            break  # a service that hangs must not hold up the whole bill
         time.sleep(wait)
         try:
             with _few, urllib.request.urlopen(urllib.request.Request(BASE + 'call', body, head), timeout=timeout) as r:

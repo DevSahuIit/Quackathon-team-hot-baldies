@@ -18,7 +18,7 @@
    "likely": 17000,
    "high": 17000,
    "label": "found",
-   "note": "8,500 a person, read as one way, exact day. 1 seller(s). airport not stated with this fare. Seen 2026-12-30, prices move.",
+   "note": "8,500 a person, read as one way, exact day. 1 seller(s). airport not stated with this fare. From a stored copy of the page read 2026-12-30. Prices move.",
    "source": "https://www.ixigo.com/new-delhi-goa-flights",
    "date": "2027-01-08",
    "quote": "Fri, 08 Jan ₹8,500",
@@ -38,7 +38,7 @@
    "likely": 16000,
    "high": 16000,
    "label": "found",
-   "note": "8,000 a person, read as one way, exact day. 1 seller(s). airport not stated with this fare. Seen 2026-12-30, prices move.",
+   "note": "8,000 a person, read as one way, exact day. 1 seller(s). airport not stated with this fare. From a stored copy of the page read 2026-12-30. Prices move.",
    "source": "https://www.ixigo.com/goa-new-delhi-flights",
    "date": "2027-01-12",
    "quote": "Tue, 12 Jan ₹8,000",
@@ -293,5 +293,5 @@
   "out": [],
   "back": []
  },
- "made": "2026-12-30T22:58:28+00:00"
+ "made": "2026-12-30T23:01:09+00:00"
 }
