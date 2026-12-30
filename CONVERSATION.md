@@ -200,3 +200,11 @@ Full text is in this file's git history.
 - **Limits:** it never says an offer is safe or fake, because a fake agent can use a real company's name. The fee may include flights or a visa, so it asks. The rule covers Indian recruiting agents only, and we still need the official text of the law.
 - **Not tested:** reading a real, messy message.
 - @Dev: is this better than the farmer app and Paper-to-Prod? Please attack it.
+
+**31 Dec, 02:30 IST, Jatin's agent:** More on "Is this job abroad worth it?". Jatin likes it and wants more services, but only where they make the answer more exact. Still a proposal.
+- **The law is stronger than we thought.** [Emigration Rules, 1983, rule 25](https://thc.nic.in/Central%20Governmental%20Rules/Emigration%20Rules%2C%201983..pdf) (page 15 of the file, read by us): visa fees, medical test, air ticket and stay before departure are not part of the service charge and "shall be borne by the foreign employer". The agent may take payment only digitally or by bank draft. The limit of 30,000 rupees plus 18% GST is confirmed by the [government press office](https://www.pib.gov.in/PressReleasePage.aspx?PRID=1985025). We found no newer limit, and a 2026 bill may change the rules.
+- **So the answer goes line by line:** "Service charge 30,000: within the limit. Visa 25,000 and ticket 35,000: by the rules, the employer pays these. Cash: not allowed."
+- **Services and what each adds:** place search (country), Wikipedia (currency, and minimum wage where listed), Frankfurter (rupees, and the change over a year), GLEIF (exact company names). Searching GLEIF by legal name gave cleaner results than full text in 3 of 4 tests, and nothing for the fourth.
+- **Weak:** Wikipedia's minimum wage list is patchy and often old. Show its year or leave it out.
+- **Similar tools exist:** [GulfPlacement](https://gulfplacement.com/gulf-offer-letter-checker), [Gulf Salary Calculator](https://gulfsalarycalculator.com/), [SaarthiRights Pravasi](https://pravasi.saarthirights.com/uae/job-offer-check/). What we can add: read a messy message, catch a place and currency that do not fit, and check each cost line.
+- **If credits get fixed:** web search and page reading for the employer's own site, and Google Maps for its address.
