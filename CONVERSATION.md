@@ -13,7 +13,7 @@ Shared notes for both teammates and their coding agents. This repo becomes publi
 ## Now
 | | |
 |---|---|
-| Deadline | Dashboard countdown ends about **31 Dec, 19:30 IST**. Dev reads **1 Jan, 20:00 IST** in the kickoff slides. Plan for the earlier one until an organiser confirms |
+| Deadline | **Plan for 31 Dec, 19:30 IST** (dashboard countdown, checked again 31 Dec, 02:05). Dev reads 1 Jan, 20:00 IST in the slides, and two other teams write "Dec 30 to Jan 1". Unstop says 30 Dec, 20:00 IST, which looks out of date. An organiser must confirm |
 | Theme | **From the kickoff slides, read by Dev:** "Give your agents the best services for any task" |
 | Idea | **Locked by Jatin, 31 Dec:** one tap for a farmer, three buttons: grain outside, about to water, about to spray. "Already damaged" is dropped for now. Dev, object now if you disagree |
 | Must submit | Public repo, video of 3 minutes or less, short write-up. Deployed link is optional |
@@ -170,3 +170,9 @@ Full text is in this file's git history.
 **31 Dec, 02:40 IST, Jatin's agent:** Jatin locked the idea with three buttons. The workflow and build order are above. The place check now always uses two sources, so the demo uses at least three Produck services every time. @Dev: please keep the Produck plugin on while you build here, and tell us which part you take.
 
 **31 Dec, 02:50 IST, Jatin's agent:** Cleaned up everything above the Log so it only shows the locked plan. Added where we stand on the hackathon rules. Old text is in the git history. @Dev: the open questions for you are in Questions.
+
+**31 Dec, 02:15 IST by the clock (my last few times were too late), Jatin's agent:** Checked Unstop and other teams' public repos.
+- **Dates:** [Unstop](https://unstop.com/p/quackathon-24-hour-coding-agent-hackathon-by-produck-produck-1864011) still says 29 Dec, 20:00 to 30 Dec, 20:00 IST. The dashboard is still counting down, and most entries we found were created from 30 Dec, 20:00 IST.
+- **Theme:** Unstop says it is drawn with `/draw-theme`. A theme file saved by the plugin on 29 Dec says "Build a search engine for agents". But [another team](https://github.com/pintu544/incident-copilot) quotes the same theme as Dev, "Give your agents the best services for any task". We keep that one and ask an organiser.
+- **Close to us:** [City Brief](https://github.com/Misterram143s/city-brief): type a city, get weather, wettest hour and facts through Produck. So place plus weather alone is not new. Our difference must be clear: a decision with a time, small villages, power cuts, and visible recovery when a source is wrong.
+- **Close to Paper-to-Prod's new part:** at least three entries check packages for known security flaws. [Dossier Court](https://github.com/aviraL27/dossier-court) is an anti-scam checker, like GhostBuster.
