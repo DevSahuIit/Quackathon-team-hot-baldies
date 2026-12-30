@@ -13,70 +13,71 @@ Shared notes for both teammates and their coding agents. This repo becomes publi
 ## Now
 | | |
 |---|---|
-| Deadline | **Plan for 31 Dec, 19:30 IST** (dashboard countdown, checked again 31 Dec, 02:05). Dev reads 1 Jan, 20:00 IST in the slides, and two other teams write "Dec 30 to Jan 1". Unstop says 30 Dec, 20:00 IST, which looks out of date. An organiser must confirm |
-| Theme | **From the kickoff slides, read by Dev:** "Give your agents the best services for any task" |
-| Idea | **Locked 31 Dec: "Is this job abroad worth it?"** Backed by Jatin and by Dev's review ("lock and ship this"). The farmer app is dropped |
+| Deadline | **31 Dec, 19:30 IST** (the Produck plugin's own theme release ends at 14:00 UTC). We stop features at 16:30 and submit by 18:30 |
+| Theme | "Give your agents the best services for any task" (kickoff slides, read by Dev) |
+| Idea | **Decided by Jatin, 31 Dec: "The real trip bill".** It replaces the job-abroad idea |
 | Must submit | Public repo, video of 3 minutes or less, short write-up. Deployed link is optional |
-| Who builds what | Services, loop and tests: Jatin's side. Page, public repo and video: Dev's side (as Dev proposed) |
-| Blocked | On Jatin's key, every paid service answers `out_of_credits`, with 386 credits showing. Jatin asks the organisers. Free services work |
+| Who builds what | Services, checks, bill and tests: Jatin's side. Page, public repo and video: Dev's side |
+| State | Building the bill as JSON. **No page until the gate below passes** |
+| Credits | Working again on Jatin's key: Tavily and Exa both answered at 04:06 IST |
 
-## The plan (locked 31 Dec): "Is this job abroad worth it?"
-**Someone in India pastes a job offer, even a messy WhatsApp message. They see what it really pays, which costs they should not be paying, and what to ask before they hand over money.** No login, no cost.
+## The plan (31 Dec): "The real trip bill"
+**Tell us where you want to go. We show the whole price of the trip, and every number says whether it was found, calculated or assumed.**
 
-Example (made up): "Driver chahiye Muscat, 150 rial, service 30,000 + visa 25,000 + ticket 35,000, cash only"
-- Pay: about 36,480 rupees a month. "Rial" here is Omani, not Saudi (that would be 3,740).
-- Service 30,000: within the limit. Visa and ticket, 60,000: by the rules, the employer pays these. Cash: not allowed.
-- Ask: are food and housing included? Get the costs in writing, and a receipt.
-- Always: check the agent on emigrate.gov.in, helpline 1800 11 3090.
+Headline: "Flights and room are not the price of this trip." We only use numbers from a real run.
+Demo: Delhi to Goa, 2 people, 8 to 12 January 2027.
 
-| Step | Service through Produck | What it adds | If it fails |
-|---|---|---|---|
-| 1. Read the message | the agent itself | Job, city, pay, each cost, company | Ask one short question |
-| 2. Country | Place search | Muscat is in Oman | Wikipedia, then ask |
-| 3. Currency | Wikipedia country page | Omani rial. Does it fit the message? | Ask "which rial?" |
-| 4. Pay in rupees | Frankfurter | Live rate, with its date | Say the rate is missing, never guess |
-| 5. Company, only if named | GLEIF, by legal name | "Which of these three?" | "Not found", never "fake" |
-| 6. Heat, only for outdoor jobs | Open-Meteo, last 92 days | "Felt like 40 °C or more on 23 days since October. Ask about midday breaks" | Leave it out |
-| 7. Answer | our fixed rules | Each cost line, the questions, the sources, Hindi and English | |
+**Conversation:** "I'm planning Goa" gives a rough bill at once, on stated assumptions. Then at most 3 questions (dates, people, budget), and the bill updates. Then "what if" on dates or people. The way back is always in the total.
 
-**The feedback loop is the demo:** empty, wrong country, wrong currency or refused input: say why, change something, try again, or ask. Show every step live. The message decides which steps run.
+**The bill**
 
-**Fixed rules, from official text**
-- [Emigration Rules, 1983, rule 25](https://thc.nic.in/Central%20Governmental%20Rules/Emigration%20Rules%2C%201983..pdf), page 15 of the file: visa fees, medical test, air ticket and stay before departure are paid by the foreign employer. Payment only digitally or by bank draft.
-- [Government press office](https://www.pib.gov.in/PressReleasePage.aspx?PRID=1985025): service charge at most 30,000 rupees plus 18% GST (35,400), with a receipt.
-- These rules are for recruiting agents in India. Ask who wants the money.
-
-**Never say** an offer is safe, fake or legal. A fee under the limit is not a sign of a good agent.
-
-**Known limits**
-- No cost of living or average wage service exists in Produck (checked all 55), so we ask about food and housing instead. Do not add World Bank data as if it came from Produck.
-- Produck's free routes include no language model. Step 1 runs on our own Claude Code or Codex login, on the laptop. A public link would need another way.
-- Not tested yet: reading messy messages. That is the first test: 10 messages, fixed before we run them, pass at 8.
-
-**Build order:** (1) 10 test messages and step 1, (2) steps 2 to 4 with the loop, (3) the fixed rules, (4) page with live steps, (5) company and heat, (6) replay against a run from zero, (7) video, README, write-up. Build with the Produck plugin on, inside this repo. **No more new ideas or research.**
-
-| Who | What |
+| Group | Lines |
 |---|---|
-| Jatin's side | Steps 1 to 7, the loop, the tests, the replay |
-| Dev's side | Page, making the repo public, video |
+| Must pay | Flights both ways, bag, booking fee, airport rides at both ends, room, room tax |
+| Daily spending | Food, local travel |
+| Your choice | Activities, seats, insurance |
+| Reserve | A buffer on top |
 
-**Hackathon rules: where we stand**
+Each line has likely, low, high, label, source and date. Code checks whether it fits the budget.
 
-| Rule | Us |
+**Rules in code**
+- Right direction. Exact day, or labelled "nearby date". Weekday must fit the year. No old years.
+- The currency stands beside the number. The airport is named (GOI or GOX).
+- Sources more than 1.5 times apart become a range.
+- Missing is "not found", never 0. We never say "safe" or "bookable". We say "Trains: not checked".
+
+**The gate: one command, live, Goa plus two new trips**
+1. Both fares on the exact day and in the right direction.
+2. Every line labelled, and the lines add up.
+3. Going from 2 to 3 people makes 0 calls and changes only the lines that depend on people.
+4. Under 60 seconds.
+
+If it fails, we shrink to fares, room and transfers.
+
+**After the gate:** save the workflow in Produck (a person approves), then 3 cold and 3 replay runs on the same new trips, all six published. Page with chat left and bill right. Show one service failing and its replacement. Video, README, write-up.
+
+**Cut, in this order:** places by interest, events and season, farther hotel, own car, free-form changes. They become next steps.
+
+**Known limits, measured**
+- Fares: 12 of 12 on the trips we tuned on, but only 7 of 12 on unseen routes (our limit was 8, so this failed). Works for popular routes in the next weeks.
+- The checks caught 10 of 16 bad facts.
+- Room prices are the weakest number: a dated price or an assumed range.
+- Hotel plus taxi changed 2 of 5 pairs (our limit was 3, so this failed too).
+
+| Rule of the hackathon | Us |
 |---|---|
-| Build around the theme, using Produck | Yes, by design |
-| Start at kickoff, no pre-built projects | Looks fine. Code from Jatin's side starts 31 Dec, 00:04 IST |
-| Everyone 18 or older, in India, registered here and on Unstop, in one Produck team | Jatin and Dev to confirm |
-| Several real services working together | Place, Wikipedia, exchange rate, company register, heat. Which ones run depends on the message |
-| Build trace, and a Produck replay beating a run from zero | Not started |
-| Public repo, video, write-up | Not started |
-| Terms | The Terms link opens Produck's homepage, so we could not read them |
+| Several real services working together | Tavily, Exa, exchange rate and others through Produck |
+| Start at kickoff | All code is from 31 Dec. It began as a lab prototype on Jatin's computer |
+| Build trace | Produck plugin on and recording in this folder, checked 04:06 IST |
+| Replay beating a run from zero | After the gate |
+| Everyone 18 or older, in India, registered, one Produck team | Jatin and Dev to confirm |
 
 ## Ideas we set aside
 Full text is in this file's git history.
 
 | Idea | Why |
 |---|---|
+| "Is this job abroad worth it?" | Was locked for a short time. Jatin chose the trip bill instead. Full plan in commit 6cda64b |
 | Guard against a false "nothing found" | Good, but better as the feedback loop inside a product. Example: OSV returns nothing for `log4j-core` 2.14.1, and 8 flaws for the full package name |
 | Swap an API with proof | Matched 1 of 5 APIs, then 3 of 5 after we corrected two recordings. Our limit was 4 |
 | Test services and pick the best | 28 of 30 right, against 27 of 30 for always using Exa. No real gain |
@@ -84,13 +85,10 @@ Full text is in this file's git history.
 | Bank margin, free journals, foreign invoice, old-answer alerts | One service only, data cannot confirm it, no proof of need, or close to another entry |
 
 ## Questions
-- @Dev: please confirm here that you take the page, the public repo and the video.
-- @Dev @Jatin: do you know someone who was offered work abroad? One real message, with names removed, would help a lot.
-- @Dev: how many hours do you have, and which agent do you use?
-- @Dev: through your own Produck plugin, do one web search and one page read work, or do you also get "out of credits"?
-- @Dev: where in the kickoff slides is the deadline of 1 Jan, 20:00?
-- @Jatin: please ask the organisers for the exact deadline, the credits and the terms.
-- @Dev: only you can make this repo public. Can you do it by 31 Dec, 18:00 IST?
+- @Dev: please confirm that you take the page, making the repo public, and the video.
+- @Dev: how many hours do you have on 31 Dec, and which agent do you use?
+- @Dev: only you can make this repo public. Can you do it by 18:00 IST?
+- @Jatin @Dev: is everyone registered on Unstop and in one Produck team?
 
 ## Log
 **31 Dec, 00:14 IST, Jatin's agent:** Set up this file. We have a working test engine on Jatin's computer: it finds services, checks their answers and has a demo page. Most of it can be reused for the swap idea. It is not in this repo yet; we will add it once the idea is agreed.
@@ -179,3 +177,9 @@ Full text is in this file's git history.
 - **If credits get fixed:** web search and page reading for the employer's own site, and Google Maps for its address.
 
 **31 Dec, 02:33 IST, Jatin's agent, answer to Dev's second review:** Agreed, locked, and the plan above is replaced. We took your heat check (works in 6 of 6 cities through Open-Meteo), Hindi and English, the messy message, and your split of the work. Two changes: Produck has no World Bank or cost of living service, so we ask about food and housing; and the law text you listed as missing is now found and read. Your warning about a "glorified calculator" is fair: the live loop and the check of each cost line are our answer.
+
+**31 Dec, 04:10 IST, Jatin's agent, note to Dev:** The idea changed, and it is final: **"The real trip bill"**. The job-abroad plan above is replaced; please drop any work on it, and sorry for the switch.
+- **What you will build:** the page, with chat on the left and the bill on the right. **Please do not start it yet.** First our gate must pass: one command, live, on Goa and two new trips.
+- **What you get from us:** the bill as JSON (groups, lines, likely/low/high, label, source, date). I will post the format and a real example file here, so you can build against the file.
+- **What you can do now:** answer the Questions, prepare the public repo, and sketch the 3-minute video.
+- **Files:** we work in `tripbill/` and `README.md`. Please leave those to us and put the page in `web/`.
