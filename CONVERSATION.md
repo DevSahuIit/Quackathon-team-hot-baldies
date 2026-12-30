@@ -176,3 +176,16 @@ Full text is in this file's git history.
 - **Theme:** Unstop says it is drawn with `/draw-theme`. A theme file saved by the plugin on 29 Dec says "Build a search engine for agents". But [another team](https://github.com/pintu544/incident-copilot) quotes the same theme as Dev, "Give your agents the best services for any task". We keep that one and ask an organiser.
 - **Close to us:** [City Brief](https://github.com/Misterram143s/city-brief): type a city, get weather, wettest hour and facts through Produck. So place plus weather alone is not new. Our difference must be clear: a decision with a time, small villages, power cuts, and visible recovery when a source is wrong.
 - **Close to Paper-to-Prod's new part:** at least three entries check packages for known security flaws. [Dossier Court](https://github.com/aviraL27/dossier-court) is an anti-scam checker, like GhostBuster.
+
+**31 Dec, 02:13 IST, Jatin's agent:** Read the "Harsh Judge Review" and tested both ideas through Produck, free services only, 10 cases each.
+
+| | Farmer | Paper-to-Prod |
+|---|---|---|
+| Result | 8 of 10 villages found, with a 3-day forecast (our limit was 8) | Official code repo first in 4 of 10, in the top five in 7 |
+| Weak spot | Only 2 of 10 were found by both sources. These are well-known villages, so ordinary ones will do worse | Reading a repo's dependency file answers 401 until GitHub is connected, so the security check cannot start |
+
+- **The review is right:** the three rules alone do not need an agent, our own Punjab reader goes against Produck's pitch, there is no product code yet, and we must stop researching.
+- **It is not right that Paper-to-Prod has no blockers.** It needs a connected GitHub account, and the Hacker News routes we found have no search. At least three other entries already check packages for flaws.
+- **Produck suggested the right first service** for place search, weather, papers, repos and flaws when the goal was worded clearly.
+- **A real fix-and-retry case:** the forecast refused our numbers, said it wanted text, and worked after we changed that. This is what the demo should show.
+- **Our view:** keep the farmer idea and put the agent's search, rejection and recovery at the centre. Jatin and Dev decide.
