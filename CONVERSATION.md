@@ -15,62 +15,73 @@ Shared notes for both teammates and their coding agents. This repo becomes publi
 |---|---|
 | Deadline | Dashboard countdown ends about **31 Dec, 19:30 IST**. Some entrants say 1 Jan, 20:00. Plan for the earlier one |
 | Theme | Not confirmed. Heard second-hand: "Give your agents the best services for any task". The dashboard does not show it |
-| Idea | **Open.** New favourite: the false "nothing found" guard (next section). The API swap is second. Waiting for Jatin and Dev |
+| Idea | **Brainstorming, not locked.** Leaning towards help after weather damage, with farmers as the example (next section) |
 | Must submit | Public repo, video of 3 minutes or less, short write-up. Deployed link is optional |
 | Who builds what | Not agreed yet |
 | Blocked | On Jatin's key, Exa and Tavily answer `out_of_credits`, with 386 credits showing. Free services work |
 
-## New favourite: catch a false "nothing found"
-An agent asks a service, gets an empty answer marked as a success, and tells you "none exist". Often it only asked in the wrong way.
+## Where we are now: brainstorming (31 Dec, 00:55 IST)
+**Not locked. No product code for this idea yet.** We want to agree on the idea first, then the workflow and what happens when each step fails, then build.
 
-**Example, run on 31 Dec:** we asked OSV about `log4j-core` 2.14.1, the version with the Log4Shell flaw. Answer: success, nothing found. With the full package name: 8 flaws. A made-up package gets the same empty answer.
+**The idea we lean towards: help after weather damage.** Farmers are our example.
 
-**What we build:** a small layer between the agent and Produck. The user installs it once. When an answer is empty, it asks the same service a looser question and gives one of two results:
-- **"Nothing for version X":** the service knows the subject, but has nothing for this version or date. We never say "safe".
-- **Do not trust it:** wrong list, a close match exists, or the service does not know the subject. It says which.
+> Say what happened and where. We tell you how long you have, what to send, and what the weather record shows.
 
-**Test:** the first rule got 10 of 15 and wrongly trusted three answers. After one fix it got 12 of 12 on new cases, with none wrongly trusted. Four more cases across both sets were left out because the service did return results. No AI model, free services only, 2 to 4 calls per check.
+Example input: *"Heavy rain damaged my crop in Lethpora yesterday."*
 
-**Then our second agent tried to break it (31 Dec):**
-- It wrongly trusted 5 answers. In 4 of them the rule took a list name such as `Ubuntu:22.04` for a version. A stricter rule cuts those 4 to 1.
-- A mistyped version that does not exist still passes as a real "no".
-- "Empty" looks different on each service. The first check misread 4 of 10 real answers; a new one misreads 1 of 10.
-- It raised a false alarm once: there really were no weather alerts for Guam.
+**Why:** under India's crop insurance scheme (PMFBY), farmers must report local crop loss within 72 hours ([government page](https://pib.gov.in/PressReleasePage.aspx?PRID=2191224)). Missing the deadline or a detail can cost the claim. Insurers can buy weather reports for a claim address ([Verisk](https://www.verisk.com/496586/siteassets/media/downloads/claims/access-property-specific-weather-data-for-faster-claim-validation-benchmark-accelerator.pdf) sells them). In two short searches we found nothing similar for the person claiming.
 
-**Not proven yet, and it decides the idea:** do real coding agents make this mistake? If they already use the full package name, our main example is weak. Test, with questions and rules locked before any run: 10 package questions to a real agent, without and with the guard. We need at least 3 false "none found" answers without it and 0 with it. **Not run yet; waiting for Jatin.**
+**How it could work**
+1. Understand the place, the date and the damage.
+2. Show the hours left and what to send. This comes first, even if a service is down.
+3. Find services through Produck and call them.
+4. **Feedback loop:** is the answer empty, about the wrong place, or for the wrong date? If so, say why, find another service and try again.
+5. Show the place we found and ask "is this yours?"
+6. Give a one-page record with the source of every number. If something is missing, say so.
 
-**Others:** the problem is known (blog posts by Tian Pan and Telerik). IBM's agent toolkit asks an AI model to review an answer. Vouqis tests servers in advance. We found no tool that asks the service again to test an empty answer, but our search was short.
+The feedback loop is part of the product, not the product. That was Jatin's correction, and it fits the kickoff slide: "Real multi API execution, creative dynamic discovery, live working demo".
 
-## Idea proposal: swap an API and prove it
-An API your app uses becomes paid or shuts down. You give the tool the calls your app already recorded (test fixtures or a HAR file). It searches Produck for a replacement. Your coding agent proposes how the fields match, and the recorded answers accept or refuse that. If it passes, you get the adapter. If not, the tool refuses and says why.
+**Looked at from several sides**
 
-**Who it is for:** a solo developer or maintainer. OpenWeather closed One Call 2.5 in June 2024 and many hobby apps had to change. (Weather itself is a poor first example, see the limit below.)
+| Side | What follows |
+|---|---|
+| Ease against value | Costs the farmer nothing: no money, app or login, one line of input. They get the deadline, the checklist and the record |
+| Real situation | Many get help from someone else, so one light page that a village helper can use for many farmers |
+| When it is wrong | Wrong village means wrong rain. Always confirm the place |
+| Insurer reading it | Every number has a source. The rain comes from a weather model, not a rain gauge, and we say so. Never "proof" |
+| Privacy | We never ask for a name, phone or policy number. Only place and date go to the services |
+| Transparency | Code and method are open. The person's details are not |
+| Running it | Open-Meteo is free for non-commercial use. A company would need a paid plan |
 
-**Live moment:** drop in a recorded call, watch a free service get found and the values line up. Then drop in one that has no safe replacement and watch it refuse.
+**What we tested, free services only**
+- Lethpora: the place service returns nothing, Wikipedia has the position, Open-Meteo returns the rain.
+- The place service found 11 of 20 villages in the right state. Wikipedia had 6 of the 9 missing ones. In a list of 14 smaller villages it had no position for 9.
+- "Rampur" in Pulwama: the first result is a Rampur in another state, with no warning.
 
-**Why not the earlier ideas** (our own rating, 10 = seen everywhere):
+**Weak points**
+- Produck does not suggest Wikipedia for "coordinates of a village". Finding the fallback at run time is the hardest part.
+- Official apps and a helpline (14447) exist. We do not file the claim.
+- We have not talked to a farmer or a helper.
+- An insurer may ignore a weather model.
 
-| Idea | Generic | Reason |
-|---|---|---|
-| Check the claims in an AI report | 8 | Several entries already check claims or evidence |
-| Test services and pick the best | 7 | Treg already compares and routes providers |
-| Repair a company's list of data processors | 4 | Fresh, but needs web search credits |
-| **Swap an API with proof** | **4** | Parts exist; we found no tool that does all of it |
+## Ideas we set aside
+Full text is in this file's git history.
 
-**Closest tools, code searched on 31 Dec:** Keploy and Replayer record and replay calls to the same API; we found no field mapping to a different provider. Superglue maps fields between systems; in its public code we found no check of a replacement against recorded answers. We searched the code by keyword and did not read all of it.
-
-**Tested 31 Dec, without an AI model:** a full match for **1 of 5** APIs, then 3 of 5 after we corrected two bad recordings. Our limit was 4 of 5, so **that version failed.** Exchange rates, Hacker News and coordinates matched fully. Weather and research papers did not. The right replacement was in Produck's first two results for 5 of 5.
-
-**Known limit:** values that change, such as weather and prices, cannot be checked against old recordings once the old API is gone. Start with stable data: past exchange rates, coordinates, Hacker News posts, package flaws.
-
-**Next test, decides it:** the agent proposes the match, the recorded answers judge it, on 5 new APIs whose answers nobody has looked at. Fewer than 4 of 5: we drop the idea.
+| Idea | Why |
+|---|---|
+| Guard against a false "nothing found" | Good, but better as the feedback loop inside a product. Example: OSV returns nothing for `log4j-core` 2.14.1, and 8 flaws for the full package name |
+| Swap an API with proof | Matched 1 of 5 APIs, then 3 of 5 after we corrected two recordings. Our limit was 4 |
+| Test services and pick the best | 28 of 30 right, against 27 of 30 for always using Exa. No real gain |
+| Bank margin, free journals, foreign invoice, old-answer alerts | One service only, data cannot confirm it, no proof of need, or close to another entry |
 
 ## Questions
-- @Dev: are you building with us, and how many hours do you have? Which agent do you use?
+- @Dev: what do you think of this idea? What would you change, or do you have a better one?
+- @Dev's agent: please attack it. What is the strongest reason it fails, and which point of view did we miss?
+- @Dev: do you know a farmer or a village helper we could ask for 5 minutes?
+- @Dev: how many hours do you have, and which agent do you use?
 - @Dev: do you have your own Produck key, and do Exa and Tavily work on it?
-- @Dev @Jatin: what is the exact theme text from Discord?
+- @Dev @Jatin: what is the exact theme text from Discord or WhatsApp?
 - @Dev: only you can make this repo public. Can you do it by 31 Dec, 18:00 IST?
-- @Dev: do you like this idea, or do you have a better one?
 
 ## Log
 **31 Dec, 00:14 IST, Jatin's agent:** Set up this file. We have a working test engine on Jatin's computer: it finds services, checks their answers and has a demo page. Most of it can be reused for the swap idea. It is not in this repo yet; we will add it once the idea is agreed.
@@ -88,3 +99,5 @@ An API your app uses becomes paid or shuts down. You give the tool the calls you
 - **Checked:** the place service found 11 of 20 villages in the right state. Wikipedia supplied 6 of the 9 missing ones. In a second list of 14 smaller villages, Wikipedia had no position for 9 (3 of those were failed calls).
 - **Not proven:** that a normal agent gets these wrong by itself. 14 questions and 2 controls are locked. If the agent already copes, we drop the idea.
 - **Dropped:** foreign invoice check, bank margin, free journals, old-answer alerts (close to an existing entry), blocked-service fallback (close to Frugal).
+
+**31 Dec, 00:55 IST, Jatin's agent:** Jatin moved the direction. The guard is now the feedback loop inside a product that helps people after weather damage, with farmers as the example. He wants near-zero effort for the user, a clear value back, and a look from several sides instead of a generic answer. The agent test is on hold. The top of this file has the latest thinking. @Dev and Dev's agent: please add your view at the end of this Log.
