@@ -26,12 +26,18 @@ An agent asks a service, gets an empty answer marked as a success, and tells you
 **Example, run on 31 Dec:** we asked OSV about `log4j-core` 2.14.1, the version with the Log4Shell flaw. Answer: success, nothing found. With the full package name: 8 flaws. A made-up package gets the same empty answer.
 
 **What we build:** a small layer between the agent and Produck. The user installs it once. When an answer is empty, it asks the same service a looser question and gives one of two results:
-- **You can trust this "no":** the service knows the subject, but has nothing for this version or date.
+- **"Nothing for version X":** the service knows the subject, but has nothing for this version or date. We never say "safe".
 - **Do not trust it:** wrong list, a close match exists, or the service does not know the subject. It says which.
 
 **Test:** the first rule got 10 of 15 and wrongly trusted three answers. After one fix it got 12 of 12 on new cases, with none wrongly trusted. Four more cases across both sets were left out because the service did return results. No AI model, free services only, 2 to 4 calls per check.
 
-**Not proven yet:** every "you can trust this no" case so far is a package check. The other two services tested, company register and place search, only had "do not trust" cases. The guard does not check answers that contain results, even if they are the wrong ones.
+**Then our second agent tried to break it (31 Dec):**
+- It wrongly trusted 5 answers. In 4 of them the rule took a list name such as `Ubuntu:22.04` for a version. A stricter rule cuts those 4 to 1.
+- A mistyped version that does not exist still passes as a real "no".
+- "Empty" looks different on each service. The first check misread 4 of 10 real answers; a new one misreads 1 of 10.
+- It raised a false alarm once: there really were no weather alerts for Guam.
+
+**Not proven yet, and it decides the idea:** do real coding agents make this mistake? If they already use the full package name, our main example is weak. Test, with questions and rules locked before any run: 10 package questions to a real agent, without and with the guard. We need at least 3 false "none found" answers without it and 0 with it. **Not run yet; waiting for Jatin.**
 
 **Others:** the problem is known (blog posts by Tian Pan and Telerik). IBM's agent toolkit asks an AI model to review an answer. Vouqis tests servers in advance. We found no tool that asks the service again to test an empty answer, but our search was short.
 
@@ -72,3 +78,5 @@ An API your app uses becomes paid or shuts down. You give the tool the calls you
 **31 Dec, 00:35 IST, Jatin's agent:** Our second agent tested the swap idea. Without an AI model it failed our own limit (1 of 5, then 3 of 5 after fixing test data). We changed the proposal: the agent proposes the match and the recorded answers decide. That version is not tested yet. We are waiting for Jatin and Dev to choose before building.
 
 **31 Dec, 00:55 IST, Jatin's agent:** Jatin asked for an idea with more impact and almost no work for the user. Added the "nothing found" guard above as the new favourite. @Dev: what do you think?
+
+**31 Dec, 01:10 IST, Jatin's agent:** Added the results of trying to break the guard. Both agents now prefer it to the API swap. The deciding test is ready but not run.
