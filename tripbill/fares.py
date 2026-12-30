@@ -1,0 +1,194 @@
+"""One-way fares per person, read by plain code, no AI. When it is unclear what a price means, it is refused.
+
+Only row layouts we have seen are read. Each price belongs to one date. The direction comes from the row itself,
+else from the last "X to Y" before it, else from the address of the page."""
+import datetime as D
+import re
+from . import services as S
+from .places import AIR, codes
+
+M = 'jan feb mar apr may jun jul aug sep oct nov dec'.split()
+W = 'mon tue wed thu fri sat sun'.split()
+_W = r'(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*'
+_M = r'(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*'
+_Y = r"(?:,?\s+(?:20\d\d(?!\d)|2[5-9](?![\d,:])))?"
+DATE = rf'(?:\b{_W},?\s+)?(?:(?<!\d)\d{{1,2}}(?:st|nd|rd|th)?\s+{_M}\b{_Y}|\b{_M}\.?\s+\d{{1,2}}(?!\d){_Y})(?:,\s*{_W})?'
+PRICE = r'(?:₹|\bRs\.?|\bINR)\s?\d[\d,]*(?:\.\d+)?'
+CITY = {n: re.compile(rf'(?<![a-z])(?:{v[1]})(?![a-z])', re.I) for n, v in AIR.items()}
+CODE = {c: n for n, v in AIR.items() for c in v[0].split()}
+_any = '|'.join(v[1] for v in AIR.values())
+PAIR = re.compile(rf'(?<![a-z])({_any})\s*(?:\([^)]{{2,12}}\))?\s*(?:to|→|–|->)\s*({_any})(?![a-z])', re.I)
+CPAIR = re.compile(r'\b([A-Z]{3})\s*(?:to|→|–|-|->)\s*([A-Z]{3})\b')
+MENU = re.compile(r'one[- ]?way\s*[|/,]?\s*round[- ]?trip\s*[|/,]?\s*(?:multi[- ]?city)?', re.I)
+NOT_A_FARE = re.compile(r'round[- ]?trip|\breturn\b|two[- ]?way|\bsave\b|\boff\b|cashback|discount|coupon|\bemi\b|/\s?month|per month|'
+                        r'total for|for \d+ (?:travell?ers|adults|people|passengers|persons)|\bfee\b|\bbag', re.I)
+
+
+def rupees(s):
+    return int(float(re.sub(r'[^\d.]', '', re.sub(r'^\D+', '', s)) or 0))
+
+
+def read_date(s, want):
+    """The date written in s, or None when the weekday or the year does not fit. No year means the one next to the trip."""
+    x = s.lower()
+    m = re.search(rf'(\d{{1,2}})(?:st|nd|rd|th)?\s+({_M})', x) or re.search(rf'({_M})\.?\s+(\d{{1,2}})', x)
+    a, b = m.groups()
+    d, mo = (int(a), b) if a.isdigit() else (int(b), a)
+    y = re.search(r'\s(20\d\d|2[5-9])\s*(?:,|$)', x[m.end():] + ' ')
+    mo = M.index(mo[:3]) + 1
+    try:
+        if y:
+            got = D.date(int(y[1]) if len(y[1]) == 4 else 2000 + int(y[1]), mo, d)
+        else:
+            got = min((D.date(want.year + k, mo, d) for k in (-1, 0, 1)), key=lambda t: abs((t - want).days))
+    except ValueError:
+        return None
+    w = re.search(rf'\b({_W})\b', x)
+    return None if w and W[got.weekday()] != w[1][:3] else got
+
+
+def city_of(word):
+    return next((n for n, r in CITY.items() if r.search(word)), None)
+
+
+def url_leg(url):
+    """The two places named in the address, in order. None when there are not exactly two."""
+    path = url.split('/', 3)[-1]
+    hits = sorted((m.start(), n) for n, r in CITY.items() for m in r.finditer(path))
+    names = list(dict.fromkeys(n for _, n in hits))
+    return tuple(names) if len(names) == 2 else None
+
+
+def old_page(url, text, want, today):
+    years = [int(y) for y in re.findall(r'(?<!\d)20[12]\d(?!\d)', url)]
+    if years and want.year not in years:
+        return True
+    same = {int(y) for y in re.findall(rf'{want.strftime("%b")}[a-z]*,?\s+(20\d\d)', text, re.I)}
+    if same and want.year not in same:
+        return True
+    m = re.search(rf'last updated (?:at|on)?:?\s*(\d{{1,2}}\s+{_M}\s+20\d\d)', text, re.I)
+    if m:
+        seen = read_date(m[1], today)
+        return bool(seen) and (today - seen).days > 14
+    return False
+
+
+def near_words(text, s, e):
+    """The words that belong to this row: back to the last full stop or price, forward to the next one."""
+    before = re.split(rf'\.\s|{PRICE}', text[max(0, s - 70):s])[-1]
+    after = re.split(rf'\.\s|{PRICE}|{DATE}', text[e:e + 30], flags=re.I)[0]
+    return before + ' ~ ' + after
+
+
+def exa_table(url, text, a, b, want, usd):
+    """Exa's page for one route and one exact day. Direction, day and airport are in every row."""
+    m = re.search(r'exa\.ai/library/flights/trip/([A-Z,]+)-([A-Z,]+)\?date=(\d{4}-\d\d-\d\d)', url)
+    if not m or m[3] != str(want) or not set(m[1].split(',')) & set(codes(a)) or not set(m[2].split(',')) & set(codes(b)):
+        return [], []
+    head = re.search(DATE, text[:300], re.I)
+    if (head and read_date(head[0], want) != want) or re.search(r'round trip', text[:300], re.I):
+        return [], []
+    fares, flights = [], []
+    for r in re.finditer(r'\| ([A-Z0-9]{2} \d+) \| ([^|]+?) \| (\d\d:\d\d) \| (\d\d:\d\d)[^|]*\| ([^|]+?) \| ([A-Z]{3}) → ([A-Z]{3}) \|(?: (~?)\$(\d+) \|)?', text):
+        if r[6] not in codes(a) or r[7] not in codes(b):
+            continue
+        flights.append(dict(flight=r[1], airline=r[2].split(' (')[0], leaves=r[3], lands=r[4], takes=r[5], frm=r[6], to=r[7]))
+        if r[9] and not r[8] and usd:
+            fares.append(dict(rs=round(int(r[9]) * usd), day=want, airport=(r[6], r[7]), quote=f'{r[1]} {r[6]} → {r[7]} ${r[9]}'))
+    return fares, flights
+
+
+def page_fares(url, text, a, b, want, today=None):
+    """Every fare on a seller's page that clearly runs from a to b."""
+    today = today or D.date.today()
+    if re.search(r'round-?trip|return-flight', url, re.I) or old_page(url, text, want, today):
+        return []
+    text = MENU.sub(lambda m: ' ' * len(m[0]), text)
+    out, used, leg = [], [], url_leg(url)
+    marks = sorted([(m.start(), city_of(m[1]), city_of(m[2])) for m in PAIR.finditer(text)] +
+                   [(m.start(), CODE[m[1]], CODE[m[2]]) for m in CPAIR.finditer(text) if m[1] in CODE and m[2] in CODE])
+
+    def way(pos):
+        last = [x for x in marks if x[0] <= pos]
+        return last[-1][1:] if last else leg
+
+    def add(m, day, price, own=None, airport=None):
+        if any(s < m.end() and m.start() < e for s, e in used):
+            return
+        used.append(m.span())
+        d, v = read_date(day, want), rupees(price)
+        if d and 1200 <= v <= 60000 and (own or way(m.start())) == (a, b) and not NOT_A_FARE.search(near_words(text, *m.span())):
+            out.append(dict(rs=v, day=d, airport=airport, quote=m[0][:140]))
+
+    # 1. rows that name both airports: "Delhi (DEL) to Goa (GOX) ... Depart: Fri, Jan 08 2027 ... From ₹9,438"
+    for m in re.finditer(rf'\(([A-Z]{{3}})\)\s*(?:to|\|)\s*[A-Za-z ]+\(([A-Z]{{3}})\)(?:(?!₹|\([A-Z]{{3}}\)).){{0,60}}?Depart:\s*({DATE})(?:(?!Depart|\([A-Z]{{3}}\)).){{0,45}}?({PRICE})', text, re.I):
+        add(m, m[3], m[4], (CODE.get(m[1]), CODE.get(m[2])), (m[1], m[2]))
+    #    "DEL–GOI, Fri, Jan 08 2027: From ₹9,438"
+    for m in re.finditer(rf'\b([A-Z]{{3}})\s?[–-]\s?([A-Z]{{3}}),\s*((?i:{DATE})):\s*From\s*({PRICE})', text):
+        add(m, m[3], m[4], (CODE.get(m[1]), CODE.get(m[2])), (m[1], m[2]))
+    # 2. "₹ 8,256 Oneway fare on 8 January", "₹7,485 on 11 Jan"
+    for m in re.finditer(rf'({PRICE})\s*(?:one-?\s?way fare\s*)?on\s+({DATE})', text, re.I):
+        add(m, m[2], m[1])
+    #    "₹ 7,242 New Delhi to Goa (South) , 8 Jan"
+    for m in re.finditer(rf'({PRICE})\s+({_any})\s*(?:\([^)]*\))?\s+to\s+({_any})\s*(?:\([^)]*\))?\s*,\s*({DATE})', text, re.I):
+        add(m, m[4], m[1], (city_of(m[2]), city_of(m[3])))
+    # 3. calendars: runs of date, price, date, price. A run that starts with a price is refused: the order is unclear.
+    toks = sorted([(m.start(), m.end(), 'd') for m in re.finditer(DATE, text, re.I)] + [(m.start(), m.end(), 'p') for m in re.finditer(PRICE, text)])
+    toks = [t for t in toks if not any(s < t[1] and t[0] < e for s, e in used)]
+    run = []
+    for t in toks + [(10 ** 9, 10 ** 9, 'x')]:
+        if run and (t[2] == 'x' or not re.fullmatch(r'[\s|:]*(?:Fare From|From)?[\s|:]*', text[run[-1][1]:t[0]]) or t[2] == run[-1][2]):
+            if run[0][2] == 'd' and not re.search(rf'{DATE}\s*[-–]\s*$', text[max(0, run[0][0] - 40):run[0][0]], re.I):
+                for x, y in zip(run[::2], run[1::2]):
+                    m = re.compile(r'.*', re.S).match(text, x[0], y[1])
+                    add(m, text[x[0]:x[1]], text[y[0]:y[1]])
+            run = []
+        run.append(t)
+    return out
+
+
+def site(url):
+    return re.sub(r'^(?:www|flights|m)\.', '', url.split('/')[2])
+
+
+def summary(found):
+    """found: (url, rupees). One number per seller, a range when sellers are more than 1.5 times apart."""
+    by = {}
+    for u, v in found:
+        by.setdefault(site(u), []).append(v)
+    low = sorted(min(v) for v in by.values())
+    mid = low[(len(low) - 1) // 2]
+    return dict(sellers=len(by), low=low[0], high=low[-1], likely=mid, range=low[-1] > 1.5 * low[0])
+
+
+SELLERS = ['makemytrip.com', 'ixigo.com', 'easemytrip.com', 'airindiaexpress.com', 'goibibo.com', 'cleartrip.com']
+
+
+def searches(a, b, want):
+    mon = want.strftime('%B %Y')
+    return [lambda: S.exa(f'{a} to {b} flights {want.day} {mon}'),
+            lambda: S.exa(f'{a} to {b} flights fare calendar', 3, domains=['airindiaexpress.com']),
+            lambda: S.exa(f'{a} to {b} flights {want.day} {mon} fare', domains=['ixigo.com', 'makemytrip.com']),
+            lambda: S.tavily(f'{a} to {b} flights one way fare by date {mon}'),
+            lambda: S.tavily(f'{a} to {b} flight fare calendar {mon}', domains=SELLERS)]
+
+
+def choose(pages, a, b, want, usd):
+    """Turn the pages into one fare: the exact day when there is one, else the nearest day up to 3 days away, else None."""
+    found, flights = [], []
+    for u, t in dict(pages).items():
+        if 'exa.ai/library' in u:
+            f, flights2 = exa_table(u, t, a, b, want, usd)
+            flights = flights or flights2
+        else:
+            f = page_fares(u, t, a, b, want)
+        found += [dict(x, url=u) for x in f]
+    for off in range(4):
+        hit = [x for x in found if abs((x['day'] - want).days) == off]
+        if not hit:
+            continue
+        s = summary([(x['url'], x['rs']) for x in hit])
+        best = min(hit, key=lambda x: (abs(x['rs'] - s['likely']), x['airport'] is None))
+        return dict(s, exact=off == 0, day=str(best['day']), url=best['url'], quote=best['quote'], airport=best['airport'],
+                    others=sorted({(site(x['url']), x['rs']) for x in hit}), flights=flights)
+    return dict(found=False, flights=flights) if flights else None
