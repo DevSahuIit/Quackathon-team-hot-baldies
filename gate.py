@@ -10,7 +10,7 @@ What happened, 31 Dec:
    The trips below were not swapped again, and the readers were not changed after seeing them.
 5. The credits then ran out (plain "out_of_credits", no holds). Best result with the final rules: 2 of 3. NOT PASSED YET.
 6. A second review, offline: five more fixes in the readers and in this file. Not run live yet."""
-import datetime as D, json, sys, time
+import datetime as D, json, os, sys, time
 from tripbill import bill, services as S
 from tripbill.__main__ import show
 
@@ -57,6 +57,9 @@ def check_change(b2, b3, calls):
 
 if __name__ == '__main__':
     more = sys.argv[1:] == ['more']; TRIPS = MORE if more else TRIPS
+    if S.mode() == 'saved': sys.exit('The gate must be live. Unset TRIPBILL.')
+    os.environ['TRIPBILL'] = 'save'  # still live, and the answers can be used offline afterwards
+    if S.tavily('Goa', 1) is None: sys.exit('No gate run: ' + str(S.CALLS[-1]['why']))
     out, failed = [], 0
     for t in TRIPS:
         bill.MEMO.clear(); S.CALLS.clear(); t0 = time.time()
@@ -65,5 +68,6 @@ if __name__ == '__main__':
         c = bill.make(*t[:4], 3); bad += check_change(b, c, len(S.CALLS) - n)
         print(f"  {secs:.0f} s, {n} service calls, {refused} failed {sorted({(c['why'] or str(c['status']))[:90] for c in S.CALLS if not c['ok']}) or ''}. {'PASS' if not bad else 'FAIL: ' + '; '.join(bad)}", flush=True)
         failed += bool(bad); out.append(dict(trip=t, seconds=round(secs, 1), calls=n, failed_calls=refused, problems=bad, bill=b))
+    if S.no_credits(): print('The credits ran out during this run, so it says nothing about the code.')
     json.dump(dict(when=D.datetime.now().astimezone().isoformat(timespec='seconds'), passed=not failed, trips=out), open('gate_more.json' if more else 'gate_result.json', 'w'), ensure_ascii=False, indent=1)
     print(f"\nGATE {'PASSED' if not failed else 'FAILED'}: {len(TRIPS) - failed} of {len(TRIPS)} trips"); sys.exit(bool(failed))

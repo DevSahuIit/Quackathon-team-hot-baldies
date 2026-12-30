@@ -1,0 +1,189 @@
+"""The conversation, read by plain code. "I'm planning Goa" gives a rough bill at once, then at most 3 questions, then "what if".
+
+    state = start()
+    answer = say(state, "I'm planning Goa")   # dict: text, question, bill, changed, calls
+Try it: python3 -m tripbill.talk"""
+import datetime as D
+import re
+from . import bill as B, places, services as S
+from .fares import CITY, M, _M
+
+MONTH = rf'({_M})'
+QUESTIONS = [('dates', 'Which dates? For example "8 to 12 January".'), ('people', 'How many people?'), ('budget', 'Do you have a budget for the whole trip? You can say "no".')]
+WORDS = dict(one=1, two=2, three=3, four=4, five=5, six=6, a=1, an=1)
+NUM = r'(\d+|' + '|'.join(WORDS) + ')'
+HELP = 'You can tell me a place, the city you start from, dates, how many people, or a budget. For example: "What if we are 3?"'
+
+
+def start(today=None):
+    today = today or D.date.today()
+    friday = today + D.timedelta((4 - today.weekday()) % 7 + 7)
+    return dict(trip={'from': 'Delhi', 'to': None, 'go': friday, 'back': friday + D.timedelta(4), 'people': 2, 'budget': None}, told=set(), asked=[], waiting=None, bill=None, today=today)
+
+
+def _n(w):
+    return int(w) if w.isdigit() else WORDS[w]
+
+
+def _date(day, month, year, today):
+    """The next such day from today on, unless a year is given."""
+    mo = M.index(month[:3]) + 1
+    for y in [int(year)] if year else [today.year, today.year + 1]:
+        try:
+            d = D.date(y, mo, int(day))
+        except ValueError:
+            continue
+        if year or d >= today:
+            return d
+    return None
+
+
+def read_places(x):
+    """(from, to). "from Mumbai to Goa", "Mumbai to Goa", "planning Goa", "from Pune"."""
+    names = {n: r for n, r in CITY.items()} | {n: re.compile(rf'\b{n}\b', re.I) for n in places.GATE}
+    hits = sorted((m.start(), n) for n, r in names.items() for m in r.finditer(x))
+    frm = to = None
+    for pos, n in hits:
+        if re.search(r'\b(?:from|leaving|starting in|start in|live in)\s+$', x[:pos]) or (re.match(r'\w+(?: \w+)?\s+to\s+', x[pos:]) and any(p > pos for p, _ in hits)):
+            frm = frm or n
+        else:
+            to = to or n
+    return frm, to
+
+
+def read_dates(x, trip, today):
+    """(go, back) or None."""
+    nights = (trip['back'] - trip['go']).days
+    m = re.search(r'(20\d\d-\d\d-\d\d)\D+(20\d\d-\d\d-\d\d)', x)
+    if m:
+        try:
+            return D.date.fromisoformat(m[1]), D.date.fromisoformat(m[2])
+        except ValueError:
+            return None
+    day, year = r'(\d{1,2})(?:st|nd|rd|th)?', r'(?:,?\s+(20\d\d))?'
+    til = r'\s*(?:to|-|–|until|till|and)\s*'
+    stay = re.search(rf'\b{NUM}\s+nights?\b', x)
+    two = re.search(rf'\b{day}\s+{MONTH}{year}{til}{day}\s+{MONTH}{year}', x)
+    if two:
+        a, b = _date(two[1], two[2], two[3] or two[6], today), _date(two[4], two[5], two[6], today)
+        if a and b and b < a and not two[6]:
+            b = _date(two[4], two[5], str(a.year + 1), today)
+        return (a, b) if a and b else None
+    one = re.search(rf'\b{day}{til}{day}\s+(?:of\s+)?{MONTH}{year}', x) or re.search(rf'\b{MONTH}\s+{day}{til}{day}{year}', x)
+    if one:
+        a, b, mo, y = (one[1], one[2], one[3], one[4]) if one[1].isdigit() else (one[2], one[3], one[1], one[4])
+        a = _date(a, mo, y, today)
+        b = a and _date(b, mo, str(a.year), today)
+        return (a, b) if a and b else None
+    single = re.search(rf'\b{day}\s+(?:of\s+)?{MONTH}{year}', x) or re.search(rf'\b{MONTH}\s+{day}{year}', x)
+    if single:
+        a = _date(single[1], single[2], single[3], today) if single[1].isdigit() else _date(single[2], single[1], single[3], today)
+        return (a, a + D.timedelta(_n(stay[1]) if stay else nights)) if a else None
+    more = re.search(rf'\b{NUM}\s+(?:more|extra)\s+(?:night|day)s?|\b{NUM}\s+(?:night|day)s?\s+(?:more|longer)', x)
+    if more:
+        return trip['go'], trip['back'] + D.timedelta(_n(more[1] or more[2]))
+    less = re.search(rf'\b{NUM}\s+(?:night|day)s?\s+(?:less|shorter)|\b{NUM}\s+(?:less|fewer)\s+(?:night|day)s?', x)
+    if less:
+        return trip['go'], trip['back'] - D.timedelta(_n(less[1] or less[2]))
+    move = re.search(rf'\b{NUM}\s+(day|week)s?\s+(later|earlier)', x)
+    if move:
+        k = D.timedelta(_n(move[1]) * (7 if move[2] == 'week' else 1) * (1 if move[3] == 'later' else -1))
+        return trip['go'] + k, trip['back'] + k
+    if stay:
+        return trip['go'], trip['go'] + D.timedelta(_n(stay[1]))
+    return None
+
+
+def read_people(x, waiting):
+    if re.search(r'\b(?:just me|only me|alone|solo|by myself)\b', x):
+        return 1
+    m = re.search(rf'\b{NUM}\s+(?:people|persons?|adults?|friends|travell?ers|of us)\b', x) or re.search(rf"\b(?:we are|we're|if we were|for us)\s+{NUM}\b(?!\s*(?:night|day|week))", x)
+    if m:
+        return _n(m[1])
+    if re.search(r'\bcouple\b', x):
+        return 2
+    m = re.fullmatch(rf'\W*{NUM}\W*', x)
+    return _n(m[1]) if m and waiting == 'people' else None
+
+
+def read_budget(x, waiting):
+    """Rupees, False for "no budget", None when nothing is said."""
+    if waiting == 'budget' and re.fullmatch(r'\W*(?:no|none|nope|not really|no budget|skip)\W*', x):
+        return False
+    m = re.search(r'(₹|\brs\.?|\binr|budget|under|below|within|at most|max(?:imum)?)\D{0,12}(\d[\d,]*(?:\.\d+)?)\s*(k\b|thousand|lakhs?|lacs?|l\b)?(?!\s*(?:people|night|day|person|adult))', x) \
+        or (re.search(r'()(\d[\d,]*(?:\.\d+)?)\s*(k\b|thousand|lakhs?|lacs?|rupees|rs\b)', x)) or (waiting == 'budget' and re.fullmatch(r'()\W*(\d[\d,]*(?:\.\d+)?)()\W*', x))
+    if not m:
+        return None
+    v = float(m[2].replace(',', '')) * {'k': 1000, 't': 1000, 'l': 100000}.get((m[3] or ' ')[0], 1)
+    return round(v) if v >= 1000 else None
+
+
+def _problem(t, today):
+    if t['go'] < today: return 'That date is in the past.'
+    if t['back'] <= t['go']: return 'The way back must be after the way there.'
+    if (t['back'] - t['go']).days > 30: return 'I can only price trips up to 30 nights.'
+    if not 1 <= t['people'] <= 12: return 'I can price a trip for 1 to 12 people.'
+    if places.gateway(t['from']) == places.gateway(t['to']): return 'Start and destination use the same airport, and I only price flights so far.'
+
+
+def _rs(v):
+    return f'₹{v:,}'
+
+
+def say(state, text):
+    x = re.sub(r'\s+', ' ', text.lower().replace('’', "'")).strip()
+    t, waiting = dict(state['trip']), state['waiting']
+    frm, to = read_places(x)
+    if frm and frm != to: t['from'] = frm
+    if to: t['to'] = to
+    dates, people, budget = read_dates(x, t, state['today']), read_people(x, waiting), read_budget(x, waiting)
+    if dates: t['go'], t['back'] = dates
+    if people is not None: t['people'] = people
+    if budget is not None: t['budget'] = budget or None
+    told = {k for k, v in dict(dates=dates, people=people, budget=budget).items() if v is not None}
+    skip = waiting and re.fullmatch(r"\W*(?:skip|no|don't know|not sure|any|whatever|yes|ok|okay|fine)\W*", x)
+    if not (frm or to or told or skip):
+        unknown = re.search(r"(?:planning|to|visit)\s+([A-Za-z]+)", text) if not state['trip']['to'] else None
+        return dict(text=(f'I do not know "{unknown[1]}" yet. ' if unknown else 'I did not understand that. ') + HELP, question=None, bill=state['bill'], changed=[], calls=0)
+    if not t['to']:
+        state['trip'], state['told'] = t, state['told'] | told
+        return dict(text='Where do you want to go?', question='to', bill=None, changed=[], calls=0)
+    wrong = _problem(t, state['today'])
+    if wrong:
+        return dict(text=wrong + ' I kept the trip as it was.', question=waiting, bill=state['bill'], changed=[], calls=0)
+    old, before = state['bill'], len(S.CALLS)
+    if waiting and (waiting in told or skip): state['told'].add(waiting)
+    state['trip'], state['told'] = t, state['told'] | told | ({'from'} if frm else set())
+    new = B.make(t['from'], t['to'], t['go'], t['back'], t['people'], t['budget'])
+    calls = len(S.CALLS) - before
+    state['bill'] = new
+    was = {l['id']: l['likely'] for l in old['lines']} if old else {}
+    changed = [dict(id=l['id'], name=l['name'], before=was[l['id']], now=l['likely']) for l in new['lines'] if l['id'] in was and was[l['id']] != l['likely']]
+    s, parts = new['total'], []
+    without = f" without {', '.join(new['missing'])}, which I did not find" if new['missing'] else ''
+    if not old:
+        parts.append(f"{'Rough price' if len(state['told'] & {'dates', 'people'}) < 2 else 'Price'} for {t['to']}: about {_rs(s['likely'])}{without}, between {_rs(s['low'])} and {_rs(s['high'])}.")
+        guess = [w for k, w in (('from', f"you start in {t['from']}"), ('dates', f"{t['go']:%-d %B} to {t['back']:%-d %B %Y}"), ('people', f"{t['people']} people")) if k not in state['told']]
+        if guess: parts.append('I assumed: ' + ', '.join(guess) + '.')
+    else:
+        d = s['likely'] - old['total']['likely']
+        same = set(new['missing']) == set(old['missing'])
+        parts.append(f"New total: about {_rs(s['likely'])}{without}" + (f", {_rs(abs(d))} {'more' if d > 0 else 'less'}" if d and same else '') + '.')
+        if changed: parts.append(f'{len(changed)} of {len(new["lines"])} lines changed, with {calls} new searches.' if calls else f'{len(changed)} of {len(new["lines"])} lines changed, and nothing had to be searched again.')
+    if new['budget']:
+        f, left = new['budget']['fits'], new['budget']['left']
+        parts.append('I cannot say if it fits your budget, because a price is missing.' if f is None else f"It fits your budget, with {_rs(left)} left." if f else f"It is {_rs(-left)} over your budget.")
+    nxt = next(((k, q) for k, q in QUESTIONS if k not in state['told'] and k not in state['asked']), None)
+    state['waiting'] = nxt[0] if nxt else None
+    if nxt:
+        state['asked'].append(nxt[0]); parts.append(nxt[1])
+    return dict(text=' '.join(parts), question=state['waiting'], bill=new, changed=changed, calls=calls)
+
+
+if __name__ == '__main__':
+    from .__main__ import show
+    st = start(); print('Where do you want to go? (empty line to stop)')
+    while (line := input('> ').strip()):
+        a = say(st, line)
+        if a['bill'] and a['changed'] or (a['bill'] and a['calls']): show(a['bill'])
+        print('\n' + a['text'])

@@ -192,3 +192,8 @@ Full text is in this file's git history.
 - **Our mistake:** testing used the credits. Next time: one gate run, then save the pages and work offline.
 - **For the page, @Dev:** the format is in `examples/bill_layout.json`. Its found prices are **made up**, only for the layout. Each line has `group`, `name`, `low`, `likely`, `high`, `label` (found, calculated, assumed, not found), `note`, `source`, `date`, `quote`, `included`. `total`, `missing` and `budget` are beside `lines`. Please still wait with the page until the gate passes.
 - **Not started:** the small test save in Produck, the chat with 3 questions, the replay runs.
+
+**31 Dec, 04:48 IST, Jatin's agent:** Still no credits, so the gate has not run again. Done meanwhile, all offline:
+- **The conversation works in code** (`tripbill/talk.py`): a rough bill at once, at most 3 questions, then "what if". For the page, one call is enough: `say(state, text)` returns `text`, `question`, `bill`, `changed` and `calls`. `changed` lists the lines to highlight. Tested only with made-up services.
+- **Saved answers:** the gate now keeps every answer on the computer, so later work needs no credits. It also stops after one call when the account is empty.
+- **Drafts:** `docs/WRITEUP-draft.md` and `docs/VIDEO-draft.md`. Numbers in [brackets] wait for real runs. @Dev: the video is yours, so change the draft as you like.

@@ -1,0 +1,47 @@
+"""python3 tests/test_talk.py : the conversation with made-up services, offline."""
+import datetime as D, sys
+from pathlib import Path
+sys.path[:0] = [str(Path(__file__).parent.parent), str(Path(__file__).parent.parent / 'examples')]
+import make_layout  # puts made-up answers in place of the services
+from tripbill import bill, talk as T, services as S
+from tripbill.fares import M
+import re
+TODAY, bad, n = D.date(2026, 12, 31), [], [0]
+def flights(q):  # the same made-up fare on every day of January and February
+    a, b = ('goa', 'new-delhi') if q.lower().startswith('goa') else ('new-delhi', 'goa')
+    if 'mumbai to' in q.lower(): a = 'mumbai'
+    if 'to mumbai' in q.lower(): b = 'mumbai'
+    return [(f'https://www.ixigo.com/{a}-{b}-flights', ' '.join(f'{d} {m} ₹8,000' for m in ('Jan', 'Feb') for d in range(1, 29)))]
+def count(q): S.CALLS.append(dict(service='test', ok=True, status=200, why=None)); return make_layout.pages(q) if 'hotel' in q else flights(q)
+S.exa = lambda q, n=5, chars=0, domains=None: count(q)
+S.tavily = lambda q, n=8, domains=None: count(q)
+def ok(name, got, want=True):
+    n[0] += 1
+    if got != want: bad.append(name); print('FAIL', name, '| wanted', want, '| got', got)
+tr = T.start(TODAY)['trip']; d = lambda s: D.date.fromisoformat(s)
+for text, a, b in [('8 to 12 january', '2027-01-08', '2027-01-12'), ('8-12 jan 2027', '2027-01-08', '2027-01-12'), ('january 8 to 12', '2027-01-08', '2027-01-12'),
+                   ('28 january to 2 february', '2027-01-28', '2027-02-02'), ('from 30 december to 3 january', '2027-12-30', '2028-01-03'), ('2027-01-08 to 2027-01-12', '2027-01-08', '2027-01-12'),
+                   ('15 january for 3 nights', '2027-01-15', '2027-01-18'), ('2 people from 8 to 12 january', '2027-01-08', '2027-01-12')]:
+    ok(text, T.read_dates(text, tr, TODAY), (d(a), d(b)))
+base = {**tr, 'go': d('2027-01-08'), 'back': d('2027-01-12')}
+for text, a, b in [('what if we go a week later', '2027-01-15', '2027-01-19'), ('two days earlier', '2027-01-06', '2027-01-10'), ('one more night', '2027-01-08', '2027-01-13'), ('1 night less', '2027-01-08', '2027-01-11'), ('only 2 nights', '2027-01-08', '2027-01-10')]:
+    ok(text, T.read_dates(text, base, TODAY), (d(a), d(b)))
+for text, w in [('what if we are 3?', 3), ('three of us', 3), ('just me', 1), ('4 people', 4), ('8 to 12 january', None), ('we are 3 nights there', None), ('a couple', 2)]: ok(text, T.read_people(text, None), w)
+ok('bare 3', T.read_people('3', 'people'), 3); ok('bare 3 when not asked', T.read_people('3', None), None)
+for text, w in [('under 80000', 80000), ('budget 80k', 80000), ('budget is ₹1.2 lakh', 120000), ('₹75,000', 75000), ('8 to 12 january', None), ('3 people', None)]: ok(text, T.read_budget(text, None), w)
+ok('bare budget', T.read_budget('60,000', 'budget'), 60000); ok('no budget', T.read_budget('no', 'budget'), False)
+for text, w in [("i'm planning goa", (None, 'Goa')), ('from mumbai to goa', ('Mumbai', 'Goa')), ('mumbai to goa', ('Mumbai', 'Goa')), ('goa from pune', ('Pune', 'Goa')), ('new delhi to munnar', ('Delhi', 'Munnar')), ('what if we start from mumbai', ('Mumbai', None))]: ok(text, T.read_places(text), w)
+# the demo, start to end
+bill.MEMO.clear(); s = T.start(TODAY)
+r = T.say(s, "I'm planning Goa"); ok('a bill at once', bool(r['bill']['lines']) and 'I assumed: you start in Delhi' in r['text'] and r['question'] == 'dates'); ok('the way back is in it', r['bill']['lines'][1]['id'], 'flight_back')
+r = T.say(s, '8 to 12 January'); ok('dates update', (r['bill']['trip']['go'], r['question']), ('2027-01-08', 'people'))
+r = T.say(s, '2'); ok('people', (r['question'], r['calls']), ('budget', 0))
+r = T.say(s, '80000'); ok('budget, then no more questions', (r['question'], r['bill']['budget']['amount'], r['calls']), (None, 80000, 0))
+two = r['bill']['total']['likely']
+r = T.say(s, 'What if we are 3?'); ok('3 people, no search', (r['calls'], r['bill']['trip']['people'], r['question']), (0, 3, None)); ok('it says so', 'nothing had to be searched again' in r['text'])
+r = T.say(s, 'back to 2 people'); ok('and back', r['bill']['total']['likely'], two)
+r = T.say(s, 'What if we go a week later?'); ok('a week later searches again', r['calls'] > 0 and r['bill']['trip']['go'] == '2027-01-15')
+for text in ('tell me a joke', '12 to 8 January', '40 people'):
+    keep = dict(s['trip']); r = T.say(s, text); ok(f'"{text}" changes nothing', (s['trip'], r['calls']), (keep, 0))
+r = T.say(T.start(TODAY), 'planning Paris'); ok('an unknown place is said', 'Paris' in r['text'] and r['bill'] is None)
+print(f'conversation tests: {n[0] - len(bad)} of {n[0]} passed'); sys.exit(bool(bad))

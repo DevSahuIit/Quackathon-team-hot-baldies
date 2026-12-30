@@ -1,11 +1,24 @@
 """Calls to services through Produck. Standard library only. The key never leaves this file."""
-import json, os, re, threading, time, urllib.error, urllib.request
+import hashlib, json, os, re, threading, time, urllib.error, urllib.request
 from pathlib import Path
 
 BASE = 'https://agentic.tryproduck.com/api/v1/'
 KEY_FILE = Path('~/.config/agent-secrets/produck_key').expanduser()
 CALLS = []  # one entry per call: service, seconds, ok. The page shows it live, the gate counts it.
+SAVED = Path(__file__).parent.parent / 'saved'  # stays on this computer, not in the repo
+# TRIPBILL=save keeps every good answer. TRIPBILL=saved reads only those and calls nobody. Anything else is live.
 _lock = threading.Lock()
+
+
+def mode():
+    return os.environ.get('TRIPBILL', 'live')
+
+
+def no_credits():
+    """True when Produck says the account is empty. Held credits come back, an empty account does not."""
+    return any(c['status'] == 402 and 'held by pending' not in (c['why'] or '') for c in CALLS)
+
+
 _few = threading.Semaphore(3)  # Produck holds credits for every open call, so many at once run into "out of credits"
 
 
@@ -19,6 +32,12 @@ def key():
 def call(route, args, timeout=20):
     """Return the answer of the service, or None. Held credits and busy services: wait and try again, 4 times at most."""
     body = json.dumps({'route_id': route, **args}).encode()
+    file = SAVED / (hashlib.sha256(body).hexdigest()[:20] + '.json')
+    if mode() == 'saved':
+        out = json.loads(file.read_text())['answer'] if file.exists() else None
+        with _lock:
+            CALLS.append(dict(service=route.split(':')[0], seconds=0, ok=out is not None, status=0, why='saved answer' if out is not None else 'not saved'))
+        return out
     head = {'Authorization': f'Bearer {key()}', 'Content-Type': 'application/json', 'User-Agent': 'tripbill/0.1'}
     t0, out, status, why = time.time(), None, 0, None
     for wait in (0, 2, 4, 6, 8):
@@ -39,6 +58,9 @@ def call(route, args, timeout=20):
     good = status == 200 and isinstance(out, (dict, list))
     with _lock:
         CALLS.append(dict(service=route.split(':')[0], seconds=round(time.time() - t0, 1), ok=good, status=status, why=None if good else why))
+    if good and mode() == 'save':
+        SAVED.mkdir(exist_ok=True)
+        file.write_text(json.dumps(dict(route=route, asked=args, at=time.strftime('%Y-%m-%d %H:%M'), answer=out), ensure_ascii=False))
     return out if good else None
 
 
