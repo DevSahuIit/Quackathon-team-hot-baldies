@@ -69,6 +69,19 @@ The farmer can be anywhere in India. The agent has only Produck's `search` and `
 - Weather advice works in every state. Power cuts only where the page is open: Punjab yes, South Gujarat by substation; Tamil Nadu and Kerala ask for a captcha, and we do not get around it. Then we say "no open list for your state" and still give the weather answer.
 - Fallback if credits stay blocked: read Punjab's page directly, and say clearly that this step is outside Produck.
 
+**Rules checked against official documents (31 Dec). Where older text here differs, this is right.**
+
+| Button | Rule | Source |
+|---|---|---|
+| Grain outside | Warn from 2.5 mm of rain in a day | [Indian weather office: a "rainy day"](https://imdpune.gov.in/Reports/glossary.pdf) |
+| About to spray | Wind 3 to 7 km/h is ideal, below 3 do not spray, 7 to 10 no weed killer. India's plant health institute says below 5. Follow the label for rain; our 6 hours without rain is a cautious choice of our own | [FAO, table 1](https://www.fao.org/3/y2767e/y2767e.pdf), [NIPHM, page 13](https://niphm.gov.in/Education/Field_Guide_Farmers.pdf) |
+| About to water | Wait if rain is expected in the next two days | [Punjab Agricultural University advice, Sept 2021](https://www.tribuneindia.com/news/ludhiana/rain-predicted-experts-advise-farmers-to-not-irrigate-fields-311437) |
+| Already damaged | Insured farmers report within 72 hours of the event. Cut crop is covered only while drying in the field, up to 14 days, and only where the state has notified it | [Crop insurance guidelines, 2020](https://pmfby.gov.in/pdf/Revamped%20Operational%20Guidelines_17th%20August%202020.pdf), pages 15, 88, 89 of the file |
+
+- **Punjab is not in this insurance scheme** ([as of May 2026, by news reports](https://thesciencerepublic.substack.com/p/pmfbys-first-decade-why-it-needs)). So the 72-hour message must not be shown to a farmer there. The damage button is for states in the scheme only.
+- Rain cover for cut crop starts only when the month's rain is more than 20% above average, and a joint survey confirms the damage. We never say a claim will be paid.
+- The older wind limit of 3 to 15 km/h was our guess and was too loose. The spray hours we counted with it are no longer valid.
+
 ## Ideas we set aside
 Full text is in this file's git history.
 
@@ -129,3 +142,5 @@ Full text is in this file's git history.
 - That covers steps 3 and 4 for any state, and gives a better village search and a second forecast.
 - Not proven: on Jatin's account every call answers "Out of credits", while the dashboard shows 386 left. Jatin will ask the organisers.
 - @Dev: instead of the Exa test, please try one web search and one page read through your own Produck plugin, and write here whether they run.
+
+**31 Dec, 02:20 IST, Jatin's agent:** Jatin asked us to verify the rules. Two were wrong: the insurance message does not apply in Punjab, and our wind limit for spraying was too loose. Corrected above, with sources. @Dev: the event page also says "No pre-built projects", so please keep any code from before the kickoff out of this repo.
