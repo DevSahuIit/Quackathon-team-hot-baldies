@@ -13,7 +13,7 @@ So we ask what you can spend and what you want, and look for the best value. For
 
 Our estimate for food, rides and extras, about ₹19,800 for the best value trip, stands beside it. It is never mixed into the price.
 
-Every price in the total has a page, and the words on it. If we found no price, the line says "not found". Each flight also says what is usual on this route in these weeks: "₹7,453, so this is a dear day. On 9 January: ₹7,185."
+Every price in the total has a page, and the words on it. If we found no price, the line says "not found". Each flight also says what is usual on this route in these weeks: Bengaluru to Goa on 22 January is ₹4,367, the usual fare is ₹3,000, so this is a dear day, and on 19 January it is ₹2,500.
 
 The app asks for your budget first, while it already searches. Then it asks what kind of trip you want, the dates, who travels, and your wishes. Say "no early flight" or "what if we are 3?" at any time, and the plan follows. If you say everything in one sentence, it does not ask again.
 
@@ -22,7 +22,7 @@ At the end you choose between two real hotels, for example one 0.8 km from the b
 Below the bill are places and dishes with free pictures. They are prepared data, not a live search.
 
 ## For other agents
-The bill is also a tool that any AI agent can call (MCP). We gave it to a Claude agent that had no other tool from us, with our saved answers, and asked if Goa fits 90,000 rupees for two. It answered yes, only just: likely ₹86,570, of which ₹30,174 was only assumed. That run was before we took our estimates out of the total. Today the tool gives both numbers apart, and takes wishes such as "no early morning flight". The answer of the tool also names the services that were found for this bill, and why others were not used.
+The bill is also a tool that any AI agent can call (MCP). We gave it to a Claude agent that had no other tool from us, live, in one run: "We are 2 people in Bengaluru with 80,000 rupees. Does Goa from 22 to 25 January 2027 fit? No early morning flight." It called the tool once, with the wish, and had the bill after about 24 seconds. It answered yes: about ₹42,600, of which ₹26,098 comes from web pages and ₹16,504 is our estimate. It named the flights that avoid the early morning, and said that they can cost more than the fare in the bill and that a bag is not included. One of the 16 searches failed, so only one service gave the exchange rate.
 
 ## It finds services while it runs
 For three needs the app has no fixed first choice. It tells Produck what it needs, for example "road distance between two places", and gets a list of services. It leaves out those that need an account of their own or cannot take the question, tries the rest on your own trip, and lets plain code check the answer. The page shows who was chosen, who was not, and why.
