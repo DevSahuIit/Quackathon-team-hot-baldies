@@ -97,6 +97,7 @@ CASES = [
  F('page made 20 days ago', 'Flight Schedule as on 11 Dec 2026. Fri, 8 Jan ₹4,501', None),
  F('calendar that starts 21 days ago', 'Thu, 10 Dec ₹5,100 Fri, 11 Dec ₹5,200 Fri, 8 Jan ₹4,501', None),
  F('page made three days ago', 'Flight Schedule as on 28 Dec 2026. Fri, 8 Jan ₹8,256', 8256),
+ H('expedia: the price already has the tax', 'price is ₹5,025 ₹5,025 total includes taxes & fees 8 Jan - 9 Jan 2027', None),
 ]
 
 # These three mistakes need more than one page, so they cannot be a row in CASES.

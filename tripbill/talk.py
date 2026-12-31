@@ -18,7 +18,7 @@ HELP = 'You can tell me a place, the city you start from, dates, how many people
 def start(today=None):
     today = today or D.date.today()
     friday = today + D.timedelta((4 - today.weekday()) % 7 + 7)
-    return dict(trip={'from': 'Delhi', 'to': None, 'go': friday, 'back': friday + D.timedelta(4), 'people': 2, 'budget': None}, told=set(), asked=[], waiting=None, bill=None, today=today)
+    return dict(trip={'from': 'Delhi', 'to': None, 'go': friday, 'back': friday + D.timedelta(4), 'people': 2, 'budget': None, 'each': None}, told=set(), asked=[], waiting=None, bill=None, today=today)
 
 
 def _n(w):
@@ -176,7 +176,8 @@ def say(state, text):
     if dates: t['go'], t['back'] = dates
     if people is not None: t['people'] = people
     each = bool(budget and re.search(r'\b(?:per person|per head|each|a head|a person|pp)\b', x))
-    if budget is not None: t['budget'] = (budget * t['people'] if each else budget) or None
+    if budget is not None: t['each'], t['budget'] = (budget if each else None), budget or None
+    if t['each']: t['budget'] = t['each'] * t['people']  # a budget per person grows with the people
     ask_again = ' ' + dict(QUESTIONS)[waiting] if waiting else ''
     if re.search(r'\b(?:trains?|bus|buses|own car|drive|driving)\b', x) and not (dates or people or budget or to):
         return dict(text='Trains, buses and your own car are not checked. I only price flights so far.' + ask_again, question=waiting, bill=state['bill'], changed=[], calls=0)
@@ -206,7 +207,7 @@ def say(state, text):
         heard = [w for k, w in (('from', f"from {t['from']}"), ('to', f"to {t['to']}"), ('go', when), ('back', when), ('people', f"{t['people']} {'person' if t['people'] == 1 else 'people'}")) if str(t[k]) != str(old['trip'][k])]
         if heard: parts.append('Now ' + ', '.join(dict.fromkeys(heard)) + '.')
     if re.search(rf'\b{KID}\b', x): parts.append('Children are priced as adults here.')
-    if each: parts.append(f"{_rs(budget)} a person is {_rs(t['budget'])} for all.")
+    if t['each'] and (each or people is not None): parts.append(f"{_rs(t['each'])} a person is {_rs(t['budget'])} for all.")
     if not old:
         parts.append(f"{'Rough price' if len(state['told'] & {'dates', 'people'}) < 2 else 'Price'} for {t['to']}: about {_rs(s['likely'])}{without}, between {_rs(s['low'])} and {_rs(s['high'])}.")
         guess = [w for k, w in (('from', f"you start in {t['from']}"), ('dates', when), ('people', f"{t['people']} people")) if k not in state['told']]

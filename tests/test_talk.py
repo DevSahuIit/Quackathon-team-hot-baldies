@@ -45,6 +45,7 @@ r = T.say(s, 'What if we are 3?'); ok('3 people, no search', (r['calls'], r['bil
 r = T.say(s, 'back to 2 people'); ok('and back', r['bill']['total']['likely'], two)
 r = T.say(s, 'What if we go a week later?'); ok('a week later searches again', r['calls'] > 0 and r['bill']['trip']['go'] == '2027-01-15')
 r = T.say(s, 'budget 50000 per person'); ok('budget per person', r['bill']['budget']['amount'], 100000); ok('it says the sum', '₹100,000 for all' in r['text'])
+r = T.say(s, 'what if we are 3?'); ok('budget per person grows', r['bill']['budget']['amount'], 150000); T.say(s, '2 people')
 r = T.say(s, 'we are 2 adults and 1 child'); ok('it repeats what it heard', 'Now 3 people.' in r['text'] and 'priced as adults' in r['text'])
 r = T.say(s, 'what about the train?'); ok('trains', 'not checked' in r['text'] and r['calls'] == 0)
 q = T.start(TODAY); T.say(q, 'planning Goa'); r = T.say(q, 'hmm'); ok('the open question is asked again', 'Which dates?' in r['text'] and r['question'] == 'dates')

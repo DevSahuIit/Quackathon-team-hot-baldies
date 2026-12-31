@@ -26,7 +26,8 @@ def dated(url, text, today):
                 if re.search(r'dorm|hostel|\bbunk', text[max(0, m.start() - 60):m.start()], re.I):
                     continue
                 total = rupees(re.findall(PRICE, m[0])[-1])  # the first number must be one night: times nights plus tax gives the total
-                if not .99 <= total / (rupees(m[1]) * (last - first).days) <= 1.25:
+                least = 1.03 if rupees(m[1]) > 1000 else .99  # price equal to the total: tax is already in it, so we would add it twice
+                if not least <= total / (rupees(m[1]) * (last - first).days) <= 1.25:
                     continue
             v = rupees(m[1]) if not m[1].endswith('INR') else int(re.sub(r'\D', '', m[1]))
             out.append(dict(rs=v, day=first, url=url, quote=m[0][:140]))
