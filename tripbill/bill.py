@@ -174,7 +174,7 @@ def deal(f):
 
 def room_deal(h, least, sight):
     """What this room gives, and what the cheapest one would save."""
-    is_ = lambda h: ', '.join(([f"rated {h['rating']:g} out of 10"] if h['rating'] else []) + ([f"{h['away']['km']:g} km from {sight}"] if h['away'] else []))
+    is_ = lambda h: ', '.join(([f"rated {h['rating']:g} out of 10"] if h['rating'] else []) + ([f"{h['away']['km']:g} km from {sight}"] if h['away'] else [f"in {h['area']}, distance not given"] if h.get('area') else []))
     return (is_(h)[0].upper() + is_(h)[1:] + '.' if is_(h) else '') + (f" The cheapest is {least['name']}: ₹{h['rs'] - least['rs']:,} a night less, {is_(least)}." if least and least['rs'] < h['rs'] else '')
 
 
@@ -302,6 +302,8 @@ def make(frm, to, go, back, people, budget=None, choice=None, style='usual', eld
         far, least_ = hotels.room(got['hotels'][1], how_['band'], trip['go'], trip['back'], places.NAMES.get(stay, (stay,)), near, style, (21,))
         if far and (not r or r['exact'] != 0 and far['rs'] <= r['likely']): taken, least = far, least_
     hotel = hotel or taken
+    _, other = hotels.room(got['hotels'][1], how_['band'], trip['go'], trip['back'], places.NAMES.get(stay, (stay,)), near, style, (21,))
+    if not hotel or not other or 1.25 * other['rs'] > hotel['rs'] or least and other['name'] == least['name']: other = None  # a quarter: what we allow for a price of another day
     def tax_line(prices, rn, label, rate):
         """In India the rate is the law. Abroad it is what the hotel pages add themselves."""
         if not abroad:
@@ -315,7 +317,8 @@ def make(frm, to, go, back, people, budget=None, choice=None, style='usual', eld
         L.append(line('room', must, f"{hotel['name']}, {nights} nights", [x * rn for x in v], 'calculated', f"{hotel['rs']:,} a room and night before tax, {n_rooms} room(s). " + (f"{dict(saving='The cheapest', luxury='The best rated').get(style, 'The best value from price, rating and distance')} of the hotels here that we can name, rated 7 or better, from {how_['band'][0]:,} to {how_['band'][1]:,} a night. " if ours else '') + (f"Guests rate it {hotel['rating']:g} out of 10 on Expedia. " if hotel['rating'] else '')
                       + ('' if yours_ else 'Your nights can cost more: the high end adds a quarter, our own allowance.'), dep, hotel['url'], hotel['day'], quote=hotel['quote'], nearby=None if yours_ else hotel['day']))
         L[-1].update(offers=[dict(seller='expedia.co.in', rs=hotel['rs'], url=hotel['url'], quote=hotel['quote'], day=hotel['day'])],
-                     deal=room_deal(hotel, least, got['hotels'][0]))
+                     deal=room_deal(hotel, least, got['hotels'][0])
+                     + (f" {other['name']}, rated {other['rating']:g}, was ₹{other['rs']:,} a night on {D.date.fromisoformat(other['day']):%-d %B}. That is not a price for your nights, so it is not in the bill: worth a look." if other else ''))
         L.append(tax_line(v, rn, 'calculated', hotel.get('tax')))
     elif r:
         rn = n_rooms * nights

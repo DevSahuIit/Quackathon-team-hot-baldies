@@ -44,6 +44,29 @@ ok('close against cheap', sight == 'Calangute Beach' and [h['name'] for h in two
 ok('one hotel is no choice', H.two(all_[:1], (1000, 7500)) is None)
 
 
+# cards on a list page
+def card(name, rs, rate, n, day, area='Calangute', tax=1.05):
+    said = f'{rate} out of 10, Good, ({n} reviews) {rate}/10 Good ({n} reviews) ' if rate else ''
+    return f'### 1. {name} {name} Property class: 3.0 {area} {said}"Nice" Asha The price is ₹{rs:,} ₹{round(rs * tax):,} total includes taxes & fees {day} Jan - {day + 1} Jan 2027 {name} '
+LIST, GO = 'https://www.expedia.co.in/Calangute-Hotels.d6051080.Travel-Guide-Hotels', D.date(2027, 1, 9)
+def on_list(*c, more=(), go=GO): return {h['name']: h for h in H.read([(LIST, '# Calangute Hotels ' + ''.join(c)), *more], TODAY, go)}
+got = on_list(card('Palm Inn', 3000, 8.2, 40, 9), card('One Fan', 2000, '10.0', 2, 9, 'Baga'), card('No Stars', 2500, None, 0, 10))
+ok('cards of a list are hotels', set(got) == {'Palm Inn', 'One Fan', 'No Stars'} and (got['Palm Inn']['rs'], got['Palm Inn']['rating'], got['Palm Inn']['area']) == (3000, 8.2, 'Calangute'))
+ok('two guests are not a rating', got['One Fan']['rating'] is None and got['No Stars']['rating'] is None)
+ok('without distances they stay in the list', [h['away'] for h in H.measure(list(got.values()))[1]] == [None] * 3 and H.measure(list(got.values()), 'Fort Aguada')[1] == [])
+gap = '### 2. Sold Out Inn Sold Out Inn Property class: 3.0 Calangute 9.0 out of 10, Wonderful, (90 reviews) Palm Inn '
+ok('a hotel without a price does not take the price of the next one', set(on_list(gap, card('Palm Inn', 3000, 8.2, 40, 9))) == {'Palm Inn'})
+ok('two prices in one card: not clear, so left out', on_list(card('Palm Inn', 3000, 8.2, 40, 9) + 'The price is ₹4,000 ₹4,200 total includes taxes & fees 9 Jan - 10 Jan 2027') == {})
+ok('a hostel is not a room', on_list(card('Sea Hostel', 1500, 8.2, 40, 9)) == {})
+own = hotel('Palm Inn', 3600, 8.4, 0.5, 6, 'walk', day=14)
+both = on_list(card('Palm Inn', 3000, 8.2, 40, 9), more=[own])['Palm Inn']
+ok('same hotel on both: the closer price with its own link, the distance of its page', (both['rs'], both['url'], both['rating']) == (3000, LIST, 8.4) and both['near']['Calangute Beach']['km'] == 0.5)
+suite = own[1].replace('## Reviews 8.4', '### Pool Suite 10.0 10.0 out of 10 Exceptional 1 review ## Reviews 8.4')
+ok('the rating is that of the hotel, not of one room type', H.read([(own[0], suite)], TODAY)[0]['rating'] == 8.4)
+ok('only a room type is rated: no rating', H.read([(own[0], suite.replace('## Reviews 8.4 8.4 out of 10', ''))], TODAY)[0]['rating'] is None)
+ok('from few guests: no rating', H.read([(own[0], own[1].replace('out of 10', 'out of 10 Good See all 4 reviews'))], TODAY)[0]['rating'] is None)
+
+
 def talk(*says):
     bill.MEMO.clear(); asked.clear(); st, r = T.start(TODAY), None
     for x in says: r = T.say(st, x)
