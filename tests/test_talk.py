@@ -38,10 +38,13 @@ ok('bare budget', T.read_budget('60,000', 'budget'), 60000); ok('no budget', T.r
 for text, w in [("i'm planning goa", (None, 'Goa')), ('from mumbai to goa', ('Mumbai', 'Goa')), ('mumbai to goa', ('Mumbai', 'Goa')), ('goa from pune', ('Pune', 'Goa')), ('new delhi to munnar', ('Delhi', 'Munnar')), ('what if we start from mumbai', ('Mumbai', None))]: ok(text, T.read_places(text), w)
 # the demo, start to end
 bill.MEMO.clear(); s = T.start(TODAY)
-r = T.say(s, "I'm planning Goa"); ok('a bill at once', bool(r['bill']['lines']) and 'first guess for 2 people from Delhi, 8 January' in r['text'] and 'I assumed the dates and the number of people' in r['text'] and 'Not from Delhi?' in r['text'] and r['question'] == 'dates'); ok('the way back is in it', r['bill']['lines'][1]['id'], 'flight_back')
+r = T.say(s, "I'm planning Goa"); ok('a bill at once', bool(r['bill']['lines']) and 'first guess for 2 people from Delhi, 8 January' in r['text'] and 'I guessed your city, the dates and the people' in r['text'] and r['question'] == 'budget'); ok('the way back is in it', r['bill']['lines'][1]['id'], 'flight_back')
+r = T.say(s, '80000'); ok('the budget comes first', (r['question'], r['bill']['budget']['amount'], r['calls']), ('aim', 80000, 0))
+r = T.say(s, 'best value'); ok('then the kind of trip', (r['question'], r['bill']['trip']['style'], 'Best value it is.' in r['text'], r['calls']), ('dates', 'usual', True, 0))
 r = T.say(s, '8 to 12 January'); ok('dates update', (r['bill']['trip']['go'], r['question']), ('2027-01-08', 'people'))
-r = T.say(s, '2'); ok('people', (r['question'], r['calls']), ('aim', 0))
-r = T.say(s, '80000'); ok('a budget instead of an answer', (r['question'], r['bill']['budget']['amount']), (None, 80000))
+r = T.say(s, '2'); ok('people', (r['question'], r['calls']), ('wish', 0))
+r = T.say(s, 'no'); ok('no wish, no more questions', r['question'], None)
+q = T.start(TODAY); T.say(q, 'planning Goa'); r = T.say(q, '80000, comfort, 8 to 12 January, 2 people'); ok('what was said is not asked again', r['question'] not in ('budget', 'aim', 'dates', 'people'))
 two = r['bill']['total']['likely']
 r = T.say(s, 'What if we are 3?'); ok('3 people, no search', (r['calls'], r['bill']['trip']['people'], r['question']), (0, 3, None)); ok('it says so', 'nothing had to be searched again' in r['text'])
 r = T.say(s, 'back to 2 people'); ok('and back', r['bill']['total']['likely'], two)
@@ -57,7 +60,7 @@ for said in ('I want to go to Goa to relax', 'New Delhi to Goa', 'visit my grand
 q = T.start(TODAY); T.say(q, 'planning Goa'); ok('nothing to undo yet', 'nothing to undo' in T.say(q, 'undo')['text'])
 one = T.say(q, '8 to 12 January'); two_ = T.say(q, '4 people'); r = T.say(q, 'undo that'); ok('undo gives back the exact bill', (r['bill'], r['question'], r['calls']), (one['bill'], one['question'], 0))
 T.say(q, '3 people'); T.say(q, 'remove insurance'); T.say(q, 'undo'); r = T.say(q, 'Undo.'); ok('undo twice', r['bill'], one['bill']); ok('it says the total', T._rs(one['bill']['total']['likely']) in r['text'])
-q = T.start(TODAY); T.say(q, 'planning Goa'); r = T.say(q, 'hmm'); ok('the open question is asked again', 'Which dates?' in r['text'] and r['question'] == 'dates')
+q = T.start(TODAY); T.say(q, 'planning Goa'); r = T.say(q, 'hmm'); ok('the open question is asked again', 'What is your budget' in r['text'] and r['question'] == 'budget')
 r = T.say(q, '12 January to 8 January'); ok('wrong order is said', 'must be after' in r['text'])
 q = T.start(TODAY); T.say(q, 'Goa 8 to 12 January, 2 people, budget 80000'); full, plan = q['bill']['total']['likely'], q['bill']['plan']['likely']
 r = T.say(q, 'What if we are 3?', {'activities': False, 'insurance': False}); L = {l['id']: l for l in r['bill']['lines']}

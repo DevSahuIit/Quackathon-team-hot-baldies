@@ -5,7 +5,7 @@ at a bad hour can lose against one that costs a little more. What the person ask
 from . import places
 
 # earliest leaving and latest landing that do not bother (hours); drive: how much 10 km of road count
-WHO = {'elder': dict(name='an elder', leave=9, land=19, drive=2), 'comfort': dict(name='comfort', leave=8, land=21, drive=1),
+WHO = {'luxury': dict(name='a luxury trip', leave=8, land=21, drive=1), 'elder': dict(name='an elder', leave=9, land=19, drive=2), 'comfort': dict(name='comfort', leave=8, land=21, drive=1),
        'business': dict(name='a business trip', leave=6, land=22, drive=1, there_by=11, back_after=16),
        'usual': dict(name='the best value', leave=7, land=23, drive=.5, hour=.4), 'saving': dict(name='a saving trip', leave=7, land=23, drive=.5)}
 # hour: one hour more at the destination is worth 100 rupees a person, because room and food for that day are paid anyway
