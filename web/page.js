@@ -213,15 +213,21 @@ function done(r) {
   return [r.saved ? 'Saved answers, not live' : '', ...bad].filter(Boolean).join('. ');
 }
 
+const ASK = { dates: ['8 to 12 January', 'Next weekend'], people: ['Just me', 'A couple', 'Family of 4', '3 friends'], elder: ['Yes', 'No'], budget: ['50000', '80000', '150000', 'Not sure'],
+  wish: ['No early flight', 'Evening flight back', 'No wishes'] };
+let early = null, next = null;  // the first question, shown while the search still runs, and an answer typed before the search is over
 async function send(text) {
   text = text.trim();
+  if (text && busy && early && !next) { next = { text, bubble: say('me', text) }; $('text').value = ''; tips([]); $('form').querySelector('button').disabled = true; return; }
   if (!text || busy) return;
   busy = true; $('form').querySelector('button').disabled = true; $('text').value = ''; tips([]);
-  say('me', text);
+  if (next) { $('log').append(next.bubble); next = null; } else say('me', text);  // typed early: its bubble is already there
+  early = null;
   const box = el('details', 'steps'); box.hidden = true; $('log').append(box);
   $('work').textContent = 'Searching';
   const look = setInterval(async () => {
-    try { const p = await (await fetch('/progress')).json(); if (busy && p.services.length) { $('work').textContent = progress(p.services); steps(box, p.steps, false); $('log').scrollTop = 1e9; } } catch { /* the answer itself will say what is wrong */ }
+    try { const p = await (await fetch('/progress?chat=' + chat)).json(); if (busy && p.early && !early) { early = say('it', p.early); tips(ASK.budget); $('form').querySelector('button').disabled = false; }
+      if (busy && p.services.length) { $('work').textContent = progress(p.services); steps(box, p.steps, false); $('log').scrollTop = 1e9; } } catch { /* the answer itself will say what is wrong */ }
   }, 700);
   try {
     const res = await fetch('/say', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat, text, off: [...off], choice }) });
@@ -231,22 +237,23 @@ async function send(text) {
     changed = new Set(r.changed.map(c => c.id));
     choice = r.choice; unsure = r.unsure; guess = r.guess || [];
     if (r.bill) { bill = r.bill; draw(); sights(bill.trip.to); $('text').placeholder = 'Answer, or ask "what if"'; }
-    say('it', r.text);
+    if (early) early.textContent = r.text; else early = say('it', r.text);  // the full reply takes the place of the early question
     if (r.sort) { order = r.sort; draw('room'); }
     if (r.no_credits) say('bad', 'Produck says the credits are used up, so some prices could not be searched.');
     $('work').textContent = done(r);
     if (r.services.length) rows(r.services);
     found(r.found || []);
-    const ASK = { dates: ['8 to 12 January', 'Next weekend'], people: ['Just me', 'A couple', 'Family of 4', '3 friends'], elder: ['Yes', 'No'], aim: ['Comfort', 'Low price', 'Both within a budget', 'Business trip'], budget: ['50000', '80000', '150000', 'Not sure'], hotel: [...(r.pair || []), 'No preference'] };
-    tips(!r.bill ? ["I'm planning Goa"] : ASK[r.question] || [`What if we are ${r.bill.trip.people + 1}?`, 'One more night', r.bill.trip.hotel ? 'Another hotel' : r.bill.trip.style === 'comfort' ? 'Usual trip' : 'Comfort trip']);
+    tips(!r.bill ? ["I'm planning Goa"] : (r.question === 'hotel' ? [...(r.pair || []), 'No preference'] : ASK[r.question]) || [`What if we are ${r.bill.trip.people + 1}?`, 'One more night', r.bill.trip.hotel ? 'Another hotel' : r.bill.trip.style === 'comfort' ? 'Usual trip' : 'Comfort trip']);
     if (r.choices?.length) kinds(r.choices);
     $('log').scrollTop = 1e9;
   } catch {
     clearInterval(look);
     say('bad', 'The answer did not arrive. Check that the program is running, then send it again.');
+    if (next) { next.bubble.remove(); next = null; }  // an early answer makes no sense without the trip
     $('text').value = text; $('work').textContent = '';
   }
-  busy = false; $('form').querySelector('button').disabled = false; $('text').focus({ preventScroll: true });
+  busy = false; early = null; $('form').querySelector('button').disabled = false; $('text').focus({ preventScroll: true });
+  if (next) send(next.text);
 }
 
 $('form').onsubmit = e => { e.preventDefault(); send($('text').value); };

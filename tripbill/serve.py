@@ -79,7 +79,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(403, {'error': 'only on this computer'})
         path = self.path.split('?')[0]
         if path == '/progress':
-            return self.send(200, dict(services=tally(), steps=list(loop.NOW), early=next((c['early'] for c in list(CHATS.values()) if c.get('early')), None)))
+            return self.send(200, dict(services=tally(), steps=list(loop.NOW), early=(CHATS.get(parse_qs(urlsplit(self.path).query).get('chat', [''])[0]) or {}).get('early')))
         if path == '/sights':
             to = parse_qs(urlsplit(self.path).query).get('to', [''])[0][:60]
             return self.send(200, sights.look(to))
