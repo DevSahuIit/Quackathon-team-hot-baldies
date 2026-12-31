@@ -229,6 +229,8 @@ function done(r) {
 
 // ---- One thing at a time. A view is one screen: start, ask, wait, result, ways or full.
 const view = () => document.body.dataset.view;
+let picked = '';  // the note of the saving that was chosen, shown with the new total
+const cap = x => x && x[0].toUpperCase() + x.slice(1);
 let asking = null, known = null, told = [], last = null, reply = '';
 function show(v) {
   if (view() !== v && v !== 'full' && view() !== 'full') { const s = $('stage'); s.classList.remove('in'); void s.offsetWidth; s.classList.add('in'); }
@@ -290,10 +292,10 @@ function row() {
 let heroOf = null;
 async function hero(to) {
   if (to === heroOf) return;
-  heroOf = to; $('hero').hidden = true;
+  heroOf = to; $('hero').hidden = true; $('credit').replaceChildren();
   const c = (await look(to)).see[0];
   if (!c || to !== heroOf) return;
-  const i = picture(c, large(c.img), () => { if (to === heroOf) { $('hero').replaceChildren(i, el('figcaption', '', `${c.name}. Picture: `, link(c.author, c.file), ', ', c.licence_url ? link(c.licence, c.licence_url) : c.licence)); $('hero').hidden = false; } });
+  const i = picture(c, large(c.img), () => { if (to === heroOf) { $('hero').replaceChildren(i); $('credit').replaceChildren(el('span', '', `Picture: ${c.name}, `, link(c.author, c.file), ', ', c.licence_url ? link(c.licence, c.licence_url) : c.licence)); $('hero').hidden = false; } });
 }
 
 // The answer: one number, one line, three rows, two buttons.
@@ -321,23 +323,24 @@ function ways(r) {
   asking = null; show('ways'); const now = totals().total.likely, n = r.cheaper.length, t = $('tips');
   $('ask').textContent = n ? (n === 1 ? 'One way to spend less' : `${n} ways to spend less`) : 'Nothing cheaper yet'; $('lead').textContent = n ? `Now it is ${rs(now)}.` : short(r.text); $('text').placeholder = 'or say what you want'; t.className = 'tips wide';
   const cards = r.cheaper.map(x => {
-    const b = button('card', '', () => send(x.say), el('b', '', x.label[0].toUpperCase() + x.label.slice(1)), el('span', 'price', rs(x.total)), el('span', 'note', x.note ? x.note[0].toUpperCase() + x.note.slice(1) : ''), el('span', 'less', `${rs(x.saves)} less${x.total < now ? '' : ', no car to pay'}`));
+    const b = button('card', '', () => { picked = x.note || ''; send(x.say); }, el('b', '', x.label[0].toUpperCase() + x.label.slice(1)), el('span', 'price', rs(x.total)), el('span', 'note', cap(x.brief ?? x.note ?? '')), el('span', 'less', `${rs(x.saves)} less${x.total < now ? '' : ', no car to pay'}`));
     b.title = x.note || ''; return b;
   });
   const rest = cards.slice(3);  // three at once are enough
-  t.replaceChildren(...cards.slice(0, 3), el('div', 'acts', rest.length ? button('', `${rest.length} more ${rest.length === 1 ? 'way' : 'ways'}`, e => { t.lastChild.before(...rest); e.target.replaceWith(button('', 'Look further', () => send('cheaper'))); }) : button('', 'Look further', () => send('cheaper')), button('plain', 'Keep it as it is', () => answer(''))));
+  const road = r.cheaper.some(x => /\b(bus|train)\b/i.test(x.label));
+  t.replaceChildren(...cards.slice(0, 3), road ? el('p', 'small', 'Train and bus fares have no date. Free seats are not checked. A night on the way can take one night of your stay.') : '', el('div', 'acts', rest.length ? button('', `${rest.length} more ${rest.length === 1 ? 'way' : 'ways'}`, e => { t.children[2].after(...rest); e.target.replaceWith(button('', 'Look further', () => send('cheaper'))); }) : button('', 'Look further', () => send('cheaper')), button('plain', 'Keep it as it is', () => answer(''))));
 }
 
 function log(cls, text) { const p = el('p', cls, text); $('log').append(p); $('more').hidden = false; return p; }
 async function send(text) {
   text = text.trim();
   if (!text || busy) return;
-  const from = view(), key = asking;
+  const from = view(), key = asking, note = picked, less = !!bill && /cheap|expensive|less money|save/i.test(text) && !note; picked = '';
   if (key && bill) text = ASKS[key].full(text);  // a value that is changed later: "Mumbai" becomes "from Mumbai"
   busy = true; document.body.classList.add('busy'); $('text').value = ''; $('text').readOnly = true; $('form').querySelector('button').disabled = true; log('me', text);
-  const wait = setTimeout(() => { if (from !== 'full') { show('wait'); $('ask').textContent = 'Looking for real prices'; $('lead').textContent = 'on ticket and hotel pages, through Produck'; } Bot.set('look'); }, 350);
+  const wait = setTimeout(() => { if (from !== 'full') { show('wait'); $('ask').textContent = less ? 'Looking for savings' : 'Looking for real prices'; $('lead').textContent = less ? 'Looking at other days, trains, buses and rooms' : 'on ticket and hotel pages, through Produck'; } Bot.set('look'); }, 350);
   const poll = setInterval(async () => {
-    try { const p = await (await fetch('/progress?chat=' + chat)).json(); if (busy && p.services.length) { if (from !== 'full') $('lead').textContent = progress(p.services); Bot.write(p.services.reduce((a, x) => a + x.answered, 0) / 3); steps($('steps'), p.steps); } } catch { /* the answer itself will say what is wrong */ }
+    try { const p = await (await fetch('/progress?chat=' + chat)).json(); if (busy && p.services.length) { if (from !== 'full' && !less) $('lead').textContent = progress(p.services); Bot.write(p.services.reduce((a, x) => a + x.answered, 0) / 3); steps($('steps'), p.steps); } } catch { /* the answer itself will say what is wrong */ }
   }, 700);
   let r = null;
   try {
@@ -353,7 +356,7 @@ async function send(text) {
   }
   reply = r.text; log('it', r.text); last = r; const was = known?.to;
   known = r.known; told = r.told; choice = r.choice; unsure = r.unsure; saver = Array.isArray(r.cheaper); changed = new Set(r.changed.map(c => c.id));
-  if (r.afresh) { bill = null; choice = {}; known = null; heroOf = null; $('hero').hidden = true; $('bill').replaceChildren(); }
+  if (r.afresh) { bill = null; choice = {}; known = null; heroOf = null; $('hero').hidden = true; $('credit').replaceChildren(); $('bill').replaceChildren(); }
   if (known?.to) hero(known.to);
   if (r.sort) order = r.sort;
   if (r.bill) { bill = r.bill; if (r.steps.length) steps($('steps'), r.steps); draw(r.sort ? 'room' : undefined); sights(bill.trip.to); } else Bot.set('idle');
@@ -366,6 +369,7 @@ async function send(text) {
   else if (q === 'aim' || q === 'elder' || q === 'people' && !told.includes('people')) ask(q, '', r);
   else if (q === 'hotel' && r.pair?.length && key === 'wish') ask('hotel', '', r);
   else if (from === 'full') show('full');
+  else if (note) { answer(''); $('result').querySelector('.parts').after(el('p', 'small', cap(note) + '.')); }
   else answer(bill.missing.length || !was || key && key !== 'wish' ? '' : short(r.text));
   $('text').focus({ preventScroll: true });
 }
