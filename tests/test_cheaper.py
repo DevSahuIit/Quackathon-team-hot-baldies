@@ -82,6 +82,21 @@ if r['bill'] and r['bill']['trip']['road'] and not r['bill']['missing']:
     a = r['bill']; r = T.say(st, 'make it cheaper'); x = [x for x in r['cheaper'] if 'train' in x['label']]
     ok('by car: the train is offered against our car estimate', x and x[0]['saves'] > 0 and 'our own estimate for the car' in x[0]['note'])
 else: ok(('Agra goes by road', r['text']), False)
+# the faults found on 1 January: what is offered is what the bill then says, and each saving is its own
+st, r = talk(*GO); hotel_ = C.room(r['bill'])['name'].rsplit(',', 1)[0]; r = T.say(st, 'make it cheaper')
+ok('another hotel is always named as one', all(o['hotel'] and o['hotel']['name'] == hotel_ for o in st['offers'] if 'style' not in o['apply']))
+o = next(o for o in st['offers'] if 'go' in o['apply'] and 'style' not in o['apply']); r = T.say(st, o['say'])
+ok('other days keep the hotel that was offered', C.room(r['bill'])['name'].startswith(hotel_) and r['bill']['total']['likely'] == o['total'])
+st, r = talk(GO[0].replace(', budget', ' by bus, budget')); ok('by bus in the first message', r['bill']['trip']['ground'] and 'no date' in next(l['name'] for l in r['bill']['lines'] if l['id'] == 'ride_out_bus'))
+for q in ('fly instead', 'flight again', 'go back to the flight', 'no bus', 'by plane'):
+    st, r = talk(*GO, 'by bus'); r = T.say(st, q); ok(('back to the plane', q), any(l['id'] == 'flight_out' for l in r['bill']['lines']))
+st, r = talk(*GO, 'make it cheaper'); n = [x['label'] for x in r['cheaper']]; T.say(st, 'the first one'); r = T.say(st, 'undo'); ok('undo brings the ways back', [x['label'] for x in r['cheaper']] == n)
+st, r = talk(*GO, 'take the train'); ok('take the train says hours and no date', 'about 26 hours' in r['text'] and 'without a date' in r['text'])
+st, r = talk(*GO, 'cheaper'); r = T.say(st, 'yes'); ok('yes to many: which one', r['text'].startswith('Which one, 1 to') and r['cheaper']); r = T.say(st, 'none of them'); ok('none of them', r['cheaper'] == [] and r['bill']['total'] == was['total'])
+for q in ('too expensive', 'its costly', 'lower the cost', 'how can i save more', 'find me a better deal', 'cheaper flights?', 'bring it down', 'thoda sasta karo', 'isse sasta?'):
+    st, r = talk(*GO); ok(('it starts the search', q), T.say(st, q)['cheaper'])
+for q in ('not cheaper, better', 'cheaper hotel', 'cheapest', 'goa is too expensive'):
+    st, r = talk(*GO); ok(('it does not start the search', q), not T.say(st, q)['cheaper'])
 # nothing to offer
 RAIL = False; st, r = talk('Goa from Delhi 15 to 18 January for 2 people, budget 90000, cheapest'); r = T.say(st, 'make it cheaper')
 ok('no train page: no train is offered', not any('train' in x['label'] or 'bus' in x['label'] for x in r['cheaper']))
