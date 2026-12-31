@@ -905,7 +905,7 @@ def _say(state, text, choice=None, given=None):
             found = sorted(state['bill']['hotels']['all'], key=H.SORT[order])[:3]
             text = f"Hotels by {order}: " + '; '.join(f"{h['name']}, {_rs(h['rs'])} a night, {_far(h, state['bill']['hotels']['sight'])}" + (f", {h['rating']:g} out of 10" if h['rating'] else '') for h in found) + '. The room line on the bill has all of them.' if found else 'I could not read single hotels for this trip.'
             return dict(back, text=text + again, changed=[], sort=order)
-        why = None if read_dates(x, state['trip'], state['today']) or read_people(x, None) is not None or read_budget(x, None) else explain(state['bill'], x) or ask.answer(state['bill'], x, _rs)
+        why = None if read_dates(x, state['trip'], state['today']) or read_people(x, None) is not None or read_budget(x, None) else explain(state['bill'], x) or ask.answer(state['bill'], x, _rs, state['waiting'])
         if why: return dict(back, text=why + again, changed=[], pair=[h['name'] for h in state['pair']])
         if state['waiting'] == 'hotel' and len(state['pair']) > 1 and re.fullmatch(r'\W*(?:yes|yeah|ok|okay|sure|fine|take it)\W*', x):
             return dict(back, text='Which one, the first or the second?', changed=[], pair=[h['name'] for h in state['pair']])

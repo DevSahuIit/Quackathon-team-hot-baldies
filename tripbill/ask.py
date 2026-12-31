@@ -61,13 +61,13 @@ def no_place(x):
         return 'I price a place, I do not choose it for you. Name one that you like, for example Goa, Jaipur or Srinagar. After the first price you can ask "is Jaipur cheaper?".'
 
 
-def answer(bill, x, rs):
-    """The reply to a question about the bill, or None. rs writes rupees."""
+def answer(bill, x, rs, waiting=None):
+    """The reply to a question about the bill, or None. rs writes rupees. waiting: our own open question, which "ok" does not answer."""
     t, total, plan = bill['trip'], bill['total'], bill['plan']
     line = lambda k: next((l for l in bill['lines'] if l['id'] == k and l['included'] and l['likely'] is not None), None)
     has = lambda r: re.search(r, x)
     room, ways, food = line('room'), [l for l in map(line, ('flight_out', 'flight_back')) if l], line('food')
-    if re.fullmatch(r'\W*(?:(?:ok|okay|thanks?|thank you|great|good|nice|perfect|cool)\W*)+', x): return 'Good. You can still change anything, for example "one more night".'
+    if not waiting and re.fullmatch(r'\W*(?:(?:ok|okay|thanks?|thank you|great|good|nice|perfect|cool)\W*)+', x): return 'Good. You can still change anything, for example "one more night".'
     if nightly(x):
         nights = (bill['nights'] if 'nights' in bill else None) or max(1, _days(t))
         now = f" The room now is about {rs(round(room['likely'] / nights / t['rooms']))} a night before tax." if room else ''
