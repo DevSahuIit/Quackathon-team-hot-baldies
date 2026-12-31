@@ -13,7 +13,9 @@ MEMO, _lock = {}, threading.Lock()
 LAST = {}  # the fares of the bill before, also the ones not sure enough to remember
 KM_CAR = (18, 26, 43)  # rupees per km for an airport taxi: low, likely, high (Goa's notified sedan rate is 26 to 43 after 8 km)
 GOA_TARIFF = 'https://daijiworld.com/news/newsDisplay?newsID=1326782'
-GST = 'https://goa-tourism.com/stay/calangute-residency/'
+# The tax on a hotel room in India, from the press releases of the government. Rooms up to 1,000 rupees have been taxed since July 2022 (PRID 1838020), and are part of the 5% since then.
+GST = {.05: ('https://www.pib.gov.in/PressReleasePage.aspx?PRID=2163555', '2025-09-03', 'Reduction of GST from 12% to 5% on “Hotel Accommodation” services having value less than or equal to Rs. 7,500 per unit per day or equivalent'),
+       .18: ('https://www.pib.gov.in/PressReleasePage.aspx?PRID=1585718', '2019-09-20', 'Rs 7501 and more 18%')}
 
 # How the person travels. The searches are the same for all; only the room class, the rooms and the end of our own ranges differ.
 # end: which end of an assumed range is the likely one. on: lines of "your choice" that this style counts or leaves out.
@@ -63,7 +65,7 @@ def road_km(a, b):
 
 
 def room_tax(price):
-    return 0 if price <= 1000 else .05 if price <= 7500 else .18
+    return .05 if price <= 7500 else .18
 
 
 NEAR, FAR = 300, 1500  # km: between two cities with big airports, and when the person asks for a car
@@ -298,7 +300,9 @@ def make(frm, to, go, back, people, budget=None, choice=None, style='usual', eld
     hotel = hotel or taken
     def tax_line(prices, rn, label, rate):
         """In India the rate is the law. Abroad it is what the hotel pages add themselves."""
-        if not abroad: return line('room_tax', must, 'Room tax (GST)', [x * rn * room_tax(x) for x in prices], label, 'None up to 1,000 a night, 5% up to 7,500, 18% above.', dep, GST, '2026-12-30')
+        if not abroad:
+            url, day, words = GST[room_tax(prices[1])]
+            return line('room_tax', must, 'Room tax (GST)', [x * rn * room_tax(x) for x in prices], label, '5% for a room up to 7,500 a night, 18% above.', dep, url, day, quote=words)
         if rate is None: return line('room_tax', must, 'Room taxes and fees', None, None, 'No page says what is added to the price of the night.', dep)
         return line('room_tax', must, 'Room taxes and fees', [x * rn * rate for x in prices], label, f'{100 * rate:.0f}% is what the hotel pages add to the night. A city can ask for more at the desk.', dep, (hotel or r)['url'], today)
     if hotel:
