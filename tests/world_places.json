@@ -7799,5 +7799,1654 @@
 "latitude": 36.39917,
 "longitude": 25.47933
 }
+],
+"lombok|": [
+{
+"name": "Lombok Island",
+"admin1": "West Nusa Tenggara",
+"country_code": "ID",
+"population": 3311044,
+"feature_code": "ISL",
+"latitude": -8.67697,
+"longitude": 116.33286
+},
+{
+"name": "Lombok",
+"admin1": "Utrecht",
+"country_code": "NL",
+"feature_code": "PPL",
+"latitude": 52.01667,
+"longitude": 5.43333
+},
+{
+"name": "Lombok",
+"admin1": "South Sulawesi",
+"country_code": "ID",
+"feature_code": "PPL",
+"latitude": -3.7361,
+"longitude": 120.1772
+},
+{
+"name": "Lombok",
+"admin1": "West Sulawesi",
+"country_code": "ID",
+"feature_code": "PPL",
+"latitude": -3.3126,
+"longitude": 119.0717
+},
+{
+"name": "Lombok",
+"admin1": "South Sulawesi",
+"country_code": "ID",
+"feature_code": "PPL",
+"latitude": -3.2215,
+"longitude": 119.4455
+},
+{
+"name": "Lombok",
+"admin1": "Central Sulawesi",
+"country_code": "ID",
+"feature_code": "PPL",
+"latitude": 0.3919,
+"longitude": 120.2788
+},
+{
+"name": "Lombok",
+"admin1": "South Sulawesi",
+"country_code": "ID",
+"feature_code": "PPL",
+"latitude": -3.089,
+"longitude": 119.7921
+},
+{
+"name": "Lombok",
+"admin1": "West Sulawesi",
+"country_code": "ID",
+"feature_code": "PPL",
+"latitude": -2.9559,
+"longitude": 119.3385
+},
+{
+"name": "Lombok",
+"admin1": "South Sulawesi",
+"country_code": "ID",
+"feature_code": "PPL",
+"latitude": -3.2977,
+"longitude": 119.7382
+},
+{
+"name": "Lombok",
+"admin1": "South Sulawesi",
+"country_code": "ID",
+"feature_code": "PPL",
+"latitude": -3.0837,
+"longitude": 120.0559
+},
+{
+"name": "Lombok",
+"admin1": "East Kalimantan",
+"country_code": "ID",
+"feature_code": "PPL",
+"latitude": -1.6148,
+"longitude": 116.1538
+},
+{
+"name": "Lombok",
+"admin1": "Utrecht",
+"country_code": "NL",
+"feature_code": "PPLX",
+"latitude": 52.09111,
+"longitude": 5.09757
+},
+{
+"name": "Lombok",
+"admin1": "Friesland",
+"country_code": "NL",
+"feature_code": "PPLL",
+"latitude": 52.87405,
+"longitude": 6.14814
+},
+{
+"name": "Lombok",
+"country_code": "AW",
+"feature_code": "PPLX",
+"latitude": 12.52317,
+"longitude": -70.00285
+},
+{
+"name": "Lomboka",
+"admin1": "Atsinanana Region",
+"country_code": "MG",
+"feature_code": "PPL",
+"latitude": -18.16667,
+"longitude": 49.15
+},
+{
+"name": "Lomboka",
+"admin1": "South Sulawesi",
+"country_code": "ID",
+"feature_code": "PPL",
+"latitude": -4.8468,
+"longitude": 119.5207
+},
+{
+"name": "Domboko",
+"admin1": "Southern Province",
+"country_code": "SL",
+"feature_code": "PPL",
+"latitude": 7.42596,
+"longitude": -12.15409
+},
+{
+"name": "Lombok Dua",
+"admin1": "East Kalimantan",
+"country_code": "ID",
+"feature_code": "PPL",
+"latitude": -1.658,
+"longitude": 116.1229
+},
+{
+"name": "Lombok Tiga",
+"admin1": "East Kalimantan",
+"country_code": "ID",
+"feature_code": "PPL",
+"latitude": -1.6479,
+"longitude": 116.1078
+},
+{
+"name": "Lombok Satu",
+"admin1": "East Kalimantan",
+"country_code": "ID",
+"feature_code": "PPL",
+"latitude": -1.6274,
+"longitude": 116.1284
+}
+],
+"palawan|": [
+{
+"name": "Palawan Island",
+"admin1": "Mimaropa",
+"country_code": "PH",
+"population": 886308,
+"feature_code": "ISL",
+"latitude": 9.53153,
+"longitude": 118.46149
+},
+{
+"name": "Palawan",
+"admin1": "South Kalimantan",
+"country_code": "ID",
+"feature_code": "PPL",
+"latitude": -3.06667,
+"longitude": 116.1
+},
+{
+"name": "Palawan",
+"admin1": "Eastern Visayas",
+"country_code": "PH",
+"feature_code": "PPL",
+"latitude": 11.0366,
+"longitude": 124.3964
+},
+{
+"name": "Palawan",
+"admin1": "Central Visayas",
+"country_code": "PH",
+"feature_code": "PPL",
+"latitude": 10.7891,
+"longitude": 124.555
+},
+{
+"name": "Palawan",
+"admin1": "Cagayan Valley",
+"country_code": "PH",
+"feature_code": "PPL",
+"latitude": 16.70481,
+"longitude": 121.85032
+},
+{
+"name": "Palawan",
+"admin1": "Cagayan Valley",
+"country_code": "PH",
+"feature_code": "PPL",
+"latitude": 16.7304,
+"longitude": 121.7353
+},
+{
+"name": "Palawan",
+"admin1": "Bengkulu",
+"country_code": "ID",
+"feature_code": "PPL",
+"latitude": -4.8026,
+"longitude": 103.53519
+},
+{
+"name": "Puluan",
+"admin1": "Zamboanga Peninsula",
+"country_code": "PH",
+"feature_code": "PPL",
+"latitude": 8.63333,
+"longitude": 123.4
+},
+{
+"name": "Palawangan",
+"admin1": "West Java",
+"country_code": "ID",
+"feature_code": "PPL",
+"latitude": -7.2091,
+"longitude": 107.7893
+},
+{
+"name": "Plawangan Dua",
+"admin1": "West Java",
+"country_code": "ID",
+"feature_code": "PPL",
+"latitude": -6.34444,
+"longitude": 108.02694
+},
+{
+"name": "Polawana Island",
+"admin1": "South Carolina",
+"country_code": "US",
+"feature_code": "ISL",
+"latitude": 32.41658,
+"longitude": -80.58011
+}
+],
+"ranthambore|": [
+{
+"name": "Ranthambore National Park",
+"admin1": "Rajasthan",
+"country_code": "IN",
+"feature_code": "PRK",
+"latitude": 26.01733,
+"longitude": 76.50257
+}
+],
+"zion national park|": [
+{
+"name": "Zion National Park",
+"admin1": "Utah",
+"country_code": "US",
+"feature_code": "PRK",
+"latitude": 37.29824,
+"longitude": -113.02644
+}
+],
+"isle of skye|": [
+{
+"name": "Isle of Skye",
+"admin1": "Scotland",
+"country_code": "GB",
+"population": 10000,
+"feature_code": "ISL",
+"latitude": 57.3,
+"longitude": -6.25
+},
+{
+"name": "Isle of Skye",
+"admin1": "Ontario",
+"country_code": "CA",
+"feature_code": "ISL",
+"latitude": 45.04636,
+"longitude": -79.54963
+},
+{
+"name": "Isle of Skye",
+"admin1": "Scotland",
+"country_code": "GB",
+"feature_code": "ISL",
+"latitude": 57.42593,
+"longitude": -6.2269
+}
+],
+"boracay|": [
+{
+"name": "Boracay Island",
+"admin1": "Western Visayas",
+"country_code": "PH",
+"population": 2300,
+"feature_code": "ISL",
+"latitude": 11.98013,
+"longitude": 121.91932
+}
+],
+"amarnath|": [
+{
+"name": "Amarnāth",
+"admin1": "Ladakh",
+"country_code": "IN",
+"feature_code": "MT",
+"latitude": 34.22371,
+"longitude": 75.48447
+},
+{
+"name": "Amarnāth",
+"admin1": "Ladakh",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 34.21667,
+"longitude": 75.5
+}
+],
+"periyar|": [
+{
+"name": "Erode",
+"admin1": "Tamil Nadu",
+"country_code": "IN",
+"population": 521891,
+"feature_code": "PPL",
+"latitude": 11.3428,
+"longitude": 77.72741
+},
+{
+"name": "Periyar",
+"admin1": "Karnataka",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 12.89842,
+"longitude": 75.10789
+},
+{
+"name": "Periyaram",
+"admin1": "Kerala",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 11.93408,
+"longitude": 75.60257
+},
+{
+"name": "Periyar Nagar",
+"admin1": "Tamil Nadu",
+"country_code": "IN",
+"feature_code": "PPLX",
+"latitude": 13.05722,
+"longitude": 80.22972
+},
+{
+"name": "Periyāriyapatti",
+"admin1": "Tamil Nadu",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 11.02667,
+"longitude": 77.47975
+},
+{
+"name": "Periyār Main Dam",
+"admin1": "Kerala",
+"country_code": "IN",
+"feature_code": "DAM",
+"latitude": 9.52878,
+"longitude": 77.14434
+},
+{
+"name": "Periyarāmānujapuram",
+"admin1": "Tamil Nadu",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 13.00439,
+"longitude": 79.92288
+}
+],
+"galapagos|": [
+{
+"name": "Galápagos",
+"admin1": "Castille-La Mancha",
+"country_code": "ES",
+"population": 833,
+"feature_code": "PPLA3",
+"latitude": 40.69347,
+"longitude": -3.33537
+},
+{
+"name": "Galápagos",
+"admin1": "Guárico",
+"country_code": "VE",
+"feature_code": "PPL",
+"latitude": 9.74256,
+"longitude": -65.74392
+},
+{
+"name": "Galápagos",
+"admin1": "Imbabura",
+"country_code": "EC",
+"feature_code": "PPL",
+"latitude": 0.35,
+"longitude": -78.73333
+},
+{
+"name": "Galápagos",
+"admin1": "Santander Department",
+"country_code": "CO",
+"feature_code": "PPL",
+"latitude": 7.37,
+"longitude": -73.22917
+},
+{
+"name": "Galápagos",
+"admin1": "Zulia",
+"country_code": "VE",
+"feature_code": "PPL",
+"latitude": 10.5025,
+"longitude": -71.16194
+},
+{
+"name": "Galápagos",
+"admin1": "Santa Bárbara Department",
+"country_code": "HN",
+"feature_code": "PPL",
+"latitude": 15.43472,
+"longitude": -88.53306
+},
+{
+"name": "Galápagos",
+"admin1": "Guárico",
+"country_code": "VE",
+"feature_code": "PPL",
+"latitude": 7.91116,
+"longitude": -66.63288
+},
+{
+"name": "Galápagos",
+"admin1": "Loja",
+"country_code": "EC",
+"feature_code": "PPL",
+"latitude": -4.3529,
+"longitude": -79.43372
+},
+{
+"name": "Galapagos Islands",
+"admin1": "Galápagos",
+"country_code": "EC",
+"population": 33042,
+"feature_code": "ISLS",
+"longitude": -90.5
+}
+],
+"wayanad|": [],
+"green park kanpur|": [],
+"kanpur|": [
+{
+"name": "Kanpur",
+"admin1": "Uttar Pradesh",
+"country_code": "IN",
+"population": 2823249,
+"feature_code": "PPL",
+"latitude": 26.46523,
+"longitude": 80.34975
+},
+{
+"name": "Kanpur",
+"admin1": "Punjab",
+"country_code": "PK",
+"feature_code": "PPL",
+"latitude": 32.58386,
+"longitude": 74.61152
+},
+{
+"name": "Kānpur",
+"admin1": "Jammu and Kashmir",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 32.4238,
+"longitude": 75.35573
+},
+{
+"name": "Kānpur",
+"admin1": "Odisha",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 20.40361,
+"longitude": 85.17333
+},
+{
+"name": "Kanyor",
+"admin1": "Khyber Pakhtunkhwa",
+"country_code": "PK",
+"feature_code": "PPL",
+"latitude": 34.28344,
+"longitude": 71.67896
+},
+{
+"name": "Kānpur",
+"admin1": "West Bengal",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 22.94806,
+"longitude": 88.49833
+},
+{
+"name": "Kanpur",
+"admin1": "Sindh",
+"country_code": "PK",
+"feature_code": "PPL",
+"latitude": 27.33194,
+"longitude": 68.15556
+},
+{
+"name": "Känpur",
+"admin1": "Jammu and Kashmir",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 34.595,
+"longitude": 74.34163
+},
+{
+"name": "Kānpur",
+"admin1": "Rajasthan",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 24.08531,
+"longitude": 73.42338
+},
+{
+"name": "Kānpur",
+"admin1": "Rajasthan",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 24.32414,
+"longitude": 73.71682
+},
+{
+"name": "Kānpur",
+"admin1": "Uttar Pradesh",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 28.19519,
+"longitude": 77.65733
+},
+{
+"name": "Kānpur",
+"admin1": "Maharashtra",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 21.22881,
+"longitude": 79.23166
+},
+{
+"name": "Kānpur",
+"admin1": "Madhya Pradesh",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 24.89472,
+"longitude": 80.7653
+},
+{
+"name": "Kanpur",
+"admin1": "Uttar Pradesh",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 26.04701,
+"longitude": 81.82021
+},
+{
+"name": "Kānpur",
+"admin1": "Uttar Pradesh",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 26.50596,
+"longitude": 82.3664
+},
+{
+"name": "Kanpur",
+"admin1": "Gujarat",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 24.28504,
+"longitude": 72.69325
+},
+{
+"name": "Kānpur",
+"admin1": "Gujarat",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 23.09228,
+"longitude": 74.0504
+},
+{
+"name": "Kānpur",
+"admin1": "Haryana",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 28.00312,
+"longitude": 77.46485
+},
+{
+"name": "Kanpur",
+"admin1": "Rajasthan",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 23.64927,
+"longitude": 73.52787
+},
+{
+"name": "Kānpur",
+"admin1": "Rajasthan",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 23.94236,
+"longitude": 73.81381
+}
+],
+"old town prague|": [],
+"prague|": [
+{
+"name": "Prague",
+"admin1": "Prague",
+"country_code": "CZ",
+"population": 1165581,
+"feature_code": "PPLC",
+"latitude": 50.08804,
+"longitude": 14.42076
+},
+{
+"name": "Prague",
+"admin1": "Oklahoma",
+"country_code": "US",
+"population": 2453,
+"feature_code": "PPL",
+"latitude": 35.48674,
+"longitude": -96.68502
+},
+{
+"name": "Prague",
+"admin1": "Nebraska",
+"country_code": "US",
+"population": 299,
+"feature_code": "PPL",
+"latitude": 41.31028,
+"longitude": -96.80836
+},
+{
+"name": "Prague",
+"admin1": "Arkansas",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 34.28676,
+"longitude": -92.28071
+},
+{
+"name": "Královské Vinohrady",
+"admin1": "Prague",
+"country_code": "CZ",
+"population": 48805,
+"feature_code": "PPL",
+"latitude": 50.07438,
+"longitude": 14.44367
+},
+{
+"name": "Prague-Kbely Airport",
+"admin1": "Prague",
+"country_code": "CZ",
+"feature_code": "AIRP",
+"latitude": 50.12261,
+"longitude": 14.5426
+},
+{
+"name": "Prague Municipal Airport",
+"admin1": "Oklahoma",
+"country_code": "US",
+"feature_code": "AIRP",
+"latitude": 35.48226,
+"longitude": -96.71982
+},
+{
+"name": "Václav Havel Airport Prague",
+"admin1": "Prague",
+"country_code": "CZ",
+"feature_code": "AIRP",
+"latitude": 50.10083,
+"longitude": 14.26
+}
+],
+"queen victoria market melbourne|": [],
+"golden gate bridge|": [],
+"golden gate|": [
+{
+"name": "Golden Gate",
+"admin1": "Illinois",
+"country_code": "US",
+"population": 68,
+"feature_code": "PPL",
+"latitude": 38.35949,
+"longitude": -88.20421
+},
+{
+"name": "Golden Gate",
+"admin1": "Utah",
+"country_code": "US",
+"feature_code": "MT",
+"latitude": 38.93553,
+"longitude": -110.83766
+},
+{
+"name": "Golden Gate",
+"admin1": "Florida",
+"country_code": "US",
+"population": 23961,
+"feature_code": "PPL",
+"latitude": 26.18787,
+"longitude": -81.69509
+},
+{
+"name": "Golden Gate",
+"admin1": "Florida",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 27.16255,
+"longitude": -80.21616
+},
+{
+"name": "Golden Gate",
+"admin1": "Nairobi County",
+"country_code": "KE",
+"feature_code": "PPLX",
+"latitude": -1.31328,
+"longitude": 36.84034
+},
+{
+"name": "Golden Gate",
+"admin1": "Khartoum State",
+"country_code": "SD",
+"feature_code": "PRK",
+"latitude": 15.6265,
+"longitude": 32.48965
+},
+{
+"name": "Golden Gates",
+"admin1": "Aguas Buenas",
+"country_code": "PR",
+"feature_code": "PPL",
+"latitude": 18.26079,
+"longitude": -66.05405
+},
+{
+"name": "Golden Gate Range",
+"admin1": "Nevada",
+"country_code": "US",
+"feature_code": "MTS",
+"latitude": 37.92801,
+"longitude": -115.39725
+},
+{
+"name": "Golden Gate Hill",
+"admin1": "Nevada",
+"country_code": "US",
+"feature_code": "MT",
+"latitude": 40.29824,
+"longitude": -118.18847
+},
+{
+"name": "Golden Gate Hill",
+"admin1": "Idaho",
+"country_code": "US",
+"feature_code": "MT",
+"latitude": 44.94685,
+"longitude": -115.48289
+},
+{
+"name": "Golden Gate Hill",
+"admin1": "California",
+"country_code": "US",
+"feature_code": "MT",
+"latitude": 38.24714,
+"longitude": -120.74438
+},
+{
+"name": "Golden Gate Park",
+"admin1": "Illinois",
+"country_code": "US",
+"feature_code": "PRK",
+"latitude": 41.65837,
+"longitude": -87.61088
+},
+{
+"name": "Golden Gate Park",
+"admin1": "California",
+"country_code": "US",
+"feature_code": "PRK",
+"latitude": 37.76943,
+"longitude": -122.48621
+},
+{
+"name": "Golden Gate Drop",
+"admin1": "Idaho",
+"country_code": "US",
+"feature_code": "DAM",
+"latitude": 43.64127,
+"longitude": -116.81514
+},
+{
+"name": "Golden Gate Park",
+"admin1": "California",
+"country_code": "US",
+"feature_code": "PPLX",
+"latitude": 37.76936,
+"longitude": -122.48348
+},
+{
+"name": "Golden Gate Mountain",
+"admin1": "Arizona",
+"country_code": "US",
+"feature_code": "MT",
+"latitude": 32.20897,
+"longitude": -111.10593
+},
+{
+"name": "Golden Gate Point",
+"admin1": "Florida",
+"country_code": "US",
+"feature_code": "CAPE",
+"latitude": 27.33366,
+"longitude": -82.55038
+},
+{
+"name": "Golden Gate Estates",
+"admin1": "Ohio",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 41.36444,
+"longitude": -83.13056
+},
+{
+"name": "Golden Gates Estates",
+"admin1": "Florida",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 26.16703,
+"longitude": -81.52953
+},
+{
+"name": "Golden Gate Heights",
+"admin1": "California",
+"country_code": "US",
+"feature_code": "PPLX",
+"latitude": 37.75472,
+"longitude": -122.47111
+}
+],
+"bed|": [
+{
+"name": "Bedok New Town",
+"country_code": "SG",
+"population": 276990,
+"feature_code": "PPL",
+"latitude": 1.32639,
+"longitude": 103.94167
+},
+{
+"name": "Bed",
+"admin1": "Gujarat",
+"country_code": "IN",
+"population": 8229,
+"feature_code": "PPL",
+"latitude": 22.43103,
+"longitude": 69.89983
+},
+{
+"name": "Bedford",
+"admin1": "Massachusetts",
+"country_code": "US",
+"population": 12502,
+"feature_code": "PPL",
+"latitude": 42.49065,
+"longitude": -71.27617
+},
+{
+"name": "Bédar",
+"admin1": "Andalusia",
+"country_code": "ES",
+"population": 786,
+"feature_code": "PPLA3",
+"latitude": 37.19389,
+"longitude": -1.98166
+},
+{
+"name": "Bádice",
+"admin1": "Nitra Region",
+"country_code": "SK",
+"population": 390,
+"feature_code": "PPL",
+"latitude": 48.39904,
+"longitude": 18.12554
+},
+{
+"name": "Bedford",
+"admin1": "England",
+"country_code": "GB",
+"population": 106940,
+"feature_code": "PPLA2",
+"latitude": 52.13459,
+"longitude": -0.46632
+},
+{
+"name": "Bayd",
+"admin1": "Ghazni",
+"country_code": "AF",
+"feature_code": "PPL",
+"latitude": 33.43099,
+"longitude": 68.12113
+},
+{
+"name": "Bedi",
+"admin1": "Gujarat",
+"country_code": "IN",
+"population": 21327,
+"feature_code": "PPL",
+"latitude": 22.50143,
+"longitude": 70.04363
+},
+{
+"name": "Lawrence G. Hanscom Field",
+"admin1": "Massachusetts",
+"country_code": "US",
+"feature_code": "AIRP",
+"latitude": 42.46982,
+"longitude": -71.28839
+},
+{
+"name": "Bed",
+"admin1": "Sudurpashchim Pradesh",
+"country_code": "NP",
+"feature_code": "PPLL",
+"latitude": 29.26258,
+"longitude": 81.04218
+},
+{
+"name": "Będzin",
+"admin1": "Silesia",
+"country_code": "PL",
+"population": 58236,
+"feature_code": "PPLA2",
+"latitude": 50.32607,
+"longitude": 19.12565
+},
+{
+"name": "Beder",
+"admin1": "Central Jutland",
+"country_code": "DK",
+"population": 9430,
+"feature_code": "PPL",
+"latitude": 56.06025,
+"longitude": 10.21179
+},
+{
+"name": "Bedum",
+"admin1": "Groningen",
+"country_code": "NL",
+"population": 7765,
+"feature_code": "PPL",
+"latitude": 53.30083,
+"longitude": 6.60278
+},
+{
+"name": "Bédée",
+"admin1": "Brittany Region",
+"country_code": "FR",
+"population": 3478,
+"feature_code": "PPL",
+"latitude": 48.17999,
+"longitude": -1.94469
+},
+{
+"name": "Bedek",
+"admin1": "Stara Zagora",
+"country_code": "BG",
+"feature_code": "MT",
+"latitude": 42.75,
+"longitude": 25.43333
+},
+{
+"name": "Beda",
+"admin1": "Shinyanga",
+"country_code": "TZ",
+"feature_code": "PPL",
+"latitude": -3.55,
+"longitude": 33.3
+},
+{
+"name": "Beda",
+"admin1": "Mwanza",
+"country_code": "TZ",
+"feature_code": "PPL",
+"latitude": -2.6,
+"longitude": 33.0
+},
+{
+"name": "Bédé",
+"admin1": "Basse-Kotto Prefecture",
+"country_code": "CF",
+"feature_code": "PPL",
+"latitude": 4.65,
+"longitude": 20.96667
+},
+{
+"name": "Bedo",
+"admin1": "Oromiya",
+"country_code": "ET",
+"feature_code": "PPL",
+"latitude": 9.43333,
+"longitude": 37.13333
+},
+{
+"name": "Bedo",
+"admin1": "Oromiya",
+"country_code": "ET",
+"feature_code": "PPL",
+"latitude": 9.25,
+"longitude": 37.51667
+}
+],
+"new york marathon|": [],
+"nalanda|": [
+{
+"name": "Nalanda",
+"admin1": "Central Province",
+"country_code": "LK",
+"feature_code": "PPL",
+"latitude": 7.6606,
+"longitude": 80.6424
+},
+{
+"name": "Nalanda",
+"admin1": "Kasai",
+"country_code": "CD",
+"feature_code": "PPL",
+"latitude": -6.57333,
+"longitude": 20.30692
+},
+{
+"name": "Nalandab",
+"admin1": "Chittagong",
+"country_code": "BD",
+"feature_code": "PPL",
+"latitude": 22.32874,
+"longitude": 91.89315
+},
+{
+"name": "Nalandani",
+"admin1": "Central Province",
+"country_code": "ZM",
+"feature_code": "PPL",
+"latitude": -12.74234,
+"longitude": 30.3169
+},
+{
+"name": "Nalandaung",
+"admin1": "Sagaing Region",
+"country_code": "MM",
+"feature_code": "MT",
+"latitude": 23.42192,
+"longitude": 95.23352
+}
+],
+"gateway of india|": [],
+"great barrier reef|": [
+{
+"name": "Great Barrier Reef Airport",
+"admin1": "Queensland",
+"country_code": "AU",
+"feature_code": "AIRP",
+"latitude": -20.3581,
+"longitude": 148.952
+},
+{
+"name": "Great Barrier Reef Marine park",
+"admin1": "Queensland",
+"country_code": "AU",
+"feature_code": "PRK",
+"latitude": -14.68531,
+"longitude": 145.4477
+}
+],
+"los angeles|": [
+{
+"name": "Los Angeles",
+"admin1": "California",
+"country_code": "US",
+"population": 3820914,
+"feature_code": "PPLA2",
+"latitude": 34.05223,
+"longitude": -118.24368
+},
+{
+"name": "Los Ángeles",
+"admin1": "Biobio",
+"country_code": "CL",
+"population": 125430,
+"feature_code": "PPLA2",
+"latitude": -37.46973,
+"longitude": -72.35366
+},
+{
+"name": "Los Ángeles",
+"admin1": "Los Santos Province",
+"country_code": "PA",
+"population": 342,
+"feature_code": "PPLA3",
+"latitude": 7.88463,
+"longitude": -80.35497
+},
+{
+"name": "Los Ángeles",
+"admin1": "Chiriquí Province",
+"country_code": "PA",
+"population": 250,
+"feature_code": "PPLA3",
+"latitude": 8.52571,
+"longitude": -82.20286
+},
+{
+"name": "Los Ángeles",
+"admin1": "Sinaloa",
+"country_code": "MX",
+"population": 4217,
+"feature_code": "PPL",
+"latitude": 25.60239,
+"longitude": -108.48093
+},
+{
+"name": "Los Angeles",
+"admin1": "Caraga",
+"country_code": "PH",
+"population": 4054,
+"feature_code": "PPL",
+"latitude": 9.0125,
+"longitude": 125.60806
+},
+{
+"name": "Los Ángeles",
+"admin1": "Guanajuato",
+"country_code": "MX",
+"population": 1780,
+"feature_code": "PPL",
+"latitude": 20.55361,
+"longitude": -100.94167
+},
+{
+"name": "Los Ángeles",
+"admin1": "Durango",
+"country_code": "MX",
+"population": 1616,
+"feature_code": "PPL",
+"latitude": 25.51861,
+"longitude": -103.56173
+},
+{
+"name": "Los Ángeles",
+"admin1": "Oaxaca",
+"country_code": "MX",
+"population": 1144,
+"feature_code": "PPL",
+"latitude": 17.39485,
+"longitude": -95.1654
+},
+{
+"name": "Los Ángeles",
+"admin1": "Durango",
+"country_code": "MX",
+"population": 903,
+"feature_code": "PPL",
+"latitude": 23.94534,
+"longitude": -104.13028
+},
+{
+"name": "Los Ángeles",
+"admin1": "Chiapas",
+"country_code": "MX",
+"population": 891,
+"feature_code": "PPL",
+"latitude": 16.26917,
+"longitude": -93.63861
+},
+{
+"name": "Los Ángeles",
+"admin1": "Tamaulipas",
+"country_code": "MX",
+"population": 834,
+"feature_code": "PPL",
+"latitude": 26.38231,
+"longitude": -98.98917
+},
+{
+"name": "Los Angeles",
+"admin1": "San Martín Department",
+"country_code": "PE",
+"population": 698,
+"feature_code": "PPL",
+"latitude": -5.93729,
+"longitude": -77.01323
+},
+{
+"name": "Los Ángeles",
+"admin1": "Oaxaca",
+"country_code": "MX",
+"population": 630,
+"feature_code": "PPL",
+"latitude": 17.16278,
+"longitude": -97.80139
+},
+{
+"name": "Los Ángeles",
+"admin1": "Chiapas",
+"country_code": "MX",
+"population": 576,
+"feature_code": "PPL",
+"latitude": 15.02077,
+"longitude": -92.21106
+},
+{
+"name": "Los Ángeles",
+"admin1": "Chiapas",
+"country_code": "MX",
+"population": 560,
+"feature_code": "PPL",
+"latitude": 17.04389,
+"longitude": -92.75083
+},
+{
+"name": "Los Ángeles",
+"admin1": "Campeche",
+"country_code": "MX",
+"population": 468,
+"feature_code": "PPL",
+"latitude": 18.21474,
+"longitude": -89.18053
+},
+{
+"name": "Los Ángeles",
+"admin1": "Veracruz",
+"country_code": "MX",
+"population": 400,
+"feature_code": "PPL",
+"latitude": 18.79361,
+"longitude": -96.90556
+},
+{
+"name": "Los Ángeles",
+"admin1": "Hidalgo",
+"country_code": "MX",
+"population": 370,
+"feature_code": "PPL",
+"latitude": 20.4675,
+"longitude": -99.45583
+},
+{
+"name": "Los Ángeles",
+"admin1": "Oaxaca",
+"country_code": "MX",
+"population": 344,
+"feature_code": "PPL",
+"latitude": 17.03611,
+"longitude": -96.75278
+}
+],
+"la paz|": [
+{
+"name": "La Paz",
+"admin1": "Baja California Sur",
+"country_code": "MX",
+"population": 250141,
+"feature_code": "PPLA",
+"latitude": 24.14231,
+"longitude": -110.31316
+},
+{
+"name": "La Paz",
+"admin1": "La Paz Department",
+"country_code": "BO",
+"population": 2004652,
+"feature_code": "PPLG",
+"latitude": -16.5,
+"longitude": -68.15
+},
+{
+"name": "La Paz",
+"admin1": "La Paz Department",
+"country_code": "HN",
+"population": 17555,
+"feature_code": "PPLA",
+"latitude": 14.32124,
+"longitude": -87.67589
+},
+{
+"name": "La Paz",
+"admin1": "Central Luzon",
+"country_code": "PH",
+"population": 71978,
+"feature_code": "PPLA3",
+"latitude": 15.44125,
+"longitude": 120.72863
+},
+{
+"name": "La Paz",
+"admin1": "Entre Rios",
+"country_code": "AR",
+"population": 24716,
+"feature_code": "PPLA2",
+"latitude": -30.74179,
+"longitude": -59.64517
+},
+{
+"name": "La Paz",
+"admin1": "Cesar Department",
+"country_code": "CO",
+"population": 13249,
+"feature_code": "PPLA2",
+"latitude": 10.38439,
+"longitude": -73.17332
+},
+{
+"name": "La Paz",
+"admin1": "Mendoza",
+"country_code": "AR",
+"population": 9559,
+"feature_code": "PPLA2",
+"latitude": -33.4617,
+"longitude": -67.55228
+},
+{
+"name": "La Paz",
+"admin1": "Santander Department",
+"country_code": "CO",
+"population": 1135,
+"feature_code": "PPLA2",
+"latitude": 6.17848,
+"longitude": -73.58948
+},
+{
+"name": "La Paz",
+"admin1": "Eastern Visayas",
+"country_code": "PH",
+"population": 4146,
+"feature_code": "PPLA3",
+"latitude": 10.8925,
+"longitude": 124.95583
+},
+{
+"name": "La Paz",
+"admin1": "Cordillera",
+"country_code": "PH",
+"population": 3405,
+"feature_code": "PPLA3",
+"latitude": 17.6746,
+"longitude": 120.6864
+},
+{
+"name": "La Paz",
+"admin1": "Andalusia",
+"country_code": "ES",
+"feature_code": "PPL",
+"latitude": 37.65667,
+"longitude": -4.92569
+},
+{
+"name": "La Paz",
+"admin1": "Andalusia",
+"country_code": "ES",
+"feature_code": "PPL",
+"latitude": 37.20709,
+"longitude": -3.8017
+},
+{
+"name": "La Paz",
+"admin1": "Zamora Chinchipe",
+"country_code": "EC",
+"feature_code": "PPLA3",
+"latitude": -3.701,
+"longitude": -78.89673
+},
+{
+"name": "La Paz",
+"admin1": "Carchi",
+"country_code": "EC",
+"feature_code": "PPLA3",
+"latitude": 0.50961,
+"longitude": -77.86597
+},
+{
+"name": "La Paz",
+"admin1": "Canelones",
+"country_code": "UY",
+"population": 19913,
+"feature_code": "PPL",
+"latitude": -34.76031,
+"longitude": -56.2259
+},
+{
+"name": "La Paz Centro",
+"admin1": "León Department",
+"country_code": "NI",
+"population": 23481,
+"feature_code": "PPLA2",
+"latitude": 12.34,
+"longitude": -86.67528
+},
+{
+"name": "La Paz",
+"admin1": "Cagayan Valley",
+"country_code": "PH",
+"population": 4017,
+"feature_code": "PPL",
+"latitude": 16.91075,
+"longitude": 121.66824
+},
+{
+"name": "La Paz",
+"admin1": "Caraga",
+"country_code": "PH",
+"population": 3618,
+"feature_code": "PPL",
+"latitude": 8.27083,
+"longitude": 125.79972
+},
+{
+"name": "La Paz",
+"admin1": "Davao Region",
+"country_code": "PH",
+"population": 2782,
+"feature_code": "PPL",
+"latitude": 7.31583,
+"longitude": 125.73333
+},
+{
+"name": "La Paz",
+"admin1": "Caraga",
+"country_code": "PH",
+"population": 2314,
+"feature_code": "PPL",
+"latitude": 8.98471,
+"longitude": 126.26299
+}
+],
+"school|": [
+{
+"name": "School",
+"admin1": "Missouri",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 36.96506,
+"longitude": -93.46741
+},
+{
+"name": "Scholls",
+"admin1": "Oregon",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 45.40817,
+"longitude": -122.92232
+},
+{
+"name": "Schooley",
+"admin1": "Arkansas",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 33.81539,
+"longitude": -93.85296
+},
+{
+"name": "Schooley",
+"admin1": "Ohio",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 39.26562,
+"longitude": -82.8699
+},
+{
+"name": "Schoolton",
+"admin1": "Oklahoma",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 35.39174,
+"longitude": -96.45862
+},
+{
+"name": "Schoolcraft",
+"admin1": "Michigan",
+"country_code": "US",
+"population": 1566,
+"feature_code": "PPL",
+"latitude": 42.11421,
+"longitude": -85.63778
+},
+{
+"name": "Schoolview",
+"admin1": "Delaware",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 39.15428,
+"longitude": -75.50242
+},
+{
+"name": "Schoolland",
+"admin1": "Texas",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 29.33385,
+"longitude": -97.66444
+},
+{
+"name": "School Key",
+"admin1": "Florida",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 27.52275,
+"longitude": -82.71179
+},
+{
+"name": "Schoolhill",
+"admin1": "Scotland",
+"country_code": "GB",
+"feature_code": "PPL",
+"latitude": 57.11477,
+"longitude": -2.3879
+},
+{
+"name": "School Hill",
+"admin1": "Arizona",
+"country_code": "US",
+"feature_code": "MT",
+"latitude": 31.44454,
+"longitude": -109.91619
+},
+{
+"name": "School Hill",
+"admin1": "North Dakota",
+"country_code": "US",
+"feature_code": "MT",
+"latitude": 46.85175,
+"longitude": -101.4263
+},
+{
+"name": "School Hill",
+"admin1": "California",
+"country_code": "US",
+"feature_code": "MT",
+"latitude": 36.38052,
+"longitude": -121.5505
+},
+{
+"name": "School Hill",
+"admin1": "Connecticut",
+"country_code": "US",
+"feature_code": "MT",
+"latitude": 41.83898,
+"longitude": -73.25067
+},
+{
+"name": "School Hill",
+"admin1": "Massachusetts",
+"country_code": "US",
+"feature_code": "MT",
+"latitude": 42.3937,
+"longitude": -72.26036
+},
+{
+"name": "School Hill",
+"admin1": "Oregon",
+"country_code": "US",
+"feature_code": "MT",
+"latitude": 44.67345,
+"longitude": -123.70761
+},
+{
+"name": "School Point",
+"admin1": "Montana",
+"country_code": "US",
+"feature_code": "MT",
+"latitude": 45.82825,
+"longitude": -114.26759
+},
+{
+"name": "Schoolbuurt",
+"admin1": "Overijssel",
+"country_code": "NL",
+"feature_code": "PPL",
+"latitude": 52.2575,
+"longitude": 6.52917
+},
+{
+"name": "Schoolfield",
+"admin1": "Saint Elizabeth",
+"country_code": "JM",
+"feature_code": "PPL",
+"latitude": 18.00777,
+"longitude": -77.70992
+},
+{
+"name": "Schoolfield",
+"admin1": "Virginia",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 36.56375,
+"longitude": -79.42725
+}
+],
+"ha long|": [
+{
+"name": "Ha Long",
+"admin1": "Quảng Ninh",
+"country_code": "VN",
+"population": 270054,
+"feature_code": "PPLA",
+"latitude": 20.95045,
+"longitude": 107.07336
+},
+{
+"name": "Hạ Long",
+"admin1": "Phu Tho",
+"country_code": "VN",
+"feature_code": "PPL",
+"latitude": 21.35,
+"longitude": 105.06667
+},
+{
+"name": "Hạ Long",
+"admin1": "Bac Ninh",
+"country_code": "VN",
+"feature_code": "PPL",
+"latitude": 21.23333,
+"longitude": 106.9
+}
 ]
 }

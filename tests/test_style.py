@@ -3,7 +3,7 @@ import datetime as D, sys
 from pathlib import Path
 sys.path[:0] = [str(Path(__file__).parent.parent)]
 from tripbill import bill, talk as T, services as S
-from tripbill import services as _s; _s.road = lambda a, b: None  # offline: no map service
+from tripbill import services as _s; _s.famous = lambda name: None; _s.road = lambda a, b: None  # offline: no map service
 C=[('i am a business person','business'),
      ("I'm a comfort first type person",'comfort'),
      ("it's a business trip",'business'),
@@ -13,7 +13,7 @@ C=[('i am a business person','business'),
      ('comfortable trip please','comfort'),
      ('honeymoon','comfort'),
      ('we want a nice hotel','comfort'),
-     ('luxury','comfort'),
+     ('luxury','luxury'),
      ('cheap trip','saving'),
      ('budget hotel','saving'),
      ('backpacking with 2 friends','saving'),
@@ -55,17 +55,19 @@ S.exa = lambda q, n=5, chars=0, domains=None: pages(q)
 S.tavily = lambda q, n=8, domains=None: pages(q)
 S.rate, S.locate = lambda c: 90.0, lambda p, near=None: (15.54, 73.75)
 b = {s: bill.make('Delhi', 'Goa', '2027-01-08', '2027-01-12', 2, style=s) for s in bill.STYLES}
-USUAL = {'low': 54639, 'likely': 78258, 'high': 118978}  # the total of the version before styles, with the same made-up pages
+USUAL = {'low': 40440, 'likely': 48840, 'high': 61440}  # flights 16016 and 16024, room 4 x 4000, tax 800: only prices with a source
 def ok(name, x):
     if not x: bad.append(name)
 ok('saving < usual < comfort', b['saving']['total']['likely'] < b['usual']['total']['likely'] < b['comfort']['total']['likely'])
 ok('a bill without a style is the usual one', bill.make('Delhi', 'Goa', '2027-01-08', '2027-01-12', 2)['total'] == b['usual']['total'] == USUAL)
 ok('business: a room each', b['business']['trip']['rooms'] == 2 and b['usual']['trip']['rooms'] == 1)
-ok('low <= likely <= high', all(l['low'] <= l['likely'] <= l['high'] for x in b.values() for l in x['lines']))
+ok('low <= likely <= high', all(l['low'] <= l['likely'] <= l['high'] for x in b.values() for l in x['lines'] if l['likely'] is not None))
 ok('every room is in its class', all(bill.STYLES[s]['band'][0] <= next(l for l in x['lines'] if l['id'] == 'room')['likely'] / 4 / x['trip']['rooms'] <= bill.STYLES[s]['band'][1] for s, x in b.items()))
 bill.MEMO.clear(); asked.clear(); bill.make('Delhi', 'Goa', '2027-01-08', '2027-01-12', 2); n = len(asked)
-[bill.make('Delhi', 'Goa', '2027-01-08', '2027-01-12', 2, style=s) for s in bill.STYLES]
+[bill.make('Delhi', 'Goa', '2027-01-08', '2027-01-12', 2, style=s) for s in bill.STYLES if s != 'luxury']
 ok('changing the style asks nothing', len(asked) == n)
+bill.make('Delhi', 'Goa', '2027-01-08', '2027-01-12', 2, style='luxury'); ok('luxury asks once more', len(asked) == n + 1)
+bill.make('Delhi', 'Goa', '2027-01-08', '2027-01-12', 2, style='luxury'); ok('and then remembers', len(asked) == n + 1)
 ok('the person decides over the style', next(l for l in bill.make('Delhi', 'Goa', '2027-01-08', '2027-01-12', 2, choice={'activities': True}, style='business')['lines'] if l['id'] == 'activities')['included'])
 N = [('hotel near baga', 'Baga'), ('i am okay with a hotel close to anjuna even if it is expensive', 'Anjuna'), ('a hotel close by my location even if they are expensive', ''),
      ('stay near panjim and an elder with us', 'Panjim'), ('hotel near the beach', ''), ('what if we are 3?', None), ('i live near delhi', None), ('hotel near my office', ''), ('cheap hotel', None)]

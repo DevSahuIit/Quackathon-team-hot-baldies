@@ -30,6 +30,7 @@ STAY = {'Goa': 'Calangute'}  # the area we price the room and the ride for, when
 
 FIXED = frozenset({*AIR, *GATE})  # the names a message may use anywhere. Learned names count only where a place is expected: Nice is also a word
 LAND, WHERE, NAMES = {}, {}, {}  # learned places: country code, position, all names a hotel page can use
+BY = {}  # famous places: the service that gave the position
 VERSION = [0]  # goes up when a place is learned, so that the readers in fares.py know the new name
 
 
@@ -60,6 +61,7 @@ def learn(p):
     if p['name'] in FIXED and p['code'] == 'IN' and p['name'] in AIR and world.km(p['spot'], SPOT[codes(p['name'])[0]]) < 80: return p['name']  # an old name of a city we know
     name = p['asked'].title() if world.plain(p['asked']) == p['asked'].lower() else p['name']
     if p.get('shared') or name in FIXED or name in WHERE and world.km(WHERE[name], p['spot']) > 60: name += f", {p['region'] if p['code'] == 'US' and p['region'] else p['country']}"  # Birmingham, Alabama
+    if p.get('by'): BY[name] = p['by']
     if name in WHERE: return name
     words, NAMES[name] = _words(p['asked'], p['name'], *p.get('names', [])), tuple(dict.fromkeys([name.split(',')[0], world.plain(p['name']), world.plain(p['asked']), *p.get('names', [])]))
     if p['own']: _add(name, p['airports'], words, p['code'], p['spot'])

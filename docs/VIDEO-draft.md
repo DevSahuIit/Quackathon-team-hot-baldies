@@ -1,16 +1,16 @@
 # Video, at most 3 minutes
-Recorded live in an automated browser, with captions. Numbers in the captions are read from the page while it runs.
+Recorded live in an automated browser, with captions. Numbers and service names in the captions are read from the page while it runs.
 
 | On screen | Caption says |
 |---|---|
-| Title | The price of a trip is not flights and a room |
-| "I'm planning Goa", the search steps appear | Ask one service, check the answer with code, stop when it is enough |
-| The bill, then the steps again | Flights and room against the likely total |
-| Labels, one line opened | Found, calculated or assumed, with the source and its exact words |
-| 8 to 12 January, family of 4, my mother, both within a budget, 200000 | One question at a time, flights that suit an elder, the most comfort that fits |
-| Two hotels, one is taken, the list sorted by rating | What each one means for the whole trip |
-| Places and dishes with pictures | Prepared data, free pictures with their authors, "Stay near here" |
-| "What if we are 5?" | It needs 3 rooms, nothing is searched again |
-| Exa switched off | Tavily still answers, and the bill says what is less sure |
-| Limits, then the services | What it does not do |
-
+| Title | The lowest price is not always the best trip |
+| "i want to go to goa from bengaluru" | It asks for the budget at once, while it searches through Produck |
+| "80000", the four kinds of trip appear | The same trip four ways, each with its real price |
+| "best value", dates, a couple | One question at a time. What was said is not asked again |
+| The total, one flight line opened | Only prices with a source are in the total. The usual fare on this route shows if the day is dear |
+| "no early flight" | People change their wishes, and the plan follows |
+| Two hotels, one is taken | What each one means for the whole trip |
+| "what if we are 3?" | Nothing is searched again |
+| "okay i want to travel to mathura" and the services it found | Any place. It asked Produck which service can measure the road, and code checks the answer |
+| An AI agent uses the same tool | The text of a real run, question shortened |
+| Limits | What it does not do |

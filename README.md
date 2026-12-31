@@ -1,7 +1,7 @@
 # The real trip bill
 Team Hot Baldies, IIT Jammu. Produck Quackathon, 31 December 2026.
 
-**Tell us where you want to go. We show the whole price of the trip, and every number says whether it was found, calculated or assumed.** Flights and a room are not the price of a trip: there are also bags, rides, tax, food and a reserve.
+**Tell us where you want to go and what you can spend. We find the best value for you, and every price in the total has its page.** What we can only estimate, such as food and rides, stands beside the total and is never mixed into it.
 
 ## Run it
 Needs Python 3.10 or newer and a Produck API key. No other packages.
@@ -13,7 +13,7 @@ Needs Python 3.10 or newer and a Produck API key. No other packages.
     python3 -m tripbill.talk                                       # talk to it
     for t in tests/test_*.py; do python3 $t; done                  # offline tests
 
-Each paid search uses Produck credits, about 8 to 12 for a bill. `TRIPBILL=save` keeps the answers on your computer, and `TRIPBILL=saved` works from those without calling anyone.
+Each paid search uses Produck credits, 13 to 19 for a bill in the last live test. `TRIPBILL=save` keeps the answers on your computer, and `TRIPBILL=saved` works from those without calling anyone.
 
 ## Give it to your agent
 The same bill is a tool for other AI agents (MCP, still no other packages). In Claude Code, from this folder:
@@ -23,12 +23,13 @@ The same bill is a tool for other AI agents (MCP, still no other packages). In C
 Then ask your agent: "We are 2 people in Delhi with 90,000 rupees. Does Goa from 8 to 12 January fit?" It gets one tool, `trip_bill`. Every line keeps its label, source and quote, so your agent can say which numbers are only assumed. Wrong input gets a sentence it can act on, and nothing is searched for it.
 
 ## How it works
-1. Everything is searched through Produck (Exa and Tavily). For a flight, code checks each answer and stops when two sellers have the exact day, or after three searches when one has it. Otherwise it goes on, up to six searches. The page shows these steps. The room always gets four searches, because room prices differ more. Frankfurter gives the dollar rate, Open-Meteo the position of the place.
+1. Everything is searched through Produck (Exa and Tavily). For a flight, code checks each answer and stops only when the two cheapest sellers have the exact day at the same price, at most 1% apart. Otherwise it asks all six searches. The page shows these steps. The room always gets four searches, because room prices differ more. Luxury hotels get one more, only when you ask for luxury. Open-Meteo gives the position of the place. For road distances and exchange rates the app asks Produck which services there are, see "Services found while the app runs".
 2. Plain code reads the pages, not an AI. It needs the right direction, the exact day and a rupee sign or dollar sign beside the number. When it is unclear what a price means, it is refused.
-3. Every line has a low, likely and high number, a label, a source and a date. Missing is "not found", never 0.
+3. The total holds only prices with a source: flights, room and tax. Our own estimates for food, rides, fees and extras have their own sum. A budget fits only when both fit. A bag has no price, because the fare pages do not say if it is included. Missing is "not found", never 0.
 4. A line remembers its lookups. Going from 2 to 3 people asks nothing again.
-5. The conversation is read by plain code too. A first guess comes at once, as a range, and says who and which dates it is for, then one question at a time: dates, who travels, comfort or low price or both within a budget. What you already said is not asked again.
-   Then it offers two real hotels with distance, guest rating and what each one means for the whole trip. An elder, a business trip or "a hotel near Baga" change the bill and the suggested flights, with the reason.
+5. The conversation is read by plain code too. It asks for your budget first, while the search already runs, then shows the same trip as best value, cheapest, comfort and luxury with their real prices. If you do not choose, it takes best value. Then it asks for dates, people and wishes, such as "no early flight" or "only IndiGo". What you already said is not asked again, and you can change your mind at any time.
+   Best value is our own rule, not a fact. For a room, one point of guest rating above 7 is worth a fifth more money, and each kilometre from the main sight a twentieth less. For a flight, an hour more at the destination counts 100 rupees a person, and an hour too early 500. The cheaper choice is shown with what you give up. When a page gives no price for each single flight, the bill has the cheapest fare of the day and says so.
+   Each flight also says what is usual on this route in these weeks, when at least 10 days have a fare. We say "cheapest we found", never "best price", because we see only some sellers.
 6. Below the bill are places and dishes with pictures. This is prepared data, not a live search: `tools/make_cards.py` chose it from Wikivoyage, Wikidata and Wikimedia Commons, and an AI agent corrected the choice afterwards. Each picture has its author and free licence. Your browser loads the pictures from Wikimedia after the bill.
 7. "undo" gives back the trip before the last change. On the page, assumed numbers carry a tag and open to show why. Under "Services" you can turn one off and see what the others still find.
 
@@ -41,23 +42,24 @@ Then ask your agent: "We are 2 people in Delhi with 90,000 rupees. Does Goa from
 - Business class is noted, not priced. Whether a hotel has a lift is not checked, and the page says so.
 - Many hotel prices are from a nearby day, not your nights. The bill says which day, and adds a quarter at the high end as our own allowance.
 - Free seats are not checked. We never call a trip safe or bookable.
-- Food, local travel, rides, bags and fees are assumed, and say so.
+- Food, local travel, rides and fees are our own estimates. They are not in the total.
 - Exact-day fares are not always there. On 12 new flights on less common routes and dates up to 20 February we found 11, and for one only the day after. An earlier version found 7 of 12 on another set.
 
 ## Services found while the app runs
-For road distances and exchange rates the app asks Produck which services there are; our own choice is only the fallback. `tripbill/find.py` tells Produck's search what we need, leaves out services that need an account of their own or cannot take the question, tries the rest on the traveller's own route, and lets code check the answer: not shorter than the straight line, not more than four times as long, a possible speed, and a road near both ends. The one that passes is asked first next time, and is replaced when it goes wrong. On 31 December Produck listed five services for this need, one could answer with our key, GraphHopper, with ferries told apart from the road. In two live tests that day it answered 12 of 12 routes, then 10 of 12: once it gave an error and once, for Delhi to Goa, the reply came back cut, and our code refused it. In between, Produck itself was down for some minutes. In all these cases OSRM answers, and the page says so. So for roads this shows finding and checking, not a contest.
-The exchange rate is a contest: Produck listed Frankfurter and Twelve Data, which take different requests. The code fits the request to each, asks both at once, and uses the rate when they are at most 1% apart. When only one answers, we use it and say so. When they differ more, or no list is there yet, we ask Frankfurter directly. In our live test on 31 December both answered for USD, NPR, JPY and LKR and agreed; for AED and VND Twelve Data did not answer within 3 seconds.
+For road distances, exchange rates and famous places the app asks Produck which services there are; our own choice is only the fallback. `tripbill/find.py` tells Produck's search what we need, leaves out services that need an account of their own or cannot take the question, tries the rest on the traveller's own route, and lets code check the answer: not shorter than the straight line, not more than four times as long, a possible speed, and a road near both ends. The one that passes is asked first next time, and is replaced when it goes wrong. On 31 December Produck listed five services for this need, one could answer with our key, GraphHopper, with ferries told apart from the road. In two live tests that day it answered 12 of 12 routes, then 10 of 12: once it gave an error and once, for Delhi to Goa, the reply came back cut, and our code refused it. In between, Produck itself was down for some minutes. In all these cases OSRM answers, and the page says so. So for roads this shows finding and checking, not a contest.
+The exchange rate is a contest: Produck listed Frankfurter and Twelve Data, which take different requests. The code fits the request to each, asks both at once, and uses the rate when they are at most 1% apart. When only one answers, we use it and say so. When they differ more, or there is no list, not even an earlier one of the last 7 days, we ask Frankfurter directly. When nobody answers, we use our last good rate, at most 7 days old, and the page names its day. In our live test on 31 December both answered for USD, NPR, JPY and LKR and agreed; for AED and VND Twelve Data did not answer within 3 seconds. In a second test it answered for 6 of 7, not for NPR, and agreed each time.
+Famous places that are not cities, such as Machu Picchu or Dal Lake, are the third need. Only when our own lists are not sure, the app asks the service it found for an encyclopedia article, Wikipedia, for the position. The place is always asked and never priced at once. When Produck does not answer, we ask Wikipedia directly, and the page calls that our fallback.
 We did not do this for the page search: only Exa and Tavily were open to our key, and we use both. The place search is chosen by us too.
 
 ## Data we use
-Airports: OurAirports (public domain). Cities, their other names, regions, currencies: [GeoNames](https://www.geonames.org/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), shortened by `tools/make_world.py` and `tools/make_cities.py`. Price levels: World Bank (CC BY 4.0). Road distances: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL), through the service found, or [OSRM](https://project-osrm.org/).
+Airports: OurAirports (public domain). Cities, their other names, regions, currencies: [GeoNames](https://www.geonames.org/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), shortened by `tools/make_world.py` and `tools/make_cities.py`. Price levels: World Bank (CC BY 4.0). Road distances: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL), through the service found, or [OSRM](https://project-osrm.org/). Positions and short descriptions of famous places: [Wikipedia](https://en.wikipedia.org/) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)).
 
 ## Status
 Trips abroad, live on 31 December: on 4 routes chosen before the run, 6 of 8 flights were found, all 6 for the exact day, and each was checked by hand against its page. The other two, Paris to Rome and back, said "not found". The reader was changed after that run, to read more currencies. Madrid to Lisbon, tried after the change, still found no fare.
 
-**The gate passed live, 3 of 3 trips, on 31 December at 18:47 IST**, 10 to 15 seconds per trip and no failed call. The full answer, with a quote and a source for every fare, is in `gate_result.json`.
+**The gate passed live, 3 of 3 trips, on 31 December at 20:27 IST**, 14 to 22 seconds per trip and no failed call. It was faster before, 11 to 13 seconds, but then we looked at fewer sellers. The full answer, with a quote and a source for every fare, is in `gate_result.json`.
 
-Four other trips also passed, 4 of 4, at 12:19 (`gate_more.json`): Mumbai to Jaipur, Delhi to Srinagar, Mumbai to Kochi, Bengaluru to Jaipur.
+Four other trips passed with an earlier version, 4 of 4, at 12:19 (`gate_more.json`): Mumbai to Jaipur, Delhi to Srinagar, Mumbai to Kochi, Bengaluru to Jaipur.
 
 It did not pass at every earlier try. At 12:13 it failed, because one fare was on a single page and the search no longer returned it. `gate.py` lists what failed and what we changed.
 

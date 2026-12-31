@@ -20,6 +20,7 @@ GST = 'https://goa-tourism.com/stay/calangute-residency/'
 STYLES = {'usual': dict(band=(1000, 7500), end=None, own_room=False, on={}),
           'saving': dict(band=(1000, 4500), end='low', own_room=False, on={}),
           'comfort': dict(band=(7501, 20000), end='high', own_room=False, on={'seats': True}),
+          'luxury': dict(band=(15000, 100000), end='high', own_room=False, on={'seats': True}),
           'business': dict(band=(4000, 12000), end=None, own_room=True, on={'seats': True, 'activities': False})}
 
 
@@ -93,6 +94,10 @@ def way(x, y, name=''):
     return dict(km=r['km'], ferry=r['ferry'], checked=True, by=r.get('service') or 'OpenStreetMap roads') if r else dict(km=max(road_km(x, y), 1), ferry=0, checked=False, by=None)
 
 
+def luxury_key(stay, go):
+    return 'luxury', stay, f'{go:%B %Y}' if isinstance(go, D.date) else f'{D.date.fromisoformat(go):%B %Y}'
+
+
 def look_up(trip, pool, same_flights=False):
     """Ask the services for everything this trip needs, at the same time. Returns fares, room, position of the room."""
     o, city, go, back = places.gateway(trip['from']), places.gateway(trip['to']), trip['go'], trip['back']
@@ -109,6 +114,7 @@ def look_up(trip, pool, same_flights=False):
     if room_key not in MEMO:
         room = [pool.submit(f) for f in (rooms.searches(stay, go) if land == 'IN' else rooms.searches(stay, go, world.LAND[land][0]))]
         jobs['room'] = pool.submit(lambda: ([p for j in room for p in j.result() or []], all(j.result() is not None for j in room), []))
+    lux = trip['style'] == 'luxury' and pool.submit(memo, luxury_key(stay, go), lambda: hotels.search_luxury(stay, go, '' if land == 'IN' else ' ' + world.LAND[land][0]))
     money = world.LAND[places.country(trip['to'])][1]
     coin = pool.submit(memo, ('rate', money, str(today)), lambda: S.rate(money)) if money != 'INR' else None
     spot = pool.submit(memo, ('spot', stay), lambda: places.WHERE.get(stay) or S.locate(stay))
@@ -117,10 +123,11 @@ def look_up(trip, pool, same_flights=False):
     r = {'out': None, 'back': None} if trip['road'] else {k: LAST[leg] if same_flights and leg in LAST else memo(('fare', *leg), lambda: _keep(fares.choose(got[k], *leg, usd.result())), lambda v: v['exact'] or whole[k]) for k, leg in legs.items()}
     if not trip['road']: LAST.clear(); LAST.update({leg: r[k] for k, leg in legs.items()})
     pages = got['room'] if 'room' in got else MEMO[room_key]
-    r['room'] = rooms.choose(pages, go, back, today, places.NAMES.get(stay, (stay,)), trip['band'], tax=tax)
+    rich = (lux.result() or []) if lux else []
+    r['room'] = rooms.choose((pages or []) + rich, go, back, today, places.NAMES.get(stay, (stay,)), trip['band'], tax=tax)
     if pages and 'room' in got and (whole['room'] or r['room'] and r['room']['exact'] == 0):  # the pages serve every style, so changing the style asks nothing
         memo(room_key, lambda: pages)
-    r['hotels'] = hotels.measure(hotels.read((pages or []) + (MEMO.get(('hotels', stay, f'{go:%B %Y}')) or []), today, go, max(20000, band('comfort', None, trip['to'])[1]), tax), trip['near'])
+    r['hotels'] = hotels.measure(hotels.read((pages or []) + rich + (MEMO.get(('hotels', stay, f'{go:%B %Y}')) or []), today, go, band('luxury', None, trip['to'])[1] if lux else max(20000, band('comfort', None, trip['to'])[1]), tax), trip['near'])
     r['coin'] = coin and coin.result() and (money, coin.result())
     r['steps'] = {k: v[2] for k, v in done.items() if v[2]}  # what was asked for each flight and why it stopped; empty when remembered
     return r, spot.result(), stay
@@ -143,26 +150,56 @@ def line(id, group, name, v, label, note, depends, url=None, day=None, on=True, 
                 note=note, source=url, date=day, quote=quote, depends_on=depends, included=on, nearby=nearby)
 
 
+PRICED = ('found', 'calculated')  # read from a page, or worked out from such prices. Only these are in the total
+SELLER = {'ixigo.com': 'ixigo', 'makemytrip.com': 'MakeMyTrip', 'easemytrip.com': 'EaseMyTrip', 'cleartrip.com': 'Cleartrip', 'yatra.com': 'Yatra', 'goibibo.com': 'Goibibo', 'exa.ai': 'Exa flights', 'expedia.co.in': 'Expedia', 'skyscanner.co.in': 'Skyscanner', 'kayak.co.in': 'Kayak', 'goindigo.in': 'IndiGo'}
+
+
+def deal(f):
+    """What the person wants to know about a fare: the cheapest seller, and if this day is dear or cheap for the route in these weeks."""
+    seller = lambda url: SELLER.get(fares.site(url), fares.site(url))
+    day = lambda d: f'{D.date.fromisoformat(d):%-d %B}'
+    c, low = f.get('chosen'), f['offers'][0] if f.get('offers') else dict(rs=f['likely'], url=f['url'])
+    out = f"This flight: ₹{c['rs']:,} a person at {seller(c['url'])}. " if c and c['rs'] > low['rs'] else ''
+    out += f"Cheapest we found: ₹{low['rs']:,} a person at {seller(low['url'])}" + (f", the dearest of {f['sellers']} sellers is ₹{f['high']:,}." if f['high'] > low['rs'] else '.')
+    s = f['season']
+    if s and s['here']:
+        x = s['here'] / s['usual']
+        out += f" The usual fare on this route in these weeks is ₹{s['usual']:,}, so this is " + ('a cheap day.' if x <= .9 else 'a dear day.' if x >= 1.1 else 'an ordinary day.')
+        if s['near'] and s['near']['rs'] <= .95 * min(s['here'], low['rs']): out += f" On {day(s['near']['day'])}: ₹{s['near']['rs']:,}."
+    return out
+
+
+def room_deal(h, least, sight):
+    """What this room gives, and what the cheapest one would save."""
+    is_ = lambda h: ', '.join(([f"rated {h['rating']:g} out of 10"] if h['rating'] else []) + ([f"{h['away']['km']:g} km from {sight}"] if h['away'] else []))
+    return (is_(h)[0].upper() + is_(h)[1:] + '.' if is_(h) else '') + (f" The cheapest is {least['name']}: ₹{h['rs'] - least['rs']:,} a night less, {is_(least)}." if least and least['rs'] < h['rs'] else '')
+
+
+def covers(b):
+    """What the total is for, in words: "flights, room and tax"."""
+    on = {l['id'] for l in b['lines'] if l['included'] and l['label'] in PRICED and l['likely'] is not None}
+    w = ['flights' if {'flight_out', 'flight_back'} <= on else 'one flight'] * bool(on & {'flight_out', 'flight_back'}) + ['room'] * ('room' in on) + ['tax'] * ('room_tax' in on)
+    return ' and '.join([', '.join(w[:-1]), w[-1]] if len(w) > 1 else w)
+
+
 def add_up(b, choice=None):
-    """Reserve, totals and budget. choice = {'insurance': False} takes a line of "your choice" out or puts it in."""
+    """The total of the prices with a source, the plan of our own estimates beside it, and the budget. choice = {'insurance': False} takes a line of "your choice" out or puts it in."""
     for l in b['lines']:
         if l['group'] == 'your choice' and l['id'] in (choice or {}):
             l['included'] = bool(choice[l['id']])
-    on = [l for l in b['lines'] if l['included'] and l['likely'] is not None and l['id'] != 'reserve']
-    reserve = next(l for l in b['lines'] if l['id'] == 'reserve')
-    b['total'] = {}
-    for k in ('low', 'likely', 'high'):
-        s = sum(l[k] for l in on)
-        reserve[k] = (s + 5) // 10
-        b['total'][k] = s + reserve[k]
-    if b['budget']:
-        left = b['budget']['amount'] - b['total']['likely']
-        b['budget'].update(fits=None if b['missing'] else left >= 0, left=left)
+    on = [l for l in b['lines'] if l['included'] and l['likely'] is not None]
+    for name, part in (('total', [l for l in on if l['label'] in PRICED]), ('plan', [l for l in on if l['label'] not in PRICED])):
+        b[name] = {k: sum(l[k] for l in part) for k in ('low', 'likely', 'high')}
+    b['covers'] = covers(b)
+    if b['budget']:  # it fits when the estimates fit too. rest: what is left for them
+        rest = b['budget']['amount'] - b['total']['likely']
+        left = rest - b['plan']['likely']
+        b['budget'].update(fits=None if b['missing'] else left >= 0, left=left, rest=rest)
     return b
 
 
-def make(frm, to, go, back, people, budget=None, choice=None, style='usual', elder=False, near=None, same_flights=False, hotel=None, by=None):
-    """hotel: one of bill['hotels']['all'], its price is then the room price. elder: door to door by car, seats chosen. near: price the room in this area, up to 20,000 a night, because the place matters more than the price."""
+def make(frm, to, go, back, people, budget=None, choice=None, style='usual', elder=False, near=None, same_flights=False, hotel=None, by=None, wish=None):
+    """wish: flight times and airlines the person asked for, see fit.suits. hotel: one of bill['hotels']['all'], its price is then the room price. elder: door to door by car, seats chosen. near: price the room in this area, up to 20,000 a night, because the place matters more than the price."""
     how_ = dict(STYLES[style])
     how_['band'] = band(style, near, to)
     x_to, x_home, abroad = times(to), times(frm), places.country(to) != 'IN'
@@ -179,6 +216,13 @@ def make(frm, to, go, back, people, budget=None, choice=None, style='usual', eld
         raise ValueError('The dates or the number of people do not make a trip.')
     with ThreadPoolExecutor(14) as pool:
         got, spot, stay = look_up(trip, pool, same_flights)
+    flights = {k: (got[k] or {}).get('flights') or [] for k in ('out', 'back')}
+    best = None if road else fit.pick(flights, style, elder, {c: road_km(places.SPOT[c], spot) for c in places.codes(places.gateway(to))} if spot else {}, wish)
+    for k in ('out', 'back') if best else ():  # the bill has the price of the flight we name, when the page gives one
+        f, g = best[k], got[k]
+        if f.get('rs') and g and g.get('likely'):
+            got[k] = dict(g, chosen=dict(flight=f['flight'], rs=f['rs'], url=f['url'], quote=f['quote']), likely=f['rs'], high=max(g['high'], f['rs']), low=min(g['low'], f['rs']), airport=(f['frm'], f['to']), by_address=None, seen=None, exact=True, day=str(trip['go' if k == 'out' else 'back']), url=f['url'], quote=f['quote'],
+                          picked=f" This is the fare of {f['name']}." + (f" The cheapest we found that day: {g['likely']:,} at {g['offers'][0]['seller']}." if g['exact'] and g['likely'] < f['rs'] else ''))
     n_rooms, cars, days = n if how_['own_room'] else -(-n // 2), -(-n // 4), nights + 1
     lean = lambda v: (v[0], {'low': v[0], 'high': v[2]}.get(how_['end'], v[1]), v[2])
     said = {'low': ' Saving: the low end is the likely one.', 'high': ' Comfort: the high end is the likely one.'}.get(how_['end'], '')
@@ -208,6 +252,7 @@ def make(frm, to, go, back, people, budget=None, choice=None, style='usual', eld
             continue
         air = ' to '.join(places.NAME.get(c, c) for c in f['airport']) if f['airport'] else 'airport not stated with this fare'
         note = f"{f['likely']:,} a person, {'one way' if 'way' in f['quote'].lower() else 'read as one way'}, " + ('exact day' if f['exact'] else f"NEARBY DATE {f['day']}") + f". {f['sellers']} seller(s). {air}. From a stored copy of the page read {today}" + (f", which says: {f['seen']}" if f['seen'] else ', which gives no date for its prices') + '. Prices move.'
+        note += f.get('picked', '')
         other = re.search(r'From\s*(?!INR)([A-Z]{3})\s?\d', f['quote'])
         if other: note += f' The page gives it in {other[1]}, changed to rupees with the rate of today.'
         if f.get('by_address'):
@@ -217,16 +262,15 @@ def make(frm, to, go, back, people, budget=None, choice=None, style='usual', eld
             for x, y, w in ((out['airport'][0], f['airport'][1], 'It lands at {1}, but the trip leaves from {0}.'), (out['airport'][1], f['airport'][0], 'It leaves from {1}, but you arrive at {0}.')):
                 if x != y:
                     note += ' DIFFERENT AIRPORT: ' + w.format(places.NAME.get(x, x), places.NAME.get(y, y))
-        if f['range']:
-            note += ' Sellers are far apart, so this is a range.'
+        if f['doubt']: note += f" We left out {f['doubt']['rs']:,} at {fares.site(f['doubt']['url'])}: far below every other seller, so more likely misread than a bargain."
         L.append(line('flight_' + k, must, name, [f[x] * n for x in ('low', 'likely', 'high')], 'found', note, dep, f['url'], f['day'], quote=f['quote'], nearby=None if f['exact'] else f['day']))
+        L[-1].update(deal=deal(f), offers=f['offers'], chosen=f.get('chosen'))
 
     if road and not border: pass  # no flight: no bag to pay, no airport
     elif border:
         L.append(line('bag', must, 'One bag for two, both ways', None, None, 'Not in the total. Many fares to other countries include a bag, the cheapest often do not. Look at the fare before you book.', ['people', 'from', 'to']))
         L.append(line('visa', must, f'Visa for {land[0]}', None, None, f'Not in the total. If you need one, and what it costs, depends on your passport. Ask the embassy of {land[0]}.', ['people', 'from', 'to']))
-    else: L.append(line('bag', must, 'One 15 kg bag for two, both ways', (0, 1250 * 2 * -(-n // 2), 1500 * 2 * n), 'assumed',
-                  'Low: the fare includes a bag. High: a bag each. The cheapest fares are often cabin bag only.', ['people']))
+    else: L.append(line('bag', must, 'A 15 kg bag', None, None, 'Not in the total. Some of the cheapest fares are cabin bag only, others include 15 kg, and the pages with the prices do not say which. Look at the fare before you book.', ['people']))
     if not road: L.append(line('booking', must, 'Booking fee', (0, 350 * n, 500 * 2 * n), 'assumed', 'About 200 to 500 a person on booking sites, shown only when you pay.', ['people']))
 
     arrive = got['out']['airport'][1] if got['out'] and got['out']['airport'] else None
@@ -248,7 +292,9 @@ def make(frm, to, go, back, people, budget=None, choice=None, style='usual', eld
         L.append(line('ride_there', must, 'Airport rides at the destination', None, None, 'We could not find where this place is.', ['people', 'from', 'to', 'go']))
     if not road: L.append(line('ride_home', must, 'Airport rides at home', much(lean((1000 * cars if elder else 130 * n, 1000 * cars, 2000 * cars)), x_home), 'assumed', ('A taxi from door to door, no metro or bus, because an elder travels along.' if elder else 'Low: metro or bus. Middle: a prepaid taxi, both ways.') + said + scaled(frm), ['people']))
 
-    r, dep = got['room'], ['people', 'to', 'go', 'back']
+    r, dep, ours = got['room'], ['people', 'to', 'go', 'back'], not hotel
+    taken, least = hotels.room(got['hotels'][1], how_['band'], trip['go'], trip['back'], places.NAMES.get(stay, (stay,)), near, style)
+    hotel = hotel or taken
     def tax_line(prices, rn, label, rate):
         """In India the rate is the law. Abroad it is what the hotel pages add themselves."""
         if not abroad: return line('room_tax', must, 'Room tax (GST)', [x * rn * room_tax(x) for x in prices], label, 'None up to 1,000 a night, 5% up to 7,500, 18% above.', dep, GST, '2026-12-30')
@@ -257,8 +303,10 @@ def make(frm, to, go, back, people, budget=None, choice=None, style='usual', eld
     if hotel:
         yours_ = str(trip['go']) <= hotel['day'] < str(trip['back'])
         rn, v = n_rooms * nights, (hotel['rs'], hotel['rs'], hotel['rs'] if yours_ else round(hotel['rs'] * 1.25))
-        L.append(line('room', must, f"{hotel['name']}, {nights} nights", [x * rn for x in v], 'calculated', f"{hotel['rs']:,} a room and night before tax, {n_rooms} room(s). " + (f"Guests rate it {hotel['rating']:g} out of 10 on Expedia. " if hotel['rating'] else '')
+        L.append(line('room', must, f"{hotel['name']}, {nights} nights", [x * rn for x in v], 'calculated', f"{hotel['rs']:,} a room and night before tax, {n_rooms} room(s). " + (f"{dict(saving='The cheapest', luxury='The best rated').get(style, 'The best value from price, rating and distance')} of the hotels here that we can name, rated 7 or better, from {how_['band'][0]:,} to {how_['band'][1]:,} a night. " if ours else '') + (f"Guests rate it {hotel['rating']:g} out of 10 on Expedia. " if hotel['rating'] else '')
                       + ('' if yours_ else 'Your nights can cost more: the high end adds a quarter, our own allowance.'), dep, hotel['url'], hotel['day'], quote=hotel['quote'], nearby=None if yours_ else hotel['day']))
+        L[-1].update(offers=[dict(seller='expedia.co.in', rs=hotel['rs'], url=hotel['url'], quote=hotel['quote'], day=hotel['day'])],
+                     deal=room_deal(hotel, least, got['hotels'][0]))
         L.append(tax_line(v, rn, 'calculated', hotel.get('tax')))
     elif r:
         rn = n_rooms * nights
@@ -281,12 +329,13 @@ def make(frm, to, go, back, people, budget=None, choice=None, style='usual', eld
         l['included'] = how_['on'].get(l['id'], l['included'])
         l['depends_on'] = l['depends_on'] + (['style'] if l['id'] in ('room', 'room_tax', 'food', 'local', 'ride_home') else [])
 
-    L.append(line('reserve', 'reserve', 'Reserve, 10%', (0, 0, 0), 'assumed', 'A tenth of everything above, for delays and surprises.', ['people', 'from', 'to', 'go', 'back']))
-    unpriced = [x['id'] for x in L if x['likely'] is None and (border and x['id'] in ('bag', 'visa', 'insurance') or x['id'] == 'ferry')]  # known to be open, for every trip across a border
+    for l in L:
+        if l['group'] == must and l['label'] not in PRICED and l['id'] not in ('flight_out', 'flight_back', 'room', 'room_tax') or l['id'].startswith('road'): l['group'] = 'on the way'
+    unpriced = [x['id'] for x in L if x['likely'] is None and (border and x['id'] in ('visa', 'insurance') or x['id'] in ('bag', 'ferry'))]  # known to be open, we have no price for them
     missing = [x['id'] for x in L if x['likely'] is None and x['id'] not in unpriced]
-    return add_up(dict(trip=dict({'from': frm, 'to': to}, go=str(trip['go']), back=str(trip['back']), people=n, nights=nights, rooms=n_rooms, road=road, way_by=trip['way_by'], by=by, style=style, elder=elder, near=near, hotel=hotel and hotel['name']),
+    return add_up(dict(trip=dict({'from': frm, 'to': to}, go=str(trip['go']), back=str(trip['back']), people=n, nights=nights, rooms=n_rooms, road=road, way_by=trip['way_by'], place_by=places.BY.get(to) or places.BY.get(frm), by=by, style=style, elder=elder, near=near, hotel=hotel and not ours and hotel['name'] or None),
                 lines=L, total=None, missing=missing, unpriced=unpriced, coin=got['coin'], complete=not missing and not unpriced, flights_and_room=sum(x['likely'] or 0 for x in L if x['id'] in ('flight_out', 'flight_back', 'road_out', 'road_back', 'room')),
                 budget=None if budget is None else dict(amount=budget),
                 not_checked=['Trains and buses: times and tickets not checked'] if road else ['Trains: not checked', 'Seats left on a flight: not checked'],
                 flight_times={k: (got[k] or {}).get('flights', [])[:5] for k in ('out', 'back')}, steps=got['steps'], hotels=dict(sight=got['hotels'][0], all=got['hotels'][1]),
-                fit=fit.pick({k: (got[k] or {}).get('flights', []) for k in ('out', 'back')}, style, elder, {c: road_km(places.SPOT[c], spot) for c in places.codes(places.gateway(to))} if spot else {}), made=D.datetime.now().astimezone().isoformat(timespec='seconds')), choice)
+                fit=best, made=D.datetime.now().astimezone().isoformat(timespec='seconds')), choice)

@@ -29,8 +29,9 @@ way = lambda km, hours, points=LINE, details={'road_environment': [[0, 1, 'road'
 SAYS = {'liar': way(20, .3), 'down': None, 'good': way(160, 2.5), 'later': way(161, 2.6)}
 def once(id, args, timeout): called.append(id.split(':')[0]); return SAYS[id.split(':')[0]]
 F._ask, S.once = ask, once
+import tempfile; F.LISTS = Path(tempfile.mkdtemp()) / 'x' / 'services.json'  # not the real one
 AB = ((28.65, 77.23), (27.50, 77.67))
-def fresh(): F._down.clear(); F.FOUND.clear(); F.LOG.clear(); asked.clear(); called.clear()
+def fresh(): F.LISTS.unlink(missing_ok=True); F._down.clear(); F.FOUND.clear(); F.LOG.clear(); asked.clear(); called.clear()
 r = F.best('road', AB); log = {x['service']: x for x in F.LOG}
 ok('the first right answer', (r['km'], r['ferry'], r['service']), (160, 0, 'Good')); ok('order', called, ['liar', 'down', 'good'])
 ok('every candidate says why', {k: v['state'] for k, v in log.items()}, dict(Locked='refused', Music='refused', Liar='failed', Down='failed', Good='chosen'))
@@ -77,11 +78,20 @@ def down(r, timeout=0): raise OSError
 urllib.request.urlopen = down; ok('nobody answers: None', S.road(*AB), None); urllib.request.urlopen = real
 SAYS['good'] = way(160, 2.5); os.environ['TRIPBILL'] = 'saved'; S.SAVED = Path(tempfile.mkdtemp()); called.clear(); asked.clear(); ok('saved answers call nobody', (S.road(*AB), called, asked), (None, [], [])); os.environ['TRIPBILL'] = 'live'
 fresh(); F._ask = lambda *a, **k: {'providers': [{'title': 'no id'}]}; ok('a reply in another shape', (F.best('road', AB), [x['why'] for x in F.LOG]), (None, ['the reply could not be read'])); F._ask = ask
+# the last list, when the search is down
+fresh(); SAYS['good'] = way(160, 2.5); F.look('road', 5); F.FOUND.clear(); F.LOG.clear(); called.clear(); F._ask = lambda *a, **k: None
+r = F.best('road', AB, 'Delhi to Mathura'); log = {x['service']: x for x in F.LOG}
+ok('search down: the earlier list, still tried and checked now', (r['service'], 'liar' in called, log['Good']['state']), ('Good', True, 'chosen')); ok('the log says that the list is an earlier one', 'its list from' in log["Produck's search"]['why'])
+F.LOG.clear(); ok('also during the pause', F.best('road', AB)['service'], 'Good')
+for name, text in (('too old', json.dumps({'road': [time.time() - 8 * 86400, [dict(id='good:get:/route', name='Good', takes={})]]})), ('broken', '{x'), ('another shape', json.dumps({'road': [time.time(), ['good']]}))):
+    fresh(); F.LISTS.write_text(text); ok(f'a list that is {name} is not used', F.best('road', AB), None)
+F._ask = ask
 # the exchange rate: two services with different request shapes must agree
 B, Q, Y = (dict(name=x, type='string') for x in ('base', 'quote', 'symbol'))
 WORLD = {'euro': [dict(route('euro:get:/rates', []), auth_policy='public'), route('euro:get:/rate/{base}/{quote}', [B, Q])], 'desk': [route('desk:get:/exchange_rate', [Y])], 'shares': [route('shares:get:/price', [Y])]}
 today, sent = time.strftime('%Y-%m-%d'), []
 SAYS = {'euro': dict(rate=93.57, date=today), 'desk': dict(rate=93.63, timestamp=time.time())}
+S.RATES = Path(tempfile.mkdtemp()) / 'x' / 'rates.json'  # not the real one
 direct = 'frankfurter:get:/rate/{base}/{quote}'
 def once(id, args, timeout): sent.append((id, args)); return {'rate': 90.0} if id == direct else SAYS[id.split(':')[0]]
 S.once = once
@@ -96,7 +106,25 @@ r, l, d = rates(euro=None); ok('one is down: the other counts, and we say so', (
 ok('an old rate is refused', rates(euro=dict(rate=80, date='2020-01-01'))[0], 93.63)
 r, l, d = rates(euro=None, desk=None); ok('nobody answers: our own choice', (r, l['Frankfurter']), (90.0, 'fallback'))
 fresh(); F._busy.clear(); F._ask = slow; t0 = time.time(); r = S.rate('USD'); ok('the list is not there yet: nobody waits for it', (r, time.time() - t0 < .25), (90.0, True)); F._busy['rate'].join(); F._ask = ask
+# nobody answers at all: the last good rate, when it is not too old
+def none(id, args, timeout): return None
+S.once = none; fresh(); day = lambda n: time.strftime('%Y-%m-%d', time.localtime(time.time() - n * 86400))
+ok('the last good rate, with its day', (S.rate('USD'), S.RATE_FROM, F.LOG[-1]['state'], day(0) in F.LOG[-1]['why']), (90.0, {'USD': day(0)}, 'fallback', True))
+ok('another currency has none', S.rate('EUR'), None)
+for n_, want in ((7, 88.0), (9, None), (-2, None)): S.RATES.write_text(json.dumps({'USD': [88.0, day(n_)]})); ok(f'{n_} days old', S.rate('USD'), want)
+S.RATES.write_text('{broken'); ok('a broken file: None, no crash', S.rate('USD'), None)
+S.once = once; ok('a new answer repairs the file and clears the old day', (S.rate('USD'), S.RATE_FROM, json.loads(S.RATES.read_text())), (90.0, {}, {'USD': [90.0, day(0)]}))
 for name, body in (('empty', {}), ('a list', []), ('no date', dict(rate=5)), ('words', dict(rate='x', date=today))): ok(f'unreadable rate: {name}', F._read_rate(body), None)
+# a famous place: the main article, with a position
+WORLD = {'pages': [route('pages:get:/page/html/{title}', [dict(name='title', type='string')], 'public'), route('pages:get:/page/summary/{title}', [dict(name='title', type='string')], 'public')], 'firms': [route('firms:get:/records', [], 'public')]}
+ART = dict(type='standard', title='Machu Picchu', description='Inca citadel in Peru', coordinates=dict(lat=-13.16, lon=-72.54)); SAYS, sent = {'pages': ART}, []
+def once(id, args, timeout): sent.append((id, args)); return SAYS['pages']
+S.once = once; fresh(); urllib.request.urlopen = down
+ok('a famous place', S.famous('machu picchu'), dict(name='Machu Picchu', what='Inca citadel in Peru', lat=-13.16, lon=-72.54, service='Pages')); ok('asked once, for data', sent, [('pages:get:/page/summary/{title}', {'path_params': {'title': 'machu_picchu'}})])
+for name, body in (('a person', dict(ART, coordinates=None)), ('several meanings', dict(ART, type='disambiguation')), ('no position', {'type': 'standard', 'title': 'Dinner'}), ('off the map', dict(ART, coordinates=dict(lat=95, lon=5))), ('a list', []), ('refused', None)):
+    SAYS['pages'] = body; ok(f'no place: {name}', S.famous('x'), None)
+urllib.request.urlopen = lambda r, timeout=0: net.append(r.full_url) or io.BytesIO(json.dumps(ART).encode()); net.clear()
+ok('the service refuses: asked directly', (S.famous('Machu Picchu')['service'], net, {x['service']: x['state'] for x in F.LOG}['Wikipedia']), ('Wikipedia', ['https://en.wikipedia.org/api/rest_v1/page/summary/Machu_Picchu'], 'fallback')); urllib.request.urlopen = real
 src = (Path(__file__).parent.parent / 'tripbill' / 'find.py').read_text().split('"""', 2)[2].lower()
-ok('no service is named in the code', [w for w in ('graphhopper', 'exa:', 'tavily', 'osrm', 'mapbox', 'frankfurter', 'twelve') if w in src], [])
+ok('no service is named in the code', [w for w in ('graphhopper', 'exa:', 'tavily', 'osrm', 'mapbox', 'frankfurter', 'twelve', 'wikipedia') if w in src], [])
 print(f'find tests: {n[0] - len(bad)} of {n[0]} passed'); sys.exit(bool(bad))

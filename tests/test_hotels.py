@@ -3,7 +3,7 @@ import datetime as D, re, sys
 from pathlib import Path
 sys.path[:0] = [str(Path(__file__).parent.parent)]
 from tripbill import bill, hotels as H, talk as T, services as S
-from tripbill import services as _s; _s.road = lambda a, b: None  # offline: no map service
+from tripbill import services as _s; _s.famous = lambda name: None; _s.road = lambda a, b: None  # offline: no map service
 TODAY, bad, asked = D.date(2026, 12, 31), [], []
 
 
@@ -53,14 +53,16 @@ def talk(*says):
 def room(r): return next(l for l in r['bill']['lines'] if l['id'] == 'room')
 
 
-st, r = talk("I'm planning Goa"); ok('it starts friendly, with a bill', r['text'].startswith("Cool, let's plan Goa.") and r['bill']['total']['likely'] > 0 and r['question'] == 'dates')
+st, r = talk("I'm planning Goa"); ok('it starts friendly, with a bill', r['text'].startswith("Cool, let's plan Goa.") and r['bill']['total']['likely'] > 0 and r['question'] == 'budget')
+r = T.say(st, 'not sure yet'); ok('no budget is a good answer, then the kind of trip with prices', r['question'] == 'aim' and 'best value' in r['text'] and 'comfort' in r['text'])
+r = T.say(st, 'not sure'); ok('no kind: the default, then the dates', r['question'] == 'dates' and r['bill']['trip']['style'] == 'usual')
 r = T.say(st, '8 to 12 January'); ok('it repeats what it heard', r['text'].startswith('Got it: 8 January to 12 January') and r['question'] == 'people')
 r = T.say(st, 'family'); ok('family: how many?', 'How many' in r['text'] and r['question'] == 'people')
 r = T.say(st, '4'); ok('family: is an elder with you?', r['question'] == 'elder' and r['bill']['trip']['people'] == 4)
-r = T.say(st, 'yes'); ok('elder counted', r['bill']['trip']['elder'] and r['question'] == 'aim')
-r = T.say(st, 'within the budget I am aiming for comfort'); ok('both: it needs the budget', r['question'] == 'budget')
-r = T.say(st, '500000'); ok('the most comfort that fits', r['bill']['trip']['style'] == 'comfort' and r['bill']['budget']['fits'] and r['question'] == 'hotel')
-st, r = talk("I'm planning Goa", '8 to 12 January', 'a couple', 'both', '100000')
+r = T.say(st, 'yes'); ok('elder counted, then the wishes', r['bill']['trip']['elder'] and r['question'] == 'wish')
+r = T.say(st, 'no'); ok('no wish: two hotels', r['question'] == 'hotel')
+st, r = talk("I'm planning Goa", '500000', 'within the budget I am aiming for comfort', '8 to 12 January', '4', 'no'); ok('the most comfort that fits', r['bill']['trip']['style'] == 'comfort' and r['bill']['budget']['fits'] and r['question'] == 'hotel')
+st, r = talk("I'm planning Goa", '100000', 'both', '8 to 12 January', 'a couple', 'no')
 ok('a couple is not asked about an elder', 'elder' not in st['asked'])
 ok('a smaller budget gives a simpler trip', r['bill']['trip']['style'] == 'usual' and r['bill']['budget']['fits'])
 before = len(asked); ok('two hotels, both facts and the saving', r['question'] == 'hotel' and len(r['pair']) == 2 and 'km from Calangute Beach' in r['text'] and 'whole trip costs ₹' in r['text'])
@@ -79,7 +81,7 @@ r = T.say(one, 'sort hotels by rating'); ok('sorting', r['sort'] == 'rating' and
 r = T.say(one, 'take Grand Bay'); ok('any hotel by name', r['bill']['trip']['hotel'] == 'Grand Bay')
 r = T.say(one, 'another hotel'); ok('another hotel asks again', r['question'] == 'hotel')
 st, r = talk('Delhi to Goa 8 to 12 January, 2 people, budget 80000'); ok('everything in one sentence: no question', r['question'] is None and not any("what's nearby" in q for q in asked))
-st, r = talk("I'm planning Goa", '8 to 12 January', '2', 'comfort'); ok('comfort: one more search finds the second hotel', sum("what's nearby" in q for q in asked) == 1 and set(r['pair']) == {'Grand Bay', 'Far Palace'})
+st, r = talk("I'm planning Goa", 'no', 'comfort', '8 to 12 January', '2', 'no'); ok('comfort: one more search finds the second hotel', sum("what's nearby" in q for q in asked) == 1 and set(r['pair']) == {'Grand Bay', 'Far Palace'})
 ok('replies stay short', len(re.findall(r'[.?!](?: |$)', re.sub(r'\d\.\d', '', r['text']))) <= 8)
 T.say(st, r['pair'][0]); r = T.say(st, 'cheaper hotel'); ok('a cheaper hotel: the list by price', r['text'].startswith('Hotels by price: ') and r['sort'] == 'price')
 PEOPLE = [('plan a 3 night goa trip for 3 from delhi, 8 january', 3), ('goa for two', 2), ('goa for 4, 8 january', 4), ('goa for 3 nights', None), ('goa for 8 to 12 january', None), ('goa for 8 january', None), ('budget for 2 lakh', None), ('go for one more night', None), ('for 80000', None), ('for 1,20,000', None)]
@@ -87,30 +89,31 @@ for x, n in PEOPLE: ok(('people', x, T.read_people(x, None)), T.read_people(x, N
 ELDERS = [('what if my grandmother does not come?', False), ('my grandmother is not coming', False), ('grandma stays home', False), ('without my grandmother', False), ("my grandmother isn't coming", False), ('my grandmother comes', True), ('my grandmother cannot walk much', True), ('with my grandmother, not on a business trip', True)]
 for x, n in ELDERS[:-1]: ok(('elder', x), T.read_elder(x) == n)
 ok('Baga beach is Baga', T.read_near('the hotel should be close to baga beach') == 'Baga' and T.read_near('hotel near the beach') == '')
-st, r = talk("I'm planning Goa", '8 to 12 January', 'family of 4', 'yes, my mother', 'low price', 'no'); n = r['bill']['trip']['people']
+st, r = talk("I'm planning Goa", 'no', 'low price', '8 to 12 January', 'family of 4', 'yes, my mother', 'no'); n = r['bill']['trip']['people']
 r = T.say(st, 'what if my grandmother does not come?'); ok('the elder stays home: asks how many', not r['bill']['trip']['elder'] and r['question'] == 'people' and 'How many are you now?' in r['text'])
 r = T.say(st, '3'); ok('and takes the answer', r['bill']['trip']['people'] == 3)
-st, r = talk("I'm planning Goa", '8 to 12 January', '2', 'comfort'); r = T.say(st, 'ok'); ok('ok to two hotels asks which', 'first or the second' in r['text'] and r['question'] == 'hotel' and len(r['pair']) == 2)
+st, r = talk("I'm planning Goa", 'no', 'comfort', '8 to 12 January', '2', 'no'); r = T.say(st, 'ok'); ok('ok to two hotels asks which', 'first or the second' in r['text'] and r['question'] == 'hotel' and len(r['pair']) == 2)
 r = T.say(st, 'the first'); ok('the first', r['bill']['trip']['hotel'] == r['bill']['trip']['hotel'] and r['bill']['trip']['hotel'] is not None)
-r = T.say(st, 'cancel the hotel'); ok('cancel the hotel', r['bill']['trip']['hotel'] is None and 'middle price again' in r['text'])
+r = T.say(st, 'cancel the hotel'); ok('cancel the hotel', r['bill']['trip']['hotel'] is None and 'the one from before again' in r['text'])
 T.say(st, 'no preference'); r = T.say(st, 'actually low price'); ok('low price later', r['bill']['trip']['style'] == 'saving')
-st, r = talk("I'm planning Goa", '8 to 12 January', '2', 'both', '3 lakh'); r = T.say(st, 'Grand Bay')
-dear, low = r['bill']['total']['likely'], bill.make('Delhi', 'Goa', D.date(2027, 1, 8), D.date(2027, 1, 12), 2, None, {}, 'saving', same_flights=True)['total']['likely']
+st, r = talk("I'm planning Goa", '3 lakh', 'both', '8 to 12 January', '2', 'no'); r = T.say(st, 'Grand Bay')
+dear, low = r['bill']['total']['likely'], bill.make('Delhi', 'Goa', D.date(2027, 1, 8), D.date(2027, 1, 12), 2, None, {}, 'saving', same_flights=True)
+low = low['total']['likely'] + low['plan']['likely']; dear += r['bill']['plan']['likely']  # a budget must hold both
 ok('the dear hotel is really dearer', r['bill']['trip']['hotel'] and dear > low + 2000)
 r = T.say(st, f'budget {low + 1000}'); ok('a lower budget drops the hotel and says so', r['bill']['trip']['hotel'] is None and r['bill']['budget']['fits'] and 'Grand Bay does not fit, so I dropped it' in r['text'] and 'Even a saving' not in r['text'])
-st, r = talk("I'm planning Goa", '8 to 12 January', '2', 'both', '3 lakh'); T.say(st, 'Grand Bay'); r = T.say(st, 'budget 10000')
+st, r = talk("I'm planning Goa", '3 lakh', 'both', '8 to 12 January', '2', 'no'); T.say(st, 'Grand Bay'); r = T.say(st, 'budget 10000')
 ok('when nothing fits the hotel stays', r['bill']['trip']['hotel'] is not None and 'Even a saving trip does not fit' in r['text'])
-st, r = talk("I'm planning Goa", '8 to 12 January', '2'); r = T.say(st, 'for 80000'); ok('for 80000 while asked what matters', st['trip']['budget'] == 80000)
-B4 = ("I'm planning Goa", '8 to 12 January', '3 friends', 'low price')
+st, r = talk("I'm planning Goa", 'no', 'low price'); r = T.say(st, 'for 80000'); ok('for 80000 while asked for the dates', st['trip']['budget'] == 80000)
+B4 = ("Goa 8 to 12 January, 3 friends, low price",)
 for x, n in (('25000 each', 75000), ('25k per person', 75000), ('around 70000', 70000), ('70,000 max', 70000), ('no', None)):
     st, r = talk(*B4); ok(('budget question open', x), r['question'] == 'budget'); T.say(st, x); ok(('budget', x), st['trip']['budget'] == n)
 st, r = talk(*B4); r = T.say(st, 'yes'); ok('yes to the budget question asks how much', r['text'].startswith('How much') and r['question'] == 'budget')
 st, r = talk('business trip to Goa from Delhi 8 to 12 January'); ok('business: one person, said as assumed', r['bill']['trip']['people'] == 1 and '1 person' in r['text'])
 st, r = talk('business trip to Goa from Delhi 8 to 12 January for 2 people'); ok('business: a number that was said stays', r['bill']['trip']['people'] == 2)
-st, r = talk("I'm planning Goa", '8 to 12 January', '2', 'comfort'); T.say(st, 'Grand Bay'); r = T.say(st, 'one more night')
+st, r = talk("I'm planning Goa", 'no', 'comfort', '8 to 12 January', '2', 'no'); T.say(st, 'Grand Bay'); r = T.say(st, 'one more night')
 ok('one more night keeps the hotel', r['bill']['trip']['hotel'] is not None and 'You keep Grand Bay' in r['text'] and 'Grand Bay, 5 nights' in ' '.join(l['name'] for l in r['bill']['lines']))
 r = T.say(st, '20 to 24 February'); ok('no price near the new nights: said', r['bill']['trip']['hotel'] is None and 'no price for Grand Bay' in r['text'])
-GO3 = ("I'm planning Goa", '8 to 12 January', '4 people', 'comfort')
+GO3 = ("I'm planning Goa", 'no', 'comfort', '8 to 12 January', '4 people', 'no')
 st, r = talk(*GO3); r = T.say(st, 'what if 2 friends drop out?'); ok('2 friends is not the second hotel', r['bill']['trip']['people'] == 2 and r['bill']['trip']['hotel'] is None)
 st, r = talk(*GO3); r = T.say(st, 'budget 2 lakh'); ok('nor is a budget', st['trip']['budget'] == 200000 and r['bill']['trip']['hotel'] is None)
 for x, i in (('2', 1), ('the second one', 1), ('1', 0), ('the first', 0), ('option 2', 1)):

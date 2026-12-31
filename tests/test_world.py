@@ -25,6 +25,9 @@ def call(route, a, timeout=20):
     t = ' '.join(f'{d:%-d %b} ₹21,000' for d in days)
     return {'results': [{'url': f'https://www.ixigo.com/{u}-{v}-flights', 'text': t, 'content': t}]}
 S.call, S.rate = call, lambda c: 25.0
+ARTICLES = {'machu picchu': ('Machu Picchu', '15th-century Inca citadel in Peru', -13.163, -72.546), 'auli': ('Auli, India', 'Place in Uttarakhand, India', 30.529, 79.570), 'cappadocia': ('Cappadocia', 'Historical region in Central Anatolia, Turkey', 38.658, 34.854), 'wayanad': ('Wayanad district', 'District in Kerala, India', 11.605, 76.083)}  # real answers
+ARTICLES['nalanda district'] = ('Nalanda district', 'District of Bihar, India', 25.13, 85.45); ARTICLES['gateway of india'] = ('Gateway of India', 'Monument in Mumbai, India', 18.922, 72.835); ARTICLES['great barrier reef'] = ('Great Barrier Reef', 'Coral reef system off the coast of Queensland, Australia', -18.286, 147.7)
+S.famous = lambda name: dict(zip(('name', 'what', 'lat', 'lon'), ARTICLES[name.lower()]), service='Wikipedia') if name.lower() in ARTICLES else None
 ROADS = {(27.5, 77.7): (147, 0), (12.0, 93.0): (6, 52), (40.6, 14.2): (6, 33), (36.4, 25.4): (73, 219), (27.6, 91.9): (425, 0), (18.5, 73.9): (148, 0), (30.7, 76.8): (243, 0)}  # real answers of OSRM: km by road, km by ferry
 S.road = lambda a, b, name='': next((dict(km=k, ferry=f, hours=3) for p, (k, f) in ROADS.items() if any(W.km(p, x) < 25 for x in (a, b))), None)
 def ok(name, x):
@@ -55,7 +58,7 @@ if __name__ == '__main__':
     home = chat('Mumbai to Goa ' + DATES + ' for 2 people')[1]
     ok('no Indian amounts abroad', abs(line(r, 'food')['likely'] / line(home, 'food')['likely'] - B.times('Dubai')) < .01 and 'World Bank' in line(r, 'food')['note'] and line(r, 'food')['label'] == 'assumed')
     ok('the visa is open, and said', line(r, 'visa')['likely'] is None and 'visa' in r['bill']['unpriced'] and 'visa' in r['text'] and not r['bill']['complete'])
-    ok('no visa inside India', 'visa' not in [l['id'] for l in home['bill']['lines']] and home['bill']['unpriced'] == [] and 'GST' in line(home, 'room_tax')['name'])
+    ok('no visa inside India', 'visa' not in [l['id'] for l in home['bill']['lines']] and home['bill']['unpriced'] == ['bag'] and 'GST' in line(home, 'room_tax')['name'])
     s, r = chat('Dubai to Bangkok'); ok('neither end in India', (s['trip']['from'], s['trip']['to']) == ('Dubai', 'Bangkok'))
     s, r = chat('Trip to Vietnam from Mumbai'); ok('which city?', r['bill'] is None and 'Hanoi' in r['text'])
     r = T.say(s, 'Hanoi'); ok('the first message is not lost', (s['trip']['from'], s['trip']['to']) == ('Mumbai', 'Hanoi'))
@@ -112,6 +115,33 @@ if __name__ == '__main__':
     day = dict(go=GO, back=BACK, people=2)
     ok('two towns with one airport go by road', T._problem({'from': 'Delhi', 'to': 'Noida', **day}, TODAY) is None and 15 < B.by_road('Delhi', 'Noida')['km'] < 40 and T._problem({'from': 'Delhi', 'to': 'Dubai', **day}, TODAY) is None)
     ok('a city with the name of its region is a city', one('phuket')['kind'] == 'place' and one('kyoto')['kind'] == 'place')
+    # famous places that are not cities: found, or asked. Never another place without a question
+    for q, w in (('lombok', 'Lombok Island'), ('palawan', 'Palawan Island')): r = one(q); ok(f'{q} is the island', r['kind'] == 'place' and r['name'] == w)
+    for q, w in (('ranthambore', 'Ranthambore National Park'), ('zion national park', 'Zion National Park'), ('isle of skye', 'Isle of Skye'), ('boracay', 'Boracay Island')): r = one(q); ok(f'{q} is asked', r['kind'] == 'which' and r['options'][0]['name'] == w)
+    r = one('amarnath'); ok('Amarnath is no suburb of Mumbai', r['kind'] == 'which' and 'Ladakh' in r['options'][0]['label'] and len(r['options']) == 2)
+    ok('Periyar is not simply Erode', one('periyar')['kind'] == 'which'); ok('a place on the equator', one('galapagos')['kind'] != 'failed')
+    s, r = chat('Delhi to Zion National Park ' + DATES); ok('Zion National Park is not Jerusalem', r['bill'] is None and 'Utah' in r['text']); r = T.say(s, 'yes'); ok('and yes plans it', r['bill'] and 'Zion' in s['trip']['to'])
+    for q, land in (('Machu Picchu', 'Peru'), ('Auli', 'India'), ('Cappadocia', 'Turkey')):
+        s, r = chat(f'Delhi to {q} ' + DATES); ok(f'{q} is asked, in {land}', r['bill'] is None and 'Do you mean that one' in r['text'] and land in r['text'] and 'Antarctica' not in r['text'] and 'Norway' not in r['text'])
+        r = T.say(s, 'yes'); ok(f'and yes plans {q}', r['bill'] and r['bill']['trip']['place_by'] == 'Wikipedia' and P.country(s['trip']['to']) == {'Peru': 'PE', 'India': 'IN', 'Turkey': 'TR'}[land])
+    for q, w in (('Green Park Kanpur', 'Kanpur'), ('Old Town Prague', 'Prague'), ('Queen Victoria Market Melbourne', 'Melbourne')):
+        s, r = chat(f'trip to {q} ' + DATES); ok(f'{q}: the city is asked', r['bill'] is None and f'I know {w}' in r['text']); r = T.say(s, 'yes'); ok(f'and yes plans {w}', r['bill'] and s['trip']['to'].startswith(w))
+    s, r = chat('Delhi to Golden Gate Bridge ' + DATES + ' for 2'); ok('Golden Gate Bridge is not the town Golden Gate', r['bill'] is None)
+    s, r = chat('Delhi to Goa ' + DATES + ' for 2', 'go to bed early'); ok('going to bed is no trip', s['trip']['to'] == 'Goa' and 'Bed' not in r['text'])
+    s, r = chat('trip to New York Marathon ' + DATES); ok('the city at the beginning is asked too', r['bill'] is None and 'I know New York' in r['text'])
+    for q, w in (('Nalanda', 'Bihar'), ('Gateway of India', 'Mumbai'), ('Great Barrier Reef', 'Queensland')):
+        s, r = chat(f'Delhi to {q} ' + DATES); ok(f'{q} is offered first', r['bill'] is None and w in r['text'].split('2. ')[0])
+    ok('LA is Los Angeles', chat('Delhi to LA ' + DATES)[0]['trip']['to'] == 'Los Angeles'); ok('but La Paz is not', 'Los Angeles' not in str(chat('Delhi to La Paz ' + DATES)[0]['trip']['to']))
+    s, r = chat('Delhi to Goa ' + DATES + ' for 2', 'go to school'); ok('school is no trip', s['trip']['to'] == 'Goa' and 'Missouri' not in r['text'])
+    for q in ('what about mathura from delhi?', 'how about mathura from delhi', 'and mathura from delhi?', 'lets do mathura, from delhi', 'what about mathura from delhi for 2', 'actually, mathura from delhi'):
+        s, r = chat('Bengaluru to Goa ' + DATES + ' for 2', q); ok(f'{q}: both cities count', (s['trip']['from'], s['trip']['to']) == ('Delhi', 'Mathura'))
+    for q in ('what about 3 people from delhi?', 'what about the flight from delhi?', 'what about leaving from delhi?', 'what about dinner from delhi', 'what about tomorrow from delhi'):
+        s, r = chat('Bengaluru to Goa ' + DATES + ' for 2', q); ok(f'{q}: no other place', (s['trip']['from'], s['trip']['to']) == ('Delhi', 'Goa'))
+    s, r = chat('Bengaluru to Goa ' + DATES + ' for 2', 'make it tawang from guwahati'); ok('no price is never called 0', s['trip']['to'] == 'Tawang' and '₹0' not in r['text'] and (r['bill']['total']['likely'] or 'no price' in r['text']))
+    ok('an agent can confirm by the full name', T.confirmed('Machu Picchu (15th-century Inca citadel in Peru)') and T.confirmed('Machu Picchu (a pizza place)') is None)
+    ok('Goa has no famous place service', chat('Mumbai to Goa ' + DATES)[1]['bill']['trip']['place_by'] is None)
+    KNOWN.setdefault('dinner|', [dict(name='Dinner Island', admin1='Florida', country_code='US', feature_code='ISL', latitude=29.7, longitude=-81.3)]); s, r = chat('Delhi to Goa ' + DATES + ' for 2', 'ok lets go to dinner'); ok('dinner is no island', 'Island' not in r['text'] and s['trip']['to'] == 'Goa')
+    ARTICLES.pop('wayanad'); s, r = chat('Delhi to Wayanad ' + DATES); ok('an unknown place: the town near it', 'near' in r['text'] and r['bill'] is None); r = T.say(s, 'Kochi'); ok('then it is planned', r['bill'] and s['trip']['to'] == 'Kochi' and str(s['trip']['go']) == '2027-01-20')
     # by road: near places without a big airport
     ids = lambda r: {l['id'] for l in r['bill']['lines']}
     s, r = chat('okay i want to travel to mathura'); ok('Mathura gets a bill at once', s['trip']['to'] == 'Mathura' and r['bill'] and 'by road' in r['text'] and 120 < r['bill']['trip']['road'] < 220)

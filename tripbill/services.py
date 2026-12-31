@@ -54,7 +54,7 @@ def warm():
         except OSError: pass
     else: return False
     from . import find
-    find.look('road', .1); find.look('rate', 15); find.look('road', 15)  # which services are there: asked before the first question, because it takes 3 to 4 seconds
+    find.look('road', .1); find.look('rate', .1); find.look('place', .1); find.look('rate', 15); find.look('place', 15); find.look('road', 15)  # which services are there: asked before the first question, because it takes 3 to 4 seconds
     return True
 
 
@@ -148,6 +148,24 @@ def tavily(query, n=8, domains=None):
     return _pages(call('tavily:post:/search', {'body': body}), 'content')
 
 
+RATES = Path.home() / '.cache' / 'tripbill' / 'rates.json'  # the last good rate of each currency, with its day
+RATE_FROM = {}  # currency: day of the rate, only when we had to use an old one
+
+
+def _last_rate(cur, new=None):
+    """Keep a good rate, or give back the last one with its day when it is at most 7 days old. A file that cannot be read or written is no reason to stop."""
+    with _lock:
+        try: old = json.loads(RATES.read_text())
+        except (OSError, ValueError): old = {}
+        try:
+            if new:
+                RATES.parent.mkdir(parents=True, exist_ok=True); part = RATES.with_suffix(f'.{os.getpid()}')
+                part.write_text(json.dumps({**old, cur: [new, time.strftime('%Y-%m-%d')]})); part.replace(RATES); return None
+            value, day = old[cur]
+            if 0 <= time.time() - time.mktime(time.strptime(day, '%Y-%m-%d')) < 8 * 86400 and value > 0: return value, day
+        except (OSError, KeyError, TypeError, ValueError): return None
+
+
 def rate(cur):
     """Rupees for one unit of `cur`, or None. Two services found through Produck must agree. When they do not, or none is found in time:
     Frankfurter, our own choice, because without a rate we would lose every fare in dollars. About 3 seconds for each of the two steps at most."""
@@ -158,6 +176,13 @@ def rate(cur):
     if not out:
         t0 = time.time(); r = once(route, args, 3); out = r.get('rate') if isinstance(r, dict) else None
         find._log('rate', 'Frankfurter', 'fallback' if out else 'failed', f'1 {cur} is {out:.4g} rupees; our own choice, not found through Produck' if out else f'{cur}: no answer', time.time() - t0)
+    RATE_FROM.pop(cur, None)
+    if out: _last_rate(cur, out)
+    else:
+        old = _last_rate(cur)
+        if old:
+            out, RATE_FROM[cur] = old
+            find._log('rate', 'Our last good rate', 'fallback', f'1 {cur} was {out:.4g} rupees, from {old[1]}; nobody answered now')
     if out and mode() == 'save': SAVED.mkdir(exist_ok=True); file.write_text(json.dumps(out))
     return out
 
@@ -189,6 +214,24 @@ def road(a, b, name=''):
     if not found:
         with _lock: CALLS.append(dict(service='osrm', seconds=round(time.time() - t0, 1), ok=out is not None, status=200 if out else 0, why=None if out else 'no answer'))
     if out and mode() == 'save': SAVED.mkdir(exist_ok=True); file.write_text(json.dumps(out))
+    return out
+
+
+def famous(name):
+    """A famous place that is not a city: dict(name, what, lat, lon, service), or None. One name can mean something else, so always ask the person.
+    First a service found through Produck. When that gives nothing, Wikipedia directly, our own choice: many questions in a short time are refused there."""
+    from . import find
+    title = urllib.parse.quote(name.strip().replace(' ', '_'), safe=''); file = SAVED / ('place-' + hashlib.sha256(title.lower().encode()).hexdigest()[:20] + '.json')
+    if mode() == 'saved': return json.loads(file.read_text()) if file.exists() else None
+    out = find.best('place', name, name)
+    if not out:
+        t0, r = time.time(), None
+        try:
+            with urllib.request.urlopen(urllib.request.Request('https://en.wikipedia.org/api/rest_v1/page/summary/' + title, headers={'User-Agent': 'tripbill/0.1'}), timeout=3) as a: r = json.loads(a.read())
+        except (OSError, ValueError): pass
+        out = find.read_place(r)
+        if out: out['service'] = 'Wikipedia'; find._log('place', 'Wikipedia', 'fallback', f"{name}: {out['name']}; asked directly, not through Produck", time.time() - t0)
+    if out and mode() == 'save': SAVED.mkdir(exist_ok=True); file.write_text(json.dumps(out, ensure_ascii=False))
     return out
 
 

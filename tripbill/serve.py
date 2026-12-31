@@ -42,8 +42,11 @@ def answer(m):
             r = talk.say(CHATS[chat], text, choice if isinstance(choice, dict) else None)
         except ValueError as e:
             r = dict(text=str(e), question=None, bill=CHATS[chat]['bill'], changed=[], calls=0)
+        finally:
+            CHATS[chat]['early'] = None  # the full answer is here, or there is none
         r['services'], r['steps'] = tally(), list(loop.NOW)
-        r['found'] = [x for x in find.LOG if x['need'] != find.NEEDS['road']['say'] or r['bill'] and r['bill']['trip'].get('way_by')]  # a road only when this bill has one; which services were found for a need, tried or refused, and why
+        open_ = CHATS[chat].get('open')
+        r['found'] = find.used(r['bill'] and r['bill']['trip'], bool(open_) and isinstance(open_[2], list) and any(o.get('by') for o in open_[2]))  # which services were found for a need, tried or refused, and why
         r['choice'], r['unsure'] = CHATS[chat]['choice'], CHATS[chat]['unsure']
         r['saved'] = S.mode() == 'saved'
         r['no_credits'] = S.no_credits()
@@ -77,7 +80,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(403, {'error': 'only on this computer'})
         path = self.path.split('?')[0]
         if path == '/progress':
-            return self.send(200, dict(services=tally(), steps=list(loop.NOW)))
+            return self.send(200, dict(services=tally(), steps=list(loop.NOW), early=(CHATS.get(parse_qs(urlsplit(self.path).query).get('chat', [''])[0]) or {}).get('early')))
         if path == '/sights':
             to = parse_qs(urlsplit(self.path).query).get('to', [''])[0][:60]
             return self.send(200, sights.look(to))

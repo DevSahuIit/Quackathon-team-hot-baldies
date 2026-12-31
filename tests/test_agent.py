@@ -4,7 +4,7 @@ from pathlib import Path
 ROOT = Path(__file__).parent.parent
 sys.path[:0] = [str(ROOT)]
 from tripbill import agent as A, bill as B, services as S
-from tripbill import services as _s; _s.road = lambda a, b: None  # offline: no map service
+from tripbill import services as _s; _s.famous = lambda name: None; _s.road = lambda a, b: None  # offline: no map service
 bad, asked = [], []
 from tripbill import world
 PLACES = json.loads((ROOT / 'tests' / 'world_places.json').read_text())
@@ -37,9 +37,16 @@ ok('a bill', not r['isError'] and b['total'] == real['total'] and b['total']['li
 ok('a missing price is not found, never 0', not b['complete'] and any('Room' in n for n in b['not_found']) and all(l.get('likely') != 0 for l in b['lines'] if l['label'] == 'not found'))
 ok('every line has a label', all(l['label'] in ('found', 'calculated', 'assumed', 'not found') for l in b['lines']))
 ok('a line that is not counted says so', any(l.get('counted') is False for l in b['lines']))
-ok('the lines that count add up', sum(l.get('likely', 0) for l in b['lines'] if l.get('counted', True)) == b['total']['likely'])
+ok('the lines that count add up', all(sum(l.get(k, 0) for l in b['lines'] if l.get('counted', True) and (l['label'] == 'assumed') == est) == b[part][k] for part, est in (('total', False), ('plan', True)) for k in ('low', 'likely', 'high')) and b['plan']['likely'] > 0)
 ok('with an unknown price the budget is not judged', json.loads(call(**TRIP, budget=500000)['content'][0]['text'])['budget']['fits'] is None)
 
+ok('an agent can say wishes', not call(**TRIP, wishes='no early morning flight')['isError'])
+ok('wishes that are not understood are refused', call(**TRIP, wishes='purple elephants')['isError'] and 'did not understand' in call(**TRIP, wishes='purple elephants')['content'][0]['text'])
+ok('wishes must be text', call(**TRIP, wishes=5)['isError'])
+from tripbill import find
+find.LOG[:] = [dict(need=find.NEEDS[k]['say'], service=s, state='chosen', why='w', seconds=1) for k, s in (('road', 'R'), ('rate', 'M'))]
+ok('the agent learns who gave the rate, and nothing about a road that this trip does not use', [x['service'] for x in A.trip_bill(TRIP)['services_found']] == ['M'])
+ok('and about the road when it does', [x['service'] for x in A.chosen({'way_by': 'R'})] == ['R', 'M'])
 n = len(asked)
 for name, a, word in (('no dates', {k: TRIP[k] for k in ('from', 'to', 'people')}, 'go, back'), ('unknown place', dict(TRIP, to='Zyxwville'), 'do not know a place'), ('a list as place', dict(TRIP, to=['Goa']), 'must be the name of a city'), ('a shared name', dict(TRIP, to='Birmingham'), 'more than one'), ('a country', dict(TRIP, to='Vietnam'), 'whole country'), ('past', dict(TRIP, go='2020-01-01'), 'past'),
                       ('back before go', dict(TRIP, back=str(GO)), 'way back'), ('not a date', dict(TRIP, go='soon'), 'dates like'), ('a number as date', dict(TRIP, go=5), 'dates like'), ('0 people', dict(TRIP, people=0), '1 to 12'), ('true people', dict(TRIP, people=True), 'whole number'),

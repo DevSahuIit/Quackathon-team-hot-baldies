@@ -4,7 +4,7 @@ from pathlib import Path
 sys.path[:0] = [str(Path(__file__).parent.parent), str(Path(__file__).parent.parent / 'examples')]
 import make_layout
 from tripbill import bill, talk as T, services as S
-from tripbill import services as _s; _s.road = lambda a, b: None  # offline: no map service
+from tripbill import services as _s; _s.famous = lambda name: None; _s.road = lambda a, b: None  # offline: no map service
 TODAY, bad, n = D.date(2026, 12, 31), [], [0]
 def flights(q):
     a, b = ('goa', 'new-delhi') if q.lower().startswith('goa') else ('new-delhi', 'goa')
@@ -46,7 +46,7 @@ r = T.say(s, 'with my kids'); ok('kids without a number are asked', (r['question
 
 s = T.start(TODAY); T.say(s, 'Delhi to Goa 8 to 12 January, 2 people'); before = s['bill']; L = {l['id']: l for l in before['lines']}
 for q, words in [('why is food assumed?', ('Food', 'Assumed', L['food']['note'])), ('where does the flight price come from?', ('Flight Delhi to Goa', 'Flight Goa to Delhi', 'ixigo.com', L['flight_out']['quote'][:60])), ('how much is only the hotel?', ('Room', T._rs(L['room']['likely']), 'tax')),
-                 ('what is the reserve?', ('Reserve', '10%')), ('why do I pay a booking fee?', ('Booking fee', 'Assumed')), ('which numbers are assumed?', ('is assumed (', 'Food')), ('where do these numbers come from?', ('is found (', 'Flight Delhi to Goa')), ('how much is the seat?', ('not in the total',))]:
+                 ('why do I pay a booking fee?', ('Booking fee', 'Assumed')), ('which numbers are assumed?', ('is assumed (', 'Food')), ('where do these numbers come from?', ('is found (', 'Flight Delhi to Goa')), ('how much is the seat?', ('not counted',))]:
     r = T.say(s, q); ok(q, [w for w in words if w not in r['text']], []); ok(q + ' nothing changed', (r['bill'] is before, r['calls'], r['changed']), (True, 0, []))
 for q in ('why is it so expensive?', 'what if we are 3?', 'what about the train?', 'remove insurance', 'how much for 3 people?', 'hello'): ok(f'not a question about a line: {q}', T.explain(before, q) is None or q == 'how much for 3 people?')
 r = T.say(s, 'how much is the hotel for 3 people?'); ok('a change is a change', r['bill']['trip']['people'], 3)

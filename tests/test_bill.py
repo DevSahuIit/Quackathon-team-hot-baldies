@@ -4,7 +4,7 @@ from pathlib import Path
 sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).parent.parent)]
 import bad_inputs as B, gate
 from tripbill import bill, services as S
-from tripbill import services as _s; _s.road = lambda a, b: None  # offline: no map service
+from tripbill import services as _s; _s.famous = lambda name: None; _s.road = lambda a, b: None  # offline: no map service
 down, asked, bad = set(), [], []
 def pages(kind, q):
     asked.append(kind)
@@ -25,8 +25,8 @@ asked.clear(); c = bill.make(**{**T, 'people': 3}); ok('3 people asks nothing', 
 for i in ('ride_there', 'food', 'room'):
     d = bill.make(**{**T, 'people': 3}); next(l for l in d['lines'] if l['id'] == i)['likely'] = 1
     ok(f'the gate sees a wrong {i}', gate.check_change(b, d, 0))
-asked.clear(); bill.make(**{**T, 'go': '2027-01-15', 'back': '2027-01-19'}); ok('a week later asks for both fares and the room', asked.count('fare') == 6 and asked.count('room') == 4)
-asked.clear(); bill.make(**{**T, 'back': '2027-01-13'}); ok('one more night asks for the way back and the room', asked.count('fare') == 3 and asked.count('room') == 4)
+asked.clear(); bill.make(**{**T, 'go': '2027-01-15', 'back': '2027-01-19'}); ok('a week later asks for both fares and the room', asked.count('fare') == 12 and asked.count('room') == 4)
+asked.clear(); bill.make(**{**T, 'back': '2027-01-13'}); ok('one more night asks for the way back and the room', asked.count('fare') == 6 and asked.count('room') == 4)
 for k in ('room', 'fare'):
     bill.MEMO.clear(); down.add(k); m = bill.make(**T); ok(f'{k} missing: the gate fails', gate.check(m, 5) and m['missing'])
     down.clear(); asked.clear(); m = bill.make(**T); ok(f'{k} is asked again after a failure', set(asked) == {k} and not m['missing'])

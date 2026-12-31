@@ -3,7 +3,7 @@ import sys
 from pathlib import Path
 sys.path[:0] = [str(Path(__file__).parent.parent)]
 from tripbill import freeter as F
-from tripbill import services as _s; _s.road = lambda a, b: None  # offline: no map service
+from tripbill import services as _s; _s.famous = lambda name: None; _s.road = lambda a, b: None  # offline: no map service
 bad = []
 def ok(name, a, b=True):
     if a != b: bad.append(name); print('FAIL', name, '| wanted', b, '| got', a)

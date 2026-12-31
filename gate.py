@@ -23,7 +23,9 @@ What happened, 31 Dec:
    That search now asks for 8 shorter pages and not 5: the same fare on 3 other flights, and this one found again. 
 12. The same fare was missed again at 12:13 IST (commit 21399d9): it was on one page only, and the search dropped it. A sixth search asks five ticket
    sites for the cheapest days of the month. Alone it found the exact day on 6 of 6 routes, and with it 11 of 12 new flights. Then 3 of 3, twice,
-   and 4 of 4 of the other trips. The last live run is in gate_result.json."""
+   and 4 of 4 of the other trips. The last live run is in gate_result.json.
+13. The total now holds only prices with a source: the cheapest seller of each flight, a room and its tax. Our own estimates stand beside it.
+   The gate checks that each fare is the first of the offers. The reserve is gone."""
 import datetime as D, json, os, sys, time
 from tripbill import bill, services as S
 from tripbill.__main__ import show
@@ -47,9 +49,18 @@ def check(b, secs):
         if x[k]['likely'] is None: bad.append(f'{k}: not found')
         elif x[k]['date'] != day or 'exact day' not in x[k]['note']: bad.append(f"{k}: {x[k]['date']} is not the exact day {day}")
         elif not x[k]['quote'] or not x[k]['source']: bad.append(f'{k}: no quote or source')
-    bad += [f"{l['id']}: label {l['label']}" for l in b['lines'] if l['label'] not in LABELS]
+    bad += [f"{l['id']}: label {l['label']}" for l in b['lines'] if l['label'] not in LABELS and l['id'] != 'bag']  # nobody gives us a price for a bag
     bad += [f"{l['id']}: low, likely, high out of order" for l in b['lines'] if l['likely'] is not None and not l['low'] <= l['likely'] <= l['high']]
-    bad += [f'total {k} does not add up' for k in ('low', 'likely', 'high') if b['total'][k] != sum(l[k] or 0 for l in b['lines'] if l['included'])]
+    bad += [f'total {k} does not add up' for k in ('low', 'likely', 'high') if b['total'][k] != sum(l[k] or 0 for l in b['lines'] if l['included'] and l['label'] != 'assumed')]
+    bad += [f'plan {k} does not add up' for k in ('low', 'likely', 'high') if b['plan'][k] != sum(l[k] or 0 for l in b['lines'] if l['included'] and l['label'] == 'assumed')]
+    for l in b['lines']:  # the price in the total is the first offer, the cheapest one, and it has a page and its words
+        if l['label'] in ('found', 'calculated') and l['likely'] is not None and l['id'] != 'room_tax' and not (l['source'] and l['quote']): bad.append(f"{l['id']}: no page or quote")
+        o = l.get('offers')
+        p = l.get('chosen') or o and o[0]  # the flight chosen for its value, when its page gives its own price; else the first offer
+        if o and o[0]['rs'] != min(x['rs'] for x in o): bad.append(f"{l['id']}: the first offer is not the cheapest")
+        if p and (p['url'] != l['source'] or p['quote'] != l['quote']): bad.append(f"{l['id']}: the price is not from the page it names")
+        if l.get('chosen') and not (l['chosen']['flight'] in l['quote'] and l['chosen']['flight'] in l['note']): bad.append(f"{l['id']}: the price is not of the flight it names")
+        if p and l['id'].startswith('flight') and l['likely'] != p['rs'] * b['trip']['people']: bad.append(f"{l['id']}: not the named price times the people")
     if secs > LIMIT: bad.append(f'{secs:.0f} s is over {LIMIT} s')
     return bad
 
@@ -63,8 +74,6 @@ def check_change(b2, b3, calls):
         elif x and p['likely'] is not None:
             for k, f in dict(low=LOW.get(p['id'], x), likely=x, high=HIGH.get(p['id'], x)).items():
                 if abs(q[k] - p[k] * f) > 1: bad.append(f"{p['id']} {k} went from {p[k]} to {q[k]}, not x {f}")
-    tenth = sum(l['likely'] or 0 for l in b3['lines'] if l['included'] and l['id'] != 'reserve') * .1
-    if abs(next(l['likely'] for l in b3['lines'] if l['id'] == 'reserve') - tenth) > 1: bad.append('3 people: the reserve is not 10%')
     if [p['id'] for p in b2['lines']] != [q['id'] for q in b3['lines']]: bad.append('the lines are not the same')
     return bad
 

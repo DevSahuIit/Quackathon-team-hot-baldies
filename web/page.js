@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id);
 const chat = crypto.randomUUID ? crypto.randomUUID() : String(Math.random());
 const rs = v => '₹' + Math.round(v).toLocaleString('en-IN');
-const GROUPS = { 'must pay': 'Must pay', 'daily spending': 'Daily spending', 'your choice': 'Your choice', reserve: 'Reserve' };
+const GROUPS = { 'must pay': 'Prices we found', 'on the way': 'On the way', 'daily spending': 'Daily spending', 'your choice': 'Your choice' };
 const NAMES = { exa: 'Exa', tavily: 'Tavily', frankfurter: 'Frankfurter', 'open-meteo-geocoding': 'Open-Meteo', osrm: 'OpenStreetMap roads' };
 const KEYS = ['low', 'likely', 'high'];
 let guess = [], bill = null, changed = new Set(), choice = {}, busy = false, unsure = false;
@@ -16,12 +16,11 @@ function el(tag, cls, ...kids) {
 }
 const taken = l => choice[l.id] ?? l.included;
 
-// Lines the person takes out or puts in change the total and the 10% reserve here, without asking the server.
+// Two sums: prices with a source are the total, our own estimates stand beside it. Lines the person takes out or puts in are counted here, without asking the server.
 function totals() {
-  const on = bill.lines.filter(l => l.id !== 'reserve' && taken(l) && l.likely !== null);
-  const reserve = {}, total = {};
-  for (const k of KEYS) { const s = on.reduce((a, l) => a + l[k], 0); reserve[k] = Math.floor((s + 5) / 10); total[k] = s + reserve[k]; }
-  return { reserve, total };
+  const total = {}, plan = {};
+  for (const k of KEYS) { total[k] = plan[k] = 0; for (const l of bill.lines) if (taken(l) && l.likely !== null) (l.label === 'assumed' ? plan : total)[k] += l[k]; }
+  return { total, plan };
 }
 
 function line(l, v) {
@@ -34,6 +33,7 @@ function line(l, v) {
   if (found) more.append(el('p', '', `Between ${rs(v.low)} and ${rs(v.high)}.`));
   const [note, airport] = l.note.split('DIFFERENT AIRPORT: ');
   more.append(el('p', '', note));
+  if (l.offers?.length > 1) more.append(el('ul', 'offers', ...l.offers.map(o => el('li', '', link(new URL(o.url).hostname.replace('www.', ''), o.url), ` ${rs(o.rs)} a person`))));
   if (l.quote) more.append(el('p', '', 'The page says: ', el('q', '', l.quote)));
   if (/^https?:\/\//.test(l.source || '')) {
     const a = el('a', '', 'Open the page at ' + new URL(l.source).hostname.replace('www.', ''));
@@ -46,12 +46,18 @@ function line(l, v) {
   if (times.length) more.append(el('p', '', 'Some direct flights that day:'), el('ul', '', ...times.map(f => el('li', '', `${f.leaves} ${f.frm} to ${f.lands} ${f.to}, ${f.airline}`))));
   if (l.group === 'your choice') {
     const b = el('input', 'switch'); b.type = 'checkbox'; b.checked = on;
-    b.onchange = () => { choice[l.id] = b.checked; changed = new Set(['reserve']); draw(l.id); };
-    more.append(el('label', '', b, 'Count this in the total'));
+    b.onchange = () => { choice[l.id] = b.checked; changed = new Set([l.id]); draw(l.id); };
+    more.append(el('label', '', b, 'Count this'));
   }
   if (l.id === 'room' && bill.hotels && bill.hotels.all.length) more.append(hotels());
   d.append(more);
   const out = [d];
+  if (l.deal) out.push(el('p', 'deal', l.deal));
+  const early = l.id === 'flight_out' && bill.fit?.sooner;
+  if (early) {
+    const b = el('button', '', 'Take the morning flight'); b.type = 'button'; b.onclick = () => send('morning flight there');
+    out.push(el('p', 'deal', `${early.airline} at ${early.leaves} lands ${early.hours} hours earlier, for ${rs(Math.abs(early.extra))} a person ${early.extra < 0 ? 'less' : 'more'}. `, +early.leaves.slice(0, 2) < 12 ? b : null));
+  }
   if (l.nearby) {
     const date = /^\d{4}-/.test(l.nearby) ? new Date(l.nearby + 'T12:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'long' }) : null;
     out.push(el('p', date ? 'warn' : 'warn near', date ? `Not your day: this price is for ${date}.` : `Prices from other nights, ${l.nearby}.`));
@@ -77,33 +83,27 @@ function hotels() {
 
 function draw(open) {
   document.body.classList.remove('start');
-  const s = $('bill'), t = bill.trip, { reserve, total } = totals();
+  const s = $('bill'), t = bill.trip, { total, plan } = totals();
   const day = (d, o) => new Date(d + 'T12:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', ...o });
   s.replaceChildren(
     el('h2', '', guess.length ? el('b', '', 'First guess for ') : null, `${t.from} to ${t.to}, ${day(t.go)} to ${day(t.back, { year: 'numeric' })}, ${t.people} ${t.people === 1 ? 'person' : 'people'}`),
-    guess.length ? el('p', 'sum range', `${rs(Math.floor(total.low / 1000) * 1000)} to ${rs(Math.ceil(total.high / 1000) * 1000)}`) : el('p', 'sum', rs(total.likely)),
-    el('p', 'between', guess.length ? `Most likely ${rs(total.likely)}. Say your dates and who travels, and it gets closer.` : `Likely total. It could be ${rs(total.low)} to ${rs(total.high)}.`));
-  if (bill.missing.length) s.append(el('p', 'gap', 'No price found, so not in this total: ' + bill.lines.filter(l => bill.missing.includes(l.id)).map(l => l.name).join(', ') + '.'));
-  if (bill.unpriced?.length) s.append(el('p', 'gap', 'Not in this total: ' + bill.lines.filter(l => bill.unpriced.includes(l.id)).map(l => l.name).join(', ') + '. Open the line to see why.'));
-  const part = bill.flights_and_room;
-  if (!['flight_out', 'flight_back', 'room'].some(x => bill.missing.includes(x))) {
-    const i = el('i'); i.style.width = 100 * part / total.likely + '%';
-    const bar = el('div', 'split', i); bar.setAttribute('aria-hidden', 'true');
-    const read = bill.lines.every(l => !['flight_out', 'flight_back', 'road_out', 'road_back', 'room'].includes(l.id) || l.label !== 'assumed');  // with a service off, the room can be a guess
-    s.append(bar, el('p', 'halves', el('span', '', `${bill.trip.road ? 'Road and room' : 'Flights and room'} ${rs(part)}${read ? ', from web prices' : ''}`), el('span', '', `The rest ${rs(total.likely - part)}, mostly our estimates`)));
-  }
+    el('p', 'sum', total.likely ? rs(total.likely) : 'No price found'),
+    el('p', 'between', (total.likely ? `For ${bill.covers}. Every price here has its page.` : 'No page gave a price.') + (guess.length ? ' Say your dates and who travels, and it gets closer.' : '')),
+    el('p', 'also', `Also plan for about ${rs(plan.likely)}. This is our own estimate, ${rs(plan.low)} to ${rs(plan.high)}, and not in the price above.`));
+  if (bill.missing.length) s.append(el('p', 'gap', 'No price found for: ' + bill.lines.filter(l => bill.missing.includes(l.id)).map(l => l.name).join(', ') + '.'));
+  if (bill.unpriced?.length) s.append(el('p', 'gap', 'No price known for: ' + bill.lines.filter(l => bill.unpriced.includes(l.id)).map(l => l.name).join(', ') + '. Open the line to see why.'));
   if (bill.budget) {
-    const left = bill.budget.amount - total.likely;
-    s.append(el('p', 'budget' + (left < 0 ? ' over' : ''), bill.missing.length ? `Budget ${rs(bill.budget.amount)}: a price is missing, so I cannot say` : left < 0 ? `${rs(-left)} over your budget of ${rs(bill.budget.amount)}` : `${unsure ? 'Would fit' : 'Fits'} your budget of ${rs(bill.budget.amount)}, ${rs(left)} left${unsure ? ', if these prices hold' : ''}`));
+    const left = bill.budget.amount - total.likely - plan.likely;
+    s.append(el('p', 'budget' + (left < 0 ? ' over' : ''), bill.missing.length ? `Budget ${rs(bill.budget.amount)}: a price is missing, so I cannot say` : left < 0 ? `With our estimate, ${rs(-left)} over your budget of ${rs(bill.budget.amount)}` : `${unsure ? 'Would fit' : 'Fits'} your budget of ${rs(bill.budget.amount)}, ${rs(left)} left with our estimate counted${unsure ? ', if these prices hold' : ''}`));
   }
   const box = el('div', 'lines');
   for (const [g, name] of Object.entries(GROUPS)) {
-    const ls = bill.lines.filter(l => l.group === g), v = l => l.id === 'reserve' ? reserve : l;
-    const sum = ls.filter(l => taken(l) && l.likely !== null).reduce((a, l) => a + v(l).likely, 0);
+    const ls = bill.lines.filter(l => l.group === g);
+    const sum = ls.filter(l => taken(l) && l.likely !== null).reduce((a, l) => a + l.likely, 0);
     const d = el('details', 'group', el('summary', '', el('span', 'name', name), el('span', 'num', el('span', ls.some(l => changed.has(l.id)) ? 'new' : '', rs(sum)))));
     d.open = opened.has(g);
     d.ontoggle = () => d.open ? opened.add(g) : opened.delete(g);
-    for (const l of ls) d.append(...line(l, v(l)).map((n, i) => { if (!i && l.id === open) n.open = true; return n; }));
+    for (const l of ls) d.append(...line(l, l).map((n, i) => { if (!i && l.id === open) n.open = true; return n; }));
     box.append(d);
   }
   jump();
@@ -182,6 +182,17 @@ function found(list) {
 function tips(list) {
   $('tips').replaceChildren(...list.map(t => { const b = el('button', '', t); b.type = 'button'; b.onclick = () => send(t); return b; }));
 }
+// The kinds of trip with their real prices, as buttons. The names are what the person would type.
+function kinds(list) {
+  const box = el('div', 'kinds');
+  for (const x of list) {
+    const same = x.same_as && list.find(y => y.style === x.same_as);
+    const b = el('button', '', el('b', '', x.name[0].toUpperCase() + x.name.slice(1)), el('span', '', same ? `same as ${same.name}` : x.total === null ? x.why || 'no price yet' : rs(x.total)),
+      el('span', x.over ? 'over' : '', same || x.fits === null ? '' : x.fits ? 'fits, with our estimate' : `${rs(x.over)} over, with our estimate`));
+    b.type = 'button'; b.title = x.why; b.onclick = () => send(x.name); box.append(b);
+  }
+  $('tips').replaceChildren(box);
+}
 function say(cls, text) { const p = el('p', cls, text); $('log').append(p); $('log').scrollTop = 1e9; return p; }
 // What was asked for the flights, and why it stopped. Open while it searches, folded afterwards.
 function steps(box, list, over) {
@@ -202,15 +213,22 @@ function done(r) {
   return [r.saved ? 'Saved answers, not live' : '', ...bad].filter(Boolean).join('. ');
 }
 
+const ASK = { dates: ['8 to 12 January', 'Next weekend'], people: ['Just me', 'A couple', 'Family of 4', '3 friends'], elder: ['Yes', 'No'], budget: ['50000', '80000', '150000', 'Not sure'],
+  wish: ['No early flight', 'Evening flight back', 'No wishes'] };
+let early = null, next = null;  // the first question, shown while the search still runs, and an answer typed before the search is over
 async function send(text) {
   text = text.trim();
+  if (text && busy && early && !next) { next = { text, bubble: say('me', text) }; $('text').value = ''; tips([]); $('form').querySelector('button').disabled = true; return; }
   if (!text || busy) return;
-  busy = true; $('form').querySelector('button').disabled = true; $('text').value = ''; tips([]);
-  say('me', text);
+  busy = true; $('form').querySelector('button').disabled = true; tips([]);
+  if ($('text').value.trim() === text || !next) $('text').value = '';  // keep what was typed after an early answer
+  if (next) { $('log').append(next.bubble); next = null; } else say('me', text);  // typed early: its bubble is already there
+  early = null;
   const box = el('details', 'steps'); box.hidden = true; $('log').append(box);
   $('work').textContent = 'Searching';
   const look = setInterval(async () => {
-    try { const p = await (await fetch('/progress')).json(); if (busy && p.services.length) { $('work').textContent = progress(p.services); steps(box, p.steps, false); $('log').scrollTop = 1e9; } } catch { /* the answer itself will say what is wrong */ }
+    try { const p = await (await fetch('/progress?chat=' + chat)).json(); if (busy && p.early && !early) { early = say('it', p.early); tips(ASK.budget); $('form').querySelector('button').disabled = false; }
+      if (busy && p.services.length) { $('work').textContent = progress(p.services); steps(box, p.steps, false); $('log').scrollTop = 1e9; } } catch { /* the answer itself will say what is wrong */ }
   }, 700);
   try {
     const res = await fetch('/say', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat, text, off: [...off], choice }) });
@@ -220,21 +238,24 @@ async function send(text) {
     changed = new Set(r.changed.map(c => c.id));
     choice = r.choice; unsure = r.unsure; guess = r.guess || [];
     if (r.bill) { bill = r.bill; draw(); sights(bill.trip.to); $('text').placeholder = 'Answer, or ask "what if"'; }
-    say('it', r.text);
+    if (early) early.textContent = r.text; else early = say('it', r.text);  // the full reply takes the place of the early question
     if (r.sort) { order = r.sort; draw('room'); }
     if (r.no_credits) say('bad', 'Produck says the credits are used up, so some prices could not be searched.');
     $('work').textContent = done(r);
     if (r.services.length) rows(r.services);
     found(r.found || []);
-    const ASK = { dates: ['8 to 12 January', 'Next weekend'], people: ['Just me', 'A couple', 'Family of 4', '3 friends'], elder: ['Yes', 'No'], aim: ['Comfort', 'Low price', 'Both within a budget', 'Business trip'], budget: ['80000', 'No budget'], hotel: [...(r.pair || []), 'No preference'] };
-    tips(!r.bill ? ["I'm planning Goa"] : ASK[r.question] || [`What if we are ${r.bill.trip.people + 1}?`, 'One more night', r.bill.trip.hotel ? 'Another hotel' : r.bill.trip.style === 'comfort' ? 'Usual trip' : 'Comfort trip']);
+    tips(!r.bill ? ["I'm planning Goa"] : (r.question === 'hotel' ? [...(r.pair || []), 'No preference'] : ASK[r.question]) || [`What if we are ${r.bill.trip.people + 1}?`, 'One more night', r.bill.trip.hotel ? 'Another hotel' : r.bill.trip.style === 'comfort' ? 'Usual trip' : 'Comfort trip']);
+    if (r.choices?.length) kinds(r.choices);
     $('log').scrollTop = 1e9;
   } catch {
     clearInterval(look);
     say('bad', 'The answer did not arrive. Check that the program is running, then send it again.');
+    early?.remove();
+    if (next) { next.bubble.remove(); next = null; }  // an early answer makes no sense without the trip
     $('text').value = text; $('work').textContent = '';
   }
-  busy = false; $('form').querySelector('button').disabled = false; $('text').focus({ preventScroll: true });
+  busy = false; early = null; $('form').querySelector('button').disabled = false; $('text').focus({ preventScroll: true });
+  if (next) send(next.text);
 }
 
 $('form').onsubmit = e => { e.preventDefault(); send($('text').value); };
