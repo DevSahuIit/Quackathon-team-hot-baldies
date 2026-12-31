@@ -701,7 +701,7 @@ def _kinds(rows, t):
     for r in rows:
         name = CALLED[r['style']]
         if r.get('same_as'): out.append(f"{name} is the same trip as {CALLED[r['same_as']]} here"); continue
-        if r['total'] is None: out.append(f'{name}: I look it up if you want it' if r['style'] == 'luxury' else f'{name}: a price is missing'); continue
+        if r['total'] is None: out.append(f'{name}: I look it up if you want it' if r['style'] == 'luxury' else f"{name}: {r['why'] or 'a price is missing'}"); continue
         out.append(f"{name} {_rs(r['total'])}" + (f" (over your budget by {_rs(r['over'])} with food and rides)" if t['budget'] and r.get('over') else ''))
     if all(r.get('same_as') or r['total'] is None for r in rows[1:]): return QUESTIONS['aim']
     return ('What kind of trip? With flights, room and tax: ' + '; '.join(out) + '. If you are not sure, I take best value.') if out else QUESTIONS['aim']
@@ -718,7 +718,7 @@ def suggest(bill, make):
         if style == 'saving': return None
         other, up = ('usual' if style in ('comfort', 'business') else 'saving'), False
     b = make(other, same_flights=True)
-    if b['missing'] or b['total']['likely'] == bill['total']['likely'] or (up and not b['budget']['fits']) or b['total']['likely'] >= bill['total']['likely'] and not up: return None
+    if b['missing'] or choices.guessed(b) != choices.guessed(bill) or b['total']['likely'] == bill['total']['likely'] or (up and not b['budget']['fits']) or b['total']['likely'] >= bill['total']['likely'] and not up: return None
     t, other = _rs(b['total']['likely']), {'usual': 'best value'}.get(other, other)
     return f"A {other} trip would also fit: about {t}." if up else f"A {other} trip would be about {t}" + (' and fits.' if b['budget']['fits'] else f", still {_rs(-b['budget']['left'])} over.")
 

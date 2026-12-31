@@ -277,6 +277,7 @@ def make(frm, to, go, back, people, budget=None, choice=None, style='usual', eld
     if not road: L.append(line('booking', must, 'Booking fee', (0, 350 * n, 500 * 2 * n), 'assumed', 'About 200 to 500 a person on booking sites, shown only when you pay.', ['people']))
 
     arrive = got['out']['airport'][1] if got['out'] and got['out']['airport'] else None
+    if not arrive and got['back'] and got['back']['airport'] and got['back']['airport'][0] in places.codes(places.gateway(to)): arrive = got['back']['airport'][0]  # the way back names it
     unsure, arrive = arrive is None, arrive or places.codes(places.gateway(to))[0]
     if road: pass
     elif spot and not x_to:
@@ -297,6 +298,9 @@ def make(frm, to, go, back, people, budget=None, choice=None, style='usual', eld
 
     r, dep, ours = got['room'], ['people', 'to', 'go', 'back'], not hotel
     taken, least = hotels.room(got['hotels'][1], how_['band'], trip['go'], trip['back'], places.NAMES.get(stay, (stay,)), near, style)
+    if not taken and not hotel:  # no named hotel within a week: one from within three weeks, but only when it costs no more than the middle price of the rooms we found
+        far, least_ = hotels.room(got['hotels'][1], how_['band'], trip['go'], trip['back'], places.NAMES.get(stay, (stay,)), near, style, (21,))
+        if far and (not r or r['exact'] != 0 and far['rs'] <= r['likely']): taken, least = far, least_
     hotel = hotel or taken
     def tax_line(prices, rn, label, rate):
         """In India the rate is the law. Abroad it is what the hotel pages add themselves."""

@@ -52,6 +52,13 @@ ok('the order and the names', [(r['style'], r['name']) for r in rows], [('usual'
 ok('the same trip is said to be the same', [r['same_as'] for r in rows], [None, 'usual', None, None])
 ok('what fits, with our estimate counted', [(r['fits'], r['over']) for r in rows], [(True, 0), (True, 0), (False, 4500), (None, None)])
 ok('luxury has no price and starts no search', (rows[3]['total'], rows[3]['why']), (None, 'needs one more search'))
+def no_room(style):  # the cheapest trip has only a guessed room, so its total holds no room
+    b = fake(style)
+    if style == 'saving': b['total'], b['lines'][0] = dict(likely=100), dict(b['lines'][0], label='assumed')
+    return b
+ok('a total without a room is never offered as the cheapest', [(r['total'], r['why']) for r in C.choices(no_room, 5000)][1], (None, 'no dated room price found'))
+wide = lambda *hs: (H.room(list(hs), (1000, 7500), go, back, ('Calangute',), reach=(21,))[0] or {}).get('name')
+ok('up to three weeks away when it is asked for', (wide(hotel('A', 3000, '2027-01-25', 8)), wide(hotel('A', 3000, '2027-02-10', 8))), ('A', None))
 ok('without a budget nothing is judged', [r['fits'] for r in C.choices(fake)], [None] * 4)
 from tripbill import bill as B_
 ok('room tax: 5% up to 7,500, also for a cheap room, then 18%', [B_.room_tax(x) for x in (900, 7500, 7501)] == [.05, .05, .18])
