@@ -67,7 +67,7 @@ def no_credits():
     return any(c['status'] == 402 and 'held by pending' not in (c['why'] or '') for c in CALLS)
 
 
-_few = threading.Semaphore(3)  # Produck holds credits for every open call, so many at once run into "out of credits"
+_few = threading.Semaphore(8)  # Produck holds credits for every open call, so very many at once can run into "out of credits". 8 at once gave no such answer in our live tests; call() waits and tries again if it happens
 
 
 def key():

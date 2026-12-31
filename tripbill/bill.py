@@ -107,9 +107,10 @@ def look_up(trip, pool, same_flights=False):
     usd = pool.submit(memo, ('usd', str(today)), lambda: S.rate('USD'))
     legs = {'out': (o, city, go), 'back': (city, o, back)}
     jobs = {}
+    fares.read_once.cache_clear()
     for k, leg in legs.items() if not trip['road'] else ():
         if ('fare', *leg) not in MEMO and not (same_flights and leg in LAST):
-            jobs[k] = pool.submit(lambda leg=leg: loop.flight(leg, usd.result(), pool.submit))
+            jobs[k] = pool.submit(lambda leg=leg: loop.flight(leg, usd.result, pool.submit))
     room_key = ('room', stay, go, back)
     if room_key not in MEMO:
         room = [pool.submit(f) for f in (rooms.searches(stay, go) if land == 'IN' else rooms.searches(stay, go, world.LAND[land][0]))]

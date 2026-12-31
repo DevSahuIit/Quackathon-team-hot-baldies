@@ -1,6 +1,6 @@
 {
- "when": "2026-12-31T14:57:07+00:00",
- "passed": true,
+ "when": "2026-12-31T15:41:17+00:00",
+ "passed": false,
  "trips": [
   {
    "trip": [
@@ -10,7 +10,7 @@
     "2027-01-12",
     2
    ],
-   "seconds": 22.2,
+   "seconds": 9.4,
    "calls": 19,
    "failed_calls": 0,
    "problems": [],
@@ -505,14 +505,14 @@
        "leg": "Delhi to Goa",
        "service": "Exa",
        "asked": "pages about that day",
-       "found": "the exact day, 3 sellers so far",
+       "found": "the exact day, 4 sellers so far",
        "answered": true
       },
       {
        "leg": "Delhi to Goa",
        "service": "Exa",
        "asked": "the cheapest days on five ticket sites",
-       "found": "the exact day, 4 sellers so far",
+       "found": "the exact day, but no new seller",
        "answered": true
       },
       {
@@ -680,47 +680,6 @@
        }
       },
       {
-       "name": "Novotel Goa Candolim Hotel",
-       "rs": 9500,
-       "day": "2027-01-07",
-       "url": "https://www.expedia.co.in/Candolim-Hotels-Novotel-Goa-Candolim-Hotel.h6603432.Hotel-Information",
-       "quote": "price is ₹9,500 ₹11,210 total includes taxes & fees 7 Jan - 8 Jan 2027",
-       "tax": 0.17999999999999994,
-       "rating": 8.0,
-       "near": {
-        "Candolim Beach": {
-         "minutes": 5,
-         "by": "drive",
-         "km": 1.8
-        },
-        "Calangute Beach": {
-         "minutes": 6,
-         "by": "drive",
-         "km": 2.4
-        },
-        "St. Anthony's Chapel": {
-         "minutes": 16,
-         "by": "walk",
-         "km": 1.4
-        },
-        "St. Alex Church": {
-         "minutes": 5,
-         "by": "drive",
-         "km": 2.4
-        },
-        "Poriat Football Ground": {
-         "minutes": 6,
-         "by": "drive",
-         "km": 2.4
-        }
-       },
-       "away": {
-        "minutes": 6,
-        "by": "drive",
-        "km": 2.4
-       }
-      },
-      {
        "name": "Hotel Pajaros Blu",
        "rs": 13500,
        "day": "2027-01-07",
@@ -811,7 +770,7 @@
       "The bill has the fare of the flight there. For the way back it has the cheapest fare of the day, and the flight named here can cost more."
      ]
     },
-    "made": "2026-12-31T14:56:32+00:00",
+    "made": "2026-12-31T15:39:43+00:00",
     "plan": {
      "low": 9232,
      "likely": 19804,
@@ -828,7 +787,7 @@
     "2027-01-25",
     2
    ],
-   "seconds": 20.3,
+   "seconds": 7.5,
    "calls": 16,
    "failed_calls": 0,
    "problems": [],
@@ -860,7 +819,7 @@
       "high": 11778,
       "label": "found",
       "note": "4,367 a person, read as one way, exact day. 3 seller(s). BLR to Goa Dabolim (GOI, south). From a stored copy of the page read 2026-12-31, which says: its prices are from 31 Dec 2026. Prices move. The airports are from the address of the page.",
-      "source": "https://www.ixigo.com/flights/bengaluru-blr-to-goa-goi-distance",
+      "source": "https://www.ixigo.com/flight-schedule/bengaluru-goa-blr-goi",
       "date": "2027-01-22",
       "quote": "Fri, 22 Jan ₹4,367",
       "depends_on": [
@@ -876,15 +835,15 @@
        {
         "seller": "ixigo.com",
         "rs": 4367,
-        "url": "https://www.ixigo.com/flights/bengaluru-blr-to-goa-goi-distance",
+        "url": "https://www.ixigo.com/flight-schedule/bengaluru-goa-blr-goi",
         "quote": "Fri, 22 Jan ₹4,367",
         "day": "2027-01-22"
        },
        {
         "seller": "easemytrip.com",
-        "rs": 5499,
-        "url": "https://www.easemytrip.com/flights/bangalore-blr-to-goa-gox/",
-        "quote": "Jan 22 ₹5,499",
+        "rs": 5369,
+        "url": "https://www.easemytrip.com/flights/bangalore-blr-to-goa-goi/",
+        "quote": "Jan 22 ₹5,369",
         "day": "2027-01-22"
        },
        {
@@ -1346,14 +1305,14 @@
        "leg": "Goa to Bengaluru",
        "service": "Exa",
        "asked": "pages about that day",
-       "found": "the exact day, 2 sellers so far",
+       "found": "the exact day, 3 sellers so far",
        "answered": true
       },
       {
        "leg": "Goa to Bengaluru",
        "service": "Exa",
        "asked": "the cheapest days on five ticket sites",
-       "found": "the exact day, 3 sellers so far",
+       "found": "the exact day, but no new seller",
        "answered": true
       },
       {
@@ -1530,11 +1489,52 @@
         "by": "walk",
         "km": 1.4
        }
+      },
+      {
+       "name": "Le Méridien Goa, Calangute",
+       "rs": 10000,
+       "day": "2027-01-19",
+       "url": "https://www.expedia.co.in/Calangute-Hotels-Le-Meridien-Goa.h19218418.Hotel-Information",
+       "quote": "price is ₹10,000 ₹11,800 total includes taxes & fees 19 Jan - 20 Jan 2027",
+       "tax": 0.17999999999999994,
+       "rating": 8.0,
+       "near": {
+        "Calangute Beach": {
+         "minutes": 20,
+         "by": "walk",
+         "km": 1.7
+        },
+        "St. Anthony's Chapel": {
+         "minutes": 8,
+         "by": "walk",
+         "km": 0.7
+        },
+        "St. Alex Church": {
+         "minutes": 19,
+         "by": "walk",
+         "km": 1.6
+        },
+        "Poriat Football Ground": {
+         "minutes": 19,
+         "by": "walk",
+         "km": 1.6
+        },
+        "Calangute Market": {
+         "minutes": 4,
+         "by": "drive",
+         "km": 2.1
+        }
+       },
+       "away": {
+        "minutes": 20,
+        "by": "walk",
+        "km": 1.7
+       }
       }
      ]
     },
     "fit": null,
-    "made": "2026-12-31T14:56:53+00:00",
+    "made": "2026-12-31T15:39:51+00:00",
     "plan": {
      "low": 7432,
      "likely": 16504,
@@ -1551,10 +1551,15 @@
     "2027-01-17",
     2
    ],
-   "seconds": 14.0,
-   "calls": 13,
-   "failed_calls": 0,
-   "problems": [],
+   "seconds": 68.6,
+   "calls": 16,
+   "failed_calls": 7,
+   "problems": [
+    "ride_there: label not found",
+    "69 s is over 60 s",
+    "2 to 3 people made 5 calls",
+    "ride_there is missing in one of the two bills"
+   ],
    "bill": {
     "trip": {
      "from": "Mumbai",
@@ -1582,7 +1587,7 @@
       "likely": 11740,
       "high": 11740,
       "label": "found",
-      "note": "5,870 a person, read as one way, exact day. 2 seller(s). Mumbai (BOM) to UDR. From a stored copy of the page read 2026-12-31, which says: its prices are from 31 Dec 2026. Prices move. The airports are from the address of the page.",
+      "note": "5,870 a person, read as one way, exact day. 1 seller(s). Mumbai (BOM) to UDR. From a stored copy of the page read 2026-12-31, which says: its prices are from 31 Dec 2026. Prices move. The airports are from the address of the page.",
       "source": "https://www.ixigo.com/cheap-flights/mumbai-udaipur-bom-udr",
       "date": "2027-01-14",
       "quote": "Thu, 14 Jan ₹5,870",
@@ -1594,20 +1599,13 @@
       ],
       "included": true,
       "nearby": null,
-      "deal": "Cheapest we found: ₹5,870 a person at ixigo. The usual fare on this route in these weeks is ₹5,870, so this is an ordinary day.",
+      "deal": "Cheapest we found: ₹5,870 a person at ixigo. The usual fare on this route in these weeks is ₹5,684, so this is an ordinary day.",
       "offers": [
        {
         "seller": "ixigo.com",
         "rs": 5870,
         "url": "https://www.ixigo.com/cheap-flights/mumbai-udaipur-bom-udr",
         "quote": "Thu, 14 Jan ₹5,870",
-        "day": "2027-01-14"
-       },
-       {
-        "seller": "easemytrip.com",
-        "rs": 5870,
-        "url": "https://www.easemytrip.com/flights/mumbai-bom-to-udaipur-udr/",
-        "quote": "Jan 14 ₹5,870",
         "day": "2027-01-14"
        }
       ],
@@ -1692,11 +1690,11 @@
       "id": "ride_there",
       "group": "on the way",
       "name": "Airport rides at the destination",
-      "low": 1500,
-      "likely": 1900,
-      "high": 2750,
-      "label": "assumed",
-      "note": "UDR to Udaipur: about 25 km each way, 1 car(s), 300 plus 18 to 43 rupees a km. Our own rate and distance (straight line x 1.35).",
+      "low": null,
+      "likely": null,
+      "high": null,
+      "label": "not found",
+      "note": "We could not find where this place is.",
       "source": null,
       "date": null,
       "quote": null,
@@ -1731,15 +1729,15 @@
      {
       "id": "room",
       "group": "must pay",
-      "name": "Room in Udaipur, 3 nights",
-      "low": 11070,
-      "likely": 13980,
-      "high": 19488,
+      "name": "Mewar Haveli, 3 nights",
+      "low": 12600,
+      "likely": 12600,
+      "high": 15750,
       "label": "calculated",
-      "note": "4,660 a room and night before tax, 1 room(s). Middle of 18 NEARBY DATE prices, within a week. Rooms of 1,000 to 7,500 only.",
-      "source": "https://www.expedia.co.in/Udaipur-City-Centre-Udaipur-Hotels-Hotels-With-WiFi.0-n6052927-0-tHotelswithWiFi.Travel-Guide-Filter-Hotels",
-      "date": "2027-01-18",
-      "quote": "price is ₹4,680 ₹4,914 total includes taxes & fees 18 Jan - 19 Jan 2027",
+      "note": "4,200 a room and night before tax, 1 room(s). The best value from price, rating and distance of the hotels here that we can name, rated 7 or better, from 1,000 to 7,500 a night. Guests rate it 8.4 out of 10 on Expedia. Your nights can cost more: the high end adds a quarter, our own allowance.",
+      "source": "https://www.expedia.co.in/Udaipur-District-Hotels-Mewar-Haveli.h9396837.Hotel-Information",
+      "date": "2027-01-11",
+      "quote": "price is ₹4,200 ₹4,410 total includes taxes & fees 11 Jan - 12 Jan 2027",
       "depends_on": [
        "people",
        "to",
@@ -1748,15 +1746,25 @@
        "style"
       ],
       "included": true,
-      "nearby": "within a week"
+      "nearby": "2027-01-11",
+      "offers": [
+       {
+        "seller": "expedia.co.in",
+        "rs": 4200,
+        "url": "https://www.expedia.co.in/Udaipur-District-Hotels-Mewar-Haveli.h9396837.Hotel-Information",
+        "quote": "price is ₹4,200 ₹4,410 total includes taxes & fees 11 Jan - 12 Jan 2027",
+        "day": "2027-01-11"
+       }
+      ],
+      "deal": "Rated 8.4 out of 10, 0.1 km from Lake Pichola."
      },
      {
       "id": "room_tax",
       "group": "must pay",
       "name": "Room tax (GST)",
-      "low": 554,
-      "likely": 699,
-      "high": 974,
+      "low": 630,
+      "likely": 630,
+      "high": 788,
       "label": "calculated",
       "note": "None up to 1,000 a night, 5% up to 7,500, 18% above.",
       "source": "https://goa-tourism.com/stay/calangute-residency/",
@@ -1870,17 +1878,19 @@
      }
     ],
     "total": {
-     "low": 35270,
-     "likely": 38325,
-     "high": 44108
+     "low": 36876,
+     "likely": 36876,
+     "high": 40184
     },
-    "missing": [],
+    "missing": [
+     "ride_there"
+    ],
     "unpriced": [
      "bag"
     ],
     "coin": null,
     "complete": false,
-    "flights_and_room": 37626,
+    "flights_and_room": 36246,
     "budget": null,
     "not_checked": [
      "Trains: not checked",
@@ -2002,13 +2012,34 @@
        "leg": "Mumbai to Udaipur",
        "service": "Exa",
        "asked": "the cheapest days on five ticket sites",
-       "found": "the exact day, 2 sellers so far",
-       "answered": true
+       "found": "no answer",
+       "answered": false
       },
       {
        "leg": "Mumbai to Udaipur",
-       "stopped": "the two cheapest sellers have the same price for this day",
-       "searches": 3,
+       "service": "Exa",
+       "asked": "the airline's own page",
+       "found": "no answer",
+       "answered": false
+      },
+      {
+       "leg": "Mumbai to Udaipur",
+       "service": "Tavily",
+       "asked": "the calendars of six sellers",
+       "found": "no answer",
+       "answered": false
+      },
+      {
+       "leg": "Mumbai to Udaipur",
+       "service": "Tavily",
+       "asked": "fares for that month",
+       "found": "no answer",
+       "answered": false
+      },
+      {
+       "leg": "Mumbai to Udaipur",
+       "stopped": "all searches used, cheapest of 1 seller",
+       "searches": 6,
        "of": 6
       }
      ],
@@ -2045,6 +2076,47 @@
     "hotels": {
      "sight": "Lake Pichola",
      "all": [
+      {
+       "name": "Mewar Haveli",
+       "rs": 4200,
+       "day": "2027-01-11",
+       "url": "https://www.expedia.co.in/Udaipur-District-Hotels-Mewar-Haveli.h9396837.Hotel-Information",
+       "quote": "price is ₹4,200 ₹4,410 total includes taxes & fees 11 Jan - 12 Jan 2027",
+       "tax": 0.050000000000000044,
+       "rating": 8.4,
+       "near": {
+        "Gangaur Ghat": {
+         "minutes": 1,
+         "by": "walk",
+         "km": 0.1
+        },
+        "Lake Pichola": {
+         "minutes": 1,
+         "by": "walk",
+         "km": 0.1
+        },
+        "Jagdish Temple": {
+         "minutes": 2,
+         "by": "walk",
+         "km": 0.2
+        },
+        "City Palace": {
+         "minutes": 11,
+         "by": "walk",
+         "km": 0.9
+        },
+        "Bagore-ki-Haveli Museum": {
+         "minutes": 1,
+         "by": "walk",
+         "km": 0.0
+        }
+       },
+       "away": {
+        "minutes": 1,
+        "by": "walk",
+        "km": 0.1
+       }
+      },
       {
        "name": "Trident, Udaipur",
        "rs": 13050,
@@ -2089,11 +2161,11 @@
      ]
     },
     "fit": null,
-    "made": "2026-12-31T14:57:07+00:00",
+    "made": "2026-12-31T15:41:00+00:00",
     "plan": {
-     "low": 7360,
-     "likely": 16400,
-     "high": 33950
+     "low": 5860,
+     "likely": 14500,
+     "high": 31200
     },
     "covers": "flights, room and tax"
    }
