@@ -191,6 +191,16 @@ def find(name, x='', country=None, sure=True):
     if r['kind'] == 'country':
         return None, f"{r['country']} is a whole country, and prices differ from city to city. Which city?" + (f" For example {r['capital']}." if r['capital'] else ''), r['code']
     if r['kind'] == 'failed': return None, f'I could not look up {name.title()} right now. Please try again.' if sure else '', []
+    if sure and ' ' in name:  # "Green Park Kanpur": the city stands at the end, after the sight. It is asked, never priced at once
+        parts = name.lower().split()
+        for k in (2, 1):
+            tail = ' '.join(parts[-k:])
+            if len(parts) <= k or tail in KINDS or tail in COMMON: continue
+            towns = [c for c in world.cities()[0].get(world.plain(tail), []) if c['population'] >= (20000 if c['country_code'] == 'IN' else 100000)]
+            if not towns and tail.title() not in places.FIXED: continue
+            got = world.look(tail)
+            one = max(got.get('options', [got]), key=lambda o: (o.get('people', 0) >= 20000, o.get('code') == 'IN', o.get('people', 0))) if got['kind'] in ('place', 'which') else None
+            if one: return None, f'I do not know {name.title()}, but I know {one["label"]}. Do you mean that city?', [one]
     return None, f'I do not know a place called {name.title()}. Which town or city is it near?' if sure else '', '?' if sure else []
 
 

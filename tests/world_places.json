@@ -8263,5 +8263,241 @@
 "longitude": -90.5
 }
 ],
-"wayanad|": []
+"wayanad|": [],
+"green park kanpur|": [],
+"kanpur|": [
+{
+"name": "Kanpur",
+"admin1": "Uttar Pradesh",
+"country_code": "IN",
+"population": 2823249,
+"feature_code": "PPL",
+"latitude": 26.46523,
+"longitude": 80.34975
+},
+{
+"name": "Kanpur",
+"admin1": "Punjab",
+"country_code": "PK",
+"feature_code": "PPL",
+"latitude": 32.58386,
+"longitude": 74.61152
+},
+{
+"name": "Kānpur",
+"admin1": "Jammu and Kashmir",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 32.4238,
+"longitude": 75.35573
+},
+{
+"name": "Kānpur",
+"admin1": "Odisha",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 20.40361,
+"longitude": 85.17333
+},
+{
+"name": "Kanyor",
+"admin1": "Khyber Pakhtunkhwa",
+"country_code": "PK",
+"feature_code": "PPL",
+"latitude": 34.28344,
+"longitude": 71.67896
+},
+{
+"name": "Kānpur",
+"admin1": "West Bengal",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 22.94806,
+"longitude": 88.49833
+},
+{
+"name": "Kanpur",
+"admin1": "Sindh",
+"country_code": "PK",
+"feature_code": "PPL",
+"latitude": 27.33194,
+"longitude": 68.15556
+},
+{
+"name": "Känpur",
+"admin1": "Jammu and Kashmir",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 34.595,
+"longitude": 74.34163
+},
+{
+"name": "Kānpur",
+"admin1": "Rajasthan",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 24.08531,
+"longitude": 73.42338
+},
+{
+"name": "Kānpur",
+"admin1": "Rajasthan",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 24.32414,
+"longitude": 73.71682
+},
+{
+"name": "Kānpur",
+"admin1": "Uttar Pradesh",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 28.19519,
+"longitude": 77.65733
+},
+{
+"name": "Kānpur",
+"admin1": "Maharashtra",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 21.22881,
+"longitude": 79.23166
+},
+{
+"name": "Kānpur",
+"admin1": "Madhya Pradesh",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 24.89472,
+"longitude": 80.7653
+},
+{
+"name": "Kanpur",
+"admin1": "Uttar Pradesh",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 26.04701,
+"longitude": 81.82021
+},
+{
+"name": "Kānpur",
+"admin1": "Uttar Pradesh",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 26.50596,
+"longitude": 82.3664
+},
+{
+"name": "Kanpur",
+"admin1": "Gujarat",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 24.28504,
+"longitude": 72.69325
+},
+{
+"name": "Kānpur",
+"admin1": "Gujarat",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 23.09228,
+"longitude": 74.0504
+},
+{
+"name": "Kānpur",
+"admin1": "Haryana",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 28.00312,
+"longitude": 77.46485
+},
+{
+"name": "Kanpur",
+"admin1": "Rajasthan",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 23.64927,
+"longitude": 73.52787
+},
+{
+"name": "Kānpur",
+"admin1": "Rajasthan",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 23.94236,
+"longitude": 73.81381
+}
+],
+"old town prague|": [],
+"prague|": [
+{
+"name": "Prague",
+"admin1": "Prague",
+"country_code": "CZ",
+"population": 1165581,
+"feature_code": "PPLC",
+"latitude": 50.08804,
+"longitude": 14.42076
+},
+{
+"name": "Prague",
+"admin1": "Oklahoma",
+"country_code": "US",
+"population": 2453,
+"feature_code": "PPL",
+"latitude": 35.48674,
+"longitude": -96.68502
+},
+{
+"name": "Prague",
+"admin1": "Nebraska",
+"country_code": "US",
+"population": 299,
+"feature_code": "PPL",
+"latitude": 41.31028,
+"longitude": -96.80836
+},
+{
+"name": "Prague",
+"admin1": "Arkansas",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 34.28676,
+"longitude": -92.28071
+},
+{
+"name": "Královské Vinohrady",
+"admin1": "Prague",
+"country_code": "CZ",
+"population": 48805,
+"feature_code": "PPL",
+"latitude": 50.07438,
+"longitude": 14.44367
+},
+{
+"name": "Prague-Kbely Airport",
+"admin1": "Prague",
+"country_code": "CZ",
+"feature_code": "AIRP",
+"latitude": 50.12261,
+"longitude": 14.5426
+},
+{
+"name": "Prague Municipal Airport",
+"admin1": "Oklahoma",
+"country_code": "US",
+"feature_code": "AIRP",
+"latitude": 35.48226,
+"longitude": -96.71982
+},
+{
+"name": "Václav Havel Airport Prague",
+"admin1": "Prague",
+"country_code": "CZ",
+"feature_code": "AIRP",
+"latitude": 50.10083,
+"longitude": 14.26
+}
+],
+"queen victoria market melbourne|": []
 }
