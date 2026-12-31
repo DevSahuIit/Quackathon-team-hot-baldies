@@ -213,3 +213,7 @@ dialog::backdrop { background: #1c1d20b3; }
 .key .ours::before { background: #a9c8f3; }
 @media (max-width: 820px) { .ideas { grid-template-columns: 1fr 1fr; } .strip .pic:first-child { width: 230px; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+.kinds .less { color: var(--blue); font-weight: 600; }
+.save { max-height: 34vh; overflow-y: auto; scrollbar-width: thin; }
+.cut { padding: 6px 18px 4px; border: 1px solid var(--blue); border-radius: 99px; background: #fff; color: var(--blue); cursor: pointer; }
+.cut:hover { background: var(--pale); }

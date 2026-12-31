@@ -5,7 +5,7 @@ const rs = v => '₹' + Math.round(v).toLocaleString('en-IN');
 const GROUPS = { 'must pay': 'Prices we found', 'on the way': 'On the way', 'daily spending': 'Daily spending', 'your choice': 'Your choice' };
 const NAMES = { exa: 'Exa', tavily: 'Tavily', frankfurter: 'Frankfurter', 'open-meteo-geocoding': 'Open-Meteo', osrm: 'OpenStreetMap roads' };
 const KEYS = ['low', 'likely', 'high'];
-let guess = [], bill = null, changed = new Set(), choice = {}, busy = false, unsure = false;
+let guess = [], bill = null, changed = new Set(), choice = {}, busy = false, unsure = false, saver = false;  // saver: the server can look for savings
 const opened = new Set(['must pay']), phone = matchMedia('(max-width: 820px)');
 phone.onchange = () => { if (bill) draw(); };
 
@@ -93,6 +93,7 @@ function draw(open) {
     dials(t), budget(total, plan));
   if (phone.matches) s.append(pics); else s.before(pics);  // on a phone the price comes first
   const none = [...bill.missing, ...(bill.unpriced || [])];
+  if (saver && total.likely) { const b = el('button', 'cut', 'Make it cheaper'); b.type = 'button'; b.onclick = () => send('Can we make it cheaper?'); s.querySelector('.dials').append(b); }
   if (none.length) s.append(el('p', 'gap', 'No price for: ' + bill.lines.filter(l => none.includes(l.id)).map(l => l.name).join(', ') + '. Open the line to see why.'));
   const box = el('div', 'lines');
   for (const [g, name] of Object.entries(GROUPS)) {
@@ -237,6 +238,13 @@ function kinds(list) {
   }
   $('tips').replaceChildren(box);
 }
+// Ways to spend less, each with what it really saves. The words come from the server, a press sends them.
+function cheaper(list) {
+  $('tips').replaceChildren(el('div', 'kinds save', ...list.map(x => {
+    const b = el('button', '', el('b', '', x.label), el('span', 'less', `${rs(x.saves)} less`), el('span', '', `${rs(x.total)} in all`), x.note ? el('span', '', x.note) : null);
+    b.type = 'button'; b.onclick = () => send(x.say); return b;
+  })));
+}
 function say(cls, text) { const p = el('p', cls, text); $('log').append(p); $('log').scrollTop = 1e9; return p; }
 // What was asked for the flights, and why it stopped. Open while it searches, folded afterwards.
 function steps(box, list, over) {
@@ -281,7 +289,7 @@ async function send(text) {
     const r = await res.json();
     clearInterval(look); steps(box, r.steps, true);
     changed = new Set(r.changed.map(c => c.id));
-    choice = r.choice; unsure = r.unsure; guess = r.guess || [];
+    choice = r.choice; unsure = r.unsure; saver = Array.isArray(r.cheaper); guess = r.guess || [];
     if (r.bill) { bill = r.bill; draw(); sights(bill.trip.to); $('text').placeholder = 'Answer, or ask "what if"'; }
     if (r.afresh) { bill = null; choice = {}; $('bill').replaceChildren(); }
     if (early) early.textContent = r.text; else early = say('it', r.text);  // the full reply takes the place of the early question
@@ -292,6 +300,7 @@ async function send(text) {
     found(r.found || []);
     tips(!r.bill ? [] : (r.question === 'hotel' ? [...(r.pair || []), 'No preference'] : ASK[r.question]) || [`What if we are ${r.bill.trip.people + 1}?`, 'One more night', r.bill.trip.hotel ? 'Another hotel' : r.bill.trip.style === 'comfort' ? 'Usual trip' : 'Comfort trip']);
     if (r.choices?.length) kinds(r.choices);
+    if (r.cheaper?.length) cheaper(r.cheaper);
     $('log').scrollTop = 1e9;
   } catch {
     clearInterval(look);
