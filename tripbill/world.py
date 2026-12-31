@@ -4,9 +4,10 @@ look(name) never picks silently. It returns one of:
   {'kind': 'place', ...}                 one place is clearly meant; 'others' names the ones left out
   {'kind': 'which', 'options': [...]}    several places have this name: ask
   {'kind': 'country', ...}               a country is not a destination we can price: ask for a city
+  {'kind': 'region', ...}                a state or province: ask for a city
   {'kind': 'unknown'}                    no place has this name
   {'kind': 'failed'}                     the lookup did not answer, which is not the same as unknown"""
-import json, math, re, unicodedata
+import functools, gzip, json, math, re, unicodedata
 from pathlib import Path
 from . import services as S
 
@@ -14,17 +15,30 @@ _data = json.loads((Path(__file__).parent / 'world.json').read_text(encoding='ut
 LAND = _data['countries']  # code: name, currency, capital, price level (United States = 1) and its year
 PORTS = [dict(zip(('code', 'name', 'city', 'country', 'lat', 'lon', 'size', 'words'), a)) for a in _data['airports']]
 PORT = {a['code']: a for a in PORTS}
-# Old names, short names, and famous places that the size of the town does not show: name -> (shown as, looked up as, country, region)
-ALSO = {'bombay': ('Mumbai',), 'calcutta': ('Kolkata',), 'madras': ('Chennai',), 'cochin': ('Kochi',), 'mysore': ('Mysore', 'mysuru', 'IN'), 'pondicherry': ('Pondicherry', 'puducherry', 'IN'),
-        'coorg': ('Coorg', 'madikeri', 'IN'), 'manali': ('Manali', 'manali', 'IN', 'Himachal Pradesh'), 'saigon': ('Ho Chi Minh City', 'ho chi minh city', 'VN'),
-        'washington': ('Washington', 'washington', 'US', 'District of Columbia'), 'washington dc': ('Washington', 'washington', 'US', 'District of Columbia'), 'barcelona': ('Barcelona', 'barcelona', 'ES'), 'macau': ('Macau', 'macau', 'MO'),
-        'mauritius': ('Mauritius', 'port louis', 'MU'), **{k: ('Port Blair',) for k in ('andaman', 'andamans', 'andaman islands', 'andaman and nicobar')}}
+# Short names, islands, and famous places that the size of the town does not show. Old names come from GeoNames: name -> (shown as, looked up as, country, region)
+ALSO = {'coorg': ('Coorg', 'madikeri', 'IN'), 'manali': ('Manali', 'manali', 'IN', 'Himachal Pradesh'), 'washington': ('Washington', 'washington', 'US', 'District of Columbia'), 'washington dc': ('Washington', 'washington', 'US', 'District of Columbia'), 'barcelona': ('Barcelona', 'barcelona', 'ES'), 'macau': ('Macau', 'macau', 'MO'),
+        'queenstown': ('Queenstown', 'queenstown', 'NZ'), 'mauritius': ('Mauritius', 'port louis', 'MU'), **{k: ('Port Blair',) for k in ('andaman', 'andamans', 'andaman islands', 'andaman and nicobar')}}
+SMALL = {'IN': 2000}  # fewer people than this, 20,000 abroad: ask before pricing. Nowhere is a town in Oklahoma
 CLEAR = 10  # a name belongs to the biggest place when that has ten times the people of the next one
 
 
 def plain(s):
     s = unicodedata.normalize('NFKD', s.replace('ı', 'i').replace('ø', 'o').replace('ł', 'l')).encode('ascii', 'ignore').decode().lower()
     return re.sub(r'[^a-z0-9]+', ' ', s).strip()
+
+
+@functools.lru_cache(1)
+def cities():
+    """(name -> cities, other name -> cities, region -> (country, name, its capital)). GeoNames, prepared by tools/make_cities.py."""
+    main, other, region = {}, {}, {}
+    for name, land, part, lat, lon, people, kind, names in json.loads(gzip.decompress((Path(__file__).parent / 'cities.json.gz').read_bytes())):
+        c = dict(name=name, country_code=land, admin1=part, latitude=lat, longitude=lon, population=people, feature_code=kind)
+        main.setdefault(plain(name), []).append(c)
+        for n in names: other.setdefault(n, []).append(c)
+        if part: region.setdefault(plain(part), {}).setdefault(land, [part, 0, c]); r = region[plain(part)][land]; r[1] += people; r[2] = max(r[2], c, key=lambda x: (x['feature_code'] in ('PPLA', 'PPLC'), x['population']))
+    best = {k: max(((land, *v) for land, v in r.items()), key=lambda v: (v[0] == 'IN', v[2])) for k, r in region.items()}
+    best.setdefault('kashmir', best['jammu and kashmir'])
+    return main, other, best
 
 
 def km(a, b):
@@ -44,6 +58,7 @@ def ports(name, spot, country):
         return [a['code'] for a in sorted(own, key=lambda a: (a['size'] != 'L', a['km']))], True
     if not near:  # Monaco has none, the next one is in France
         near = sorted((dict(a, km=km(spot, (a['lat'], a['lon']))) for a in PORTS), key=lambda a: a['km'])[:40]
+        near = [a for a in near if a['km'] <= 60]  # never far across a border: Kyiv has no flights now, and an airport in Belarus is no answer
     big = [a for a in near if a['size'] == 'L' and a['km'] <= 250]
     if big:
         first = big[0]
@@ -66,8 +81,8 @@ def label(x):
     return ', '.join(dict.fromkeys(p for p in (x['name'], x.get('admin1'), LAND[x['country_code']][0]) if p))
 
 
-def look(name, country=None):
-    """country: a two-letter code or a name, when the person gave one ("London, Canada")."""
+def look(name, country=None, part=None):
+    """country: a two-letter code or a name, when the person gave one ("London, Canada"). part: a region ("Paris, Texas")."""
     also, region = (ALSO.get(plain(name)) if not country else None), None
     if also and len(also) > 1:
         shown, search, country, region = (*also, None)[:4]
@@ -75,14 +90,25 @@ def look(name, country=None):
     if country and country.upper() not in LAND:
         country = next((c for c, v in LAND.items() if plain(v[0]) == plain(country)), None)
     r = S.call('open-meteo-geocoding:get:/v1/search', {'query': {'name': search, 'count': '20', **({'countryCode': country.upper()} if country else {})}})
+    main, other, regions = cities()
+    fits = lambda x: (not country or x['country_code'] == country.upper()) and (not part or plain(x.get('admin1') or '') == plain(part))
     if not isinstance(r, dict):
-        return dict(kind='failed')
+        r = {}  # the service did not answer: the cities we have here still do
+        if not any(fits(x) for x in main.get(plain(search), []) + other.get(plain(search), [])): return dict(kind='failed')
     hits = [x for x in r.get('results') or [] if x.get('country_code') in LAND and ((x.get('feature_code') or '')[:3] in ('PPL', 'PCL', 'ISL'))]
+    hits += [x for x in main.get(plain(search), []) if (not country or x['country_code'] == country.upper()) and not any(plain(y['name']) == plain(search) and km((x['latitude'], x['longitude']), (y['latitude'], y['longitude'])) < 30 for y in hits)]
     same = [x for x in hits if plain(x['name']) == plain(search)]
+    if part: same = [x for x in same if fits(x)]
     if also and hits: same = [x for x in hits if not region or x.get('admin1') == region][:1]
-    if not same:  # "Ooty" is found as Udhagamandalam: the first answer, but only for a real town, and the name is shown
+    old = max((x for x in other.get(plain(search), []) if fits(x)), key=lambda x: x['population'], default=None)
+    if old and not also and old['population'] >= CLEAR * max([x.get('population') or 0 for x in same], default=0): same = [old]  # Benares is Varanasi. The name of a much smaller real place does not win
+    most = max([x.get('population') or 0 for x in same], default=0)
+    area = regions.get(plain(search))
+    if area and not any(plain(v[0]) == plain(search) for v in LAND.values()) and not country and not also and most < 15000: return dict(kind='region', name=area[1], code=area[0], country=LAND[area[0]][0], city=area[3]['name'])
+    if not same and not part:  # "Ooty" is found as Udhagamandalam: the first answer, but only for a real town, and the name is shown
         same = [x for x in hits[:1] if (x.get('population') or 0) >= 5000 and not plain(x['name']).startswith(plain(name))]
     nation = next((x for x in same if x['feature_code'][:3] == 'PCL'), None)
+    if not nation and most < 15000 and not country and not also: nation = next((dict(country_code=c) for c, v in LAND.items() if plain(v[0]) == plain(search)), None)
     if nation and any(x['country_code'] == nation['country_code'] and x['feature_code'][:3] == 'PPL' for x in same): same, nation = [x for x in same if x is not nation], None  # Singapore, Hong Kong, Monaco: the city is the country
     if nation:
         c = nation['country_code']
@@ -99,4 +125,7 @@ def look(name, country=None):
     if len(apart) > 1 and not first and size[0] < CLEAR * max(size[1], 1000):
         real = [x for x, n in zip(apart, size) if n * CLEAR >= size[0]][:4]
         return dict(kind='which', options=[dict(label=label(x), shared=True, **{k: v for k, v in _place(x, shown).items() if k != 'kind'}) for x in real])
+    if old and apart == [old]: shown = old['name']
+    little = not also and not country and size[0] < SMALL.get(apart[0]['country_code'], 20000)
+    if little: return dict(kind='which', small=True, options=[dict(label=label(apart[0]), **{k: v for k, v in _place(apart[0], shown).items() if k != 'kind'})])
     return dict(_place(apart[0], shown), label=label(apart[0]), others=[label(x) for x in apart[1:3] if x.get('population')])

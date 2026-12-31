@@ -32,11 +32,13 @@ It also showed that one check in our own gate could never fail. We fixed it, and
 - It failed at 12:13, 2 of 3: one fare was on a single page, and the search no longer returned it. The app said "not found", never a wrong number. We added one search on five ticket sites and tested it on new routes before keeping it
 - 12 new flights on less common routes, chosen before the test: the exact day for 11, the day after for one, with 36 of 72 possible searches
 - Searching step by step, with the five searches we had then, on 8 flights it had not seen before: the same fare on all 8 as with every search, with 21 searches instead of 40
+- Trips abroad, 4 routes chosen before the test: 6 of 8 flights found, all for the exact day, each checked by hand against its page. The other two said "not found"
 - From 2 to 3 people: 0 new searches, 11 of 14 lines changed
 - Not measured: a Produck replay against a run from zero. The plugin had no credits on our account when we wanted to run it, so we give no reuse numbers
 
 ## Limits
-- Only trips by plane inside India, to the places we know. For any other place it says so, and never plans another trip instead.
+- Only trips by plane. It takes any city with regular flights nearby, and asks when a name is shared or is a whole country. It works best from, to and inside India: when neither end is in India, a fare is often not found.
+- Abroad, food and rides are our Indian amounts moved by the World Bank price level, and marked as assumed. Bags, insurance and a visa are not in the total, and the bill says so.
 - Not every day has a price. It works best for popular routes in the next weeks.
 - Room prices are the weakest number. Many hotel prices are from a nearby day, and the bill says which.
 - Prices come from stored copies of pages. Trains are not checked. We never say a trip is safe or bookable.

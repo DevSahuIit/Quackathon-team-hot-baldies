@@ -82,7 +82,7 @@ if __name__ == '__main__':
         return s, r
     trip(['Delhi to Goa ' + DATES + ' for 2', 'what about Bangkok instead'], 'Delhi', 'Bangkok'); trip(['Delhi to Goa ' + DATES + ' for 2', 'from London'], 'London', 'Goa')
     trip(['Delhi to Dubai ' + DATES + ' for 2', 'what about Goa instead'], 'Delhi', 'Goa')
-    for said, to in (('Hong Kong', 'Hong Kong'), ('Cape Town', 'Cape Town'), ('Ho Chi Minh City', 'Ho Chi Minh City'), ('Saigon', 'Ho Chi Minh City'), ('Washington', 'Washington'), ('Mysore', 'Mysore'), ('Pondicherry', 'Pondicherry'), ('Coorg', 'Coorg'),
+    for said, to in (('Hong Kong', 'Hong Kong'), ('Cape Town', 'Cape Town'), ('Ho Chi Minh City', 'Ho Chi Minh City'), ('Saigon', 'Ho Chi Minh City'), ('Washington', 'Washington'), ('Mysore', 'Mysuru'), ('Pondicherry', 'Puducherry'), ('Coorg', 'Coorg'),
                      ('Bombay', 'Mumbai'), ('Andaman', 'Port Blair'), ('Monaco', 'Monaco'), ('Macau', 'Macau'), ('Mauritius', 'Mauritius'), ('Colombo', 'Colombo'), ('Barcelona', 'Barcelona'), ('KL', 'Kuala Lumpur'), ('NYC', 'New York'), ('Mexico City', 'Mexico City'), ('Dubai City', 'Dubai')):
         trip(['Delhi to ' + said + ' ' + DATES], 'Delhi', to)
     ok('Washington has its airports', {'DCA', 'IAD'} <= set(P.codes('Washington'))); ok('Manali is the one in the mountains', P.world.look('manali')['region'] == 'Himachal Pradesh')
@@ -91,6 +91,20 @@ if __name__ == '__main__':
     trip(['South Korea ' + DATES, 'Seoul'], 'Delhi', 'Seoul')
     for said in ('planning a surprise for my wife', 'take us to the mountains', 'south east asia trip', 'trip to relax', 'I want to go to a wedding'):
         s, r = trip([said], None, None) or (None, dict(text='')); ok(f'{said}: asks where', 'Where do you want to go' in r['text'])
+    for said, to in (('Benares', 'Varanasi'), ('Banaras', 'Varanasi'), ('Baroda', 'Vadodara'), ('Calicut', 'Kozhikode'), ('Poona', 'Pune'), ('Peking', 'Beijing'), ('Vegas', 'Las Vegas'), ('Salt Lake City', 'Salt Lake City'), ('Bali Indonesia', 'Bali'), ('Bali', 'Bali')):
+        trip(['Delhi to ' + said + ' ' + DATES], 'Delhi', to)
+    s, r = trip(['Delhi to Paris, Texas ' + DATES], 'Delhi', 'Paris, Texas'); s, r = chat('Delhi to Paris'); ok('Paris alone is in France', P.country(s['trip']['to']) == 'FR')
+    s, r = chat('Delhi to Kiev'); ok('no flights to Kyiv, and no airport in another country', r['bill'] is None and 'no airport' in r['text'])
+    for said, city in (('trip to Kerala', 'K'), ('trip to Kashmir', 'Srinagar'), ('trip to Ladakh', 'Leh'), ('trip to Tuscany', 'Florence')):
+        s, r = chat(said); ok(f'{said}: which city', r['bill'] is None and 'is a region of' in r['text'] and city in r['text'])
+    s, r = trip(['Delhi to Mysuru ' + DATES], 'Delhi', 'Mysuru'); ok('hotel pages under the old name count', rooms.about('https://www.expedia.co.in/Mysore-Hotels.d1', P.NAMES['Mysuru']))
+    trip(['trip to Kerala', 'Kochi'], 'Delhi', 'Kochi'); s, r = chat('trip to Georgia'); ok('Georgia is a country here', 'whole country' in r['text'])
+    for said in ('trip to nowhere', 'planning a college trip'): s, r = chat(said); ok(f'{said}: not priced', r['bill'] is None)
+    KNOWN['tinytown|'] = [dict(name='Tinytown', admin1='Ohio', country_code='US', population=900, feature_code='PPL', latitude=40.0, longitude=-83.0)]
+    s, r = chat('trip to Tinytown'); ok('a small place is asked first', r['bill'] is None and 'small place' in r['text']); r = T.say(s, 'yes'); ok('and yes takes it', s['trip']['to'] and 'Tinytown' in s['trip']['to'])
+    trip(['lets do Singapore'], 'Delhi', 'Singapore'); s, r = chat('Dubai ' + DATES + ' for 2', 'how much is the visa?'); ok('the visa is explained', 'passport' in r['text'])
+    down, S.call = S.call, lambda route, a, timeout=20: None if 'geocoding' in route else call(route, a); B.MEMO.clear()
+    trip(['Delhi to Vienna ' + DATES], 'Delhi', 'Vienna'); S.call = down  # the lookup is down: our own list of cities answers
     for name in ('birmingham', 'san jose', 'valencia'): ok(f'{name} is still asked', one(name)['kind'] == 'which')
     P.learn(dict(kind='place', name='Noida', asked='noida', region='Uttar Pradesh', code='IN', country='India', currency='INR', spot=(28.58, 77.33), airports=['DEL', 'DXN'], own=True))
     day = dict(go=GO, back=BACK, people=2)

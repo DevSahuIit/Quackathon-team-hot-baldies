@@ -89,7 +89,7 @@ def look_up(trip, pool, same_flights=False):
     r = {k: LAST[leg] if same_flights and leg in LAST else memo(('fare', *leg), lambda: _keep(fares.choose(got[k], *leg, usd.result())), lambda v: v['exact'] or whole[k]) for k, leg in legs.items()}
     LAST.clear(); LAST.update({leg: r[k] for k, leg in legs.items()})
     pages = got['room'] if 'room' in got else MEMO[room_key]
-    r['room'] = rooms.choose(pages, go, back, today, (stay.split(',')[0],), trip['band'], tax=tax)
+    r['room'] = rooms.choose(pages, go, back, today, places.NAMES.get(stay, (stay,)), trip['band'], tax=tax)
     if pages and 'room' in got and (whole['room'] or r['room'] and r['room']['exact'] == 0):  # the pages serve every style, so changing the style asks nothing
         memo(room_key, lambda: pages)
     r['hotels'] = hotels.measure(hotels.read((pages or []) + (MEMO.get(('hotels', stay, f'{go:%B %Y}')) or []), today, go, max(20000, band('comfort', None, trip['to'])[1]), tax), trip['near'])

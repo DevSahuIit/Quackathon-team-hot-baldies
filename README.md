@@ -33,7 +33,9 @@ Then ask your agent: "We are 2 people in Delhi with 90,000 rupees. Does Goa from
 7. "undo" gives back the trip before the last change. On the page, assumed numbers carry a tag and open to show why. Under "Services" you can turn one off and see what the others still find.
 
 ## What we do not promise
-- Only trips by plane inside India, to the places we know. Any other place is named in the answer, and never replaced by another city.
+- Only trips by plane. Any city works that has an airport with regular flights near it, and the bill says which airport. A name that several cities share is asked, and so is a country, a region or a very small place.
+- It works best from, to and inside India. When neither end is in India, a fare is often "not found".
+- Abroad, food, rides and local travel are our Indian amounts times the World Bank price level of the country. They are assumed, and real prices can differ a lot. Bags, travel insurance and a visa are not in the total, and the bill says so.
 - Prices are from stored copies of pages, up to 14 days old. The bill says how old when the page does. Look again before you book.
 - Business class is noted, not priced. Whether a hotel has a lift is not checked, and the page says so.
 - Many hotel prices are from a nearby day, not your nights. The bill says which day, and adds a quarter at the high end as our own allowance.
@@ -41,7 +43,12 @@ Then ask your agent: "We are 2 people in Delhi with 90,000 rupees. Does Goa from
 - Food, local travel, rides, bags and fees are assumed, and say so.
 - Exact-day fares are not always there. On 12 new flights on less common routes and dates up to 20 February we found 11, and for one only the day after. An earlier version found 7 of 12 on another set.
 
+## Data we use
+Airports: OurAirports (public domain). Cities, their other names, regions, currencies: [GeoNames](https://www.geonames.org/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), shortened by `tools/make_world.py` and `tools/make_cities.py`. Price levels: World Bank (CC BY 4.0).
+
 ## Status
+Trips abroad, live on 31 December: on 4 routes chosen before the run, 6 of 8 flights were found, all 6 for the exact day, and each was checked by hand against its page. The other two, Paris to Rome and back, said "not found".
+
 **The gate passed live, 3 of 3 trips, on 31 December at 12:43 IST**, 16 to 21 seconds per trip and no failed call. The full answer, with a quote and a source for every fare, is in `gate_result.json`.
 
 Four other trips also passed, 4 of 4, at 12:19 (`gate_more.json`): Mumbai to Jaipur, Delhi to Srinagar, Mumbai to Kochi, Bengaluru to Jaipur.

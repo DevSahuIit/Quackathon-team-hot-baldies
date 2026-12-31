@@ -28,7 +28,7 @@ GATE = {'Munnar': 'Kochi', 'Gangtok': 'Bagdogra', 'Darjeeling': 'Bagdogra', 'Gul
 STAY = {'Goa': 'Calangute'}  # the area we price the room and the ride for, when a place is a whole state
 
 FIXED = frozenset({*AIR, *GATE})  # the names a message may use anywhere. Learned names count only where a place is expected: Nice is also a word
-LAND, WHERE = {}, {}  # learned places: country code, position
+LAND, WHERE, NAMES = {}, {}, {}  # learned places: country code, position, all names a hotel page can use
 VERSION = [0]  # goes up when a place is learned, so that the readers in fares.py know the new name
 
 
@@ -56,10 +56,11 @@ def _add(city, codes_, words, land, spot):
 def learn(p):
     """Put a place from world.look() into the tables. Returns its name here, or None when no airport with scheduled flights is near."""
     if not p['airports']: return None
+    if p['name'] in FIXED and p['code'] == 'IN' and p['name'] in AIR and world.km(p['spot'], SPOT[codes(p['name'])[0]]) < 80: return p['name']  # an old name of a city we know
     name = p['asked'].title() if world.plain(p['asked']) == p['asked'].lower() else p['name']
     if p.get('shared') or name in FIXED or name in WHERE and world.km(WHERE[name], p['spot']) > 60: name += f", {p['region'] if p['code'] == 'US' and p['region'] else p['country']}"  # Birmingham, Alabama
     if name in WHERE: return name
-    words = _words(p['asked'], p['name'])
+    words, NAMES[name] = _words(p['asked'], p['name'], *p.get('names', [])), tuple(dict.fromkeys([name.split(',')[0], world.plain(p['name']), world.plain(p['asked']), *p.get('names', [])]))
     if p['own']: _add(name, p['airports'], words, p['code'], p['spot'])
     else:  # no airport of its own: the city of the nearest big one
         city = next((n for n, v in AIR.items() if p['airports'][0] in v[0].split()), None)

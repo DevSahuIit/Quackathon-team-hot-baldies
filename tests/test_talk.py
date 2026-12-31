@@ -7,7 +7,7 @@ from tripbill import bill, talk as T, services as S
 from tripbill.fares import M
 import re
 TODAY, bad, n = D.date(2026, 12, 31), [], [0]
-from tripbill import world; world.look = lambda name, country=None: dict(kind='failed')  # here the lookup of places is down: a place we do not know is named, and never replaced. test_world.py has the real answers
+from tripbill import world; world.look = lambda name, country=None, part=None: dict(kind='failed')  # here the lookup of places is down: a place we do not know is named, and never replaced. test_world.py has the real answers
 def flights(q):  # the same made-up fare on every day of January and February
     a, b = ('goa', 'new-delhi') if q.lower().startswith('goa') else ('new-delhi', 'goa')
     if 'mumbai to' in q.lower(): a = 'mumbai'
