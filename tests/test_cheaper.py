@@ -99,8 +99,15 @@ for q in ('not cheaper, better', 'cheaper hotel', 'cheapest', 'goa is too expens
     st, r = talk(*GO); ok(('it does not start the search', q), not T.say(st, q)['cheaper'])
 # nothing to offer
 RAIL = False; st, r = talk('Goa from Delhi 15 to 18 January for 2 people, budget 90000, cheapest'); r = T.say(st, 'make it cheaper')
-ok('no train page: no train is offered', not any('train' in x['label'] or 'bus' in x['label'] for x in r['cheaper']))
+ok('no train page: no train is offered', not any('train' in x['label'] or 'bus' in x['label'] for x in r['cheaper']) and 'no train or bus fare from Delhi to Goa' in r['text'])
 r = T.say(st, 'by train'); ok('and that is said', 'no train fare' in r['text'] and any(l['id'] == 'flight_out' for l in r['bill']['lines'])); RAIL = True
+RAIL = False; B.MEMO.clear()
+st = T.start(D.date(2026, 12, 29)); st['first'] = True
+for line in ('Goa', 'from Delhi', '15 to 18 January', '2 people', '5000'): r = T.say(st, line)
+ok('a budget that is far too small is said at once, without a question about the kind of trip', '5,000 is not enough' in r['text'] and r['question'] is None and st['trip']['style'] == 'saving')
+RAIL = True; B.MEMO.clear(); r = T.say(st, 'make it cheaper'); RAIL = False; ok('and none of the ways fits it', 'None of these fits ₹5,000' in r['text'])
+r = T.say(st, '90000'); r = r if r['question'] == 'aim' else T.say(st, 'my budget is 90000'); ok('a new budget opens the kind of trip again', r['question'] == 'aim' and st['trip']['style'] == 'usual')
+RAIL = True; B.MEMO.clear()
 ok('another country: no train', G.fare('train', 'Delhi', 'Dubai', lambda k, f: f()) is None)
 st, r = talk(*GO, 'make it cheaper'); r = T.say(st, 'no'); ok('no keeps the trip', r['bill']['total'] == was['total'] and r['question'] is None)
 st, r = talk(*GO, 'make it cheaper'); r = T.say(st, 'what if we are 3?'); ok('something else is still understood', r['bill']['trip']['people'] == 3 and r['cheaper'] == [])

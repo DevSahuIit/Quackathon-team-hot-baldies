@@ -822,7 +822,7 @@ AFRESH = r'\W*(?:start (?:over|again|afresh|from (?:scratch|the beginning))|rest
 def say(state, text, choice=None):
     """One message. Every reply carries the cheaper ways that are open now, also after "undo"."""
     r = _message(state, text, choice)
-    return dict(r, cheaper=[{k: o[k] for k in ('label', 'total', 'saves', 'note', 'brief', 'say')} for o in (state.get('offers') or []) if state['waiting'] == 'cheaper'])
+    return dict(r, gap=state.get('gap', '') if state['waiting'] == 'cheaper' else '', cheaper=[{k: o[k] for k in ('label', 'total', 'saves', 'note', 'brief', 'say')} for o in (state.get('offers') or []) if state['waiting'] == 'cheaper'])
 
 
 def _message(state, text, choice=None):
@@ -862,15 +862,21 @@ def _cheaper(state, make):
     """Look for savings from the trip as it is now. Asked again, it looks further."""
     t, now, before = state['trip'], state['bill'], len(S.CALLS)
     c = state['cheap'] if state.get('cheap') and state['cheap']['trip'] == t else dict(trip=dict(t), seen=[], step=0, months=0)
-    state['cheap'], state['offers'], found = c, [], []
+    state['cheap'], state['offers'], found, missed = c, [], [], []
+    short = t['budget'] and now['total']['likely'] > t['budget']
+    if short and not c['step']: c['step'] = len(cheaper.REACH) - 1  # far from the budget, small steps only waste time: the best days of all come first
     head = f"Now it is {_rs(now['total']['likely'])}. "
     while not found and c['step'] < len(cheaper.REACH):
-        found = cheaper.look(make, t, now, state['today'], c['seen'], c['step']); c['step'] += 1
+        found = cheaper.look(make, t, now, state['today'], c['seen'], c['step'], missed); c['step'] += 1
+    ways, closed = list(dict.fromkeys(missed)), S.mode() == 'saved'
+    state['gap'] = '' if not ways else f"{' and '.join(ways).capitalize()} fares are not in the saved answers. A live search looks for them." if closed else f"I found no {' or '.join(ways)} fare from {t['from']} to {t['to']}, so {'they are' if len(ways) > 1 else 'it is'} not in this list."
     if now['missing']: words = 'A price is missing in this bill, so I cannot say what would be cheaper.'
     elif found:
         c['seen'] += [cheaper.key(o['apply']) for o in found]
         words = head + 'Cheaper ways, each with its own full bill:\n' + '\n'.join(f"{i}. {o['label'][0].upper() + o['label'][1:]}: {_rs(o['total'])}, {_rs(o['saves'])} less" + (f" ({o['brief']})" if o['brief'] else '') + '.' for i, o in enumerate(found, 1)) + ('\nTrain and bus fares are without a date, I do not check free seats' + (', and a long night on the way can take one night of your stay.' if any(re.search(r'about (?:[89]|\d\d) hours', o['brief']) for o in found) else '.') if any('by' in o['apply'] for o in found) else '')
         if not now['trip'].get('road') and not any('go' in o['apply'] and (o['apply']['back'] - o['apply']['go']).days == now['trip']['nights'] for o in found): words += f'\nOther days, up to {cheaper.REACH[c["step"] - 1]} earlier or later: none saves more.'
+        if short and all(o['total'] > t['budget'] for o in found): words += f"\nNone of these fits {_rs(t['budget'])}."
+        if state['gap']: words += '\n' + state['gap']
         words += '\nWhich one? Or ask again, and I look further.'
         state['offers'] = found
     else:  # everything on our pages is used up: a real search, one month more each time
@@ -885,7 +891,7 @@ def _cheaper(state, make):
         else:
             words = head + f"It would be {_rs(b['total']['likely'])}, {_rs(now['total']['likely'] - b['total']['likely'])} less. Shall I take it?"
             state['offers'] = [dict(label=when, say=f"Take {when.rsplit(' ', 1)[0]}", total=b['total']['likely'], saves=now['total']['likely'] - b['total']['likely'], note='', brief='', apply=k)]
-        words += ' Ask again, and I look one month further. Or name another place.'
+        words += (' ' + state['gap'].replace(', so they are not in this list', '').replace(', so it is not in this list', '') if state['gap'] else '') + ' Ask again, and I look one month further. Or name another place.'
     if state['offers']: state['waiting'], state['q'] = 'cheaper', 'Which of the cheaper ways?'
     elif state['waiting'] == 'cheaper': state['waiting'] = None
     return dict(text=words, question=state['waiting'], bill=now, changed=[], calls=len([x for x in S.CALLS[before:] if x['why'] != 'switched off']), pair=[])
@@ -1176,10 +1182,15 @@ def _say(state, text, choice=None, given=None):
         if left:
             state['waiting'], state['q'] = left[0], {**QUESTIONS, 'from': 'Which city do you start from?'}[left[0]]
             return dict(text=' '.join(said + [state['q']]), question=left[0], bill=None, changed=[], calls=0)
+    again_ = state.pop('forced', False) and old and budget and not style  # the cheapest kind was our choice, because nothing fitted: with a new budget the kind is open again
+    if again_: t['style'], state['asked'] = 'usual', []
     make = lambda style, **k: B.make(t['from'], t['to'], t['go'], t['back'], t['people'], t['budget'], state['choice'], style, t['elder'], t['near'], **{'wish': t['wish'], 'by': t['by'], 'hotel': t['hotel'], **k})
     if not old and not {'budget', 'dates'} <= state['told']: state['early'] = f"Cool, {t['to']}. {QUESTIONS['budget']}" if 'budget' not in state['told'] else None  # the page shows this while the search runs
     new = make(t['style'])
     state['early'] = None
+    if state.get('first') and (not old or again_) and t['budget'] and t['style'] == 'usual' and not t['aim'] and not new['missing'] and new['total']['likely'] > t['budget']:  # not even the cheapest fits: then no question about the kind of trip
+        b = make('saving', same_flights=True)
+        if not b['missing'] and b['total']['likely'] > t['budget']: new, t['style'], state['asked'], state['forced'] = b, 'saving', [*QUESTIONS, 'hotel'], True
     if t['style'] in ('comfort', 'saving') and not t['near'] and 'room' in new['missing']:  # a small place: no room of this class, so the usual room and not a hole in the bill
         b = make('usual', hotel=None, same_flights=True)
         if 'room' not in b['missing']:
@@ -1258,7 +1269,7 @@ def _say(state, text, choice=None, given=None):
         if changed and not waiting: add(3, f'{len(changed)} of {len(new["lines"])} lines changed, with {calls} new searches.' if calls else f'{len(changed)} of {len(new["lines"])} lines changed' + ('.' if refused else ', and nothing had to be searched again.'))
     if new['budget'] and (changed or budget or not waiting or not old):
         f, left = new['budget']['fits'], new['budget']['left']
-        add(1, 'I cannot say if it fits your budget, because a price is missing.' if f is None else f"It {'would fit' if state['unsure'] else 'fits'} your budget, with {_rs(left)} left, our estimate included{', if these prices hold' if state['unsure'] else ''}." if f else f"With our estimate, it is {_rs(-left)} over your budget.")
+        add(1, 'I cannot say if it fits your budget, because a price is missing.' if f is None else f"It {'would fit' if state['unsure'] else 'fits'} your budget, with {_rs(left)} left, our estimate included{', if these prices hold' if state['unsure'] else ''}." if f else f"{_rs(t['budget'])} is not enough for this trip, even before food and rides." if s['likely'] > t['budget'] else f"With our estimate, it is {_rs(-left)} over your budget.")
     if old and old['trip'].get('road') and new['trip'].get('ground') and (d := cheaper.saving(old, new)): add(1, f"The car was only our estimate and not in the total. With all estimates the trip is {_rs(abs(d))} {'less' if d > 0 else 'more'} than by car.")
     for w in said: add(1, w)
     if (t['from'], t['to']) != (old and old['trip']['from'], old and old['trip']['to']):

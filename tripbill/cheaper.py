@@ -64,9 +64,9 @@ def label(k, t):
     return ' + '.join(w)
 
 
-def look(make, t, now, today, seen=(), step=0):
+def look(make, t, now, today, seen=(), step=0, missed=None):
     """Options that cost less than the bill now, the largest saving first: label, say, total, saves, note, apply.
-    make(style, **k) gives a bill. seen: options that were shown before. step: how often the person asked."""
+    make(style, **k) gives a bill. seen: options that were shown before. step: how often the person asked. missed: gets the ways to travel that no page has a fare for."""
     seen, reach = set(seen), REACH[min(step, len(REACH) - 1)]
     style, bills = t['style'], {}
     stays = t['hotel'] or named(now)  # other days or another way there keep the hotel, so that each saving is its own
@@ -75,7 +75,9 @@ def look(make, t, now, today, seen=(), step=0):
     def price(**k):
         if key(k) not in bills:
             try: b = make(k.get('style', style), known=True, **{x: v for x, v in {'hotel': None if 'style' in k else stays, **k}.items() if x != 'style'})
-            except ValueError: b = None
+            except ValueError:
+                b = None
+                if missed is not None and set(k) == {'by'} and k['by'] != 'sleeper': missed.append(k['by'])
             whole_ = b and not b['missing'] and room(b)['label'] == 'calculated' and ('style' in k or room(b)['name'].rsplit(',', 1)[0] == room(now)['name'].rsplit(',', 1)[0])
             bills[key(k)] = b if whole_ else None  # a hole in the bill is no saving, and another hotel must be named as one
         return bills[key(k)]

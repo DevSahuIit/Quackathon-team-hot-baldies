@@ -247,3 +247,4 @@ h1, .lead, .small { text-wrap: balance; }
 #credit { margin-top: 6px; font-size: 12px; color: var(--soft); }
 #credit a { color: inherit; }
 .tips .small { margin: 6px 0 0; text-align: center; }
+.less-room { margin-top: 6px !important; }

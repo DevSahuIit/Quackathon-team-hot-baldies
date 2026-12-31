@@ -307,28 +307,28 @@ function result() {
     return el('div', 'part', el('span', 'name', name, small ? el('small', '', small) : null), el('span', 'num', none ? 'no price found' : rs(sum), guess && !none ? el('small', '', 'our estimate') : null));
   };
   const room = at(/^room$/)[0], ground = at(/^ride_(out|back)_/), date = room && /^\d{4}-/.test(room.nearby || '') ? `, price of ${day(room.nearby)}` : room?.nearby ? ', prices of other nights' : '';
-  const fit = bill.missing.length ? 'A price is missing, so this is not the whole trip' : !b ? '' : left < 0 ? `${rs(-left)} over your budget of ${rs(b.amount)}` : `${unsure ? 'Would fit' : 'Fits'} your budget, ${rs(left)} left`;
+  const fit = bill.missing.length ? 'A price is missing, so this is not the whole trip' : !b ? '' : total.likely > b.amount ? `${rs(b.amount)} is not enough for this trip` : left < 0 ? `${rs(-left)} over your budget of ${rs(b.amount)}` : `${unsure ? 'Would fit' : 'Fits'} your budget, ${rs(left)} left`;
   const bag = bill.unpriced?.length ? ' No price is known for ' + bill.lines.filter(l => bill.unpriced.includes(l.id)).map(l => l.name[0].toLowerCase() + l.name.slice(1)).join(', ') + '.' : '';
   $('result').replaceChildren(
     el('p', total.likely ? 'sum' : 'sum none', total.likely ? rs(total.likely) : 'No price found'), fit ? el('p', 'fits' + (left < 0 || bill.missing.length ? ' over' : ''), fit) : '',
     el('div', 'parts', part('Flights', at(/^flight_/)), ground.length ? part(ground[0].name.split(',')[0], ground, 'lowest fares, without a date') : null, room ? part('Room', [room], room.name + date) : null, room && bill.hotels?.all.length > 1 ? button('plain others', `See ${bill.hotels.all.length} hotels`, () => { draw('room'); show('full'); $('bill').querySelector('.hotels')?.scrollIntoView({ block: 'center' }); }) : null, part('Tax', at(/^room_tax$/))),
     el('p', 'small', `Food and rides are our estimate, about ${rs(plan.likely)}, and not in this price.${bag}`),
     el('div', 'acts', saver && total.likely ? button('main', 'Make it cheaper', () => send('Can we make it cheaper?')) : null, button('', 'See every price', () => show('full'))),
-    bill.trip.road ? '' : button('plain', 'Any wish?', () => ask('wish')));
+    b && total.likely > b.amount ? el('div', 'acts less-room', button('plain', 'Another place', () => ask('to')), button('plain', 'Change the budget', () => ask('budget'))) : bill.trip.road ? '' : button('plain', 'Any wish?', () => ask('wish')));
 }
 function answer(text) { show('result'); asking = null; $('ask').textContent = ''; $('lead').textContent = text || ''; $('tips').replaceChildren(); $('text').placeholder = 'Ask or change anything'; }
 
 // Ways to spend less, each with what it really saves. The words come from the server, a press sends them.
 function ways(r) {
   asking = null; show('ways'); const now = totals().total.likely, n = r.cheaper.length, t = $('tips');
-  $('ask').textContent = n ? (n === 1 ? 'One way to spend less' : `${n} ways to spend less`) : 'Nothing cheaper yet'; $('lead').textContent = n ? `Now it is ${rs(now)}.` : short(r.text); $('text').placeholder = 'or say what you want'; t.className = 'tips wide';
+  $('ask').textContent = n ? (n === 1 ? 'One way to spend less' : `${n} ways to spend less`) : 'Nothing cheaper yet'; $('lead').textContent = n ? `Now it is ${rs(now)}.${bill.budget && r.cheaper.every(x => x.total > bill.budget.amount) ? ` None of these fits ${rs(bill.budget.amount)}.` : ''}` : short(r.text); $('text').placeholder = 'or say what you want'; t.className = 'tips wide';
   const cards = r.cheaper.map(x => {
     const b = button('card', '', () => { picked = x.note || ''; send(x.say); }, el('b', '', x.label[0].toUpperCase() + x.label.slice(1)), el('span', 'price', rs(x.total)), el('span', 'note', cap(x.brief ?? x.note ?? '')), el('span', 'less', `${rs(x.saves)} less${x.total < now ? '' : ', no car to pay'}`));
     b.title = x.note || ''; return b;
   });
   const rest = cards.slice(3);  // three at once are enough
   const road = r.cheaper.some(x => /\b(bus|train)\b/i.test(x.label));
-  t.replaceChildren(...cards.slice(0, 3), road ? el('p', 'small', 'Train and bus fares have no date. Free seats are not checked. A night on the way can take one night of your stay.') : '', el('div', 'acts', rest.length ? button('', `${rest.length} more ${rest.length === 1 ? 'way' : 'ways'}`, e => { t.children[2].after(...rest); e.target.replaceWith(button('', 'Look further', () => send('cheaper'))); }) : button('', 'Look further', () => send('cheaper')), button('plain', 'Keep it as it is', () => answer(''))));
+  t.replaceChildren(...cards.slice(0, 3), road ? el('p', 'small', 'Train and bus fares have no date. Free seats are not checked. A night on the way can take one night of your stay.') : '', r.gap ? el('p', 'small', r.gap) : '', el('div', 'acts', rest.length ? button('', `${rest.length} more ${rest.length === 1 ? 'way' : 'ways'}`, e => { t.children[2].after(...rest); e.target.replaceWith(button('', 'Look further', () => send('cheaper'))); }) : button('', 'Look further', () => send('cheaper')), button('plain', 'Keep it as it is', () => answer(''))));
 }
 
 function log(cls, text) { const p = el('p', cls, text); $('log').append(p); $('more').hidden = false; return p; }

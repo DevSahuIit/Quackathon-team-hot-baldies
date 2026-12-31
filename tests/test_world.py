@@ -69,7 +69,7 @@ if __name__ == '__main__':
     s, r = chat('trip to London, Canada'); c = s['trip']['to']; s, r = chat('trip to London')
     ok('two Londons stay two', 'Canada' in c and s['trip']['to'] == 'London' and P.country('London') == 'GB' and P.country(c) == 'CA')
     s, r = chat('Dubai for 2, budget 90000'); ok('a bare name with more', (s['trip']['to'], s['trip']['budget'], s['trip']['people']) == ('Dubai', 90000, 2))
-    ok('over budget is said', 'over your budget' in r['text'])
+    ok('over budget is said', 'over your budget' in r['text'] or '90,000 is not enough' in r['text'])
     s, r = chat('Goa ' + DATES + ' for 2'); before = s['trip']['to']; T.say(s, 'that would be nice'); ok('nice is a word, not Nice', s['trip']['to'] == before == 'Goa')
     s, r = chat('trip to Nice', 'a nice hotel'); ok('also when Nice is the trip', s['trip']['to'] == 'Nice')
     s, r = chat('trip to nice places'); ok('nice places is no city', s['trip']['to'] is None)
