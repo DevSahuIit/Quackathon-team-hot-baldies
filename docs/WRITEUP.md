@@ -64,6 +64,7 @@ It also showed that one check in our own gate could never fail. We fixed it, and
 - Hotels: we threw away the lists that we had already downloaded. Now each card with a rating and a dated price counts. On 13 saved stays, hotels rated 7 or better with a price within three weeks went from 17 to 52, with no new search. Where a card and the page of the hotel name the same day, 52 of 59 prices are equal
 - A test on six routes that the author of the change had not seen found two faults in it, and one that was older: a list for Srinagar in Kashmir also showed Rishikesh, 551 km away, and our bill had used a room there. All three are fixed. The change missed two of the marks set before that test, 3 or more such hotels within a week on four of six routes (it has 2), and a named hotel in the total on five of six (it has 3). It was no worse on any of the six
 - A rating counts only from ten reviews. Before, one hotel had "10 out of 10" from two guests
+- The video uses the saved answers of our live searches of 31 December, and the page says so. The search for a road distance service in it is live. The agent scene is the text of a real run on the same saved answers
 
 ## Limits
 - It takes any city with regular flights nearby, prices near places by road with our own rate a kilometre, and asks when a name is shared or is a whole country. It works best from, to and inside India: when neither end is in India, a fare is often not found.
