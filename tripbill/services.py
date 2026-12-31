@@ -50,9 +50,12 @@ urllib.request.install_opener(urllib.request.build_opener(_Handler))
 def warm():
     """Find an address that works before the first question, so that nobody waits for it."""
     for _ in range(3):
-        try: return not _connect((HOST, 443)).close()
+        try: _connect((HOST, 443)).close(); break
         except OSError: pass
-    return False
+    else: return False
+    from . import find
+    find.look('road')  # which services are there: asked before the first question, because it takes 3 to 4 seconds
+    return True
 
 
 def mode():
@@ -110,6 +113,21 @@ def call(route, args, timeout=20):
     return out if good else None
 
 
+def once(route, args, timeout):
+    """One try, for a service that was found while the app runs: a slow or broken one must not hold up the bill. The answer, or None."""
+    body = json.dumps({'route_id': route, **args}).encode()
+    head = {'Authorization': f'Bearer {key()}', 'Content-Type': 'application/json', 'User-Agent': 'tripbill/0.1'}
+    t0, status, out = time.time(), 0, None
+    try:
+        with _few, urllib.request.urlopen(urllib.request.Request(BASE + 'call', body, head), timeout=timeout) as r: reply = json.loads(r.read())
+        status, out = reply.get('status', 200), None if reply.get('body_truncated') else reply.get('body')
+    except urllib.error.HTTPError as e: status = e.code
+    except (OSError, ValueError): pass
+    good = status == 200 and isinstance(out, (dict, list))
+    with _lock: CALLS.append(dict(service=route.split(':')[0], seconds=round(time.time() - t0, 1), ok=good, status=status, why=None if good else 'no usable answer'))
+    return out if good else None
+
+
 def _pages(reply, field):
     if reply is None:
         return None  # the search failed, which is not the same as finding nothing
@@ -140,21 +158,27 @@ ROUTERS = ('https://router.project-osrm.org/route/v1/driving/', 'https://routing
 
 
 def road(a, b):
-    """The way by car between two positions, or None: km on the road, km on a ferry, hours. From OpenStreetMap (OSRM), free and without a key.
-    The only service here that is not called through Produck. It gets two positions and nothing else."""
+    """The way by car between two positions, or None: km on the road, km on a ferry, hours, and the service that said so.
+    First a service that find.py finds through Produck while the app runs. Only when that gives nothing: OSRM (OpenStreetMap), our own choice,
+    free, without a key and the only service here that is not called through Produck. It gets two positions and nothing else."""
+    from . import find
     path = f'{a[1]:.3f},{a[0]:.3f};{b[1]:.3f},{b[0]:.3f}?overview=false&steps=true'
     file = SAVED / ('road-' + hashlib.sha256(path.encode()).hexdigest()[:20] + '.json')
     if mode() == 'saved': return json.loads(file.read_text()) if file.exists() else None
-    t0, out = time.time(), None
-    for host in ROUTERS:
+    out = find.best('road', (a, b))
+    if out: out.pop('ends', None)
+    t0, found = time.time(), out
+    for host in ROUTERS if not found else ():
         try:
             with urllib.request.urlopen(urllib.request.Request(host + path, headers={'User-Agent': 'tripbill/0.1'}), timeout=5) as r: reply = json.loads(r.read())
             way = reply['routes'][0]
             if max(w['distance'] for w in reply['waypoints']) > 15000: break  # no road near one of the places
             sea = sum(s['distance'] for leg in way['legs'] for s in leg['steps'] if s['mode'] == 'ferry')
-            out = dict(km=max(1, round((way['distance'] - sea) / 1000)), ferry=round(sea / 1000), hours=round(way['duration'] / 3600, 1)); break
+            out = dict(km=max(1, round((way['distance'] - sea) / 1000)), ferry=round(sea / 1000), hours=round(way['duration'] / 3600, 1), service='OpenStreetMap roads'); break
         except (OSError, ValueError, KeyError, IndexError): continue
-    with _lock: CALLS.append(dict(service='osrm', seconds=round(time.time() - t0, 1), ok=out is not None, status=200 if out else 0, why=None if out else 'no answer'))
+    if not found: find._log('road', 'OpenStreetMap roads', 'fallback' if out else 'failed', f"{out['km']} km by road; our own choice, not found through Produck" if out else 'no answer', time.time() - t0)
+    if not found:
+        with _lock: CALLS.append(dict(service='osrm', seconds=round(time.time() - t0, 1), ok=out is not None, status=200 if out else 0, why=None if out else 'no answer'))
     if out and mode() == 'save': SAVED.mkdir(exist_ok=True); file.write_text(json.dumps(out))
     return out
 
