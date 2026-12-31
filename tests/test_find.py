@@ -115,6 +115,16 @@ for n_, want in ((7, 88.0), (9, None), (-2, None)): S.RATES.write_text(json.dump
 S.RATES.write_text('{broken'); ok('a broken file: None, no crash', S.rate('USD'), None)
 S.once = once; ok('a new answer repairs the file and clears the old day', (S.rate('USD'), S.RATE_FROM, json.loads(S.RATES.read_text())), (90.0, {}, {'USD': [90.0, day(0)]}))
 for name, body in (('empty', {}), ('a list', []), ('no date', dict(rate=5)), ('words', dict(rate='x', date=today))): ok(f'unreadable rate: {name}', F._read_rate(body), None)
+# a famous place: the main article, with a position
+WORLD = {'pages': [route('pages:get:/page/html/{title}', [dict(name='title', type='string')], 'public'), route('pages:get:/page/summary/{title}', [dict(name='title', type='string')], 'public')], 'firms': [route('firms:get:/records', [], 'public')]}
+ART = dict(type='standard', title='Machu Picchu', description='Inca citadel in Peru', coordinates=dict(lat=-13.16, lon=-72.54)); SAYS, sent = {'pages': ART}, []
+def once(id, args, timeout): sent.append((id, args)); return SAYS['pages']
+S.once = once; fresh(); urllib.request.urlopen = down
+ok('a famous place', S.famous('machu picchu'), dict(name='Machu Picchu', what='Inca citadel in Peru', lat=-13.16, lon=-72.54, service='Pages')); ok('asked once, for data', sent, [('pages:get:/page/summary/{title}', {'path_params': {'title': 'machu_picchu'}})])
+for name, body in (('a person', dict(ART, coordinates=None)), ('several meanings', dict(ART, type='disambiguation')), ('no position', {'type': 'standard', 'title': 'Dinner'}), ('off the map', dict(ART, coordinates=dict(lat=95, lon=5))), ('a list', []), ('refused', None)):
+    SAYS['pages'] = body; ok(f'no place: {name}', S.famous('x'), None)
+urllib.request.urlopen = lambda r, timeout=0: net.append(r.full_url) or io.BytesIO(json.dumps(ART).encode()); net.clear()
+ok('the service refuses: asked directly', (S.famous('Machu Picchu')['service'], net, {x['service']: x['state'] for x in F.LOG}['Wikipedia']), ('Wikipedia', ['https://en.wikipedia.org/api/rest_v1/page/summary/Machu_Picchu'], 'fallback')); urllib.request.urlopen = real
 src = (Path(__file__).parent.parent / 'tripbill' / 'find.py').read_text().split('"""', 2)[2].lower()
-ok('no service is named in the code', [w for w in ('graphhopper', 'exa:', 'tavily', 'osrm', 'mapbox', 'frankfurter', 'twelve') if w in src], [])
+ok('no service is named in the code', [w for w in ('graphhopper', 'exa:', 'tavily', 'osrm', 'mapbox', 'frankfurter', 'twelve', 'wikipedia') if w in src], [])
 print(f'find tests: {n[0] - len(bad)} of {n[0]} passed'); sys.exit(bool(bad))

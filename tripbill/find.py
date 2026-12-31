@@ -213,7 +213,28 @@ def _check_rate(x, cur):
     if x['days'] > 7: return f"the rate is {x['days']:.0f} days old"
 
 
-NEEDS = {'rate': dict(
+# ---- where a famous place is, such as a temple, a lake or a park
+def _fits_place(route):
+    return route.get('method') == 'GET' and set(_takes(route)) == {'title'} and 'html' not in route['routeId']  # data, not a page
+
+
+def read_place(body):
+    """The main article with this name. None when it has no position (a person, a word) or when it only lists several meanings."""
+    try:
+        at = body['coordinates']
+        return dict(name=body['title'], what=body.get('description') or '', lat=float(at['lat']), lon=float(at['lon'])) if body.get('type') == 'standard' else None
+    except (KeyError, TypeError, ValueError): return None
+
+
+def _check_place(x, name):
+    if not (-90 <= x['lat'] <= 90 and -180 <= x['lon'] <= 180) or x['lat'] == x['lon'] == 0: return 'the position cannot be right'
+
+
+NEEDS = {'place': dict(
+    say='position of a famous place', goals=('encyclopedia article about a place', 'encyclopedia'), wants='position',
+    fit=_fits_place, args=lambda name, takes: {'path_params': dict(title=name.strip().replace(' ', '_'))}, read=read_place, check=_check_place,
+    proof=lambda x, name: x['name'] + (f" ({x['what']})" if x['what'] else '') + f", {x['lat']:.2f}, {x['lon']:.2f}"),
+    'rate': dict(
     say='exchange rate between two currencies', goals=('exchange rate between two currencies', 'latest foreign exchange rate'), wants='rate with its date',
     fit=_fits_rate, args=_args_rate, read=_read_rate, check=_check_rate, proof=lambda x, cur: f"1 {cur} is {x['rate']:.4g} rupees"),
     'road': dict(
