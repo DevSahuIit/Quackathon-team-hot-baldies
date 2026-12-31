@@ -35,7 +35,7 @@ def fare(km):
 def cost(trip):
     """For one person: lines of (name, low, likely, high), and the hours on the train each way. None where no train goes."""
     a, b = places.gateway(trip['from']), places.gateway(trip['to'])
-    if a == b or NO_TRAIN & {a, b, trip['from'], trip['to']}: return None
+    if a == b or {places.country(trip['from']), places.country(trip['to'])} != {'IN'} or NO_TRAIN & {a, b, trip['from'], trip['to']}: return None
     known = KM.get(frozenset((a, b)))
     km = known or round(B.road_km(*(places.SPOT[places.codes(c)[0]] for c in (a, b))) / 1.35 * 1.24)
     hours, nights, month = round(km / SPEED), trip['nights'], D.date.fromisoformat(trip['go']).month

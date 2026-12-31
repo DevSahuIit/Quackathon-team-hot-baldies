@@ -6,7 +6,7 @@ Try it: python3 -m tripbill.talk"""
 import copy
 import datetime as D
 import re
-from . import freeter, bill as B, hotels as H, places, services as S, sights
+from . import freeter, bill as B, hotels as H, places, services as S, world, sights
 from .fares import CITY, M, _M
 
 MONTH = rf'({_M})'
@@ -43,7 +43,7 @@ def _date(day, month, year, today):
 
 def read_places(x):
     """(from, to). "from Mumbai to Goa", "Mumbai to Goa", "planning Goa", "from Pune"."""
-    names = {n: r for n, r in CITY.items()} | {n: re.compile(rf'\b{n}\b', re.I) for n in places.GATE}
+    names = {n: r for n, r in CITY.items() if n in places.FIXED} | {n: re.compile(rf'\b{n}\b', re.I) for n in places.GATE if n in places.FIXED}
     hits = sorted((m.start(), n) for n, r in names.items() for m in r.finditer(x))
     frm = to = None
     for pos, n in hits:
@@ -77,7 +77,11 @@ SLOTS = [('to', rf"\b(?:trips?|tour|travel\w*|go|going|fly|flying|flights?|head|
 
 
 def read_stranger(x):
-    """A place that stands where a start or a destination stands, but that we cannot price: ('to', 'Singapore'). None when every place is known.
+    return next(strangers(x), None)
+
+
+def strangers(x):
+    """Every place that stands where a start or a destination stands, but is not on our own list: ('to', 'Singapore').
     Without this, "Bangalore to Singapore" would become a trip to Bangalore."""
     known = read_places(x)[1]
     for role, slot in SLOTS:
@@ -86,6 +90,7 @@ def read_stranger(x):
             role = 'to'
         for m in re.finditer(slot, x):
             words, all_ = [], m[1].split()
+            if role == 'to' and re.match(r'nice(?: (?:for|from|in|on|with|and)\b|$)', m[1]) and not re.match(r'\s*[a-z]', x[m.end():] if len(all_) == 1 else ''): yield role, 'Nice'; continue  # "a trip to Nice", not "to nice places"
             for i, w in enumerate(all_):
                 if w == 'new' and i + 1 < len(all_) and all_[i + 1] not in COMMON: words.append(w); continue  # New York
                 if w in COMMON or w.startswith("i'"):
@@ -93,7 +98,53 @@ def read_stranger(x):
                     continue
                 words.append(w)
             name = ' '.join(words)
-            if len(name) > 2 and not any(r.search(name) for r in CITY.values()) and not any(n.lower() in name for n in places.GATE): return role, name.title()
+            if len(name) > 2 and not any(r.search(name) for n, r in CITY.items() if n in places.FIXED) and not any(n.lower() in name for n in places.GATE if n in places.FIXED): yield role, name.title()
+
+
+BARE = re.compile(rf"^\W*(?:(?:what|how) about |make it |maybe |to |in |from |i (?:mean|meant) |the )?{_NAME}(?=\W*$|\W+\d|,|\s+(?:for|in|from|with|next|instead|please)\b)")
+BOTH = re.compile(rf"(?:^\W*|\bfrom ){_NAME}\s+(?:to|-|–|→)\s+{_NAME}")
+
+
+def bare(x):
+    """The name in a message that is little else than a name: "Dubai", "what about Hanoi", "Kyoto for 5 days"."""
+    m = BARE.search(x)
+    words = [w for w in m[1].split()] if m else []
+    while words and words[-1] in COMMON: words.pop()
+    return ' '.join(words) if words and not set(words) & (COMMON - {'new'}) and len(' '.join(words)) > 2 else None
+
+
+def find(name, x='', country=None, sure=True):
+    """The place that is meant by this name: (its name in our tables, None), or (None, what to say, options).
+    x: the message, in which "Paris, Texas" or "London, Canada" says which one. sure=False: the word may be no place at all, so only a town counts."""
+    after = re.search(rf"\b{re.escape(name.lower())},? (?:in )?([a-z][a-z ]+)", x)
+    if not country and after: country = next((c for c, v in world.LAND.items() if re.match(rf'{re.escape(v[0].lower())}\b', after[1]) and c != 'GE'), None)
+    named = bool(country and after)  # "London, Canada" keeps its country in the name
+    key = ('place', name.lower(), country)
+    r = B.memo(key, lambda: world.look(name.lower(), country), lambda v: v['kind'] != 'failed')
+    if r['kind'] in ('place', 'which') and after:
+        region = [p for p in [*r.get('options', []), *([r] if r['kind'] == 'place' else [])] if any(w and re.match(rf'{re.escape(w.lower())}\b', after[1]) for w in (p['region'], p['country']))]
+        if len(region) == 1: r = dict(region[0], kind='place')
+    if r['kind'] == 'place' and named: r = dict(r, shared=True)
+    if r['kind'] == 'place' and (sure or r['people'] >= 15000):
+        got = places.learn(r)
+        return (got, None, []) if got else (None, f"I found {r.get('label', name.title())}, but no airport with regular flights near it.", [])
+    if r['kind'] == 'which' and (sure or r['options'][0]['people'] >= 15000):
+        return None, 'There is more than one: ' + '; '.join(f"{i}. {o['label']}" for i, o in enumerate(r['options'], 1)) + '. Which one do you mean?', r['options']
+    if r['kind'] == 'country':
+        return None, f"{r['country']} is a whole country, and prices differ from city to city. Which city?" + (f" For example {r['capital']}." if r['capital'] else ''), r['code']
+    if r['kind'] == 'failed': return None, f'I could not look up {name.title()} right now. Please try again.' if sure else '', []
+    return None, f'I do not know a place called {name.title()}.' if sure else '', []
+
+
+def pick(x, options):
+    """The one of these places that an answer means: "1", "the second", "England", "in Alabama"."""
+    n = re.fullmatch(r'\W*(?:the |number |no\.? )?(\d|first|second|third|fourth)(?: one)?\W*', x)
+    if n:
+        i = 'first second third fourth'.split().index(n[1]) if n[1].isalpha() else int(n[1]) - 1
+        return options[i] if 0 <= i < len(options) else None
+    short = {'GB': 'uk|england|britain', 'US': 'us|usa|america', 'AE': 'uae|emirates'}
+    hit = [o for o in options if any(re.search(rf'\b(?:{w})\b', world.plain(x)) for w in (re.escape(world.plain(o['region'] or '-')) or '-', re.escape(world.plain(o['country'])), short.get(o['code'], '-')))]
+    return hit[0] if len(hit) == 1 else None
 
 
 def read_dates(x, trip, today):
@@ -269,7 +320,7 @@ def _far(h, sight):
 def ask_hotel(state, new, make):
     """Two real hotels and what each one means for the whole trip, or one, or nothing to ask."""
     t = state['trip']
-    band = (1000, 20000) if t['near'] else B.STYLES[t['style']]['band']
+    band = B.band(t['style'], t['near'], t['to'])
     def options(band):
         b = make(t['style'], same_flights=True)
         ok = [h for h in b['hotels']['all'] if h['away'] and (h['rating'] or 0) >= 7 and band[0] <= h['rs'] <= band[1]] \
@@ -310,10 +361,10 @@ def read_near(x):
 
 def _area(name, to):
     """Is this area within 80 km by road of where the trip goes? A place with the same name far away does not count."""
-    b = B.memo(('spot', places.STAY.get(to, to)), lambda: S.locate(places.STAY.get(to, to)))
+    b = B.memo(('spot', places.STAY.get(to, to)), lambda: places.WHERE.get(to) or S.locate(places.STAY.get(to, to)))
     near = lambda a: bool(a and b and B.road_km(a, b) <= 80)
     if b and not near(B.MEMO.get(('spot', name))):
-        a = sights.where(name, to) or S.locate(name, b)
+        a = sights.where(name, to) or (S.locate(name, b) if places.country(to) == 'IN' else S.locate(name, b, places.country(to)))
         if near(a): B.MEMO[('spot', name)] = a
     return near(B.MEMO.get(('spot', name)))
 
@@ -368,6 +419,13 @@ SAID = {'usual': 'Now the usual trip: rooms up to 7,500 a night.', 'saving': 'No
         'business': 'Now a business trip: a room each, 4,000 to 12,000 a night.'}
 
 
+def _said(style, to):
+    """What a style means here. Abroad the room prices are other ones than in India."""
+    if B.times(to) == 1: return SAID[style]
+    low, high = B.band(style, None, to)
+    return f"Now {'the' if style == 'usual' else 'a'} {style} trip: rooms from {_rs(int(low))} to {_rs(int(high))} a night."
+
+
 def _rs(v):
     """Indian grouping: 1,35,885."""
     s = str(v)
@@ -397,9 +455,25 @@ def say(state, text, choice=None):
 def _guess(state): return [k for k in ("dates", "people") if k not in state["told"]]
 
 
-def _say(state, text, choice=None):
-    """choice: what the person ticked on the page since the last message."""
+def _ask(state, words):
+    """Say something about a place, and change nothing."""
+    return dict(text=words + (' ' + state['q'] if state['waiting'] and not state.get('open') else ''), question=state['waiting'], bill=state['bill'], changed=[], calls=0)
+
+
+def _say(state, text, choice=None, given=None):
+    """choice: what the person ticked on the page since the last message. given: places already found, {'to': 'Dubai'}."""
     x = re.sub(r'\s+', ' ', text.lower().replace('’', "'")).strip()
+    open_place, state['open'] = state.get('open'), None
+    if open_place and not given:  # the answer to "which one?" or "which city?": then the first message is read again, with this place
+        role, first, options = open_place
+        if isinstance(options, str):
+            name = bare(x)
+            got, words, more = find(name, x, options) if name else (None, '', [])
+            if words and isinstance(more, list) and more: state['open'] = (role, first, more); return _ask(state, words)
+        else:
+            one = pick(x, options); got = places.learn(one) if one else None
+            if one and not got: return _ask(state, f"I found {one['label']}, but no airport with regular flights near it.")
+        if got: return _say(state, first, choice, {role: got})
     if choice:
         state['choice'].update({k: bool(v) for k, v in choice.items() if k in OPTIONAL})
     if state['bill']:
@@ -435,12 +509,24 @@ def _say(state, text, choice=None):
         near = re.sub(r'^\W*(?:near |in |at )?|\W+$', '', x).title()  # the answer to "Near which place?"
     state['area'] = near == ''
     frm, to = (None, None) if hotel else read_places(x if near is None else re.sub(rf'\b{re.escape(near.lower())}\b', ' ', x) if near else x)  # an area for the hotel is not a new destination
-    stranger = None if hotel or near is not None else read_stranger(x)
-    if stranger and not (state['bill'] and sights.where(stranger[1], state['trip']['to'])):  # never plan another trip than the one that was asked for
-        role, name = stranger
-        return dict(text=(f'I cannot price {name} yet. ' if role == 'to' else f'I cannot price a trip that starts in {name} yet. ') + 'I only price trips by plane inside India, for example to Goa, Udaipur or Leh.'
-                    + (' I kept the trip as it was.' if state['bill'] else '') + (' ' + state['q'] if waiting else ''), question=waiting, bill=state['bill'], changed=[], calls=0)
-    if frm and frm != to: t['from'] = frm
+    given = dict(given or {})
+    if not hotel and near is None:
+        seen = list(strangers(x))
+        pair = BOTH.search(x)
+        if pair and not frm and not to and all(bare(w) for w in pair.groups()): seen += [(r, bare(w).title()) for r, w in zip(('from', 'to'), pair.groups())]  # "Dubai to Bangkok": neither is on our list
+        if not seen and not frm and not to and not state['bill'] and bare(x): seen = [('to?', bare(x).title())]
+        for role, name in seen:
+            sure, role = role != 'to?', role.strip('?')
+            if role in given or state['bill'] and sights.where(name, state['trip']['to']): continue
+            got, words, more = find(name, x, sure=sure)
+            if got: given[role] = got; continue
+            if not words: continue
+            state['open'] = (role, text, more) if more else None
+            return _ask(state, words + (' I kept the trip as it was.' if state['bill'] else ''))
+    if given.get('to') and to and not frm and re.search(rf"(?:{CITY[to].pattern if to in CITY else to.lower()})\s*(?:to|-|–|→)\s", x): frm = to  # "Delhi to Dubai"
+    if given: frm, to = given.get('from', frm), given.get('to', None if 'to' in given else to)
+    if frm and frm == to: return _ask(state, f'The start and the destination are both {to}. Where do you start?')
+    if frm: t['from'] = frm
     if to: t['to'] = to
     dates, people, budget = (None, None, None) if hotel else (read_dates(x, t, state['today']), read_people(x, waiting, t['people']), read_budget(x, waiting))
     if waiting == 'people' and people is None and re.fullmatch(r'\W*(?:just |only )?(?:me|myself|i am alone)\W*', x): people = 1
@@ -486,6 +572,10 @@ def _say(state, text, choice=None):
     told = {k for k, v in dict(dates=dates, people=people, budget=budget, elder=elder, aim=aim or style, hotel=hotel).items() if v is not None}
     skip = waiting and re.fullmatch(r"\W*(?:skip|no|neither|none|no preference|nothing(?: special)?|don't know|not sure|any|whatever|yes|ok|okay|fine)\W*", x)
     if not (frm or to or told or skip or style or aim or hotel or other or elder is not None or near is not None):
+        name = bare(x) if state['bill'] and not given else None  # "Dubai" alone, in the middle of a trip
+        got, words, more = find(name, x, sure=False) if name else (None, '', [])
+        if got: return _say(state, text, choice, {'to': got})
+        if words: state['open'] = ('to', text, more) if more else None; return _ask(state, words)
         unknown = re.search(r"(?:planning|to|visit)\s+([A-Za-z]+)", text) if not state['trip']['to'] else None
         return dict(text=(f'I do not know "{unknown[1]}" yet. ' if unknown else 'I did not understand that. ') + HELP + ask_again, question=waiting, bill=state['bill'], changed=[], calls=0)
     if not t['to']:
@@ -502,7 +592,7 @@ def _say(state, text, choice=None):
     if t['style'] in ('comfort', 'saving') and not t['near'] and 'room' in new['missing']:  # a small place: no room of this class, so the usual room and not a hole in the bill
         b = make('usual', hotel=None, same_flights=True)
         if 'room' not in b['missing']:
-            low, high = B.STYLES[t['style']]['band']
+            low, high = map(int, B.band(t['style'], None, t['to']))
             said.append(f"I found no room from {round(low, -2):,} to {high:,} a night in {places.STAY.get(t['to'], t['to'])}, so this is the usual trip.")
             new, t['style'], t['aim'] = b, 'usual', None; style = None
     if keep:
@@ -540,13 +630,13 @@ def _say(state, text, choice=None):
         if heard: add(1, ('Got it: ' if waiting else 'Now ') + ', '.join(dict.fromkeys(heard)) + '.')
         if hotel: add(1, f"{hotel['name']} it is.")
         if t['aim'] == 'both' and (aim or budget is not None or t['style'] != old['trip']['style']):
-            add(1, f"The most comfort that fits is {SAID[t['style']][4:].split(', the ')[0].rstrip('.').replace(': ', ', ')}." if t['budget'] and new['budget']['fits'] else 'Even a saving trip does not fit that budget.' if t['budget'] and not new['missing'] else 'Comfort within a budget, good.')
-        elif t['style'] != old['trip']['style'] or style and waiting: add(1, SAID[t['style']] if not waiting else SAID[t['style']].split(', the ')[0].rstrip('.') + '.')
+            add(1, f"The most comfort that fits is {_said(t['style'], t['to'])[4:].split(', the ')[0].rstrip('.').replace(': ', ', ')}." if t['budget'] and new['budget']['fits'] else 'Even a saving trip does not fit that budget.' if t['budget'] and not new['missing'] else 'Comfort within a budget, good.')
+        elif t['style'] != old['trip']['style'] or style and waiting: add(1, _said(t['style'], t['to']) if not waiting else _said(t['style'], t['to']).split(', the ')[0].rstrip('.') + '.')
         flip = {k: [l['name'] for l in new['lines'] if l['group'] == 'your choice' and l['included'] == k != next(o['included'] for o in old['lines'] if o['id'] == l['id'])] for k in (True, False)}
         for k, w in ((True, 'Added'), (False, 'Taken out')):
             if flip[k] and t['style'] != old['trip']['style']: add(4, f"{w}: {', '.join(flip[k])}.")
         if t['elder'] != old['trip']['elder']: add(1, 'With an elder I count taxis, a car and chosen seats.' if t['elder'] else 'No elder travels along.')
-        if t['near'] != old['trip']['near']: add(1, f"The room is now {'near' if t['near'] else 'in'} {t['near'] or places.STAY.get(t['to'], t['to'])}" + (', up to 20,000 a night.' if t['near'] else '.'))
+        if t['near'] != old['trip']['near']: add(1, f"The room is now {'near' if t['near'] else 'in'} {t['near'] or places.STAY.get(t['to'], t['to'])}" + (f", up to {int(B.band(t['style'], t['near'], t['to'])[1]):,} a night." if t['near'] else '.'))
         if new['trip']['rooms'] != old['trip']['rooms']: add(2, f"That needs {new['trip']['rooms']} room{'s' if new['trip']['rooms'] > 1 else ''}.")
     if re.search(rf'\b{KID}\b', x): add(1, 'Children are priced as adults here.')
     if t['each'] and (each or people is not None): add(1, f"{_rs(t['each'])} a person is {_rs(t['budget'])} for all.")
@@ -574,6 +664,13 @@ def _say(state, text, choice=None):
         f, left = new['budget']['fits'], new['budget']['left']
         add(1, 'I cannot say if it fits your budget, because a price is missing.' if f is None else f"It {'would fit' if state['unsure'] else 'fits'} your budget, with {_rs(left)} left{', if these prices hold' if state['unsure'] else ''}." if f else f"It is {_rs(-left)} over your budget.")
     for w in said: add(1, w)
+    if (t['from'], t['to']) != (old and old['trip']['from'], old and old['trip']['to']):
+        for p in (t['from'], t['to']):
+            if p in places.LAND and p in places.GATE: add(1, f"The flights go to {places.GATE[p]}, the nearest big airport, {round(world.km(places.WHERE[p], places.SPOT[places.codes(places.GATE[p])[0]]))} km from {p}." if p == t['to'] else f"The flights start in {places.GATE[p]}, the nearest big airport to {p}.")
+            r = next((v for k, v in list(B.MEMO.items()) if k[0] == 'place' and k[1] == p.lower() and v['kind'] == 'place'), None)
+            if r and r.get('others'): add(2, f"I took {r['label']}, not {r['others'][0]}.")
+        if new['unpriced']: add(1, f"Not in this number: bags, travel insurance, and a visa if you need one.")
+        if new['coin']: add(3, f"You pay in {new['coin'][0]} there: 1 is about {new['coin'][1]:.3g} rupees.")
     f, was_fit = new['fit'], old and old['fit']
     if f and (not was_fit or [f[k]['flight'] for k in ('out', 'back')] != [was_fit[k]['flight'] for k in ('out', 'back')]):
         why = ', '.join(dict.fromkeys(w.split(',')[0] for k in ('out', 'back') for w in f[k]['why']))

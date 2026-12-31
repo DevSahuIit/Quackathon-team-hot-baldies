@@ -7,6 +7,7 @@ from tripbill import bill, talk as T, services as S
 from tripbill.fares import M
 import re
 TODAY, bad, n = D.date(2026, 12, 31), [], [0]
+from tripbill import world; world.look = lambda name, country=None: dict(kind='failed')  # here the lookup of places is down: a place we do not know is named, and never replaced. test_world.py has the real answers
 def flights(q):  # the same made-up fare on every day of January and February
     a, b = ('goa', 'new-delhi') if q.lower().startswith('goa') else ('new-delhi', 'goa')
     if 'mumbai to' in q.lower(): a = 'mumbai'
@@ -48,9 +49,9 @@ r = T.say(s, 'budget 50000 per person'); ok('budget per person', r['bill']['budg
 r = T.say(s, 'what if we are 3?'); ok('budget per person grows', r['bill']['budget']['amount'], 150000); T.say(s, '2 people')
 r = T.say(s, 'we are 2 adults and 1 child'); ok('it repeats what it heard', 'Now 3 people.' in r['text'] and 'priced as adults' in r['text'])
 r = T.say(s, 'what about the train?'); ok('trains', 'not checked' in r['text'] and r['calls'] == 0)
-for said, name in (('Bangalore to Singapore', 'price Singapore'), ('Trip to Paris from Delhi', 'price Paris'), ('from Paris to Goa', 'starts in Paris'), ('Goa to Paris', 'price Paris'), ('I want to go to Dubai 8 to 12 January', 'price Dubai'), ('Plan a trip to New York for 2 people', 'price New York'), ('Dubai from Mumbai 8 to 12 January', 'price Dubai'), ('take me to Vietnam', 'price Vietnam')):
+for said, name in (('Bangalore to Singapore', 'Singapore'), ('Trip to Paris from Delhi', 'Paris'), ('from Paris to Goa', 'Paris'), ('Goa to Paris', 'Paris'), ('I want to go to Dubai 8 to 12 January', 'Dubai'), ('Plan a trip to New York for 2 people', 'New York'), ('Dubai from Mumbai 8 to 12 January', 'Dubai'), ('take me to Vietnam', 'Vietnam')):
     q = T.start(TODAY); r = T.say(q, said); ok(f'{said}: named, and no other trip', name in r['text'] and r['bill'] is None and r['calls'] == 0)
-q = T.start(TODAY); one = T.say(q, 'planning Goa'); r = T.say(q, 'what about going to Thailand instead'); ok('the trip on the page stays', 'price Thailand' in r['text'] and r['bill'] is one['bill'] and 'kept the trip' in r['text'])
+q = T.start(TODAY); one = T.say(q, 'planning Goa'); r = T.say(q, 'what about going to Thailand instead'); ok('the trip on the page stays', 'Thailand' in r['text'] and r['bill'] is one['bill'] and 'kept the trip' in r['text'])
 for said in ('I want to go to Goa to relax', 'New Delhi to Goa', 'visit my grandmother in Goa', 'a cheap trip to Goa', 'planning Goa with my family', 'fly to Goa from Navi Mumbai', 'planning a bachelor party in Goa', 'plan a romantic getaway to Udaipur', 'plan a leisure trip to Goa', 'visit Golden Temple Amritsar', 'starting from Mumbai', 'flying from Pune', 'returning from Goa on 14 January'): ok(f'{said}: no stranger', T.read_stranger(said.lower()), None)
 q = T.start(TODAY); T.say(q, 'planning Goa'); ok('nothing to undo yet', 'nothing to undo' in T.say(q, 'undo')['text'])
 one = T.say(q, '8 to 12 January'); two_ = T.say(q, '4 people'); r = T.say(q, 'undo that'); ok('undo gives back the exact bill', (r['bill'], r['question'], r['calls']), (one['bill'], one['question'], 0))

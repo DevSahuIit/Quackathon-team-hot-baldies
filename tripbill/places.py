@@ -57,8 +57,8 @@ def learn(p):
     """Put a place from world.look() into the tables. Returns its name here, or None when no airport with scheduled flights is near."""
     if not p['airports']: return None
     name = p['asked'].title() if world.plain(p['asked']) == p['asked'].lower() else p['name']
-    if p.get('shared'): name += f", {p['region'] if p['code'] == 'US' and p['region'] else p['country']}"  # Birmingham, Alabama
-    if name in FIXED or name in LAND: return name
+    if p.get('shared') or name in FIXED or name in WHERE and world.km(WHERE[name], p['spot']) > 60: name += f", {p['region'] if p['code'] == 'US' and p['region'] else p['country']}"  # Birmingham, Alabama
+    if name in WHERE: return name
     words = _words(p['asked'], p['name'])
     if p['own']: _add(name, p['airports'], words, p['code'], p['spot'])
     else:  # no airport of its own: the city of the nearest big one

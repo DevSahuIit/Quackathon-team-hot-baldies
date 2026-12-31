@@ -48,7 +48,7 @@ def ports(name, spot, country):
 def _place(x, name):
     spot, land = (x['latitude'], x['longitude']), x['country_code']
     codes, own = ports(x['name'], spot, land)
-    return dict(kind='place', name=x['name'], asked=name, region=x.get('admin1'), code=land, country=LAND[land][0], currency=LAND[land][1], spot=spot, airports=codes, own=own,
+    return dict(kind='place', people=x.get('population') or 0, name=x['name'], asked=name, region=x.get('admin1'), code=land, country=LAND[land][0], currency=LAND[land][1], spot=spot, airports=codes, own=own,
                 far=round(km(spot, (PORT[codes[0]]['lat'], PORT[codes[0]]['lon']))) if codes else None)
 
 
@@ -63,7 +63,7 @@ def look(name, country=None):
     r = S.call('open-meteo-geocoding:get:/v1/search', {'query': {'name': name, 'count': '20', **({'countryCode': country.upper()} if country else {})}})
     if not isinstance(r, dict):
         return dict(kind='failed')
-    hits = [x for x in r.get('results') or [] if x.get('country_code') in LAND and (x['feature_code'][:3] in ('PPL', 'PCL', 'ISL'))]
+    hits = [x for x in r.get('results') or [] if x.get('country_code') in LAND and ((x.get('feature_code') or '')[:3] in ('PPL', 'PCL', 'ISL'))]
     same = [x for x in hits if plain(x['name']) == plain(name)]
     if not same:  # "Ooty" is found as Udhagamandalam: the first answer, but only for a real town, and the name is shown
         same = [x for x in hits[:1] if (x.get('population') or 0) >= 5000 and not plain(x['name']).startswith(plain(name))]
@@ -81,5 +81,5 @@ def look(name, country=None):
     size = [x.get('population') or 0 for x in apart]
     if len(apart) > 1 and size[0] < CLEAR * max(size[1], 1000):
         real = [x for x, n in zip(apart, size) if n * CLEAR >= size[0]][:4]
-        return dict(kind='which', options=[dict(label=label(x), **{k: v for k, v in _place(x, name).items() if k != 'kind'}) for x in real])
+        return dict(kind='which', options=[dict(label=label(x), shared=True, **{k: v for k, v in _place(x, name).items() if k != 'kind'}) for x in real])
     return dict(_place(apart[0], name), label=label(apart[0]), others=[label(x) for x in apart[1:3] if x.get('population')])

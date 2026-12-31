@@ -1,0 +1,81 @@
+"""python3 tests/test_world.py : places outside our own list, offline. The place answers are real ones from Open-Meteo, prices are made up."""
+import datetime as D, json, re, sys
+from pathlib import Path
+sys.path[:0] = [str(Path(__file__).parent.parent)]
+from tripbill import bill as B, fares, places as P, rooms, services as S, talk as T, world as W
+TODAY, bad, n = D.date.today(), [], [0]
+GO = TODAY + D.timedelta(20); BACK = GO + D.timedelta(4)
+DATES = f'{GO:%-d %B} to {BACK:%-d %B}'
+KNOWN = json.loads((Path(__file__).parent / 'world_places.json').read_text())
+asked = []
+def call(route, a, timeout=20):
+    S.CALLS.append(dict(service='test', ok=True, status=200, why=None))
+    if 'geocoding' in route:
+        q = a['query']; asked.append(q['name']); return {'results': KNOWN.get(f"{q['name']}|{q.get('countryCode', '')}", [])}
+    if 'frankfurter' in route: return {'rate': 25.0}
+    q = a['body']['query']; days = [TODAY + D.timedelta(i) for i in range(1, 60)]
+    if 'hotel' in q.lower():
+        tax = 1.05 if re.search('Ooty|Calangute|Agra|Delhi', q) else 1.276; base = 4000 if tax < 1.1 else 9000
+        city = re.sub(r'^(?:3 star hotels in|best hotels in) ', '', q).split(' hotel')[0].split(',')[0].split()[0]
+        t = ' '.join(f'The price is ₹{base + i:,} ₹{round((base + i) * tax):,} total includes taxes & fees {d:%-d %b} - {d + D.timedelta(1):%-d %b %Y}' for i, d in enumerate(days))
+        return {'results': [{'url': f'https://www.expedia.co.in/{city}-Hotels', 'text': t, 'content': t}]}
+    m = re.search(r'(?:flights from )?(.+?) to (.+?) flight', q.replace('cheap flights from ', '')) or re.search(r'from (.+?) to (.+?) (?:January|February|March)', q)
+    u, v = (x.split(',')[0].lower().replace(' ', '-') for x in m.groups())
+    t = ' '.join(f'{d:%-d %b} ₹21,000' for d in days)
+    return {'results': [{'url': f'https://www.ixigo.com/{u}-{v}-flights', 'text': t, 'content': t}]}
+S.call = call
+def ok(name, x):
+    n[0] += 1
+    if not x: bad.append(name); print('FAIL', name)
+def chat(*said):
+    s = T.start(TODAY)
+    for m in said: r = T.say(s, m)
+    return s, r
+CHATS_TO_SHOW = [['Delhi to Dubai ' + DATES + ' for 2 people'], ['Dubai to Bangkok'], ['Trip to Vietnam from Mumbai', 'Hanoi'], ['Birmingham ' + DATES, 'the first'], ['planning Kyoto'], ['Bali'], ['Goa', 'what about Ooty'],
+                 ['trip to London, Canada'], ['Goa to Goa'], ['Dubai for 2, budget 90000', DATES, 'no', 'comfort'], ['Goa ' + DATES + ' for 2', 'it will be nice'], ['from Kathmandu to Delhi ' + DATES], ['planning xyzzyq'], ['Agra']]
+
+line = lambda r, i: next(l for l in r['bill']['lines'] if l['id'] == i)
+if __name__ == '__main__':
+    # which place
+    one = lambda name, c=None: W.look(name, c)
+    ok('Bali is the island, not the town in West Bengal', one('bali')['code'] == 'ID' and one('bali')['airports'] == ['DPS'])
+    ok('London is the big one, and the others are named', one('london')['code'] == 'GB' and 'Canada' in one('london')['others'][0] and {'LHR', 'LGW'} <= set(one('london')['airports']))
+    ok('Birmingham is asked', one('birmingham')['kind'] == 'which' and len(one('birmingham')['options']) == 2)
+    ok('a country is not a city', one('maldives')['kind'] == 'country' and one('vietnam')['capital'] == 'Hanoi')
+    ok('nonsense is unknown', one('xyzzyq')['kind'] == 'unknown')
+    ok('no airport of its own', not one('kyoto')['own'] and 'KIX' in one('kyoto')['airports'] and one('ooty')['airports'] == ['CJB'])
+    # conversation
+    s, r = chat('Delhi to Dubai ' + DATES + ' for 2 people')
+    ok('Delhi to Dubai', (s['trip']['from'], s['trip']['to'], s['trip']['people']) == ('Delhi', 'Dubai', 2))
+    ok('both flights found', all(line(r, f)['likely'] == 42000 for f in ('flight_out', 'flight_back')))
+    ok('no Indian tax abroad', 'GST' not in line(r, 'room_tax')['name'] and abs(line(r, 'room_tax')['likely'] / line(r, 'room')['likely'] - .276) < .01)
+    home = chat('Mumbai to Goa ' + DATES + ' for 2 people')[1]
+    ok('no Indian amounts abroad', abs(line(r, 'food')['likely'] / line(home, 'food')['likely'] - B.times('Dubai')) < .01 and 'World Bank' in line(r, 'food')['note'] and line(r, 'food')['label'] == 'assumed')
+    ok('the visa is open, and said', line(r, 'visa')['likely'] is None and 'visa' in r['bill']['unpriced'] and 'visa' in r['text'] and not r['bill']['complete'])
+    ok('no visa inside India', 'visa' not in [l['id'] for l in home['bill']['lines']] and home['bill']['unpriced'] == [] and 'GST' in line(home, 'room_tax')['name'])
+    s, r = chat('Dubai to Bangkok'); ok('neither end in India', (s['trip']['from'], s['trip']['to']) == ('Dubai', 'Bangkok'))
+    s, r = chat('Trip to Vietnam from Mumbai'); ok('which city?', r['bill'] is None and 'Hanoi' in r['text'])
+    r = T.say(s, 'Hanoi'); ok('the first message is not lost', (s['trip']['from'], s['trip']['to']) == ('Mumbai', 'Hanoi'))
+    for a, w in (('the first', 'United Kingdom'), ('Alabama', 'Alabama'), ('2', 'Alabama'), ('England', 'United Kingdom')):
+        s, r = chat('Birmingham ' + DATES, a); ok(f'Birmingham, {a}', w in (s['trip']['to'] or '') and s['trip']['go'] == GO)
+    s, r = chat('Birmingham ' + DATES, 'for 3 people in Goa'); ok('another answer drops the question', s['trip']['to'] == 'Goa')
+    s, r = chat('planning Kyoto'); ok('the airport city is said', 'Osaka' in r['text'] and P.gateway('Kyoto') == 'Osaka')
+    s, r = chat('trip to London, Canada'); c = s['trip']['to']; s, r = chat('trip to London')
+    ok('two Londons stay two', 'Canada' in c and s['trip']['to'] == 'London' and P.country('London') == 'GB' and P.country(c) == 'CA')
+    s, r = chat('Dubai for 2, budget 90000'); ok('a bare name with more', (s['trip']['to'], s['trip']['budget'], s['trip']['people']) == ('Dubai', 90000, 2))
+    ok('over budget is said', 'over your budget' in r['text'])
+    s, r = chat('Goa ' + DATES + ' for 2'); before = s['trip']['to']; T.say(s, 'that would be nice'); ok('nice is a word, not Nice', s['trip']['to'] == before == 'Goa')
+    s, r = chat('trip to Nice', 'a nice hotel'); ok('also when Nice is the trip', s['trip']['to'] == 'Nice')
+    s, r = chat('trip to nice places'); ok('nice places is no city', s['trip']['to'] is None)
+    s, r = chat('Goa', 'what about Ooty'); ok('any town in India', s['trip']['to'] == 'Ooty' and 'Coimbatore' in r['text'] and line(r, 'room')['likely'])
+    s, r = chat('Goa to Goa'); ok('the same place twice', r['bill'] is None and 'both Goa' in r['text'])
+    s, r = chat('planning xyzzyq'); ok('an unknown place', 'Xyzzyq' in r['text'] and r['bill'] is None)
+    s, r = chat('Dubai ' + DATES + ' for 2'); r = T.say(s, 'comfort'); ok('comfort abroad uses the price level', B.band('comfort', None, 'Dubai')[1] > 40000 and '20,600' in r['text'])  # the made-up rooms cost 9,000, so there is none
+    # pages: another route on the same page is still refused
+    page = lambda t, u='https://www.ixigo.com/x': [f['rs'] for f in fares.page_fares(u, t, 'Delhi', 'Dubai', GO)]
+    g = f'{GO:%-d %b}'
+    ok('the route asked for', page(f'Delhi to Dubai {g} ₹21,000') == [21000])
+    ok('the other direction', page(f'Dubai to Delhi {g} ₹21,000') == []); ok('another city', page(f'Delhi to Bangkok {g} ₹21,000') == [] and page(f'Delhi to Helsinki {g} ₹21,000') == [])
+    ok('Goa does not take a fare to Dubai', fares.page_fares('https://www.ixigo.com/x', f'Delhi to Dubai {g} ₹21,000', 'Delhi', 'Goa', GO) == [])
+    ok('a range of days is a return trip', page(f'DEL–DXB, {GO:%-d %b %Y} – {BACK:%-d %b %Y}: From INR30,363') == [])
+    print(f'world tests: {n[0] - len(bad)} of {n[0]} passed'); sys.exit(bool(bad))

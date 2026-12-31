@@ -84,6 +84,7 @@ function draw(open) {
     guess.length ? el('p', 'sum range', `${rs(Math.floor(total.low / 1000) * 1000)} to ${rs(Math.ceil(total.high / 1000) * 1000)}`) : el('p', 'sum', rs(total.likely)),
     el('p', 'between', guess.length ? `Most likely ${rs(total.likely)}. Say your dates and who travels, and it gets closer.` : `Likely total. It could be ${rs(total.low)} to ${rs(total.high)}.`));
   if (bill.missing.length) s.append(el('p', 'gap', 'No price found, so not in this total: ' + bill.lines.filter(l => bill.missing.includes(l.id)).map(l => l.name).join(', ') + '.'));
+  if (bill.unpriced?.length) s.append(el('p', 'gap', 'Not in this total: ' + bill.lines.filter(l => bill.unpriced.includes(l.id)).map(l => l.name).join(', ') + '. Open the line to see why.'));
   const part = bill.flights_and_room;
   if (!['flight_out', 'flight_back', 'room'].some(x => bill.missing.includes(x))) {
     const i = el('i'); i.style.width = 100 * part / total.likely + '%';
