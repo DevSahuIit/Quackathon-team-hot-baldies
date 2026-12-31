@@ -30,6 +30,12 @@ def key(k): return tuple(sorted((x, str(v)) for x, v in k.items()))
 def room(b): return next(l for l in b['lines'] if l['id'] == 'room')
 
 
+def named(b):
+    """The hotel in the bill, with its price and page. None when the room is a middle price of many."""
+    name = room(b)['name'].rsplit(',', 1)[0]
+    return next((h for h in b['hotels']['all'] if h['name'] == name and h['url'] == room(b)['source']), None)
+
+
 def notes(new, old, now, moved):
     """What the person gives up or must know: all of it for the page, and the short form for the reply."""
     out, g, r = [], new['trip'].get('ground'), room(new)
@@ -63,13 +69,15 @@ def look(make, t, now, today, seen=(), step=0):
     make(style, **k) gives a bill. seen: options that were shown before. step: how often the person asked."""
     seen, reach = set(seen), REACH[min(step, len(REACH) - 1)]
     style, bills = t['style'], {}
+    stays = t['hotel'] or named(now)  # other days or another way there keep the hotel, so that each saving is its own
     base = whole(now)
 
     def price(**k):
         if key(k) not in bills:
-            try: b = make(k.get('style', style), known=True, **{x: v for x, v in {**({'hotel': None} if 'style' in k else {}), **k}.items() if x != 'style'})
+            try: b = make(k.get('style', style), known=True, **{x: v for x, v in {'hotel': None if 'style' in k else stays, **k}.items() if x != 'style'})
             except ValueError: b = None
-            bills[key(k)] = b if b and not b['missing'] and room(b)['label'] == 'calculated' else None  # a hole in the bill is no saving
+            whole_ = b and not b['missing'] and room(b)['label'] == 'calculated' and ('style' in k or room(b)['name'].rsplit(',', 1)[0] == room(now)['name'].rsplit(',', 1)[0])
+            bills[key(k)] = b if whole_ else None  # a hole in the bill is no saving, and another hotel must be named as one
         return bills[key(k)]
 
     def best(tries):
@@ -87,9 +95,6 @@ def look(make, t, now, today, seen=(), step=0):
     if style != 'saving' and not t['near']: ways.append(best([dict(style='saving')]))
     if nights > 1: ways.append(best([move(1, 0), move(0, -1)]))
     ways = [w for w in ways if w]
-    # other days that only bring another room: the same room can be had on the days of the trip, so the days are no reason
-    here = price(style='saving') if style != 'saving' and not t['near'] else None
-    ways = [w for w in ways if not ('go' in w and (w['back'] - w['go']).days == nights and here and room(price(**w))['name'] != room(now)['name'] and whole(price(**w)) > whole(here) - LEAST)]
     pick = lambda name: min((w for w in ways if name in w), key=lambda w: whole(price(**w)), default={})
     same = lambda w: 'go' not in w or (w['back'] - w['go']).days == nights
     calm = min((w for w in ways if 'by' in w and w['by'] != 'sleeper'), key=lambda w: whole(price(**w)), default={})
@@ -107,7 +112,7 @@ def look(make, t, now, today, seen=(), step=0):
     out = []
     for k in sorted(first.values(), key=lambda w: whole(price(**w)))[:5]:
         b = price(**k); note, brief = notes(b, now, t, {x: x in k for x in ('go', 'by', 'style')})
-        out.append(dict(label=label(k, t), say='Take ' + label(k, t).split(', ')[0].replace(' + ', ' and '), total=b['total']['likely'], saves=saving(now, b), note=note, brief=brief, apply=k))
+        out.append(dict(label=label(k, t), say='Take ' + label(k, t).split(', ')[0].replace(' + ', ' and '), total=b['total']['likely'], saves=saving(now, b), note=note, brief=brief, apply=k, hotel=named(b)))
     return out
 
 

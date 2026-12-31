@@ -289,7 +289,7 @@ def make(frm, to, go, back, people, budget=None, choice=None, style='usual', eld
 
     for k, a, b in (('out', frm, to), ('back', to, frm)) if ride else ():
         word = 'bus' if by == 'bus' else 'train'
-        L.append(line('ride_' + k + '_' + word, must, f"{ride['name']}, {a} to {b}, fare without a date", [ride[x] * n for x in ('low', 'likely', 'high')], 'found',
+        L.append(line('ride_' + k + '_' + word, must, f"{ride['name']}, {a} to {b}, " + ('lowest fare, no date' if word == 'bus' else 'fare without a date'), [ride[x] * n for x in ('low', 'likely', 'high')], 'found',
                       f"{ride['likely']:,} a person, one way. " + ('The lowest fare on the page of the middle site; a better bus costs more. ' if word == 'bus' else 'The usual fare of this class. ') + (f"About {ride['hours']} hours. " if ride['hours'] else '')
                       + ('The page is for the way there, and I use the same fare back. ' if k == 'back' else '') + 'The fare is not for one day, and free seats are not checked. Trains fill up early.' .replace('Trains', 'Buses' if word == 'bus' else 'Trains'), ['people', 'from', 'to'], ride['url'], today, quote=ride['quote']))
         L[-1].update(offers=ride['offers'], deal=f"{ride['sites']} site{'s' if ride['sites'] > 1 else ''}: ₹{ride['low']:,} to ₹{ride['high']:,} a person." if ride['sites'] > 1 else '')
