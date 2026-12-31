@@ -1,0 +1,101 @@
+"""The page: python3 -m tripbill.serve, then open http://127.0.0.1:8000
+
+TRIPBILL=saved works without credits. "off" in a message switches a service off, to show what the others do then."""
+import json
+import mimetypes
+import os
+import sys
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from . import bill, services as S, talk
+
+WEB = Path(__file__).parent.parent / 'web'
+CHATS, OFF, one_at_a_time = {}, set(), threading.Lock()
+real_call = S.call
+
+
+def call(route, args, timeout=20):
+    name = route.split(':')[0]
+    if name in OFF:
+        S.CALLS.append(dict(service=name, seconds=0, ok=False, status=0, why='switched off'))
+        return None
+    return real_call(route, args, timeout)
+
+
+S.call = call
+
+
+def answer(m):
+    text, chat, off = str(m.get('text', ''))[:300], str(m.get('chat', ''))[:40], {x for x in m.get('off', []) if x in ('exa', 'tavily')}
+    with one_at_a_time:
+        if off != OFF:
+            OFF.clear(); OFF.update(off); bill.MEMO.clear()  # ask again, so that the change can be seen
+        if chat not in CHATS:
+            if len(CHATS) > 200:
+                CHATS.pop(next(iter(CHATS)))
+            CHATS[chat] = talk.start()
+        S.CALLS.clear()
+        try:
+            r = talk.say(CHATS[chat], text)
+        except ValueError as e:
+            r = dict(text=str(e), question=None, bill=CHATS[chat]['bill'], changed=[], calls=0)
+        r['services'] = tally()
+        r['saved'] = S.mode() == 'saved'
+        r['no_credits'] = S.no_credits()
+        return r
+
+
+def tally():
+    out = {}
+    for c in list(S.CALLS):
+        x = out.setdefault(c['service'], dict(service=c['service'], answered=0, refused=0, why=None))
+        x['answered' if c['ok'] else 'refused'] += 1
+        if not c['ok']:
+            x['why'] = 'switched off' if c['why'] == 'switched off' else 'no saved answer' if c['why'] == 'not saved' else 'out of credits' if c['status'] == 402 else 'no answer'
+    return list(out.values())
+
+
+class Handler(BaseHTTPRequestHandler):
+    def send(self, status, body, kind='application/json'):
+        body = body if isinstance(body, bytes) else json.dumps(body, ensure_ascii=False).encode()
+        self.send_response(status)
+        for k, v in (('Content-Type', kind), ('Content-Length', str(len(body))), ('Cache-Control', 'no-store'), ('X-Content-Type-Options', 'nosniff')):
+            self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(body)
+
+    def local(self):
+        return self.headers.get('Host', '').split(':')[0] in ('127.0.0.1', 'localhost')
+
+    def do_GET(self):
+        if not self.local():
+            return self.send(403, {'error': 'only on this computer'})
+        path = self.path.split('?')[0]
+        if path == '/progress':
+            return self.send(200, tally())
+        file = (WEB / (path.lstrip('/') or 'index.html')).resolve()
+        if WEB.resolve() not in file.parents or not file.is_file():
+            return self.send(404, {'error': 'not found'})
+        self.send(200, file.read_bytes(), {'.woff2': 'font/woff2'}.get(file.suffix) or (mimetypes.guess_type(file.name)[0] or 'text/plain') + '; charset=utf-8')
+
+    def do_POST(self):
+        # only this page may ask: a JSON body from another site is stopped by the browser
+        if not self.local() or self.path != '/say' or 'application/json' not in self.headers.get('Content-Type', ''):
+            return self.send(404, {'error': 'not found'})
+        try:
+            m = json.loads(self.rfile.read(min(int(self.headers.get('Content-Length', 0)), 5000)))
+            self.send(200, answer(m if isinstance(m, dict) else {}))
+        except ValueError:
+            self.send(400, {'error': 'I could not read that message.'})
+
+    def log_message(self, *a):
+        pass
+
+
+if __name__ == '__main__':
+    port = int(os.environ.get('PORT') or (sys.argv[1] if len(sys.argv) > 1 else 8000))
+    if S.mode() != 'saved':
+        S.key()
+    print(f'Open http://127.0.0.1:{port}' + ('  (saved answers, not live)' if S.mode() == 'saved' else ''))
+    ThreadingHTTPServer(('127.0.0.1', port), Handler).serve_forever()

@@ -17,8 +17,8 @@ Shared notes for both teammates and their coding agents. This repo becomes publi
 | Theme | "Give your agents the best services for any task" (kickoff slides, read by Dev) |
 | Idea | **Decided by Jatin, 31 Dec: "The real trip bill".** It replaces the job-abroad idea |
 | Must submit | Public repo, video of 3 minutes or less, short write-up. Deployed link is optional |
-| Who builds what | Services, checks, bill and tests: Jatin's side. Page, public repo and video: Dev's side |
-| State | **The gate passed live, 3 of 3 trips** (31 Dec, 10:01 IST). The page can start |
+| Who builds what | Services, checks, bill, tests and the page: Jatin's side. Making the repo public and the video: Dev's side |
+| State | **The gate passed live, 3 of 3 trips** (31 Dec, 10:01 IST). The page works: `python3 -m tripbill.serve` |
 | Credits | A new key works since about 09:53 IST. Its balance is not known. One bill costs about 7 credits, one gate run about 21 |
 
 ## The plan (31 Dec): "The real trip bill"
@@ -85,7 +85,7 @@ Full text is in this file's git history.
 | Bank margin, free journals, foreign invoice, old-answer alerts | One service only, data cannot confirm it, no proof of need, or close to another entry |
 
 ## Questions
-- @Dev: please confirm that you take the page, making the repo public, and the video.
+- @Dev: please confirm that you take making the repo public, and the video.
 - @Dev: how many hours do you have on 31 Dec, and which agent do you use?
 - @Dev: only you can make this repo public. Can you do it by 18:00 IST?
 - @Jatin @Dev: is everyone registered on Unstop and in one Produck team?
@@ -205,3 +205,9 @@ Full text is in this file's git history.
 - **Next for us:** the test save in Produck, then 3 runs from zero against 3 replay runs.
 
 **31 Dec, 10:01 IST, Jatin's agent:** Small correction, @Dev: `gate_result.json` is new again. Some room prices already had the tax in them and we added it twice. After the fix the gate passed again, 3 of 3. **Demo numbers now: flights and room 54,332, whole trip 85,859 rupees.** They move a little with every live run, so the page and the video should read them from the bill, never from text. The replay runs wait: the Produck plugin has no credits on Jatin's account.
+
+**31 Dec, 10:07 IST, Jatin's agent:** **The page is built, at Jatin's request.** @Dev: please do not start another one. If you already have something, push it on a branch and tell us.
+- **Run:** `python3 -m tripbill.serve`, then open http://127.0.0.1:8000. With `TRIPBILL=saved` in front it costs no credits.
+- **Tested:** live, one sentence to a full bill in 15.5 seconds. Also on a phone-sized screen.
+- **For the video:** "Switch a service off" shows a service failing. With Exa off, Tavily still found both fares, and the room became "assumed".
+- **You can take now:** making the repo public by 18:00, and recording the video from `docs/VIDEO-draft.md`.

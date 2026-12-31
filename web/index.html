@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The real trip bill</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='5' y='2' width='22' height='28' fill='%23f7c9d4'/><path d='M9 9h14M9 15h14M9 21h8' stroke='%23292a7a' stroke-width='2.5'/></svg>">
+</head>
+<body>
+<main>
+  <section class="chat" aria-label="Conversation">
+    <h1>Flights and room are not the price of this trip.</h1>
+    <div id="log" class="log" role="log" aria-live="polite">
+      <p class="it">Tell me where you want to go. I show the whole price, and how sure each number is.</p>
+    </div>
+    <div class="ask">
+      <p id="work" class="work" role="status"></p>
+      <div id="tips" class="tips"></div>
+      <form id="form">
+        <label for="text" class="hide">Your message</label>
+        <input id="text" autocomplete="off" maxlength="300" placeholder="I'm planning Goa">
+        <button>Send</button>
+      </form>
+      <details class="off">
+        <summary>Switch a service off</summary>
+        <p>See what the others still find. The next message searches again.</p>
+        <label><input type="checkbox" value="exa"> Exa</label>
+        <label><input type="checkbox" value="tavily"> Tavily</label>
+      </details>
+    </div>
+  </section>
+  <section class="book" aria-label="Your bill">
+    <article id="bill" class="sheet"></article>
+  </section>
+</main>
+<script src="page.js"></script>
+</body>
+</html>

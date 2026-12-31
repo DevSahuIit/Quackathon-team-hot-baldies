@@ -7,6 +7,7 @@ Team Hot Baldies, IIT Jammu. Produck Quackathon, 31 December 2026.
 Needs Python 3.10 or newer and a Produck API key. No other packages.
 
     export PRODUCK_API_KEY=...
+    python3 -m tripbill.serve                                      # the page: http://127.0.0.1:8000
     python3 -m tripbill Delhi Goa 2027-01-08 2027-01-12 2          # add a budget, or --json
     python3 gate.py                                                # the live test
     python3 -m tripbill.talk                                       # talk to it
@@ -20,6 +21,7 @@ Each paid search uses Produck credits, about 7 for a bill. `TRIPBILL=save` keeps
 3. Every line has a low, likely and high number, a label, a source and a date. Missing is "not found", never 0.
 4. A line remembers its lookups. Going from 2 to 3 people asks nothing again.
 5. The conversation is read by plain code too: a rough bill at once, at most 3 questions, then "what if".
+6. On the page, found and calculated numbers are printed and assumed ones are pencilled in. "Switch a service off" shows what the other services still find.
 
 ## What we do not promise
 - Prices are from stored copies of pages, up to 14 days old. The bill says how old when the page does. Look again before you book.
@@ -40,3 +42,5 @@ Four other trips were used in earlier runs and then moved out of the main list. 
 | Mumbai to Kochi, 22 to 26 Jan | failed: six calls got no answer, so there was no room price |
 
 The code began as a lab prototype on 31 December, after kickoff, and was moved here the same night. AI coding agents wrote it with us.
+
+Fonts on the page: Anek Latin (Ek Type) and Kalam (Indian Type Foundry), both under the SIL Open Font License.

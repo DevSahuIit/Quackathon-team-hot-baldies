@@ -163,7 +163,9 @@ def _problem(t, today):
 
 
 def _rs(v):
-    return f'₹{v:,}'
+    """Indian grouping: 1,35,885."""
+    s = str(v)
+    return '₹' + (re.sub(r'(?<=\d)(?=(\d\d)+$)', ',', s[:-3]) + ',' + s[-3:] if len(s) > 3 else s)
 
 
 def say(state, text):
