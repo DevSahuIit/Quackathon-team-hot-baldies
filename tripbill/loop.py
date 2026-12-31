@@ -1,14 +1,15 @@
 """Decides which search to ask next for a flight. Ask, let the code check the answer, stop or ask the next.
 
 The readers in fares.py do not change: this file only chooses the searches and hands over the pages.
-Rule: stop at a fare for the exact day from two sellers, or after three searches with an exact day. Without an exact day, ask all six."""
+Rule: we want the cheapest seller. Stop only when the two cheapest sellers have the exact day at the same price, at most 1% apart. Else ask all six:
+stopping at any two sellers missed a cheaper one on Delhi to Goa (8,825 and not 8,256)."""
 from . import fares
 
 # number in fares.searches(), service, what we ask it for
 ASK = {2: ('Exa', 'the calendars of ixigo and MakeMyTrip'), 0: ('Exa', 'pages about that day'), 1: ('Exa', "the airline's own page"),
        5: ('Exa', 'the cheapest days on five ticket sites'), 4: ('Tavily', 'the calendars of six sellers'), 3: ('Tavily', 'fares for that month')}
 ROUNDS = [(2, 0), (5,), (1, 4, 3)]  # one search never gave two sellers in 14 flights, so the first two go together. The third alone found the exact day on 6 of 6 routes
-ENOUGH, MOST = 2, 3
+SAME = 1.01  # two sellers this close have the same fare
 NOW = []  # the steps of the bill being made, for the page to show while it waits
 
 
@@ -36,11 +37,9 @@ def flight(leg, usd, submit):
             else: said = 'the exact day, but no new seller'
             sellers = now
             step.update(found=said, answered=got is not None)
-        if sellers >= ENOUGH:
-            why = f'{sellers} sellers have this day'; break
-        if sellers and len(steps) >= MOST:
-            why = 'one seller has this day, and three searches are enough'; break
+        if sellers > 1 and best['offers'][1]['rs'] <= SAME * best['offers'][0]['rs']:
+            why = 'the two cheapest sellers have the same price for this day'; break
     else:
-        why = 'one seller has this day' if sellers else 'all searches used, no fare for this day' if not best else 'all searches used, only a nearby day'
+        why = f"all searches used, cheapest of {sellers} seller{'s' if sellers > 1 else ''}" if sellers else 'all searches used, no fare for this day' if not best else 'all searches used, only a nearby day'
     steps.append(dict(leg=f'{leg[0]} to {leg[1]}', stopped=why, searches=len(steps), of=len(asks))); NOW.append(steps[-1])
     return pages, whole, steps

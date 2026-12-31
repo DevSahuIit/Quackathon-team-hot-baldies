@@ -253,8 +253,27 @@ def searches(a, b, want):
             lambda: S.exa(f'cheap flights from {a} to {b} {want:%B} lowest fare dates', 8, 4500, ['ixigo.com', 'cleartrip.com', 'goibibo.com', 'easemytrip.com', 'makemytrip.com'])]
 
 
+def season(pages, a, b, want, weeks=3):
+    """What this route usually costs around this day, from the fare calendars on the pages we already have. No new search.
+    For each day the cheapest fare counts. None when fewer than 10 days have one: too few to say what is usual."""
+    low = {}
+    for u, t in dict.fromkeys(pages):
+        if 'exa.ai/library' in u: continue  # its table is about one day only
+        for x in page_fares(u, t, a, b, want):
+            if abs((x['day'] - want).days) <= 7 * weeks and (x['day'] not in low or x['rs'] < low[x['day']]['rs']): low[x['day']] = dict(x, url=u)
+    if len(low) < 10: return None
+    v = sorted(x['rs'] for x in low.values()); at = lambda q: v[round(q * (len(v) - 1))]
+    near = min((x for d, x in low.items() if 0 < abs((d - want).days) <= 3), key=lambda x: x['rs'], default=None)
+    return dict(days=len(v), first=str(min(low)), last=str(max(low)), usual=at(.5), low=at(.25), high=at(.75), here=low[want]['rs'] if want in low else None,
+                near=near and dict(day=str(near['day']), rs=near['rs'], url=near['url'], quote=near['quote']))
+
+
+DOUBT = .7  # a lone price below this part of the next seller, and of what is usual, is more likely misread than a bargain
+
+
 def choose(pages, a, b, want, usd):
-    """Turn the pages into one fare: the exact day when there is one, else the nearest day up to 3 days away, else None."""
+    """Turn the pages into one fare: the cheapest seller for the exact day when there is one, else for the nearest day up to 3 days away, else None.
+    'likely' is the cheapest we can trust, 'high' the dearest seller. 'offers' has one row for each seller, 'season' what is usual on this route."""
     found, flights = [], []
     for u, t in dict.fromkeys(pages):  # two searches can return the same page with other text: keep both
         if 'exa.ai/library' in u:
@@ -263,12 +282,18 @@ def choose(pages, a, b, want, usd):
         else:
             f = page_fares(u, t, a, b, want)
         found += [dict(x, url=u) for x in f]
+    usual = season(pages, a, b, want)
     for off in range(4):
         hit = [x for x in found if abs((x['day'] - want).days) == off]
         if not hit:
             continue
-        s = summary([(x['url'], x['rs']) for x in hit])
-        best = min(hit, key=lambda x: (abs(x['rs'] - s['likely']), x['airport'] is None))
-        return dict(s, exact=off == 0, day=str(best['day']), url=best['url'], quote=best['quote'], airport=best['airport'], by_address=best.get('by_address'), seen=best.get('seen'),
+        offers = {}
+        for x in sorted(hit, key=lambda x: (x['rs'], x['airport'] is None)): offers.setdefault(site(x['url']), x)
+        offers, doubt = list(offers.values()), None
+        if len(offers) > 1 and offers[0]['rs'] < DOUBT * offers[1]['rs'] and (not usual or offers[0]['rs'] < DOUBT * usual['low']): doubt = offers.pop(0)
+        best, v = offers[0], [x['rs'] for x in offers]
+        row = lambda x: dict(seller=site(x['url']), rs=x['rs'], url=x['url'], quote=x['quote'], day=str(x['day']))
+        return dict(sellers=len(v), low=v[0], high=v[-1], likely=v[0], range=v[-1] > 1.5 * v[0], exact=off == 0, day=str(best['day']), url=best['url'], quote=best['quote'], airport=best['airport'],
+                    by_address=best.get('by_address'), seen=best.get('seen'), offers=[row(x) for x in offers], doubt=doubt and row(doubt), season=usual,
                     others=sorted({(site(x['url']), x['rs']) for x in hit}), flights=flights)
     return dict(found=False, flights=flights) if flights else None
