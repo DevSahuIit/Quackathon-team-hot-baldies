@@ -4,7 +4,7 @@ A hotel comes from a card on an Expedia list, see cards(), or from its own Exped
 import datetime as D
 import re
 from collections import Counter
-from . import rooms, services as S
+from . import rooms, services as S, world
 
 NAME = re.compile(r'(?:^| )# (.+?) (?:Property class|#)')
 RATE = re.compile(r'## Reviews (?:10|\d)(?:\.\d)? (10|\d(?:\.\d)?)(?:\.0)? out of 10(.{0,60})')  # the hotel itself: room types have ratings of their own, often from one guest
@@ -24,10 +24,17 @@ def search(place, go, country=''):
 
 
 def _rate(text):
-    """The rating of the hotel on its own page, or None: not given, or from too few guests."""
+    """The rating of the hotel on its own page, or None: not given, from too few guests, or without the number of guests.
+    Where a list told us the missing number, it was below ten for 10 of 25 hotels, and one 10 out of 10 came from two guests."""
     m = RATE.search(text)
     n = m and re.search(r'([\d,]+) (?:external )?reviews?\b', m[2])
-    return float(m[1]) if m and float(m[1]) and not (n and int(n[1].replace(',', '')) < FEW) else None
+    return float(m[1]) if n and float(m[1]) and int(n[1].replace(',', '')) >= FEW else None
+
+
+def _card_rate(part):
+    """The rating on a card, or None: not given, or from fewer than ten guests."""
+    m = CARD_RATE.search(part.partition('The price is')[0])
+    return float(m[1] or m[3]) if m and int((m[2] or m[4]).replace(',', '')) >= FEW else None
 
 
 def _best_price(prices, go, most):
@@ -46,10 +53,31 @@ def cards(pages, today, go=None, most=20000, tax=1.25):
         for part in CARD.split(text)[1:]:
             name, found = CARD_NAME.match(part), rooms.dated(url, part, today, tax)
             if not name or len(found) != 1 or re.search(r'hostel|\bdorm\b|dormitory', name[1], re.I): continue
-            p, m = _best_price(found, go, most), CARD_RATE.search(part[:part.find(found[0]['quote'][:20])])
+            p = _best_price(found, go, most)
             if not p: continue
-            rate, n = (m[1] or m[3], int((m[2] or m[4]).replace(',', ''))) if m else (0, 0)
-            out.append(dict(name=name[1].strip(), rs=p['rs'], day=str(p['day']), url=url, quote=p['quote'], tax=p['tax'], rating=float(rate) if n >= FEW else None, near={}, area=name[2]))
+            out.append(dict(name=name[1].strip(), rs=p['rs'], day=str(p['day']), url=url, quote=p['quote'], tax=p['tax'], rating=_card_rate(part), near={}, area=name[2]))
+    return out
+
+
+def local(pages, stay, spot, town_at):
+    """The list pages without the cards of other towns: a list for Darjeeling also shows Gangtok, one for Srinagar shows Rishikesh.
+    spot: where the trip is. town_at(name): the positions of the towns with this name in the country, empty for a district or an unknown name.
+    A town more than 15 km away goes. When a page has one more than 100 km away, a name that we do not know goes too, because it can be a part of that town."""
+    if not spot: return pages
+    def far(area):  # km, 0 for this place itself, None when unknown
+        away = re.match(r'(\d[\d.]*) km from ', area)
+        if away: return float(away[1])
+        if world.plain(stay) in world.plain(area): return 0
+        return min((world.km(spot, at) for at in town_at(area)), default=None)
+    out = []
+    for url, text in pages:
+        start = [m.start() for m in CARD.finditer(text)]
+        if 'Hotel-Information' in url or 'expedia.' not in url or not start: out.append((url, text)); continue
+        parts = [text[a:b] for a, b in zip(start, start[1:] + [len(text)])]
+        names = [CARD_NAME.match(CARD.sub('', x, count=1)) for x in parts]
+        km = [far(n[2]) if n else 0 for n in names]
+        mixed = any(k is not None and k > 100 for k in km)
+        out.append((url, text[:start[0]] + ''.join(x for x, k in zip(parts, km) if (not mixed if k is None else k <= 15))))
     return out
 
 
@@ -60,7 +88,11 @@ def _key(name):
 def read(pages, today, go=None, most=20000, tax=1.25):
     """One dict for each hotel with a dated price of 1,000 to 20,000 a night. Pages without a price or a date are left out.
     go: the first night. Then only prices within three weeks count, the closest first, and a New Year price only for a New Year trip, as for the usual room."""
-    out = {}
+    out, listed = {}, {}
+    for url, text in pages:  # what the lists say about each hotel, also when the card has no price for us
+        for part in CARD.split(text)[1:] if 'Hotel-Information' not in url and 'expedia.' in url else ():
+            name = CARD_NAME.match(part)
+            if name: listed[_key(name[1])] = _card_rate(part) or listed.get(_key(name[1]))
     for url, text in pages:
         name = NAME.search(text[:400])
         p = _best_price(rooms.dated(url, text, today, tax), go, most) if 'Hotel-Information' in url and name else None
@@ -69,7 +101,7 @@ def read(pages, today, go=None, most=20000, tax=1.25):
         for m in NEAR.finditer(text.partition("What's nearby")[2].partition('Getting around')[0]):
             near[m[1].strip(' -')] = dict(minutes=int(m[2]), by=m[3], km=float(m[4]))
         out[_key(name[1])] = dict(name=name[1].strip(), rs=p['rs'], day=str(p['day']), url=url, quote=p['quote'], tax=p['tax'],
-                                  rating=_rate(text), near=near)
+                                  rating=_rate(text) or listed.get(_key(name[1])), near=near)
     away = lambda h: abs((D.date.fromisoformat(h['day']) - go).days) if go else 0
     for c in cards(pages, today, go, most, tax):  # the same hotel on both: the price closer to the first night, the distances of its own page
         k = _key(c['name']); h = out.get(k)

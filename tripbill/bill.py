@@ -127,10 +127,12 @@ def look_up(trip, pool, same_flights=False):
     if not trip['road']: LAST.clear(); LAST.update({leg: r[k] for k, leg in legs.items()})
     pages = got['room'] if 'room' in got else MEMO[room_key]
     rich = (lux.result() or []) if lux else []
-    r['room'] = rooms.choose((pages or []) + rich, go, back, today, places.NAMES.get(stay, (stay,)), trip['band'], tax=tax)
+    centre = trip['near'] and (places.WHERE.get(places.STAY.get(trip['to'])) or world.spot(trip['to'], land)) or spot.result()
+    here = lambda found: hotels.local(found or [], places.STAY.get(trip['to'], trip['to']) if trip['near'] else stay, centre, lambda name: world.towns(name, land))
+    r['room'] = rooms.choose(here((pages or []) + rich), go, back, today, places.NAMES.get(stay, (stay,)), trip['band'], tax=tax)
     if pages and 'room' in got and (whole['room'] or r['room'] and r['room']['exact'] == 0):  # the pages serve every style, so changing the style asks nothing
         memo(room_key, lambda: pages)
-    r['hotels'] = hotels.measure(hotels.read((pages or []) + rich + (MEMO.get(('hotels', stay, f'{go:%B %Y}')) or []), today, go, band('luxury', None, trip['to'])[1] if lux else max(20000, band('comfort', None, trip['to'])[1]), tax), trip['near'])
+    r['hotels'] = hotels.measure(hotels.read(here((pages or []) + rich + (MEMO.get(('hotels', stay, f'{go:%B %Y}')) or [])), today, go, band('luxury', None, trip['to'])[1] if lux else max(20000, band('comfort', None, trip['to'])[1]), tax), trip['near'])
     r['coin'] = coin and coin.result() and (money, coin.result())
     r['steps'] = {k: v[2] for k, v in done.items() if v[2]}  # what was asked for each flight and why it stopped; empty when remembered
     return r, spot.result(), stay
@@ -175,7 +177,7 @@ def deal(f):
 def room_deal(h, least, sight):
     """What this room gives, and what the cheapest one would save."""
     is_ = lambda h: ', '.join(([f"rated {h['rating']:g} out of 10"] if h['rating'] else []) + ([f"{h['away']['km']:g} km from {sight}"] if h['away'] else [f"in {h['area']}, distance not given"] if h.get('area') else []))
-    return (is_(h)[0].upper() + is_(h)[1:] + '.' if is_(h) else '') + (f" The cheapest is {least['name']}: ₹{h['rs'] - least['rs']:,} a night less, {is_(least)}{'' if least['day'] == h['day'] else f", price of {D.date.fromisoformat(least['day']):%-d %B}"}." if least and least['rs'] < h['rs'] else '')
+    return (is_(h)[0].upper() + is_(h)[1:] + '.' if is_(h) else '') + (f" The cheapest near your dates is {least['name']}: ₹{h['rs'] - least['rs']:,} a night less, {is_(least)}{'' if least['day'] == h['day'] else f", price of {D.date.fromisoformat(least['day']):%-d %B}"}." if least and least['rs'] < h['rs'] else '')
 
 
 def covers(b):

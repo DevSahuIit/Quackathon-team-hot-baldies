@@ -47,6 +47,12 @@ def spot(name, country):
     return (c['latitude'], c['longitude']) if c else None
 
 
+def towns(name, country):
+    """The positions of all towns with this name in the country, from our own list."""
+    main, other, _ = cities()
+    return [(c['latitude'], c['longitude']) for c in main.get(plain(name), []) + other.get(plain(name), []) if c['country_code'] == country]
+
+
 def km(a, b):
     la, lo, lb, lp = map(math.radians, (*a, *b))
     h = math.sin((lb - la) / 2) ** 2 + math.cos(la) * math.cos(lb) * math.sin((lp - lo) / 2) ** 2
