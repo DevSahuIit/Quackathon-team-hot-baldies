@@ -21,7 +21,7 @@ HELP = 'You can tell me a place, the city you start from, dates, how many people
 def start(today=None):
     today = today or D.date.today()
     friday = today + D.timedelta((4 - today.weekday()) % 7 + 7)
-    return dict(trip={'from': 'Delhi', 'to': None, 'go': friday, 'back': friday + D.timedelta(4), 'people': 2, 'budget': None, 'each': None, 'style': 'usual', 'elder': False, 'near': None, 'aim': None, 'hotel': None}, area=False, q='', who=None, pair=[], looked=False, told=set(), asked=[], waiting=None, choice={}, unsure=False, bill=None, past=[], today=today)
+    return dict(trip={'from': 'Delhi', 'to': None, 'go': friday, 'back': friday + D.timedelta(4), 'people': 2, 'budget': None, 'each': None, 'style': 'usual', 'elder': False, 'near': None, 'aim': None, 'hotel': None, 'by': None}, area=False, q='', who=None, pair=[], looked=False, told=set(), asked=[], waiting=None, choice={}, unsure=False, bill=None, past=[], today=today)
 
 
 def _n(w):
@@ -156,7 +156,7 @@ def find(name, x='', country=None, sure=True):
         return (got, None, []) if got else (None, f"I found {r.get('label', name.title())}, but no airport with regular flights near it.", [])
     if r.get('spelled'):
         names = '; '.join(f"{i}. {o['label']}" for i, o in enumerate(r['options'], 1)) if len(r['options']) > 1 else r['options'][0]['label']
-        return None, f'I do not know {name.title()}. Did you mean {names}?' if sure else '', r['options'] if sure else []
+        return None, f'I do not know {name.title()}. Did you mean {names}?' if sure is not False else '', r['options'] if sure is not False else []
     if r.get('small'): return None, f"I found only a small place with this name: {r['options'][0]['label']}. Do you mean that one?" if sure else '', r['options'] if sure else []
     if r['kind'] == 'region': return None, f"{r['name']} is a region of {r['country']}, and prices differ from city to city. Which city? For example {max(((c['population'], c['name']) for n in places.FIXED for c in world.cities()[0].get(n.lower(), []) if r['code'] == 'IN' and c['country_code'] == 'IN' and c['admin1'] == r['name'] and c['population'] > 25000), default=(0, r['city']))[1]}.", r['code']
     if r['kind'] == 'which' and (sure or r['options'][0]['people'] >= 15000):
@@ -533,7 +533,7 @@ def _problem(t, today):
     if not 1 <= t['people'] <= 12: return 'I can price a trip for 1 to 12 people.'
     if t['from'] == t['to']: return 'Start and destination are the same place.'
     a, b = places.gateway(t['from']), places.gateway(t['to'])
-    if a and b and set(places.codes(a)) & set(places.codes(b)) and not B.by_road(t['from'], t['to']): return f"{t['from']} and {t['to']} use the same airport, and I could not find how far apart they are."
+    if a and b and set(places.codes(a)) & set(places.codes(b)) and not B.by_road(t['from'], t['to'], t.get('by')): return f"{t['from']} and {t['to']} use the same airport, and I could not find how far apart they are."
 
 
 SAID = {'usual': 'Now the usual trip: rooms up to 7,500 a night.', 'saving': 'Now a saving trip: rooms up to 4,500 a night, the low end for food and rides.',
@@ -652,7 +652,7 @@ def _say(state, text, choice=None, given=None):
         if pair and not frm and not to and all(bare(w) for w in pair.groups()): seen += [(r, bare(w).title()) for r, w in zip(('from', 'to'), pair.groups())]  # "Dubai to Bangkok": neither is on our list
         if not seen and not frm and not to and not state['bill'] and bare(x): seen = [('to?', bare(x).title())]
         for role, name in seen:
-            sure, role = role != 'to?', role.strip('?')
+            sure, role = role != 'to?' or (None if not state['bill'] and bare(x) == name.lower() and len(name) > 5 else False), role.strip('?')  # None: only a name was typed, so a near spelling is offered
             if role in given or state['bill'] and sights.where(name, state['trip']['to']): continue
             got, words, more = find(name, x, sure=sure)
             if got: given[role] = got; continue
@@ -711,9 +711,17 @@ def _say(state, text, choice=None, given=None):
     if budget is not None: t['each'], t['budget'] = (budget if each else None), budget or None
     if t['each']: t['budget'] = t['each'] * t['people']  # a budget per person grows with the people
     ask_again = ' ' + state['q'] if waiting else ''
-    if re.search(r'\b(?:trains?|bus|buses|own car|drive|driving)\b', x) and not (dates or people or budget or to):
+    by = 'road' if re.search(r"\bby (?:car|road|cab|taxi)\b|\b(?:we|i|to|can|will|want to|would) drive\b|\bdriving there\b|\bown car\b|\btake (?:a|the|our|my) (?:car|cab|taxi)\b", x) else 'plane' if re.search(r"\bby (?:plane|flight|air)\b|\b(?:rather|prefer to|want to|can we|let'?s) fly\b(?! to| from)|\btake (?:a|the) flight\b", x) else None
+    if by and re.search(r"\b(?:not|no|don't|without)\b[^.]{0,12}\b(?:car|road|cab|taxi|drive|plane|flight|air|fly)\b", x): by = {'road': 'plane', 'plane': 'road'}[by]
+    if frm or to: t['by'] = None
+    if by and t['to']:
+        can = B.by_road(t['from'], t['to'], by)
+        if by == 'road' and not can: return _ask(state, f"I cannot price {t['from']} to {t['to']} by road: it is too far, or the sea is between.")
+        if by == 'plane' and can: return _ask(state, f"{t['from']} and {t['to']} use the same airport, so there is no flight between them.")
+        t['by'] = by
+    if not by and re.search(r'\b(?:trains?|bus|buses|own car|drive|driving)\b', x) and not (dates or people or budget or to):
         return dict(text='Trains, buses and your own car are not checked. Near places are priced by road with our own rate, the others by plane.' + ask_again, question=waiting, bill=state['bill'], changed=[], calls=0)
-    told = {k for k, v in dict(dates=dates, people=people, budget=budget, elder=elder, aim=aim or style, hotel=hotel).items() if v is not None}
+    told = {k for k, v in dict(by=by, dates=dates, people=people, budget=budget, elder=elder, aim=aim or style, hotel=hotel).items() if v is not None}
     wrong_day = None if hotel or dates else bad_day(x, state['today'])
     if wrong_day:
         if not state['bill']: state['trip'], state['told'] = t, state['told'] | told | ({'from'} if frm else set())  # the place and the people stay said
@@ -739,7 +747,7 @@ def _say(state, text, choice=None, given=None):
     old, before = state['bill'], len(S.CALLS)
     if waiting and (waiting in told or skip): state['told'].add(waiting)
     state['trip'], state['told'] = t, state['told'] | told | ({'from'} if frm else set())
-    make = lambda style, **k: B.make(t['from'], t['to'], t['go'], t['back'], t['people'], t['budget'], state['choice'], style, t['elder'], t['near'], **{'hotel': t['hotel'], **k})
+    make = lambda style, **k: B.make(t['from'], t['to'], t['go'], t['back'], t['people'], t['budget'], state['choice'], style, t['elder'], t['near'], **{'by': t['by'], 'hotel': t['hotel'], **k})
     new = make(t['style'])
     if t['style'] in ('comfort', 'saving') and not t['near'] and 'room' in new['missing']:  # a small place: no room of this class, so the usual room and not a hole in the bill
         b = make('usual', hotel=None, same_flights=True)
@@ -817,12 +825,13 @@ def _say(state, text, choice=None, given=None):
         add(1, 'I cannot say if it fits your budget, because a price is missing.' if f is None else f"It {'would fit' if state['unsure'] else 'fits'} your budget, with {_rs(left)} left{', if these prices hold' if state['unsure'] else ''}." if f else f"It is {_rs(-left)} over your budget.")
     for w in said: add(1, w)
     if (t['from'], t['to']) != (old and old['trip']['from'], old and old['trip']['to']):
-        if new['trip']['road']: add(1, f"{t['to']} is about {new['trip']['road']} km by road from {t['from']}, so I counted a car and no flight.")
+        if new['trip']['road']: add(1, f"{t['to']} is about {new['trip']['road']} km by road from {t['from']}, so I counted a car and no flight." + ('' if t['by'] or set(places.codes(places.gateway(t['from']))) & set(places.codes(places.gateway(t['to']))) else ' Say "by plane" if you want to fly.'))
         for p in (t['from'], t['to']):
             if p in places.LAND and p in places.GATE and not new['trip']['road']: add(1, f"The flights go to {places.GATE[p]}, the nearest big airport, {round(world.km(places.WHERE[p], places.SPOT[places.codes(places.GATE[p])[0]]))} km from {p}." if p == t['to'] else f"The flights start in {places.GATE[p]}, the nearest big airport to {p}.")
             r = next((v for k, v in list(B.MEMO.items()) if k[0] == 'place' and k[1] == p.lower() and v['kind'] == 'place'), None)
             if r and r.get('others'): add(2, f"I took {r['label']}, not {r['others'][0]}.")
-        if new['unpriced']: add(1, f"Not in this number: bags, travel insurance, and a visa if you need one.")
+        open_ = (['the ferry'] if 'ferry' in new['unpriced'] else []) + (['bags'] if 'bag' in new['unpriced'] else []) + (['travel insurance'] if 'insurance' in new['unpriced'] else []) + (['a visa if you need one'] if 'visa' in new['unpriced'] else [])
+        if open_: add(1, f'Not in this number: {_and(open_)}.')
         if new['coin']: add(3, f"You pay in {new['coin'][0]} there: 1 is about {new['coin'][1]:.3g} rupees.")
     f, was_fit = new['fit'], old and old['fit']
     if f and (not was_fit or [f[k]['flight'] for k in ('out', 'back')] != [was_fit[k]['flight'] for k in ('out', 'back')]):

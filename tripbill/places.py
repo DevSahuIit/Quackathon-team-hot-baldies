@@ -25,6 +25,7 @@ SPOT = {'DEL': (28.556, 77.100), 'DXN': (28.176, 77.610), 'HDO': (28.708, 77.358
         'CJB': (11.030, 77.043), 'VTZ': (17.721, 83.224)}
 NAME = {'GOI': 'Goa Dabolim (GOI, south)', 'GOX': 'Goa Mopa (GOX, north)', 'DEL': 'Delhi (DEL)', 'DXN': 'Noida (DXN)', 'BOM': 'Mumbai (BOM)', 'NMI': 'Navi Mumbai (NMI)'}
 GATE = {'Munnar': 'Kochi', 'Gangtok': 'Bagdogra', 'Darjeeling': 'Bagdogra', 'Gulmarg': 'Srinagar', 'Pahalgam': 'Srinagar', 'Rishikesh': 'Dehradun', 'Mussoorie': 'Dehradun'}
+HILLS = {'Darjeeling': (27.033, 88.267), 'Gulmarg': (34.054, 74.382), 'Pahalgam': (34.016, 75.319)}  # too small for the city list
 STAY = {'Goa': 'Calangute'}  # the area we price the room and the ride for, when a place is a whole state
 
 FIXED = frozenset({*AIR, *GATE})  # the names a message may use anywhere. Learned names count only where a place is expected: Nice is also a word
@@ -78,7 +79,7 @@ def learn(p):
 
 def where(place):
     """(latitude, longitude) of a place in the tables, or None."""
-    if place in WHERE: return WHERE[place]
+    if place in WHERE or place in HILLS: return WHERE.get(place) or HILLS[place]
     town = max((c for c in world.cities()[0].get(world.plain(place), []) if c['country_code'] == country(place)), key=lambda c: c['population'], default=None)
     return (town['latitude'], town['longitude']) if town else SPOT[codes(place)[0]] if place in AIR else None
 

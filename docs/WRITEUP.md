@@ -37,7 +37,7 @@ It also showed that one check in our own gate could never fail. We fixed it, and
 - Not measured: a Produck replay against a run from zero. The plugin had no credits on our account when we wanted to run it, so we give no reuse numbers
 
 ## Limits
-- It takes any city with regular flights nearby, prices near places without a big airport by road with our own rate, and asks when a name is shared or is a whole country. It works best from, to and inside India: when neither end is in India, a fare is often not found.
+- It takes any city with regular flights nearby, prices near places by road (distance from OpenStreetMap, called directly and not through Produck; the rate a kilometre is our own), and asks when a name is shared or is a whole country. It works best from, to and inside India: when neither end is in India, a fare is often not found.
 - Abroad, food and rides are our Indian amounts moved by the World Bank price level, and marked as assumed. Bags, insurance and a visa are not in the total, and the bill says so.
 - Not every day has a price. It works best for popular routes in the next weeks.
 - Room prices are the weakest number. Many hotel prices are from a nearby day, and the bill says which.

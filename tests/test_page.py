@@ -4,6 +4,7 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 sys.path[:0] = [str(Path(__file__).parent.parent), str(Path(__file__).parent.parent / 'examples')]
 from tripbill import serve, services as S
+from tripbill import services as _s; _s.road = lambda a, b: None  # offline: no map service
 bad = []
 def ok(name, x):
     if not x: bad.append(name); print('FAIL', name)

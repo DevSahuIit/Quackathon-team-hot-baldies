@@ -136,6 +136,29 @@ def rate(cur):
     return r.get('rate') if isinstance(r, dict) else None
 
 
+ROUTERS = ('https://router.project-osrm.org/route/v1/driving/', 'https://routing.openstreetmap.de/routed-car/route/v1/driving/')
+
+
+def road(a, b):
+    """The way by car between two positions, or None: km on the road, km on a ferry, hours. From OpenStreetMap (OSRM), free and without a key.
+    The only service here that is not called through Produck. It gets two positions and nothing else."""
+    path = f'{a[1]:.3f},{a[0]:.3f};{b[1]:.3f},{b[0]:.3f}?overview=false&steps=true'
+    file = SAVED / ('road-' + hashlib.sha256(path.encode()).hexdigest()[:20] + '.json')
+    if mode() == 'saved': return json.loads(file.read_text()) if file.exists() else None
+    t0, out = time.time(), None
+    for host in ROUTERS:
+        try:
+            with urllib.request.urlopen(urllib.request.Request(host + path, headers={'User-Agent': 'tripbill/0.1'}), timeout=5) as r: reply = json.loads(r.read())
+            way = reply['routes'][0]
+            if max(w['distance'] for w in reply['waypoints']) > 15000: break  # no road near one of the places
+            sea = sum(s['distance'] for leg in way['legs'] for s in leg['steps'] if s['mode'] == 'ferry')
+            out = dict(km=max(1, round((way['distance'] - sea) / 1000)), ferry=round(sea / 1000), hours=round(way['duration'] / 3600, 1)); break
+        except (OSError, ValueError, KeyError, IndexError): continue
+    with _lock: CALLS.append(dict(service='osrm', seconds=round(time.time() - t0, 1), ok=out is not None, status=200 if out else 0, why=None if out else 'no answer'))
+    if out and mode() == 'save': SAVED.mkdir(exist_ok=True); file.write_text(json.dumps(out))
+    return out
+
+
 def locate(place, near=None, country='IN'):
     """(latitude, longitude) of a place in this country, or None. near: many places share a name, so take the one with exactly this name that is closest to here."""
     r = call('open-meteo-geocoding:get:/v1/search', {'query': {'name': place, 'count': '20' if near else '5', 'countryCode': country}})

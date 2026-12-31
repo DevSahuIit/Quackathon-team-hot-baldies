@@ -65,19 +65,32 @@ def room_tax(price):
     return 0 if price <= 1000 else .05 if price <= 7500 else .18
 
 
-ROAD = 350  # km: up to here nobody flies to a place without a big airport of its own
+NEAR, FAR = 300, 1500  # km: between two cities with big airports, and when the person asks for a car
+ROAD = 400  # km: up to here people go by road to a place without a big airport of its own
+MAP = 'https://www.openstreetmap.org/copyright'
 
 
-def by_road(frm, to):
-    """Kilometres by road when this trip needs no flight: both ends use the same airport, or one has no big airport and the other is near. Else None."""
+def by_road(frm, to, by=None):
+    """The road, {km, ferry, checked}, when this trip needs no flight: both ends use the same airport, or they are near. Else None.
+    by: 'road' or 'plane' when the person said so."""
     a, b = places.gateway(frm), places.gateway(to)
     if not a or not b: return None
     same = a == b or bool(set(places.codes(a)) & set(places.codes(b)))
-    if not same and ({frm, to} <= places.FIXED - set(places.GATE) or places.country(frm) != places.country(to)): return None
+    if not same and (by == 'plane' or places.country(frm) != places.country(to) and by != 'road'): return None
+    most = FAR if by == 'road' else NEAR if not {frm, to} & set(places.GATE) and {frm, to} <= places.FIXED else ROAD  # two big airports: only a short way goes by road
     x, y = (places.where(p) or memo(('spot', p), lambda: S.locate(p, None, places.country(p))) for p in (frm, to))
     if not x or not y: return None
-    km = max(road_km(x, y), 1)
-    return km if same or km <= ROAD else None
+    guess = max(road_km(x, y), 1)
+    if not same and guess > 1.5 * most: return None
+    r = way(x, y)
+    if not same and (r['km'] > (most if r['checked'] else most * .875) or r['ferry']): return None  # another airport and the sea between: people fly
+    return r
+
+
+def way(x, y):
+    """The road between two positions. When the map service does not answer: the straight line times 1.35, and checked is False."""
+    r = memo(('road', x, y), lambda: S.road(x, y))
+    return dict(km=r['km'], ferry=r['ferry'], checked=True) if r else dict(km=max(road_km(x, y), 1), ferry=0, checked=False)
 
 
 def look_up(trip, pool, same_flights=False):
@@ -148,7 +161,7 @@ def add_up(b, choice=None):
     return b
 
 
-def make(frm, to, go, back, people, budget=None, choice=None, style='usual', elder=False, near=None, same_flights=False, hotel=None):
+def make(frm, to, go, back, people, budget=None, choice=None, style='usual', elder=False, near=None, same_flights=False, hotel=None, by=None):
     """hotel: one of bill['hotels']['all'], its price is then the room price. elder: door to door by car, seats chosen. near: price the room in this area, up to 20,000 a night, because the place matters more than the price."""
     how_ = dict(STYLES[style])
     how_['band'] = band(style, near, to)
@@ -158,7 +171,7 @@ def make(frm, to, go, back, people, budget=None, choice=None, style='usual', eld
     if elder:
         how_['on'] = {**how_['on'], 'seats': True}
     trip = {'from': frm, 'to': to, 'style': style, 'near': near, 'band': how_['band'], 'go': D.date.fromisoformat(str(go)), 'back': D.date.fromisoformat(str(back))}
-    trip['road'] = road = by_road(frm, to) if places.gateway(frm) and places.gateway(to) else None
+    trip['road'] = road = by_road(frm, to, by) if places.gateway(frm) and places.gateway(to) else None
     nights, n = (trip['back'] - trip['go']).days, int(people)
     if not places.gateway(frm) or not places.gateway(to):
         raise ValueError('We do not know the airport for this place yet.')
@@ -175,12 +188,16 @@ def make(frm, to, go, back, people, budget=None, choice=None, style='usual', eld
     link = LEVEL if abroad and x_to else None
     must, daily, yours = 'must pay', 'daily spending', 'your choice'
 
+    how_far = lambda r: f"{r['km']} km" + (' by OpenStreetMap' if r['checked'] else ' (straight line x 1.35, the road was not checked)')
+    boat = lambda r, there: L.append(line('ferry', must, f'Ferry to {there}', None, None, f"Not in the total. About {r['ferry']} km of the way are by ferry, and we have no ticket price.", ['from', 'to']))
     if road:
+        if road['ferry']: boat(road, to)
+        far, road = road, road['km']
         car, seat = [(300 + road * x) * cars for x in KM_CAR[:2]], max(100, 2 * road) * n  # a seat in a bus or train: about 2 rupees a km
         v = much(lean((car[0] if elder else min(seat, car[0]), car[0], car[1])), x_to)
         for k, a, b in (('out', frm, to), ('back', to, frm)):
-            L.append(line('road_' + k, must, f'By road, {a} to {b}', v, 'assumed', f'About {road} km (straight line x 1.35), {cars} car(s) with a driver, 300 plus 18 to 26 rupees a km.' + (' ' if elder else ' Low: a bus or train at about 2 rupees a km for each person. ')
-                          + 'Our own rates. No timetable or ticket was checked. Your own car can cost less.' + said + scaled(to), ['people', 'from', 'to', 'style'], link))
+            L.append(line('road_' + k, must, f'By road, {a} to {b}', v, 'assumed', f'About {how_far(far)}, {cars} car(s) with a driver, 300 plus 18 to 26 rupees a km.' + (' ' if elder else ' Low: a bus or train at about 2 rupees a km for each person. ')
+                          + 'Our own rates. No timetable or ticket was checked. Your own car can cost less.' + said + scaled(to), ['people', 'from', 'to', 'style'], MAP if far['checked'] else link))
     for k, a, b, day in (('out', frm, to, trip['go']), ('back', to, frm, trip['back'])) if not road else ():
         f = got[k]
         name = f'Flight {places.gateway(a)} to {places.gateway(b)}'
@@ -217,9 +234,11 @@ def make(frm, to, go, back, people, budget=None, choice=None, style='usual', eld
     elif spot and not x_to:
         L.append(line('ride_there', must, 'Airport rides at the destination', None, None, scaled(to).strip(), ['people', 'from', 'to', 'go']))
     elif spot:
-        km = road_km(places.SPOT[arrive], spot)
+        real = way(places.SPOT[arrive], spot) if to in places.GATE else None  # the last part to a place without an airport can be long, or cross the sea
+        km = real['km'] if real else road_km(places.SPOT[arrive], spot)
+        if real and real['ferry']: boat(real, stay)
         v = much([(300 + km * x) * 2 * cars for x in KM_CAR], x_to)
-        note = f'{places.NAME.get(arrive, arrive)} to {stay}: about {km} km each way, {cars} car(s), 300 plus 18 to 43 rupees a km. Our own rate and distance (straight line x 1.35).' + scaled(to)
+        note = f'{places.NAME.get(arrive, arrive)} to {stay}: about {km} km each way, {cars} car(s), 300 plus 18 to 43 rupees a km. ' + (f'Our own rate. The distance is {how_far(real)}.' if real else 'Our own rate and distance (straight line x 1.35).') + scaled(to)
         if unsure and len(places.codes(places.gateway(to))) > 1:
             note += ' The fare does not say which airport, so this one is a guess.'
         L.append(line('ride_there', must, 'Airport rides at the destination', v, 'assumed', note, ['people', 'from', 'to', 'go'], GOA_TARIFF if to == 'Goa' else link, '2026-09-26' if to == 'Goa' else None))
@@ -261,9 +280,9 @@ def make(frm, to, go, back, people, budget=None, choice=None, style='usual', eld
         l['depends_on'] = l['depends_on'] + (['style'] if l['id'] in ('room', 'room_tax', 'food', 'local', 'ride_home') else [])
 
     L.append(line('reserve', 'reserve', 'Reserve, 10%', (0, 0, 0), 'assumed', 'A tenth of everything above, for delays and surprises.', ['people', 'from', 'to', 'go', 'back']))
-    unpriced = [x['id'] for x in L if x['likely'] is None and border and x['id'] in ('bag', 'visa', 'insurance')]  # known to be open, for every trip across a border
+    unpriced = [x['id'] for x in L if x['likely'] is None and (border and x['id'] in ('bag', 'visa', 'insurance') or x['id'] == 'ferry')]  # known to be open, for every trip across a border
     missing = [x['id'] for x in L if x['likely'] is None and x['id'] not in unpriced]
-    return add_up(dict(trip=dict({'from': frm, 'to': to}, go=str(trip['go']), back=str(trip['back']), people=n, nights=nights, rooms=n_rooms, road=road, style=style, elder=elder, near=near, hotel=hotel and hotel['name']),
+    return add_up(dict(trip=dict({'from': frm, 'to': to}, go=str(trip['go']), back=str(trip['back']), people=n, nights=nights, rooms=n_rooms, road=road, by=by, style=style, elder=elder, near=near, hotel=hotel and hotel['name']),
                 lines=L, total=None, missing=missing, unpriced=unpriced, coin=got['coin'], complete=not missing and not unpriced, flights_and_room=sum(x['likely'] or 0 for x in L if x['id'] in ('flight_out', 'flight_back', 'road_out', 'road_back', 'room')),
                 budget=None if budget is None else dict(amount=budget),
                 not_checked=['Trains and buses: times and tickets not checked'] if road else ['Trains: not checked', 'Seats left on a flight: not checked'],

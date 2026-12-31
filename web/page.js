@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id);
 const chat = crypto.randomUUID ? crypto.randomUUID() : String(Math.random());
 const rs = v => '₹' + Math.round(v).toLocaleString('en-IN');
 const GROUPS = { 'must pay': 'Must pay', 'daily spending': 'Daily spending', 'your choice': 'Your choice', reserve: 'Reserve' };
-const NAMES = { exa: 'Exa', tavily: 'Tavily', frankfurter: 'Frankfurter', 'open-meteo-geocoding': 'Open-Meteo' };
+const NAMES = { exa: 'Exa', tavily: 'Tavily', frankfurter: 'Frankfurter', 'open-meteo-geocoding': 'Open-Meteo', osrm: 'OpenStreetMap roads' };
 const KEYS = ['low', 'likely', 'high'];
 let guess = [], bill = null, changed = new Set(), choice = {}, busy = false, unsure = false;
 const opened = new Set(['must pay']);

@@ -4,6 +4,7 @@ from pathlib import Path
 sys.path[:0] = [str(Path(__file__).parent.parent), str(Path(__file__).parent.parent / 'examples')]
 import make_layout
 from tripbill import bill, talk as T, services as S
+from tripbill import services as _s; _s.road = lambda a, b: None  # offline: no map service
 TODAY, bad, n = D.date(2026, 12, 31), [], [0]
 def flights(q):
     a, b = ('goa', 'new-delhi') if q.lower().startswith('goa') else ('new-delhi', 'goa')

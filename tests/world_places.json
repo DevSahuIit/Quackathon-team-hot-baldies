@@ -7582,5 +7582,222 @@
 "longitude": 91.795
 }
 ],
-"himachal|": []
+"himachal|": [],
+"havelock island|": [
+{
+"name": "Havelock Island",
+"admin1": "Andaman and Nicobar",
+"country_code": "IN",
+"feature_code": "ISL",
+"latitude": 11.96667,
+"longitude": 93.0
+}
+],
+"athens|": [
+{
+"name": "Athens",
+"admin1": "Attica",
+"country_code": "GR",
+"population": 664046,
+"feature_code": "PPLC",
+"latitude": 37.98376,
+"longitude": 23.72784
+},
+{
+"name": "Athens",
+"admin1": "Georgia",
+"country_code": "US",
+"population": 127315,
+"feature_code": "PPLA2",
+"latitude": 33.96095,
+"longitude": -83.37794
+},
+{
+"name": "Athens",
+"admin1": "Ohio",
+"country_code": "US",
+"population": 25044,
+"feature_code": "PPLA2",
+"latitude": 39.32924,
+"longitude": -82.10126
+},
+{
+"name": "Athens",
+"admin1": "Alabama",
+"country_code": "US",
+"population": 24966,
+"feature_code": "PPLA2",
+"latitude": 34.80243,
+"longitude": -86.97219
+},
+{
+"name": "Athens",
+"admin1": "Tennessee",
+"country_code": "US",
+"population": 13688,
+"feature_code": "PPLA2",
+"latitude": 35.44285,
+"longitude": -84.59299
+},
+{
+"name": "Athens",
+"admin1": "Texas",
+"country_code": "US",
+"population": 12788,
+"feature_code": "PPLA2",
+"latitude": 32.20487,
+"longitude": -95.85552
+},
+{
+"name": "Athens",
+"admin1": "Pennsylvania",
+"country_code": "US",
+"population": 3255,
+"feature_code": "PPL",
+"latitude": 41.9573,
+"longitude": -76.518
+},
+{
+"name": "Athens",
+"admin1": "Illinois",
+"country_code": "US",
+"population": 1938,
+"feature_code": "PPL",
+"latitude": 39.96088,
+"longitude": -89.72399
+},
+{
+"name": "Athens",
+"admin1": "New York",
+"country_code": "US",
+"population": 1617,
+"feature_code": "PPL",
+"latitude": 42.26036,
+"longitude": -73.80957
+},
+{
+"name": "Athens",
+"admin1": "Wisconsin",
+"country_code": "US",
+"population": 1096,
+"feature_code": "PPL",
+"latitude": 45.03302,
+"longitude": -90.07402
+},
+{
+"name": "Athens",
+"admin1": "Michigan",
+"country_code": "US",
+"population": 1007,
+"feature_code": "PPL",
+"latitude": 42.08866,
+"longitude": -85.23471
+},
+{
+"name": "Athens",
+"admin1": "West Virginia",
+"country_code": "US",
+"population": 951,
+"feature_code": "PPL",
+"latitude": 37.42234,
+"longitude": -81.0162
+},
+{
+"name": "Athens",
+"admin1": "Maine",
+"country_code": "US",
+"population": 881,
+"feature_code": "PPL",
+"latitude": 44.92311,
+"longitude": -69.67283
+},
+{
+"name": "Athens",
+"admin1": "Louisiana",
+"country_code": "US",
+"population": 234,
+"feature_code": "PPL",
+"latitude": 32.65043,
+"longitude": -93.02572
+},
+{
+"name": "Athens",
+"admin1": "Indiana",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 41.05365,
+"longitude": -86.12528
+},
+{
+"name": "Athens",
+"admin1": "Ontario",
+"country_code": "CA",
+"population": 982,
+"feature_code": "PPL",
+"latitude": 44.63341,
+"longitude": -75.94936
+},
+{
+"name": "Athens",
+"admin1": "Vermont",
+"country_code": "US",
+"population": 380,
+"feature_code": "PPL",
+"latitude": 43.13369,
+"longitude": -72.56787
+},
+{
+"name": "New Athens",
+"admin1": "Illinois",
+"country_code": "US",
+"population": 1951,
+"feature_code": "PPL",
+"latitude": 38.32644,
+"longitude": -89.87705
+},
+{
+"name": "New Athens",
+"admin1": "Ohio",
+"country_code": "US",
+"population": 321,
+"feature_code": "PPL",
+"latitude": 40.18479,
+"longitude": -80.99565
+},
+{
+"name": "Ramer",
+"admin1": "Alabama",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 32.05043,
+"longitude": -86.22135
+}
+],
+"santorini|": [
+{
+"name": "Santorini",
+"admin1": "South Aegean",
+"country_code": "GR",
+"population": 15453,
+"feature_code": "ISL",
+"latitude": 36.40572,
+"longitude": 25.45682
+},
+{
+"name": "Santorini",
+"admin1": "Sonora",
+"country_code": "MX",
+"feature_code": "PPLX",
+"latitude": 31.29361,
+"longitude": -110.9458
+},
+{
+"name": "Santorini Airport",
+"admin1": "South Aegean",
+"country_code": "GR",
+"feature_code": "AIRP",
+"latitude": 36.39917,
+"longitude": 25.47933
+}
+]
 }

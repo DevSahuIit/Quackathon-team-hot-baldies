@@ -4,6 +4,7 @@ from pathlib import Path
 ROOT = Path(__file__).parent.parent
 sys.path[:0] = [str(ROOT)]
 from tripbill import agent as A, bill as B, services as S
+from tripbill import services as _s; _s.road = lambda a, b: None  # offline: no map service
 bad, asked = [], []
 from tripbill import world
 PLACES = json.loads((ROOT / 'tests' / 'world_places.json').read_text())

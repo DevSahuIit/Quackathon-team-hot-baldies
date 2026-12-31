@@ -25,6 +25,8 @@ def call(route, a, timeout=20):
     t = ' '.join(f'{d:%-d %b} ₹21,000' for d in days)
     return {'results': [{'url': f'https://www.ixigo.com/{u}-{v}-flights', 'text': t, 'content': t}]}
 S.call = call
+ROADS = {(27.5, 77.7): (147, 0), (12.0, 93.0): (6, 52), (40.6, 14.2): (6, 33), (36.4, 25.4): (73, 219), (27.6, 91.9): (425, 0), (18.5, 73.9): (148, 0), (30.7, 76.8): (243, 0)}  # real answers of OSRM: km by road, km by ferry
+S.road = lambda a, b: next((dict(km=k, ferry=f, hours=3) for p, (k, f) in ROADS.items() if any(W.km(p, x) < 25 for x in (a, b))), None)
 def ok(name, x):
     n[0] += 1
     if not x: bad.append(name); print('FAIL', name)
@@ -108,7 +110,7 @@ if __name__ == '__main__':
     for name in ('birmingham', 'san jose', 'valencia'): ok(f'{name} is still asked', one(name)['kind'] == 'which')
     P.learn(dict(kind='place', name='Noida', asked='noida', region='Uttar Pradesh', code='IN', country='India', currency='INR', spot=(28.58, 77.33), airports=['DEL', 'DXN'], own=True))
     day = dict(go=GO, back=BACK, people=2)
-    ok('two towns with one airport go by road', T._problem({'from': 'Delhi', 'to': 'Noida', **day}, TODAY) is None and 15 < B.by_road('Delhi', 'Noida') < 40 and T._problem({'from': 'Delhi', 'to': 'Dubai', **day}, TODAY) is None)
+    ok('two towns with one airport go by road', T._problem({'from': 'Delhi', 'to': 'Noida', **day}, TODAY) is None and 15 < B.by_road('Delhi', 'Noida')['km'] < 40 and T._problem({'from': 'Delhi', 'to': 'Dubai', **day}, TODAY) is None)
     ok('a city with the name of its region is a city', one('phuket')['kind'] == 'place' and one('kyoto')['kind'] == 'place')
     # by road: near places without a big airport
     ids = lambda r: {l['id'] for l in r['bill']['lines']}
@@ -124,6 +126,18 @@ if __name__ == '__main__':
         ok(f'{a} to {b} by road', s['trip']['to'] == b and r['bill'] and r['bill']['trip']['road'])
     ok('known cities still fly', not chat('Delhi to Jaipur ' + DATES)[1]['bill']['trip']['road'] and not chat('Mumbai to Goa ' + DATES)[1]['bill']['trip']['road'])
     s, r = chat('i want to visit ayodhya'); ok('an airport with another name', P.codes(P.gateway('Ayodhya')) == ['AYJ'])
+    s, r = chat('Delhi to Mathura ' + DATES); ok('the real road, not our guess', r['bill']['trip']['road'] == 147 and 'OpenStreetMap' in line(r, 'road_out')['note'])
+    s, r = chat('Port Blair to Havelock Island ' + DATES); s, r = (s, T.say(s, 'yes')) if s.get('open') else (s, r); ok('a ferry is no road', r['bill'] and r['bill']['trip']['road'] == 6 and 'ferry' in r['bill']['unpriced'] and 'ferry' in r['text'])
+    s, r = chat('Delhi to Havelock Island ' + DATES); s, r = (s, T.say(s, 'yes')) if s.get('open') else (s, r); ok('also after a flight', r['bill'] and 'ferry' in r['bill']['unpriced'] and line(r, 'ride_there')['likely'] < 2500)
+    s, r = chat('Athens to Santorini ' + DATES); s, r = (s, T.say(s, 'yes')) if s.get('open') else (s, r); ok('the sea between two airports: a flight', r['bill'] and not r['bill']['trip']['road'])
+    ok('every place of our own list has a position', not [p for p in P.FIXED if P.where(p) is None])
+    for a, b in (('Srinagar', 'Gulmarg'), ('Srinagar', 'Pahalgam'), ('Bagdogra', 'Darjeeling')): ok(f'{a} to {b} by road', (chat(f'{a} to {b} ' + DATES)[1]['bill'] or {'trip': {'road': None}})['trip']['road'])
+    ok('near big cities go by road', chat('Mumbai to Pune ' + DATES)[1]['bill']['trip']['road'] == 148 and chat('Delhi to Chandigarh ' + DATES)[1]['bill']['trip']['road'] == 243)
+    s, r = chat('Mumbai to Pune ' + DATES, 'by plane'); ok('unless a plane is wanted', r['bill']['trip']['road'] is None and 'flight_out' in ids(r)); r = T.say(s, 'can we go by car?'); ok('and back', r['bill']['trip']['road'] == 148)
+    s, r = chat('Delhi to Jaipur ' + DATES + ' for 2', 'can we go by car?'); ok('by car on request', r['bill']['trip']['road'] and 'road_out' in ids(r)); r = T.say(s, 'what about Goa'); ok('another place starts fresh', s['trip']['by'] is None)
+    s, r = chat('Delhi to Dubai ' + DATES, 'can we go by car?'); ok('no car to Dubai', 'too far' in r['text'] and 'flight_out' in ids(r))
+    s, r = chat('Lonavala'); ok('a misspelled name alone', 'Did you mean Lonavla' in r['text'])
+    s, r = chat('thanks'); ok('thanks is no place', 'Did you mean' not in r['text'])
     s, r = chat('Delhi'); ok('our own start as the destination', r['bill'] is None and 'start from' in r['text'])
     s, r = chat('Mumbai to Lonavala'); ok('a spelling mistake is asked', 'Did you mean Lonavla' in r['text']); r = T.say(s, 'yes'); ok('and yes plans it', s['trip']['to'] == 'Lonavla' and s['trip']['from'] == 'Mumbai' and r['bill']['trip']['road'])
     # pages: another route on the same page is still refused
