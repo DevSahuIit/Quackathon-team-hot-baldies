@@ -37,10 +37,12 @@ def answer(m):
             CHATS[chat] = talk.start()
         S.CALLS.clear()
         try:
-            r = talk.say(CHATS[chat], text)
+            choice = m.get('choice')
+            r = talk.say(CHATS[chat], text, choice if isinstance(choice, dict) else None)
         except ValueError as e:
             r = dict(text=str(e), question=None, bill=CHATS[chat]['bill'], changed=[], calls=0)
         r['services'] = tally()
+        r['choice'] = CHATS[chat]['choice']
         r['saved'] = S.mode() == 'saved'
         r['no_credits'] = S.no_credits()
         return r

@@ -19,7 +19,7 @@ const taken = l => choice[l.id] ?? l.included;
 function totals() {
   const on = bill.lines.filter(l => l.id !== 'reserve' && taken(l) && l.likely !== null);
   const reserve = {}, total = {};
-  for (const k of KEYS) { const s = on.reduce((a, l) => a + l[k], 0); reserve[k] = Math.round(s / 10); total[k] = s + reserve[k]; }
+  for (const k of KEYS) { const s = on.reduce((a, l) => a + l[k], 0); reserve[k] = Math.floor((s + 5) / 10); total[k] = s + reserve[k]; }
   return { reserve, total };
 }
 
@@ -62,6 +62,10 @@ function line(l, top, v) {
   }
   d.append(more);
   const out = [d];
+  if (l.nearby) {
+    const date = /^\d{4}-/.test(l.nearby) ? new Date(l.nearby + 'T12:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'long' }) : null;
+    out.push(el('p', date ? 'warn' : 'near', date ? `Not your day: this price is for ${date}.` : `Prices from other nights, ${l.nearby}.`));
+  }
   if (airport) out.push(el('p', 'warn', airport.trim()));
   return out;
 }
@@ -115,11 +119,12 @@ async function send(text) {
   }, 700);
   try {
     const off = [...document.querySelectorAll('.off input:checked')].map(x => x.value);
-    const res = await fetch('/say', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat, text, off }) });
+    const res = await fetch('/say', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat, text, off, choice }) });
     if (!res.ok) throw new Error();
     const r = await res.json();
     clearInterval(look);
     changed = new Set(r.changed.map(c => c.id));
+    choice = r.choice;
     if (r.bill) { bill = r.bill; draw(); }
     say('it', r.text);
     if (r.no_credits) say('bad', 'Produck says the credits are used up, so some prices could not be searched.');

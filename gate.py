@@ -14,7 +14,9 @@ What happened, 31 Dec:
 7. A check of the saved pages found a fare from a 20 day old page and a trip that lands at the other Mumbai airport.
    Pages older than 14 days are now refused, and a different airport is said. The live run passed 3 of 3 (89b8573).
 8. Some room prices already had the tax in them, and we added it again. Those rows are dropped now. The live run passed 3 of 3
-   (3a6f1f9), see gate_result.json. Since then only this text has changed."""
+   (3a6f1f9), see gate_result.json. 
+9. A test of the page: tax on an assumed room and the reserve are now called assumed, a nearby date is a field of its own,
+   and taking a line out is counted in one place. Prices are read as before. The last live run is in gate_result.json."""
 import datetime as D, json, os, sys, time
 from tripbill import bill, services as S
 from tripbill.__main__ import show

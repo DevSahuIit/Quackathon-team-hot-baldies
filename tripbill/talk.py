@@ -18,7 +18,7 @@ HELP = 'You can tell me a place, the city you start from, dates, how many people
 def start(today=None):
     today = today or D.date.today()
     friday = today + D.timedelta((4 - today.weekday()) % 7 + 7)
-    return dict(trip={'from': 'Delhi', 'to': None, 'go': friday, 'back': friday + D.timedelta(4), 'people': 2, 'budget': None, 'each': None}, told=set(), asked=[], waiting=None, bill=None, today=today)
+    return dict(trip={'from': 'Delhi', 'to': None, 'go': friday, 'back': friday + D.timedelta(4), 'people': 2, 'budget': None, 'each': None}, told=set(), asked=[], waiting=None, choice={}, bill=None, today=today)
 
 
 def _n(w):
@@ -139,7 +139,7 @@ def read_people(x, waiting, now=2):
     if kids and re.search(r'\b(?:me|i|my|with)\b', x):
         return 1 + kids
     m = re.fullmatch(rf'\W*{NUM}\W*', x)
-    return _n(m[1]) if m and waiting == 'people' else None
+    return _n(m[1]) if m and waiting == 'people' and _n(m[1]) < 1000 else None
 
 
 def read_budget(x, waiting):
@@ -152,6 +152,28 @@ def read_budget(x, waiting):
         return None
     v = float(m[2].replace(',', '')) * {'k': 1000, 't': 1000, 'l': 100000}.get((m[3] or ' ')[0], 1)
     return round(v) if v >= 1000 else None
+
+
+OPTIONAL = {'insurance': r'insurance', 'activities': r'activit\w+|tickets|sightseeing', 'seats': r'seats?'}
+ALWAYS = {'food': r'food|meals?', 'bag': r'bags?|baggage|luggage', 'booking': r'booking fee', 'room': r'room|hotel', 'reserve': r'reserve', 'local': r'local travel|taxis?'}
+
+
+def read_choice(x):
+    """{'insurance': False} for "remove insurance", True for "add seats". A line that always counts gives its name instead."""
+    m = re.search(r"\b(?:(remove|without|drop|skip|exclude|take out|leave out|no|not? need|don't need|don't want)|(add|include|with|count|put back))\b(.*)", x)
+    if not m:
+        return None
+    hit = {k: not m[1] for k, w in OPTIONAL.items() if re.search(rf'\b(?:{w})\b', m[3])}
+    return hit or (next((k for k, w in ALWAYS.items() if re.search(rf'\b(?:{w})\b', m[3])), None) if m[1] else None)
+
+
+def _names(bill, ids):
+    return ', '.join(l['name'] for l in bill['lines'] if l['id'] in ids)
+
+
+def _sure(l):
+    """How sure a line is: 3 found or calculated for the day, 2 for a nearby date, 1 assumed, 0 no price."""
+    return 0 if l['likely'] is None else 1 if l['label'] == 'assumed' else 2 if l['nearby'] else 3
 
 
 def _problem(t, today):
@@ -168,8 +190,24 @@ def _rs(v):
     return '₹' + (re.sub(r'(?<=\d)(?=(\d\d)+$)', ',', s[:-3]) + ',' + s[-3:] if len(s) > 3 else s)
 
 
-def say(state, text):
+def say(state, text, choice=None):
+    """choice: what the person ticked on the page since the last message."""
     x = re.sub(r'\s+', ' ', text.lower().replace('’', "'")).strip()
+    if choice:
+        state['choice'].update({k: bool(v) for k, v in choice.items() if k in OPTIONAL})
+    if state['bill']:
+        B.add_up(state['bill'], state['choice'])
+        back = dict(question=state['waiting'], bill=state['bill'], calls=0)
+        again = ' ' + dict(QUESTIONS)[state['waiting']] if state['waiting'] else ''
+        want = read_choice(x)
+        if isinstance(want, str):
+            return dict(back, text=f"{_names(state['bill'], [want])} is part of every trip here. You can take out activities, insurance and seats." + again, changed=[])
+        if want:
+            state['choice'].update(want); B.add_up(state['bill'], state['choice'])
+            return dict(back, text=f"{_names(state['bill'], want)}: {'counted' if list(want.values())[0] else 'taken out'}. New total: about {_rs(state['bill']['total']['likely'])}." + again, changed=[dict(id='reserve')])
+        if re.search(r'\b(?:expensive|costly|so much|so high|cheaper|biggest|most money)\b', x):
+            top = sorted((l for l in state['bill']['lines'] if l['included'] and l['likely']), key=lambda l: -l['likely'])[:3]
+            return dict(back, text='The largest lines are ' + ', '.join(f"{l['name']} {_rs(l['likely'])}" for l in top) + '. Try other dates or fewer nights, or take out activities.' + again, changed=[])
     t, waiting = dict(state['trip']), state['waiting']
     frm, to = read_places(x)
     if frm and frm != to: t['from'] = frm
@@ -178,6 +216,7 @@ def say(state, text):
     if dates: t['go'], t['back'] = dates
     if people is not None: t['people'] = people
     each = bool(budget and re.search(r'\b(?:per person|per head|each|a head|a person|pp)\b', x))
+    if waiting == 'people' and budget is None and people is None and re.fullmatch(r'\W*\d[\d,]{3,}\W*', x): budget = read_budget(x, 'budget')
     if budget is not None: t['each'], t['budget'] = (budget if each else None), budget or None
     if t['each']: t['budget'] = t['each'] * t['people']  # a budget per person grows with the people
     ask_again = ' ' + dict(QUESTIONS)[waiting] if waiting else ''
@@ -197,13 +236,14 @@ def say(state, text):
     old, before = state['bill'], len(S.CALLS)
     if waiting and (waiting in told or skip): state['told'].add(waiting)
     state['trip'], state['told'] = t, state['told'] | told | ({'from'} if frm else set())
-    new = B.make(t['from'], t['to'], t['go'], t['back'], t['people'], t['budget'])
-    calls = len(S.CALLS) - before
+    new = B.make(t['from'], t['to'], t['go'], t['back'], t['people'], t['budget'], state['choice'])
+    asked = [c for c in S.CALLS[before:] if c['why'] != 'switched off']
+    calls, refused = len(asked), any(not c['ok'] for c in S.CALLS[before:])
     state['bill'] = new
     was = {l['id']: l['likely'] for l in old['lines']} if old else {}
     changed = [dict(id=l['id'], name=l['name'], before=was[l['id']], now=l['likely']) for l in new['lines'] if l['id'] in was and was[l['id']] != l['likely']]
     s, parts = new['total'], []
-    without = f" without {', '.join(new['missing'])}, which I did not find" if new['missing'] else ''
+    without = f" without these, because I found no price: {_names(new, new['missing'])}" if new['missing'] else ''
     when = f"{t['go']:%-d %B} to {t['back']:%-d %B %Y}"
     if old:  # repeat what was understood, so that a wrong reading is seen at once
         heard = [w for k, w in (('from', f"from {t['from']}"), ('to', f"to {t['to']}"), ('go', when), ('back', when), ('people', f"{t['people']} {'person' if t['people'] == 1 else 'people'}")) if str(t[k]) != str(old['trip'][k])]
@@ -216,12 +256,15 @@ def say(state, text):
         if guess: parts.append('I assumed: ' + ', '.join(guess) + '.')
     else:
         d = s['likely'] - old['total']['likely']
-        same = set(new['missing']) == set(old['missing'])
+        sure = {l['id']: _sure(l) for l in old['lines']}
+        weak = [l['id'] for l in new['lines'] if _sure(l) < sure[l['id']] and l['likely'] is not None]
+        same = set(new['missing']) == set(old['missing']) and not (weak and refused)  # a missing source is not a cheaper trip
         parts.append(f"{'New total' if changed else 'The total stays'}: about {_rs(s['likely'])}{without}" + (f", {_rs(abs(d))} {'more' if d > 0 else 'less'}" if d and same else '') + '.')
+        if weak: parts.append(('Fewer services answered, so this is less sure: ' if refused else 'Less sure than before: ') + _names(new, weak) + '.')
         if changed: parts.append(f'{len(changed)} of {len(new["lines"])} lines changed, with {calls} new searches.' if calls else f'{len(changed)} of {len(new["lines"])} lines changed, and nothing had to be searched again.')
     if new['budget']:
         f, left = new['budget']['fits'], new['budget']['left']
-        parts.append('I cannot say if it fits your budget, because a price is missing.' if f is None else f"It fits your budget, with {_rs(left)} left." if f else f"It is {_rs(-left)} over your budget.")
+        parts.append('I cannot say if it fits your budget, because a price is missing.' if f is None else f"It {'would fit' if old and weak else 'fits'} your budget, with {_rs(left)} left." if f else f"It is {_rs(-left)} over your budget.")
     nxt = next(((k, q) for k, q in QUESTIONS if k not in state['told'] and k not in state['asked']), None)
     state['waiting'] = nxt[0] if nxt else None
     if nxt:

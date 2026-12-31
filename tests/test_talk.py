@@ -50,6 +50,20 @@ r = T.say(s, 'we are 2 adults and 1 child'); ok('it repeats what it heard', 'Now
 r = T.say(s, 'what about the train?'); ok('trains', 'not checked' in r['text'] and r['calls'] == 0)
 q = T.start(TODAY); T.say(q, 'planning Goa'); r = T.say(q, 'hmm'); ok('the open question is asked again', 'Which dates?' in r['text'] and r['question'] == 'dates')
 r = T.say(q, '12 January to 8 January'); ok('wrong order is said', 'must be after' in r['text'])
+q = T.start(TODAY); T.say(q, 'Goa 8 to 12 January, 2 people, budget 80000'); full = q['bill']['total']['likely']
+r = T.say(q, 'What if we are 3?', {'activities': False, 'insurance': False}); L = {l['id']: l for l in r['bill']['lines']}
+ok('ticked lines count on the server', (L['activities']['included'], L['insurance']['included'], r['bill']['total']['likely'] == sum(l['likely'] for l in L.values() if l['included'])), (False, False, True))
+ok('the chat says the same total', T._rs(r['bill']['total']['likely']) in r['text'])
+T.say(q, '2 people'); r = T.say(q, 'add insurance and activities'); ok('put back', r['bill']['total']['likely'], full)
+r = T.say(q, 'remove insurance'); ok('remove insurance', (r['bill']['total']['likely'], r['calls']), (full - 660, 0))
+ok('food stays', 'part of every trip' in T.say(q, 'remove food')['text']); ok('why expensive', 'largest lines' in T.say(q, 'why is it so expensive?')['text'])
+bill.MEMO.clear(); real = S.exa, S.tavily
+def none(q, *a, **k): S.CALLS.append(dict(service='test', ok=False, status=0, why='switched off'))
+S.exa = none; r = T.say(q, '8 to 12 January'); ok('some sources off', r['bill']['missing'], [])
+S.tavily = none; bill.MEMO.clear(); r = T.say(q, '8 to 12 January'); S.exa, S.tavily = real
+ok('no inner names', 'flight_out' not in r['text'] and 'Flight Delhi to Goa' in r['text']); ok('says why, not "less"', 'Fewer services answered' in r['text'] and '₹' in r['text'] and ' less. ' not in r['text'])
+bill.MEMO.clear(); q = T.start(TODAY); T.say(q, 'Goa 8 to 12 January'); r = T.say(q, '90000'); ok('a big number is the budget', (r['bill']['budget']['amount'], r['bill']['trip']['people']), (90000, 2))
+bill.MEMO.clear(); T.say(s, '2 people')
 for text in ('tell me a joke', '12 to 8 January', '40 people'):
     keep = dict(s['trip']); r = T.say(s, text); ok(f'"{text}" changes nothing', (s['trip'], r['calls']), (keep, 0))
 r = T.say(T.start(TODAY), 'planning Paris'); ok('an unknown place is said', 'Paris' in r['text'] and r['bill'] is None)

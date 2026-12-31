@@ -7,7 +7,7 @@ KEY_FILE = Path('~/.config/agent-secrets/produck_key').expanduser()
 CALLS = []  # one entry per call: service, seconds, ok. The page shows it live, the gate counts it.
 SAVED = Path(__file__).parent.parent / 'saved'  # stays on this computer, not in the repo
 # TRIPBILL=save keeps every good answer. TRIPBILL=saved reads only those and calls nobody. Anything else is live.
-_lock = threading.Lock()
+_lock, _kept = threading.Lock(), set()
 
 
 def mode():
@@ -58,7 +58,8 @@ def call(route, args, timeout=20):
     good = status == 200 and isinstance(out, (dict, list))
     with _lock:
         CALLS.append(dict(service=route.split(':')[0], seconds=round(time.time() - t0, 1), ok=good, status=status, why=None if good else why))
-    if good and mode() == 'save':
+    if good and mode() == 'save' and file.name not in _kept:  # the first answer of a run stays, so the first trip can be shown again exactly
+        _kept.add(file.name)
         SAVED.mkdir(exist_ok=True)
         file.write_text(json.dumps(dict(route=route, asked=args, at=time.strftime('%Y-%m-%d %H:%M'), answer=out), ensure_ascii=False))
     return out if good else None

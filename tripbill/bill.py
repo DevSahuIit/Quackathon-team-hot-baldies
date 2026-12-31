@@ -63,14 +63,32 @@ def _keep(fare):
     return fare if fare and 'likely' in fare else None
 
 
-def line(id, group, name, v, label, note, depends, url=None, day=None, on=True, quote=None):
+def line(id, group, name, v, label, note, depends, url=None, day=None, on=True, quote=None, nearby=None):
     """v = (low, likely, high) in rupees, or None when nothing was found."""
     low, likely, high = [round(x) for x in v] if v else (None,) * 3
     return dict(id=id, group=group, name=name, low=low, likely=likely, high=high, label=label if v else 'not found',
-                note=note, source=url, date=day, quote=quote, depends_on=depends, included=on)
+                note=note, source=url, date=day, quote=quote, depends_on=depends, included=on, nearby=nearby)
 
 
-def make(frm, to, go, back, people, budget=None):
+def add_up(b, choice=None):
+    """Reserve, totals and budget. choice = {'insurance': False} takes a line of "your choice" out or puts it in."""
+    for l in b['lines']:
+        if l['group'] == 'your choice' and l['id'] in (choice or {}):
+            l['included'] = bool(choice[l['id']])
+    on = [l for l in b['lines'] if l['included'] and l['likely'] is not None and l['id'] != 'reserve']
+    reserve = next(l for l in b['lines'] if l['id'] == 'reserve')
+    b['total'] = {}
+    for k in ('low', 'likely', 'high'):
+        s = sum(l[k] for l in on)
+        reserve[k] = (s + 5) // 10
+        b['total'][k] = s + reserve[k]
+    if b['budget']:
+        left = b['budget']['amount'] - b['total']['likely']
+        b['budget'].update(fits=None if b['missing'] else left >= 0, left=left)
+    return b
+
+
+def make(frm, to, go, back, people, budget=None, choice=None):
     trip = {'from': frm, 'to': to, 'go': D.date.fromisoformat(str(go)), 'back': D.date.fromisoformat(str(back))}
     nights, n = (trip['back'] - trip['go']).days, int(people)
     if not places.gateway(frm) or not places.gateway(to):
@@ -101,7 +119,7 @@ def make(frm, to, go, back, people, budget=None):
                     note += ' DIFFERENT AIRPORT: ' + w.format(places.NAME.get(x, x), places.NAME.get(y, y))
         if f['range']:
             note += ' Sellers are far apart, so this is a range.'
-        L.append(line('flight_' + k, must, name, [f[x] * n for x in ('low', 'likely', 'high')], 'found', note, dep, f['url'], f['day'], quote=f['quote']))
+        L.append(line('flight_' + k, must, name, [f[x] * n for x in ('low', 'likely', 'high')], 'found', note, dep, f['url'], f['day'], quote=f['quote'], nearby=None if f['exact'] else f['day']))
 
     L.append(line('bag', must, 'One 15 kg bag for two, both ways', (0, 1250 * 2 * n_rooms, 1500 * 2 * n), 'assumed',
                   'Low: the fare includes a bag. High: a bag each. The cheapest fares are often cabin bag only.', ['people']))
@@ -125,8 +143,8 @@ def make(frm, to, go, back, people, budget=None):
         rn = n_rooms * nights
         how = {0: 'dated prices on your nights', 7: 'NEARBY DATE prices, within a week', 21: 'NEARBY DATE prices, within three weeks', None: 'prices, most without a date, so this is an assumed range'}[r['exact']]
         L.append(line('room', must, f'Room in {stay}, {nights} nights', [r[x] * rn for x in ('low', 'likely', 'high')], 'assumed' if r['exact'] is None else 'calculated',
-                      f"{r['likely']:,} a room and night before tax, {n_rooms} room(s). Middle of {r['n']} {how}. Rooms of 1,000 to 7,500 only.", dep, r['url'], r['day'], quote=r['quote']))
-        L.append(line('room_tax', must, 'Room tax (GST)', [r[x] * rn * room_tax(r[x]) for x in ('low', 'likely', 'high')], 'calculated', 'None up to 1,000 a night, 5% up to 7,500, 18% above.', dep, GST, '2026-12-30'))
+                      f"{r['likely']:,} a room and night before tax, {n_rooms} room(s). Middle of {r['n']} {how}. Rooms of 1,000 to 7,500 only.", dep, r['url'], r['day'], quote=r['quote'], nearby={7: 'within a week', 21: 'within three weeks'}.get(r['exact'])))
+        L.append(line('room_tax', must, 'Room tax (GST)', [r[x] * rn * room_tax(r[x]) for x in ('low', 'likely', 'high')], 'assumed' if r['exact'] is None else 'calculated', 'None up to 1,000 a night, 5% up to 7,500, 18% above.', dep, GST, '2026-12-30'))
     else:
         L.append(line('room', must, f'Room in {stay}, {nights} nights', None, None, 'No room price found.', dep))
         L.append(line('room_tax', must, 'Room tax (GST)', None, None, 'Needs the room price.', dep))
@@ -138,13 +156,10 @@ def make(frm, to, go, back, people, budget=None):
     L.append(line('insurance', yours, 'Travel insurance', [x * n for x in (0, 300, 500)], 'assumed', 'About 200 to 500 a person.', ['people']))
     L.append(line('seats', yours, 'Choosing seats', [x * n * 2 for x in (0, 300, 1700)], 'assumed', 'Off by default. 200 to 1,700 a seat.', ['people'], on=False))
 
-    on = [x for x in L if x['included'] and x['likely'] is not None]
-    L.append(line('reserve', 'reserve', 'Reserve, 10%', [.1 * sum(x[k] for x in on) for k in ('low', 'likely', 'high')], 'calculated', 'For delays and surprises.', ['people', 'from', 'to', 'go', 'back']))
-    on.append(L[-1])
-    total = {k: sum(x[k] for x in on) for k in ('low', 'likely', 'high')}
+    L.append(line('reserve', 'reserve', 'Reserve, 10%', (0, 0, 0), 'assumed', 'A tenth of everything above, for delays and surprises.', ['people', 'from', 'to', 'go', 'back']))
     missing = [x['id'] for x in L if x['likely'] is None]
-    return dict(trip=dict({'from': frm, 'to': to}, go=str(trip['go']), back=str(trip['back']), people=n, nights=nights, rooms=n_rooms),
-                lines=L, total=total, missing=missing, complete=not missing, flights_and_room=sum(x['likely'] or 0 for x in L if x['id'] in ('flight_out', 'flight_back', 'room')),
-                budget=None if budget is None else dict(amount=budget, fits=None if missing else total['likely'] <= budget, left=budget - total['likely']),
+    return add_up(dict(trip=dict({'from': frm, 'to': to}, go=str(trip['go']), back=str(trip['back']), people=n, nights=nights, rooms=n_rooms),
+                lines=L, total=None, missing=missing, complete=not missing, flights_and_room=sum(x['likely'] or 0 for x in L if x['id'] in ('flight_out', 'flight_back', 'room')),
+                budget=None if budget is None else dict(amount=budget),
                 not_checked=['Trains: not checked', 'Seats left on a flight: not checked'],
-                flight_times={k: (got[k] or {}).get('flights', [])[:5] for k in ('out', 'back')}, made=D.datetime.now().astimezone().isoformat(timespec='seconds'))
+                flight_times={k: (got[k] or {}).get('flights', [])[:5] for k in ('out', 'back')}, made=D.datetime.now().astimezone().isoformat(timespec='seconds')), choice)

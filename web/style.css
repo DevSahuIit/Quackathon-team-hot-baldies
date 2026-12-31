@@ -87,6 +87,7 @@ form button:disabled { opacity: .5; cursor: wait; }
 .more .airport { font-weight: 650; color: var(--alarm); }
 .more ul { margin: 4px 0 8px; padding: 0; list-style: none; columns: 2; column-gap: 28px; font-size: 15px; }
 .warn { margin: 2px 0 8px; font-size: 15px; font-weight: 600; color: var(--alarm); }
+.near { margin: 2px 0 8px; font-size: 15px; color: var(--soft); }
 .foot { margin: 22px 0 0; font-size: 15px; color: var(--soft); max-width: 70ch; }
 
 @media (max-width: 1020px) { .line summary, .blank { grid-template-columns: minmax(0, 1fr) 88px 112px; } .range, .bars { display: none; } }
