@@ -822,7 +822,7 @@ AFRESH = r'\W*(?:start (?:over|again|afresh|from (?:scratch|the beginning))|rest
 def say(state, text, choice=None):
     """One message. Every reply carries the cheaper ways that are open now, also after "undo"."""
     r = _message(state, text, choice)
-    return dict(r, gap=state.get('gap', '') if state['waiting'] == 'cheaper' else '', cheaper=[{k: o[k] for k in ('label', 'total', 'saves', 'note', 'brief', 'say')} for o in (state.get('offers') or []) if state['waiting'] == 'cheaper'])
+    return dict(r, keep=sorted(state.get('keep') or ()), gap=state.get('gap', '') if state['waiting'] == 'cheaper' else '', cheaper=[{k: o[k] for k in ('label', 'total', 'saves', 'note', 'brief', 'say', 'gives', 'level', 'plan') if k in o} for o in (state.get('offers') or []) if state['waiting'] == 'cheaper'])
 
 
 def _message(state, text, choice=None):
@@ -855,7 +855,27 @@ CHEAPER = re.compile(r"\W*(?:(?:any|even|still|more|much|a bit|bit|lot|something
                      r"|\W*(?:(?:can you |please )?(?:find|get|show|give)(?: me| us)? )?(?:a |any )?better (?:deal|price|offer)s?\W*"
                      r"|\W*(?:it is |it's |its |this is |that is |that's |the (?:trip|price|total) is )?(?:still |a bit |way )*(?:(?:too|very|so) )?(?:expensive|costly)(?: for (?:me|us))?\W*")
 SASTA = r"(?!.*\b(?:sabse|hotel|room)\b).*\b(?:sasta|saste|sasti)\b.*|.*\b(?:kam karo|kam kar do|mehnga|mehenga|mahanga)\b.*"  # "thoda sasta karo", "isse sasta?", "bahut mehnga hai"
+FIND = r".*\b(?:find|see|show|is there|any|look for)\b.*\bways?\b.*|.*\b(?:make|get|have) it (?:fit|work|possible|happen)\b.*|.*\b(?:i|we) (?:still |really |just )?(?:have to|must|need to) (?:go|be there|travel|reach)\b(?!.*\d).*"
+KEEP = {'dates': r'(?:dates?|days?)', 'nights': r'(?:\d+ )?nights?|the length', 'way': r'(?:plane|flights?|flying)', 'room': r'(?:hotel|room)'}
+
+
+def read_keep(x):
+    """What must stay, or may change again: "my dates are fixed", "keep the plane", "the dates can change". {part: True or False}"""
+    out = {}
+    for part, w in KEEP.items():
+        w = rf'(?:my |the |our |all |these |those )*(?:{w})'
+        if re.fullmatch(rf"\W*(?:(?:i|we) )?(?:must |have to |need to |want to )?(?:keep|not change|(?:can't|cannot|can not|don't|do not) (?:change|move|give up)) {w}(?: as (?:they are|it is))?(?: please)?\W*|\W*{w} (?:is|are|must|can't|cannot|can not|should)(?: be)? (?:fixed|stay|not change|change|move|important|the same)\W*", x) and not re.fullmatch(rf'\W*{w} (?:must|should) (?:change|move)\W*', x): out[part] = True
+        if re.fullmatch(rf"\W*{w} (?:can|may|could) (?:change|move|be different)\W*|\W*(?:i|we) (?:can|could) (?:change|move|give up) {w}\W*", x): out[part] = False
+    return out
+
+
 LAST_WAY = r"\W*(?:no|none(?: of (?:them|these|those))?|nothing|neither|keep it|no thanks?|no thank you|leave it|not (?:these|those|any)(?: of them)?|no preference|as it is|keep it as it is)\W*"
+
+
+def _gap(t, missed):
+    """The ways to travel without a fare are named, so that their absence is not taken for an answer."""
+    ways, closed = list(dict.fromkeys(missed)), S.mode() == 'saved'
+    return '' if not ways else f"{' and '.join(ways).capitalize()} fares are not in the saved answers. A live search looks for them." if closed else f"I found no {' or '.join(ways)} fare from {t['from']} to {t['to']}, so {'they are' if len(ways) > 1 else 'it is'} not in this list."
 
 
 def _cheaper(state, make):
@@ -866,10 +886,19 @@ def _cheaper(state, make):
     short = t['budget'] and now['total']['likely'] > t['budget']
     if short and not c['step']: c['step'] = len(cheaper.REACH) - 1  # far from the budget, small steps only waste time: the best days of all come first
     head = f"Now it is {_rs(now['total']['likely'])}. "
+    keep = tuple(sorted(state.get('keep') or ()))
+    if t['budget'] and cheaper.whole(now) > t['budget'] and not now['missing'] and c.get('closest') != keep:  # over the budget: the whole way there at once, with what has to give
+        c['closest'] = keep; o = cheaper.closest(make, t, now, state['today'], t['budget'], keep, missed)
+        if o:
+            state['gap'] = _gap(t, missed); state['offers'] = [o]; state['waiting'], state['q'] = 'cheaper', 'Shall I take this plan?'
+            start_ = f"There is a way for {_rs(t['budget'])}" if o['level'] == 0 else f"The price fits {_rs(t['budget'])}, and food and rides come on top, about {_rs(o['plan'])}" if o['level'] == 1 else f"The closest I get to {_rs(t['budget'])} is {_rs(o['total'])}"
+            words = f"{start_}. What changes: " + '; '.join(f"{g['what']}{' (' + g['more'] + ')' if g['more'] else ''}, {_rs(abs(g['saves']))} {'less' if g['saves'] >= 0 else 'more'}" for g in o['gives']) + f". Total {_rs(o['total'])}, now {_rs(now['total']['likely'])}."
+            if any(g['part'] == 'way' for g in o['gives']): words += ' Train and bus fares are without a date, I do not check free seats.'
+            words += (' ' + state['gap'] if state['gap'] else '') + ' Shall I take it? Or tell me what must stay, for example "my dates are fixed".'
+            return dict(text=words, question='cheaper', bill=now, changed=[], calls=len([x for x in S.CALLS[before:] if x['why'] != 'switched off']), pair=[])
     while not found and c['step'] < len(cheaper.REACH):
         found = cheaper.look(make, t, now, state['today'], c['seen'], c['step'], missed); c['step'] += 1
-    ways, closed = list(dict.fromkeys(missed)), S.mode() == 'saved'
-    state['gap'] = '' if not ways else f"{' and '.join(ways).capitalize()} fares are not in the saved answers. A live search looks for them." if closed else f"I found no {' or '.join(ways)} fare from {t['from']} to {t['to']}, so {'they are' if len(ways) > 1 else 'it is'} not in this list."
+    state['gap'] = _gap(t, missed)
     if now['missing']: words = 'A price is missing in this bill, so I cannot say what would be cheaper.'
     elif found:
         c['seen'] += [cheaper.key(o['apply']) for o in found]
@@ -1005,7 +1034,11 @@ def _say(state, text, choice=None, given=None):
             if len(state['offers']) > 1 and re.fullmatch(r'\W*(?:yes|yeah|yep|ok|okay|sure|fine|do it|take it)(?: please)?\W*', x):
                 return dict(text=f"Which one, 1 to {len(state['offers'])}?", question='cheaper', bill=state['bill'], changed=[], calls=0)
         raw = text.lower()
-        if not given and (CHEAPER.fullmatch(x) or CHEAPER.fullmatch(raw) or re.fullmatch(SASTA, raw)) and not (state['waiting'] in ('hotel', 'aim') and re.fullmatch(r'\W*(?:the )?(?:cheaper|lower)(?: one| option)?(?: please)?\W*', x)): return _cheaper(state, _maker(state, state['trip']))
+        held = read_keep(x) if not given and state['bill']['budget'] and cheaper.whole(state['bill']) > state['bill']['budget']['amount'] else {}
+        if held:
+            state['keep'] = (set(state.get('keep') or ()) | {k for k, v in held.items() if v}) - {k for k, v in held.items() if not v}
+            return _cheaper(state, _maker(state, state['trip']))
+        if not given and (re.fullmatch(FIND, x) or CHEAPER.fullmatch(x) or CHEAPER.fullmatch(raw) or re.fullmatch(SASTA, raw)) and not (state['waiting'] in ('hotel', 'aim') and re.fullmatch(r'\W*(?:the )?(?:cheaper|lower)(?: one| option)?(?: please)?\W*', x)): return _cheaper(state, _maker(state, state['trip']))
         if state['waiting'] == 'cheaper': state['waiting'], state['offers'] = None, []  # something else was said
         back = dict(question=state['waiting'], bill=state['bill'], calls=0)
         again = ' ' + state['q'] if state['waiting'] else ''

@@ -118,6 +118,51 @@ def look(make, t, now, today, seen=(), step=0, missed=None):
     return out
 
 
+def closest(make, t, now, today, budget, keep=(), missed=None):
+    """The plan that comes closest to the budget, and what the person gives up for it, step by step with what each step saves. None when nothing saves.
+    keep: what must stay, from dates, nights, way, room. The plan with the least to give up wins among those that fit, else the one that costs the least."""
+    nights, bills, stays = (t['back'] - t['go']).days, {}, t['hotel'] or named(now)
+
+    def price(k):
+        if key(k) not in bills:
+            try: b = make(k.get('style', t['style']), known=True, **{'hotel': None if 'style' in k else stays, **{x: v for x, v in k.items() if x != 'style'}})
+            except ValueError:
+                b = None
+                if missed is not None and k['by'] != 'sleeper' and k['by'] not in missed: missed.append(k['by'])
+            bills[key(k)] = b if b and not b['missing'] and room(b)['label'] == 'calculated' else None
+        return bills[key(k)]
+    if now['missing']: return None
+    rides = [None] + [x for x in ('train', 'sleeper', 'bus') if 'way' not in keep and x != t['by'] and not t['elder'] and places.country(t['from']) == places.country(t['to']) == 'IN' and price(dict(by=x))]
+    styles = [None] + (['saving'] if t['style'] != 'saving' and not t['near'] and 'room' not in keep else [])
+    stay = sorted({nights, *(() if {'nights', 'dates'} & set(keep) else (max(1, nights - 1), max(1, nights // 2), 1))}, reverse=True)
+    build = lambda by, style, n, move: {**({'by': by} if by else {}), **({'style': style} if style else {}), **({'go': t['go'] + D.timedelta(move), 'back': t['go'] + D.timedelta(move + n)} if n != nights or move else {})}
+    best = {}
+    for n in stay:  # the best days for a flight, once for each length. By road every day costs the same
+        moves = [] if 'dates' in keep or now['trip'].get('road') else [i for i in range(-REACH[-1], REACH[-1] + 1) if t['go'] + D.timedelta(i) > today]
+        ok = [(whole(b), abs(i), i) for i in moves if (b := price(build(None, styles[-1], n, i)))]
+        best[n] = min(ok)[2] if ok else 0
+    weigh = lambda by, style, n, move: {None: 0, 'train': 2, 'bus': 3, 'sleeper': 4}[by] + bool(style) + 2 * (nights - n) + bool(move)
+    plans = [(weigh(*p), p, b) for p in {(by, style, n, i) for by in rides for style in styles for n in stay for i in ({0, best[n]} if not by else {0})} if (b := price(build(*p))) and whole(b) <= whole(now) - LEAST]
+    if not plans: return None
+    level = lambda b: 0 if whole(b) <= budget else 1 if b['total']['likely'] <= budget else 2
+    top = min(level(b) for *_, b in plans)
+    # out of reach: the cheapest, but nothing is given up for less than LEAST rupees a point
+    _, (by, style, n, move), b = min((p for p in plans if level(p[2]) == top), key=lambda p: (p[0], whole(p[2])) if top < 2 else (whole(p[2]) + LEAST * p[0], p[0]))
+    gives, done, was = [], (None, None, nights, 0), now
+    for part, step in (('way', (by, None, nights, 0)), ('room', (by, style, nights, 0)), ('nights', (by, style, n, 0)), ('dates', (by, style, n, move))):
+        if step == done: continue
+        new = b if step == (by, style, n, move) else price(build(*step))
+        if new is None: continue
+        go = t['go'] + D.timedelta(move)
+        what = {'way': {'train': 'AC train', 'sleeper': 'Sleeper train, no AC', 'bus': 'Bus'}.get(by, '') + ' and no flight' * (not now['trip'].get('road')), 'room': 'A cheaper room', 'nights': f"{n} night{'s' * (n > 1)}, not {nights}", 'dates': f'{day(go)}, not {day(t["go"])}'}[part]
+        more = ''
+        if part == 'way': more = f"about {new['trip']['ground']['hours']} hours each way" if new['trip']['ground']['hours'] else 'no page says how long it takes'
+        if part == 'room': more = room(new)['name'].rsplit(',', 1)[0]
+        gives.append(dict(part=part, what=what, more=more, saves=was['total']['likely'] - new['total']['likely'])); done, was = step, new
+    k = build(by, style, n, move); note, brief = notes(b, now, t, {x: x in k for x in ('go', 'by', 'style')})
+    return dict(label=label(k, t), say='Take this plan', total=b['total']['likely'], saves=saving(now, b), note=note, brief=brief, apply=k, hotel=named(b), gives=gives, level=top, plan=b['plan']['likely'])
+
+
 def month(make, t, now, rounds):
     """One more month, with a real search: the same weekdays, 4 weeks later for each round."""
     k = {x: t[x] + D.timedelta(28 * rounds) for x in ('go', 'back')}
