@@ -12,7 +12,9 @@ What happened, 31 Dec:
 6. A second review, offline: five more fixes in the readers and in this file. Then the live run passed 3 of 3
    (31 Dec, 09:54 IST, commit e54961e). Of the four other trips 3 passed. Kochi failed because six calls got no answer.
 7. A check of the saved pages found a fare from a 20 day old page and a trip that lands at the other Mumbai airport.
-   Pages older than 14 days are now refused, and a different airport is said. The result of the live run after that is in gate_result.json."""
+   Pages older than 14 days are now refused, and a different airport is said. The live run passed 3 of 3 (89b8573).
+8. Some room prices already had the tax in them, and we added it again. Those rows are dropped now. The live run passed 3 of 3
+   (3a6f1f9), see gate_result.json. Since then only this text has changed."""
 import datetime as D, json, os, sys, time
 from tripbill import bill, services as S
 from tripbill.__main__ import show

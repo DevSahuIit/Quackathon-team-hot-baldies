@@ -28,7 +28,7 @@ Each paid search uses Produck credits, about 7 for a bill. `TRIPBILL=save` keeps
 - On 12 flights on less common routes and later dates, we found the exact-day fare for 7.
 
 ## Status
-**The gate passed live, 3 of 3 trips, on 31 December at 09:58 IST**, 14 to 15 seconds per trip and no refused search. The full answer, with a quote and a source for every fare, is in `gate_result.json`. It did not pass at every earlier try: `gate.py` lists what failed and what we changed.
+**The gate passed live, 3 of 3 trips, on 31 December at 10:01 IST** with the code of commit 3a6f1f9, 15 to 16 seconds per trip and no refused search. The full answer, with a quote and a source for every fare, is in `gate_result.json`. It did not pass at every earlier try: `gate.py` lists what failed and what we changed.
 
 Four other trips were used in earlier runs and then moved out of the main list. Their last live run was at 09:57 IST, on slightly older code:
 

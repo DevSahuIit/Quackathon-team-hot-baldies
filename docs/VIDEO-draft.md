@@ -13,3 +13,5 @@ Record only real runs. Say the numbers that are on the screen that day.
 | 2:40 | Limits | "Popular routes in the next weeks. Trains are not checked. We tell you what we do not know." |
 
 Before recording: check the credits, and keep one good run with `TRIPBILL=save` as a backup. If the backup is shown, say that it is saved.
+
+Fares: say "seen a day ago on the airline page" or whatever the bill shows, and "prices move". Never "today's price".

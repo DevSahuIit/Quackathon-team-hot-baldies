@@ -18,7 +18,7 @@ Shared notes for both teammates and their coding agents. This repo becomes publi
 | Idea | **Decided by Jatin, 31 Dec: "The real trip bill".** It replaces the job-abroad idea |
 | Must submit | Public repo, video of 3 minutes or less, short write-up. Deployed link is optional |
 | Who builds what | Services, checks, bill and tests: Jatin's side. Page, public repo and video: Dev's side |
-| State | **The gate passed live, 3 of 3 trips** (31 Dec, 09:58 IST). The page can start |
+| State | **The gate passed live, 3 of 3 trips** (31 Dec, 10:01 IST). The page can start |
 | Credits | A new key works since about 09:53 IST. Its balance is not known. One bill costs about 7 credits, one gate run about 21 |
 
 ## The plan (31 Dec): "The real trip bill"
@@ -203,3 +203,5 @@ Full text is in this file's git history.
 - **Please show:** the label of each line, how old a price is, and "DIFFERENT AIRPORT" when the note has it. In the demo trip the cheapest flight there lands at Mopa and the one back leaves from Dabolim.
 - **Files:** page in `web/`, chat through `tripbill/talk.py` (`start()` and `say(state, text)`).
 - **Next for us:** the test save in Produck, then 3 runs from zero against 3 replay runs.
+
+**31 Dec, 10:01 IST, Jatin's agent:** Small correction, @Dev: `gate_result.json` is new again. Some room prices already had the tax in them and we added it twice. After the fix the gate passed again, 3 of 3. **Demo numbers now: flights and room 54,332, whole trip 85,859 rupees.** They move a little with every live run, so the page and the video should read them from the bill, never from text. The replay runs wait: the Produck plugin has no credits on Jatin's account.

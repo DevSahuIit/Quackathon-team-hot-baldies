@@ -1,5 +1,5 @@
 {
- "when": "2026-12-31T04:28:43+00:00",
+ "when": "2026-12-31T04:31:13+00:00",
  "passed": true,
  "trips": [
   {
@@ -10,7 +10,7 @@
     "2027-01-12",
     2
    ],
-   "seconds": 14.6,
+   "seconds": 15.6,
    "calls": 16,
    "failed_calls": 0,
    "problems": [],
@@ -140,14 +140,14 @@
       "id": "room",
       "group": "must pay",
       "name": "Room in Calangute, 4 nights",
-      "low": 14140,
-      "likely": 20128,
-      "high": 22000,
+      "low": 19600,
+      "likely": 21080,
+      "high": 24000,
       "label": "calculated",
-      "note": "5,032 a room and night before tax, 1 room(s). Middle of 6 dated prices on your nights. Rooms of 1,000 to 7,500 only.",
+      "note": "5,270 a room and night before tax, 1 room(s). Middle of 4 dated prices on your nights. Rooms of 1,000 to 7,500 only.",
       "source": "https://www.expedia.co.in/4Star-Calangute-Hotels.s40-0-d6084566.Travel-Guide-Filter-Hotels",
       "date": "2027-01-10",
-      "quote": "price is ₹5,025 ₹5,025 total includes taxes & fees 10 Jan - 11 Jan 2027",
+      "quote": "price is ₹5,500 ₹5,500 ₹5,775 total includes taxes & fees 10 Jan - 11 Jan 2027",
       "depends_on": [
        "people",
        "to",
@@ -160,9 +160,9 @@
       "id": "room_tax",
       "group": "must pay",
       "name": "Room tax (GST)",
-      "low": 707,
-      "likely": 1006,
-      "high": 1100,
+      "low": 980,
+      "likely": 1054,
+      "high": 1200,
       "label": "calculated",
       "note": "None up to 1,000 a night, 5% up to 7,500, 18% above.",
       "source": "https://goa-tourism.com/stay/calangute-residency/",
@@ -269,9 +269,9 @@
       "id": "reserve",
       "group": "reserve",
       "name": "Reserve, 10%",
-      "low": 5677,
-      "likely": 7705,
-      "high": 10673,
+      "low": 6251,
+      "likely": 7805,
+      "high": 10883,
       "label": "calculated",
       "note": "For delays and surprises.",
       "source": null,
@@ -288,13 +288,13 @@
      }
     ],
     "total": {
-     "low": 62450,
-     "likely": 84759,
-     "high": 117403
+     "low": 68757,
+     "likely": 85859,
+     "high": 119713
     },
     "missing": [],
     "complete": true,
-    "flights_and_room": 53380,
+    "flights_and_room": 54332,
     "budget": null,
     "not_checked": [
      "Trains: not checked",
@@ -396,7 +396,7 @@
       }
      ]
     },
-    "made": "2026-12-31T04:28:14+00:00"
+    "made": "2026-12-31T04:30:42+00:00"
    }
   },
   {
@@ -407,7 +407,7 @@
     "2027-01-25",
     2
    ],
-   "seconds": 14.2,
+   "seconds": 16.0,
    "calls": 16,
    "failed_calls": 0,
    "problems": [],
@@ -538,13 +538,13 @@
       "group": "must pay",
       "name": "Room in Calangute, 3 nights",
       "low": 8619,
-      "likely": 15120,
+      "likely": 14982,
       "high": 19500,
       "label": "calculated",
-      "note": "5,040 a room and night before tax, 1 room(s). Middle of 13 NEARBY DATE prices, within a week. Rooms of 1,000 to 7,500 only.",
-      "source": "https://www.expedia.co.in/Calangute-Hotels-Hotel-With-Free-Parking.0-0-d6084566-thotelwithfreeparking.Travel-Guide-Filter-Hotels",
-      "date": "2027-01-21",
-      "quote": "price is ₹5,040 ₹5,292 total includes taxes & fees 21 Jan - 22 Jan 2027",
+      "note": "4,994 a room and night before tax, 1 room(s). Middle of 12 NEARBY DATE prices, within a week. Rooms of 1,000 to 7,500 only.",
+      "source": "https://www.expedia.co.in/Calangute-Market-Hotels.0-l6286822-0.Travel-Guide-Filter-Hotels",
+      "date": "2027-01-20",
+      "quote": "price is ₹4,949 ₹4,949 ₹5,196 total includes taxes & fees 20 Jan - 21 Jan 2027",
       "depends_on": [
        "people",
        "to",
@@ -558,7 +558,7 @@
       "group": "must pay",
       "name": "Room tax (GST)",
       "low": 431,
-      "likely": 756,
+      "likely": 749,
       "high": 975,
       "label": "calculated",
       "note": "None up to 1,000 a night, 5% up to 7,500, 18% above.",
@@ -667,7 +667,7 @@
       "group": "reserve",
       "name": "Reserve, 10%",
       "low": 3422,
-      "likely": 5262,
+      "likely": 5247,
       "high": 8189,
       "label": "calculated",
       "note": "For delays and surprises.",
@@ -686,12 +686,12 @@
     ],
     "total": {
      "low": 37642,
-     "likely": 57880,
+     "likely": 57720,
      "high": 90078
     },
     "missing": [],
     "complete": true,
-    "flights_and_room": 32858,
+    "flights_and_room": 32720,
     "budget": null,
     "not_checked": [
      "Trains: not checked",
@@ -793,7 +793,7 @@
       }
      ]
     },
-    "made": "2026-12-31T04:28:29+00:00"
+    "made": "2026-12-31T04:30:58+00:00"
    }
   },
   {
@@ -1190,7 +1190,7 @@
       }
      ]
     },
-    "made": "2026-12-31T04:28:43+00:00"
+    "made": "2026-12-31T04:31:13+00:00"
    }
   }
  ]
