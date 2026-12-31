@@ -52,7 +52,7 @@ def read_places(x):
     hits = sorted((m.start(), n) for n, r in names.items() for m in r.finditer(x))
     frm = to = None
     for pos, n in hits:
-        if re.search(r'\b(?:from|leaving|starting in|start in|live in)\s+$', x[:pos]) or (re.match(r'\w+(?: \w+)?\s+to\s+', x[pos:]) and any(p > pos for p, _ in hits)):
+        if re.search(r'\b(?:from|leaving|starting in|start in|(?:live|living|based|stay) (?:in|near|at))\s+$', x[:pos]) or (re.match(r'\w+(?: \w+)?\s+to\s+', x[pos:]) and any(p > pos for p, _ in hits)):
             frm = frm or n
         else:
             to = to or n
@@ -214,7 +214,7 @@ LEAD = re.compile(r"^\W*(?:(?:" + '|'.join((
     r"(?:i|we)(?: have|'ve)? changed (?:my|our) minds?", r"ok(?:ay)?|no|nah|actually|well|hmm|so|and|or|then|now|maybe|sorry|wait|please|to|for|is|prefer|try",
     r"(?:what|how) about|make it|go(?: to)?|let'?s (?:go|do|try|visit|take)", r"(?:change|switch|move)(?: it| that| the trip)?(?: to)?",
     r"(?:i|we)(?: would|'d)?(?: rather| now)?(?: want| prefer| like| choose| pick| mean| meant)?(?: to)?(?: go| visit| do)?", r"show(?: me| us)?|compare(?: it| that)?(?: with| to)?",
-    r"(?:the )?same (?:trip|dates?|days|budget|thing|plan)(?: but)?", r"my \w+ (?:wants?|prefers?|likes?|would like)",
+    r"(?:the )?same (?:trip|dates?|days|budget|thing|plan)(?: but)?", r"(?:my |the )?(?:\w+ )?(?:wants?|prefers?|likes?|would like)", r"would|will|(?:what|how much) (?:does|would|will|is)|(?:scrap|forget|leave|drop|cancel) (?:that|it|this)",
     r"how much (?:is|for|would|does)|what (?:would|does|is)|(?:can|could) (?:we|i|you) (?:do|go|try|visit|take)")) + r")\b\W*)+")
 TRAIL = re.compile(r"(?:\W*\b(?:it is|instead|then|now|please|cheaper|better|cost(?:s)?|be|too|also|with the same (?:budget|dates?|days)|(?:for |on )?the same (?:budget|dates?|days)))+\W*$")
 
@@ -224,6 +224,9 @@ def another(x, trip, bill):
     Only a word that is really a town counts. A sight or a hotel of the trip on the page is no new destination."""
     here = CITY[trip['to']].pattern if trip['to'] in CITY else re.escape(trip['to'].lower())
     y = re.sub(rf"(?:\bbut )?\b(?:not|forget(?: about)?|instead of|rather than|skip|no more|drop|cancel)\s+(?:{here})\b(?: trip)?", ' ', x)
+    y = re.sub(rf"\b(?:replace|swap|change|switch)\s+(?:{here})\s+(?:with|for|to|by)\b|\b(?:than|over|or)\s+(?:{here})\b", ' ', y)
+    parts = [p for p in re.split(r'[,.;!?]+', y) if p.strip()]
+    if len(parts) > 1 and re.search(rf"\b(?:{here})\b|\b(?:scrap|forget|leave|cancel|changed)\b", y): y = parts[-1]  # "Goa is boring, Jaipur?"
     y = TRAIL.sub('', LEAD.sub('', y)).strip(' ,.!?')
     m = re.match(r"([a-z][a-z'-]+(?: [a-z][a-z'-]+){0,3}?)(?=$|[,.!?]| (?:for|from|with|on|in|and|but|instead|next|this|\d))", y)
     name = m and bare(m[1])

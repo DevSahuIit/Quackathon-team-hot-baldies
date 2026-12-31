@@ -143,6 +143,11 @@ if __name__ == '__main__':
     for q in ('is it cheaper?', 'not goa', 'try baga', 'i want calangute', 'my wife wants a pool', 'so nice', 'show me hotels', 'no breakfast', 'ok saving then', 'try surprise'):
         ok(f'{q}: still Goa', chat('Delhi to Goa ' + DATES + ' for 2', q)[0]['trip']['to'] == 'Goa')
     s, r = chat('Bengaluru to Goa ' + DATES + ' for 2', 'make it tawang from guwahati'); ok('no price is never called 0', s['trip']['to'] == 'Tawang' and '₹0' not in r['text'] and (r['bill']['total']['likely'] or 'no price' in r['text']))
+    for q, city in (('hmm goa is too costly, what does jaipur cost', 'Jaipur'), ('ok scrap that. singapore please', 'Singapore'), ('would mathura be cheaper than goa?', 'Mathura'),
+                    ('replace goa with mathura', 'Mathura'), ('kids want singapore', 'Singapore'), ('goa is boring, jaipur?', 'Jaipur'), ('my wife prefers jaipur', 'Jaipur')):
+        s, r = chat('Bengaluru to Goa ' + DATES + ' for 2', q); ok(f'{q}: the new place', s['trip']['to'] == city)
+    for q in ('i live near jaipur', 'goa is fine', 'goa is nice, any wifi?', 'my mother wants a quiet room', 'we want breakfast', 'is it safe?', 'goa is hot, right?'):
+        s, r = chat('Bengaluru to Goa ' + DATES + ' for 2', q); ok(f'{q}: still Goa', s['trip']['to'] == 'Goa')
     ok('an agent can confirm by the full name', T.confirmed('Machu Picchu (15th-century Inca citadel in Peru)') and T.confirmed('Machu Picchu (a pizza place)') is None)
     ok('Goa has no famous place service', chat('Mumbai to Goa ' + DATES)[1]['bill']['trip']['place_by'] is None)
     KNOWN.setdefault('dinner|', [dict(name='Dinner Island', admin1='Florida', country_code='US', feature_code='ISL', latitude=29.7, longitude=-81.3)]); s, r = chat('Delhi to Goa ' + DATES + ' for 2', 'ok lets go to dinner'); ok('dinner is no island', 'Island' not in r['text'] and s['trip']['to'] == 'Goa')
