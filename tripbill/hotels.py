@@ -101,6 +101,7 @@ def worth(h):
     return h['rs'] * (1 + .05 * (h['away']['km'] if h['away'] else 3)) / (1 + .2 * (h['rating'] - 7))
 
 
+OTHER_DAY = 1.25  # what we allow for a price that is not for the trip nights
 HOW = {'saving': lambda h: (h['rs'], -h['rating']), 'luxury': lambda h: (-h['rating'], h['away']['km'] if h['away'] else 99, h['rs'])}  # all others: worth
 
 
@@ -109,7 +110,7 @@ def room(hotels, band, go, back, names, near=None, style='usual', reach=(0, 7)):
     Rated 7 or better by its guests, with a price on the trip nights, else within a week (reach, in days). Its address must name the place, or its page must say that it is within 4 km of the area that was asked for."""
     ok = [h for h in hotels if (h['rating'] or 0) >= 7 and band[0] <= h['rs'] <= band[1] and (h['away'] and h['away']['km'] <= 4 if near else rooms.about(h['url'], names))]
     gap = lambda h: max((go - D.date.fromisoformat(h['day'])).days, (D.date.fromisoformat(h['day']) - back).days + 1, 0)
-    for most in reach:
+    for most in reach:  # a price on the nights goes first, also when another day is cheaper: the bill names that hotel beside it
         hit = [h for h in ok if gap(h) <= most]
         if hit: return min(hit, key=HOW.get(style, worth)), min(hit, key=HOW['saving'])
     return None, None

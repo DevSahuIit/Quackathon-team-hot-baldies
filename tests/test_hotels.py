@@ -58,6 +58,8 @@ gap = '### 2. Sold Out Inn Sold Out Inn Property class: 3.0 Calangute 9.0 out of
 ok('a hotel without a price does not take the price of the next one', set(on_list(gap, card('Palm Inn', 3000, 8.2, 40, 9))) == {'Palm Inn'})
 ok('two prices in one card: not clear, so left out', on_list(card('Palm Inn', 3000, 8.2, 40, 9) + 'The price is ₹4,000 ₹4,200 total includes taxes & fees 9 Jan - 10 Jan 2027') == {})
 ok('a hostel is not a room', on_list(card('Sea Hostel', 1500, 8.2, 40, 9)) == {})
+pick = lambda *c: H.room(H.measure(list(on_list(*c, go=D.date(2027, 1, 14)).values()))[1], (1000, 7500), D.date(2027, 1, 14), D.date(2027, 1, 17), ('Calangute',))[0]['name']
+ok('the price on the nights is in the bill', pick(card('On Time', 5800, '8.0', 50, 14), card('Two Early', 3300, '8.0', 50, 12)) == 'On Time')
 own = hotel('Palm Inn', 3600, 8.4, 0.5, 6, 'walk', day=14)
 both = on_list(card('Palm Inn', 3000, 8.2, 40, 9), more=[own])['Palm Inn']
 ok('same hotel on both: the closer price with its own link, the distance of its page', (both['rs'], both['url'], both['rating']) == (3000, LIST, 8.4) and both['near']['Calangute Beach']['km'] == 0.5)
