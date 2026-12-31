@@ -1,5 +1,5 @@
 """Calls to services through Produck. Standard library only. The key never leaves this file."""
-import hashlib, json, os, re, threading, time, urllib.error, urllib.request
+import hashlib, json, os, re, threading, time, unicodedata, urllib.error, urllib.request
 from pathlib import Path
 
 BASE = 'https://agentic.tryproduck.com/api/v1/'
@@ -91,8 +91,11 @@ def rate(cur):
     return r.get('rate') if isinstance(r, dict) else None
 
 
-def locate(place):
-    """(latitude, longitude) of a place in India, or None."""
-    r = call('open-meteo-geocoding:get:/v1/search', {'query': {'name': place, 'count': '5', 'countryCode': 'IN'}})
+def locate(place, near=None):
+    """(latitude, longitude) of a place in India, or None. near: many places share a name, so take the one with exactly this name that is closest to here."""
+    r = call('open-meteo-geocoding:get:/v1/search', {'query': {'name': place, 'count': '20' if near else '5', 'countryCode': 'IN'}})
     hits = [x for x in (r or {}).get('results', []) if x.get('country_code') == 'IN'] if isinstance(r, dict) else []
+    if near:
+        plain = lambda s: unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower()
+        hits = sorted((x for x in hits if plain(x['name']) == plain(place)), key=lambda x: (x['latitude'] - near[0]) ** 2 + (x['longitude'] - near[1]) ** 2)
     return (hits[0]['latitude'], hits[0]['longitude']) if hits else None

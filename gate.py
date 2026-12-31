@@ -18,7 +18,9 @@ What happened, 31 Dec:
 9. A test of the page: tax on an assumed room and the reserve are now called assumed, a nearby date is a field of its own,
    and taking a line out is counted in one place. Prices are read as before. 
 10. Flights are searched step by step and stop when the code has enough. Tested first on 4 new trips, 40 live searches: the same fare on 8 of 8
-   flights with 21 searches. A page that two searches returned is now read in both copies. The last live run is in gate_result.json."""
+   flights with 21 searches. A page that two searches returned is now read in both copies. 
+11. Styles of travel were added, and the gate failed 2 of 3: one search no longer returned the only page with a fare for Udaipur to Mumbai.
+   That search now asks for 8 shorter pages and not 5: the same fare on 3 other flights, and this one found again. The last live run is in gate_result.json."""
 import datetime as D, json, os, sys, time
 from tripbill import bill, services as S
 from tripbill.__main__ import show

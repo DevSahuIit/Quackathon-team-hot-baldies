@@ -52,7 +52,7 @@ def pages(q):
 
 S.exa = lambda q, n=5, chars=0, domains=None: pages(q)
 S.tavily = lambda q, n=8, domains=None: pages(q)
-S.rate, S.locate = lambda c: 90.0, lambda p: (15.54, 73.75)
+S.rate, S.locate = lambda c: 90.0, lambda p, near=None: (15.54, 73.75)
 b = {s: bill.make('Delhi', 'Goa', '2027-01-08', '2027-01-12', 2, style=s) for s in bill.STYLES}
 USUAL = {'low': 54639, 'likely': 78258, 'high': 118978}  # the total of the version before styles, with the same made-up pages
 def ok(name, x):
@@ -72,7 +72,7 @@ E = [('an elder with us', True), ('i travel with my old parents', True), ('with 
 bad += [(s, w, T.read_near(s)) for s, w in N if T.read_near(s) != w] + [(s, w, T.read_elder(s)) for s, w in E if T.read_elder(s) != w]
 
 # the hotel near a place: Baga has rooms, Anjuna has none, Pune is too far away, Nowhere is not found
-S.locate = lambda p: {'Calangute': (15.54, 73.75), 'Baga': (15.56, 73.75), 'Anjuna': (15.58, 73.74), 'Pune': (18.5, 73.9)}.get(p)
+S.locate = lambda p, near=None: {'Calangute': (15.54, 73.75), 'Baga': (15.56, 73.75), 'Anjuna': (15.58, 73.74), 'Pune': (18.5, 73.9)}.get(p)
 fake = S.exa
 def near_pages(q, *a, **k):
     if 'hotel' in q and 'Anjuna' in q: asked.append(q); return []
@@ -101,6 +101,10 @@ r = tell('budget 900000'); ok('money left: it names a better trip', 'comfort tri
 # no room of the comfort class anywhere: the idea for the budget must not search again and again
 S.exa = S.tavily = lambda q, *a, **k: [(u, t.replace('₹9,000', '₹3,000').replace('₹9,450', '₹3,150')) for u, t in pages(q)]
 bill.MEMO.clear(); tell('8 to 12 January'); asked.clear(); tell('budget 800000'); tell('budget 700000'); r = tell('what if we are 3?'); ok('an idea never searches', not asked and r['calls'] == 0)
+# many places share a name: exactly this name, closest to the trip
+import importlib.util; call, S.call = S.call, lambda route, args: {'results': [dict(name=n, country_code='IN', latitude=y, longitude=x) for n, y, x in (('Bagaha', 27.1, 84.1), ('Bāga', 24.8, 79.4), ('Baga', 15.565, 73.755))]}
+real_locate = importlib.util.spec_from_file_location('fresh', S.__file__); fresh = importlib.util.module_from_spec(real_locate); real_locate.loader.exec_module(fresh); fresh.call = S.call; S.call = call
+ok('Baga in Goa, not in Bihar', fresh.locate('Baga', (15.54, 73.75)) == (15.565, 73.755) and fresh.locate('Xyz', (15.54, 73.75)) is None)
 # which flight for whom: a small timetable, no prices
 from tripbill import fit
 F = lambda n, a, z, frm, to: dict(flight=n, airline='X', leaves=a, lands=z, takes='', frm=frm, to=to)

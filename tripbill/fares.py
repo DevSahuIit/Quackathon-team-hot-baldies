@@ -216,7 +216,7 @@ def searches(a, b, want):
     mon = want.strftime('%B %Y')
     return [lambda: S.exa(f'{a} to {b} flights {want.day} {mon}'),
             lambda: S.exa(f'{a} to {b} flights fare calendar', 3, domains=['airindiaexpress.com']),
-            lambda: S.exa(f'{a} to {b} flights {want.day} {mon} fare', domains=['ixigo.com', 'makemytrip.com']),
+            lambda: S.exa(f'{a} to {b} flights {want.day} {mon} fare', 8, 4500, ['ixigo.com', 'makemytrip.com']),
             lambda: S.tavily(f'{a} to {b} flights one way fare by date {mon}'),
             lambda: S.tavily(f'{a} to {b} flight fare calendar {mon}', domains=SELLERS)]
 

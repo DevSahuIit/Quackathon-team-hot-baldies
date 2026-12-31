@@ -192,8 +192,12 @@ def read_near(x):
 
 def _area(name, to):
     """Is this area within 80 km by road of where the trip goes? A place with the same name far away does not count."""
-    a, b = B.memo(('spot', name), lambda: S.locate(name)), B.memo(('spot', places.STAY.get(to, to)), lambda: S.locate(places.STAY.get(to, to)))
-    return bool(a and b and B.road_km(a, b) <= 80)
+    b = B.memo(('spot', places.STAY.get(to, to)), lambda: S.locate(places.STAY.get(to, to)))
+    near = lambda a: bool(a and b and B.road_km(a, b) <= 80)
+    if b and not near(B.MEMO.get(('spot', name))):
+        a = S.locate(name, b)
+        if near(a): B.MEMO[('spot', name)] = a
+    return near(B.MEMO.get(('spot', name)))
 
 
 def suggest(bill, make):
