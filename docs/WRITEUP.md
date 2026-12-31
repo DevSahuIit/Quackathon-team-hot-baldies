@@ -42,7 +42,7 @@ It also showed that one check in our own gate could never fail. We fixed it, and
 - Searching step by step, with the five searches we had then, on 8 flights it had not seen before: the same fare on all 8 as with every search, with 21 searches instead of 40
 - Trips abroad, 4 routes chosen before the test: 6 of 8 flights found, all for the exact day, each checked by hand against its page. The other two said "not found". The reader was changed after that run, and Madrid to Lisbon, tried after it, still found no fare
 - Service found for road distance, live: it answered 10 of 12 routes. The other two were refused, one with an error and one with a cut reply, and the fallback is there for such cases. The land routes were within 13 km of a second service, except one with another ferry crossing
-- Exchange rate, live, 7 currencies: both services answered and agreed on 6. For the Nepali rupee only one answered
+- Exchange rate, two live tests: both services answered in time for 4 of 6 currencies, then for 6 of 7. Every time both answered, they agreed. For the others one answer was used
 - "okay i want to travel to mathura", typed once, live: a full bill in 10 seconds, with the room price found word for word on its page. Before, the app refused this trip, because Mathura has no big airport
 - From 2 to 3 people: 0 new searches, 11 of 14 lines changed
 - Not measured: a Produck replay against a run from zero. The plugin had no credits on our account when we wanted to run it, so we give no reuse numbers
