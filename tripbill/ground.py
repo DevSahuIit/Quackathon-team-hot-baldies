@@ -12,6 +12,8 @@ CLASS = re.compile(rf'\b(1A|2A|3A|3E|SL|CC|EC|2S)\s*[:|]?\s*{RUPEE}(\d[\d,]*)')
 START = re.compile(rf'(?:\bfrom|\bstarts?(?: at| from| @)?|\bstarting(?: at| from| price)?|cheapest bus ticket price)\s*[|:]?\s*{RUPEE}(\d[\d,]*)', re.I)
 HOURS = re.compile(r'\b(\d{1,2})\s?h(?:ours?|rs?)?\b\W{0,4}(\d{1,2})\s?m', re.I)
 
+SELL = r'(?:^|\.)(?:redbus|abhibus|easemytrip|intrcity|goibibo|ixigo|flixbus|makemytrip|zingbus|nuego|railyatri|paytm|confirmtkt|cleartrip|yatra)\.'  # a bus price in a travel story is no ticket: one said 5,500 for Delhi to Goa
+
 
 def about(url, text, a, b):
     """Is this page about the way from a to b? Its address or its first words must name both, in this order."""
@@ -27,7 +29,7 @@ def read(kind, pages, a, b):
     """One row for each site: rupees for one person and one way, the words of the page, and the hours when it says them."""
     out = {}
     for url, text in pages or []:
-        if not about(url, text, a, b): continue
+        if not about(url, text, a, b) or kind == 'bus' and not re.search(SELL, url.split('/')[2]): continue
         hits = []
         if kind == 'bus':
             hits = [(int(m[1].replace(',', '')), max(0, m.start() - 30), m.end()) for m in START.finditer(text)][:1]
