@@ -1,0 +1,96 @@
+"""python3 tests/test_cheaper.py : "can we make it cheaper?", offline, with made-up pages."""
+import datetime as D, sys
+from pathlib import Path
+sys.path[:0] = [str(Path(__file__).parent.parent)]
+from tripbill import bill as B, cheaper as C, ground as G, services as S, talk as T
+S.famous, S.road = lambda name: None, lambda a, b, name='': None
+TODAY, bad, asked = D.date(2026, 12, 31), [], []
+RAIL, HOTELS = True, True
+
+
+def ok(name, x):
+    if not x: bad.append(name); print('FAIL', name)
+
+
+def hotel(name, rs, rate, day): return (f"https://www.expedia.co.in/Calangute-Hotels-{name.replace(' ', '-')}.h{rs}.Hotel-Information",
+    f"{name} Reviews # {name} Property class: 3 ## Reviews {rate} {rate} out of 10 See all 90 reviews The current price is ₹{rs:,} ₹{round(rs * 1.05):,} total includes taxes & fees {day} Jan - {day + 1} Jan 2027 ")
+
+
+ROOMS = [hotel('Sea Door', 4000, 9.0, 14), hotel('Hill Farm', 2500, 7.6, 14)]
+TRAIN = [('https://www.ixigo.com/by-train-rail/delhi-to-goa-by-train', 'Delhi to Goa trains 12345 Test Express 26h 10m SL₹700 WL 4 3A₹1800 AVL 9 2A₹2600'), ('https://www.confirmtkt.com/trains/delhi-to-goa-train-tickets', 'Delhi to Goa 12345 26h 10m 3A ₹1700 Tatkal 3A ₹2400')]
+BUS = [('https://www.redbus.in/bus-tickets/delhi-to-goa', 'Delhi to Goa Bus. Tickets start at INR 1,500 and go up. 30h 00m')]
+
+
+def pages(q):
+    asked.append(q); S.CALLS.append(dict(service='test', ok=True, status=200, why=None)); low = q.lower()
+    if 'train' in low: return TRAIN if RAIL else []
+    if 'bus ' in low: return BUS if RAIL else []
+    if 'hotel' in low and 'agra' in low: return [(u.replace('Calangute', 'Agra'), t) for u, t in ROOMS]
+    if 'hotel' in low: return ROOMS if HOTELS and 'january' in low else []
+    if 'january' not in low and 'calendar' not in low: return []
+    a, b = ('goa', 'delhi') if low.startswith('goa') else ('delhi', 'goa')
+    price = lambda d: 5000 if d in (15, 18) else 7000 + 10 * d
+    return [(f'https://www.{s}.com/{a}-{b}-flights', ' '.join(f'{d} Jan ₹{price(d):,}' for d in range(2, 31))) for s in ('ixigo', 'makemytrip')]
+
+
+S.exa = lambda q, n=5, chars=0, domains=None: pages(q)
+S.tavily = lambda q, n=8, domains=None: pages(q)
+S.rate, S.locate = lambda c: 90.0, lambda p, near=None: (15.54, 73.75)
+
+
+def talk(*lines):
+    B.MEMO.clear(); B.LAST.clear(); st = T.start(TODAY)
+    for x in lines: r = T.say(st, x)
+    return st, r
+
+
+GO = ('Goa from Delhi 14 to 17 January for 2 people, budget 90000',)
+st, r = talk(*GO); was = r['bill']; ok('nothing is offered before it is asked', r['cheaper'] == [])
+n = len(asked); r = T.say(st, 'is there a way we can make it cheaper?'); o = r['cheaper']
+ok('it offers ways', r['question'] == 'cheaper' and 2 <= len(o) <= 5)
+ok('only the train and the bus are searched', len(asked) - n == 2)
+ok('every way costs less, and says how much', all(x['saves'] > 0 and x['total'] == was['total']['likely'] - x['saves'] for x in o))
+ok('the bill has not changed', r['bill']['total'] == was['total'])
+ok('a train or bus says the hours and that the fare has no date', all('hours each way' in x['note'] and 'without a date' in x['note'] and 'day of travel each way' in x['note'] for x in o if 'train' in x['label'] or 'bus' in x['label']) and any('train' in x['label'] or 'bus' in x['label'] for x in o))
+for i, x in enumerate(o):  # a press sends say: the bill is then the one that was promised
+    st, r = talk(*GO, 'make it cheaper'); r = T.say(st, r['cheaper'][i]['say'])
+    ok(('taken', x['label']), r['bill']['total']['likely'] == x['total'] and r['question'] is None and r['cheaper'] == [])
+    ok(('undo', x['label']), T.say(st, 'undo')['bill']['total'] == was['total'])
+st, r = talk(*GO, 'make it cheaper'); days = [x for x in r['cheaper'] if '15 January to 18 January' in x['label']]
+ok('the cheap days close by are found', days and days[0]['saves'] >= 0)
+r = T.say(st, 'by train'); L = {l['id']: l for l in r['bill']['lines']}
+ok('train: two found lines, no flight, no airport bag', {'ride_out_train', 'ride_back_train'} <= set(L) and not {'flight_out', 'bag', 'booking', 'seats'} & set(L) and L['ride_out_train']['label'] == 'found' and L['ride_out_train']['quote'] in TRAIN[0][1])
+ok('the dearest site counts for a train', L['ride_out_train']['likely'] == 3600 and L['ride_out_train']['low'] == 3400)
+ok('the train line says what is not known', 'without a date' in L['ride_out_train']['name'] and 'not checked' in L['ride_out_train']['note'] and 'station' in L['ride_there']['name'] and L['ride_there']['label'] == 'assumed')
+ok('the total says train', r['bill']['covers'].startswith('train'))
+r = T.say(st, 'by plane'); ok('back to the plane', any(l['id'] == 'flight_out' for l in r['bill']['lines']))
+# again and again
+st, r = talk(*GO); seen, last = [], None
+for i in range(9):
+    n = len(asked); r = T.say(st, 'cheaper' if i else 'can we make it cheaper?')
+    ok(('never the same way twice', i), not set(x['label'] for x in r['cheaper']) & set(seen)); seen += [x['label'] for x in r['cheaper']]
+    ok(('it always answers', i), 'did not understand' not in r['text'] and all(x['saves'] > 0 for x in r['cheaper']))
+ok('at the end it searches another month, and says so', 'so I searched' in r['text'] and 'I found no full price' in r['text'] and len(asked) > n)
+ok('a trip without a room price is never a saving', r['cheaper'] == [])
+r = T.say(st, 'what if we are 3?'); ok('after another change it starts again', T.say(st, 'cheaper')['cheaper'] != [])
+st, r = talk(*GO, 'the train'); ok('"the train" is enough', r['bill']['trip']['ground']['kind'] == 'train')
+# a near place, by car: the car is only our estimate, so the train is compared with it
+S.locate = lambda p, near=None: (27.49, 77.67) if 'mathura' in p.lower() else (28.61, 77.21)
+TRAIN += [('https://www.ixigo.com/by-train-rail/delhi-to-agra-by-train', 'Delhi to Agra 12345 3h 00m 3A₹500 SL₹200')]
+st, r = talk('Agra from Delhi 14 to 16 January for 2 people, budget 60000'); 
+if r['bill'] and r['bill']['trip']['road'] and not r['bill']['missing']:
+    a = r['bill']; r = T.say(st, 'make it cheaper'); x = [x for x in r['cheaper'] if 'train' in x['label']]
+    ok('by car: the train is offered against our car estimate', x and x[0]['saves'] > 0 and 'our own estimate for the car' in x[0]['note'])
+else: ok(('Agra goes by road', r['text']), False)
+# nothing to offer
+RAIL = False; st, r = talk('Goa from Delhi 15 to 18 January for 2 people, budget 90000, cheapest'); r = T.say(st, 'make it cheaper')
+ok('no train page: no train is offered', not any('train' in x['label'] or 'bus' in x['label'] for x in r['cheaper']))
+r = T.say(st, 'by train'); ok('and that is said', 'no train fare' in r['text'] and any(l['id'] == 'flight_out' for l in r['bill']['lines'])); RAIL = True
+ok('another country: no train', G.fare('train', 'Delhi', 'Dubai', lambda k, f: f()) is None)
+st, r = talk(*GO, 'make it cheaper'); r = T.say(st, 'no'); ok('no keeps the trip', r['bill']['total'] == was['total'] and r['question'] is None)
+st, r = talk(*GO, 'make it cheaper'); r = T.say(st, 'what if we are 3?'); ok('something else is still understood', r['bill']['trip']['people'] == 3 and r['cheaper'] == [])
+for q in ('can it be cheaper?', 'is there any way to make it cheaper then it is', 'cheaper', 'even cheaper please', 'how can we reduce the cost', 'any cheaper option?', 'can we save some money?', 'make it cheaper'): ok(('asked', q), T.CHEAPER.fullmatch(q))
+for q in ('cheaper hotel', 'is jaipur cheaper', 'the cheapest', 'cheap trip', 'what if we are 3?', 'why is it so expensive?', 'which is cheaper, monday or friday?'): ok(('not this question', q), not T.CHEAPER.fullmatch(q))
+ok('a page for another way does not count', G.read('train', [(TRAIN[0][0].replace('delhi-to-goa', 'goa-to-delhi'), 'Goa to Delhi 3A₹1800')], 'Delhi', 'Goa') == [])
+ok('a Tatkal price is not the usual fare', G.read('train', [TRAIN[1]], 'Delhi', 'Goa')[0]['rs'] == 1700)
+print('cheaper tests: ' + ('all passed' if not bad else f'{len(bad)} failed')); sys.exit(bool(bad))

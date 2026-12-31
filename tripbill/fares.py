@@ -152,7 +152,7 @@ def other_routes(text):
             if (m[2] or m[3]) not in NO_PLACE and not city_of(m[2] or m[3]) and not any(s < m.end() and m.start() < e for s, e in known)]
 
 
-@functools.lru_cache(200)
+@functools.lru_cache(4000)
 def read_once(url, text, a, b, want):
     """page_fares, remembered during one bill: the same pages are looked at again after every search."""
     return page_fares(url, text, a, b, want)
