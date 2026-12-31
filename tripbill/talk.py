@@ -215,16 +215,19 @@ def _far(h, sight):
 def ask_hotel(state, new, make):
     """Two real hotels and what each one means for the whole trip, or one, or nothing to ask."""
     t = state['trip']
-    band = (1000, 20000) if t['aim'] == 'both' or t['near'] else B.STYLES[t['style']]['band']
-    def options():
+    wide = (1000, 20000)
+    band = wide if t['near'] else B.STYLES[t['style']]['band']
+    def options(band):
         b = make(t['style'], same_flights=True)
         ok = [h for h in b['hotels']['all'] if h['away'] and (h['rating'] or 0) >= 7 and band[0] <= h['rs'] <= band[1]]
         if t['budget']: ok = [h for h in ok if make(t['style'], same_flights=True, hotel=h)['budget']['fits']] or ok
         return b, ok
-    b, ok = options()
+    b, ok = options(band)
     if not H.two(ok, band) and not state['looked']:
         state['looked'] = True
-        B.more_hotels(t['to'], t['near']); b, ok = options()
+        B.more_hotels(t['to'], t['near'], t['go']); b, ok = options(band)
+    if t['aim'] == 'both' and not H.two(ok, band):  # not two of the class that fits, so any class within the budget
+        band = wide; b, ok = options(band)
     two, sight = H.two(ok, band), b['hotels']['sight']
     state['bill'] = b
     if not two:

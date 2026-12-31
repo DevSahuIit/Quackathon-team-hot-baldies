@@ -13,9 +13,9 @@ PORT = re.compile(r'\b(GOI|GOX)\b[^)]*\) (\d+) min drive')
 KNOWN = re.compile(r'Beach|Lake|Fort|Palace|Mahal|Ghat|Temple|Old Town|Mall Road|Chowk')
 
 
-def search(place):
+def search(place, go):
     """One more search, only when the person is asked to choose a hotel: single hotel pages, not lists. The facts are in the first 4,100 characters, and Produck cuts replies at 50,000."""
-    return S.exa(f"{place} hotel reviews, what's nearby, walk to the sights, price per night", 8, 4300, ['expedia.co.in'])
+    return S.exa(f"{place} hotel {go:%B %Y} price per night, reviews, what's nearby", 8, 4300, ['expedia.co.in'])
 
 
 def read(pages, today, go=None):

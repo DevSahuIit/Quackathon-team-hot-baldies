@@ -69,15 +69,15 @@ def look_up(trip, pool, same_flights=False):
     r['room'] = rooms.choose(pages, go, back, today, (stay,), trip['band'])
     if pages and 'room' in got and (whole['room'] or r['room'] and r['room']['exact'] == 0):  # the pages serve every style, so changing the style asks nothing
         memo(room_key, lambda: pages)
-    r['hotels'] = hotels.measure(hotels.read((pages or []) + (MEMO.get(('hotels', stay)) or []), today, go), trip['near'])
+    r['hotels'] = hotels.measure(hotels.read((pages or []) + (MEMO.get(('hotels', stay, f'{go:%B %Y}')) or []), today, go), trip['near'])
     r['steps'] = {k: v[2] for k, v in done.items() if v[2]}  # what was asked for each flight and why it stopped; empty when remembered
     return r, spot.result(), stay
 
 
-def more_hotels(to, near):
+def more_hotels(to, near, go):
     """One more search for pages of single hotels. Only the choice of a hotel uses them, never the usual room price."""
     stay = near or places.STAY.get(to, to)
-    return memo(('hotels', stay), lambda: hotels.search(stay))
+    return memo(('hotels', stay, f'{go:%B %Y}'), lambda: hotels.search(stay, go))
 
 
 def _keep(fare):
