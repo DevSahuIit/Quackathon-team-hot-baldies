@@ -18,7 +18,7 @@ SPOT = {'DEL': (28.556, 77.100), 'DXN': (28.176, 77.610), 'HDO': (28.708, 77.358
         'IXJ': (32.689, 74.837), 'LKO': (26.761, 80.889), 'IXC': (30.674, 76.789), 'DED': (30.190, 78.180), 'JDH': (26.251, 73.049),
         'IDR': (22.722, 75.801), 'TRV': (8.482, 76.920), 'BBI': (20.244, 85.818), 'PAT': (25.591, 85.088), 'NAG': (21.092, 79.047),
         'CJB': (11.030, 77.043), 'VTZ': (17.721, 83.224)}
-NAME = {'GOI': 'Goa Dabolim (GOI, south)', 'GOX': 'Goa Mopa (GOX, north)', 'DEL': 'Delhi (DEL)', 'DXN': 'Noida (DXN)'}
+NAME = {'GOI': 'Goa Dabolim (GOI, south)', 'GOX': 'Goa Mopa (GOX, north)', 'DEL': 'Delhi (DEL)', 'DXN': 'Noida (DXN)', 'BOM': 'Mumbai (BOM)', 'NMI': 'Navi Mumbai (NMI)'}
 GATE = {'Munnar': 'Kochi', 'Gangtok': 'Bagdogra', 'Darjeeling': 'Bagdogra', 'Gulmarg': 'Srinagar', 'Pahalgam': 'Srinagar', 'Rishikesh': 'Dehradun', 'Mussoorie': 'Dehradun'}
 STAY = {'Goa': 'Calangute'}  # the area we price the room and the ride for, when a place is a whole state
 

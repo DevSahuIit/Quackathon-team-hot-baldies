@@ -60,13 +60,25 @@ def read_dates(x, trip, today):
             return D.date.fromisoformat(m[1]), D.date.fromisoformat(m[2])
         except ValueError:
             return None
+    m = re.search(r'\b(\d{1,2})/(\d{1,2})(?:/(?:20)?(\d\d))?\s*(?:to|-|–|until|till)\s*(\d{1,2})/(\d{1,2})(?:/(?:20)?(\d\d))?', x)  # 8/1 is 8 January here
+    if m and 1 <= int(m[2]) <= 12 and 1 <= int(m[5]) <= 12:
+        y = lambda v: v and '20' + v
+        x = f"{m[1]} {M[int(m[2]) - 1]}{' ' + y(m[3]) if m[3] else ''} to {m[4]} {M[int(m[5]) - 1]}{' ' + y(m[6]) if m[6] else ''}"
+    m = re.search(r'\b(this|next|the)\s+weekend\b', x)
+    if m:
+        friday = today + D.timedelta((4 - today.weekday()) % 7 + (7 if m[1] == 'next' else 0))
+        return friday, friday + D.timedelta(2)
+    m = re.search(rf'\b(early|start of|beginning of|mid|middle of|late|end of)[ -]{MONTH}\b', x)
+    if m:
+        a = _date({'e': 5, 's': 5, 'b': 5, 'm': 15, 'l': 25}[m[1][0]] if m[1] != 'end of' else 25, m[2], None, today)
+        return a, a + D.timedelta(nights)
     day, year = r'(\d{1,2})(?:st|nd|rd|th)?', r'(?:,?\s+(20\d\d))?'
     til = r'\s*(?:to|-|–|until|till|and)\s*'
     stay = re.search(rf'\b{NUM}\s+nights?\b', x)
     two = re.search(rf'\b{day}\s+{MONTH}{year}{til}{day}\s+{MONTH}{year}', x)
     if two:
         a, b = _date(two[1], two[2], two[3] or two[6], today), _date(two[4], two[5], two[6], today)
-        if a and b and b < a and not two[6]:
+        if a and b and b < a and not two[6] and two[2][:3] != two[5][:3]:
             b = _date(two[4], two[5], str(a.year + 1), today)
         return (a, b) if a and b else None
     one = re.search(rf'\b{day}{til}{day}\s+(?:of\s+)?{MONTH}{year}', x) or re.search(rf'\b{MONTH}\s+{day}{til}{day}{year}', x)
@@ -78,6 +90,8 @@ def read_dates(x, trip, today):
     single = re.search(rf'\b{day}\s+(?:of\s+)?{MONTH}{year}', x) or re.search(rf'\b{MONTH}\s+{day}{year}', x)
     if single:
         a = _date(single[1], single[2], single[3], today) if single[1].isdigit() else _date(single[2], single[1], single[3], today)
+        if a and not stay and re.search(r'\b(?:till|until|back|return\w*|leave|end)\b[a-z ]*$', x[:single.start()]):
+            return trip['go'], a  # only the way back was named
         return (a, a + D.timedelta(_n(stay[1]) if stay else nights)) if a else None
     more = re.search(rf'\b{NUM}\s+(?:more|extra)\s+(?:night|day)s?|\b{NUM}\s+(?:night|day)s?\s+(?:more|longer)', x)
     if more:
@@ -94,14 +108,36 @@ def read_dates(x, trip, today):
     return None
 
 
-def read_people(x, waiting):
+KID = r'(?:child|children|kids?|baby|babies|toddlers?|infants?|sons?|daughters?)'
+ONE_MORE = r'(?:wife|husband|partner|girlfriend|boyfriend|friend|brother|sister|mother|father|mom|mum|dad|cousin|colleague)'
+
+
+def read_people(x, waiting, now=2):
+    """How many people travel, the speaker included. None when nothing is said."""
     if re.search(r'\b(?:just me|only me|alone|solo|by myself)\b', x):
         return 1
-    m = re.search(rf'\b{NUM}\s+(?:people|persons?|adults?|friends|travell?ers|of us)\b', x) or re.search(rf"\b(?:we are|we're|if we were|for us)\s+{NUM}\b(?!\s*(?:night|day|week))", x)
+    m = re.search(rf'\b(?:family|group|party|team|gang)\s+of\s+{NUM}\b', x)
     if m:
         return _n(m[1])
-    if re.search(r'\bcouple\b', x):
-        return 2
+    m = re.search(rf"\b{NUM}\s+(?:person|people|friends?|of us|{KID})\s+(?:drops?|dropped|backs?|cancels?|can't|cannot|won't|is not|isn't|are not|aren't|less|fewer)\b|\b{NUM}\s+(?:less|fewer)\s+(?:person|people)", x)
+    if m:
+        return now - _n(m[1] or m[2])
+    m = re.search(rf'\b{NUM}\s+(?:more|extra|other)\s+(?:person|people|friends?|{KID})|\b{NUM}\s+(?:person|people|friends?)\s+(?:more|joins?|extra)', x)
+    if m:
+        return now + _n(m[1] or m[2])
+    kids = sum(_n(k) for k in re.findall(rf'\b{NUM}\s+{KID}\b', x))
+    m = re.search(rf'\b(?:with|and|plus)\s+(?:my\s+)?{NUM}\s+(?:\w+\s+)?(?:friends?|cousins?|colleagues?)\b', x)
+    if m:
+        return 1 + _n(m[1]) + kids
+    m = re.search(rf'\b{NUM}\s+(?:people|persons?|adults?|friends|travell?ers|of us)\b', x) or re.search(rf"\b(?:we are|we're|if we were|for us|total)\s+{NUM}\b(?!\s*(?:night|day|week|{KID}))", x)
+    if m and m[1] not in ('a', 'an'):
+        return _n(m[1]) + (kids if 'adult' in m[0] else 0)
+    if re.search(r'\bcouple\b(?! of)', x):
+        return 2 + kids
+    if re.search(rf'\b(?:me|i|with|and),? (?:and )?(?:my|a) {ONE_MORE}\b', x):
+        return 2 + kids
+    if kids and re.search(r'\b(?:me|i|my|with)\b', x):
+        return 1 + kids
     m = re.fullmatch(rf'\W*{NUM}\W*', x)
     return _n(m[1]) if m and waiting == 'people' else None
 
@@ -136,21 +172,25 @@ def say(state, text):
     frm, to = read_places(x)
     if frm and frm != to: t['from'] = frm
     if to: t['to'] = to
-    dates, people, budget = read_dates(x, t, state['today']), read_people(x, waiting), read_budget(x, waiting)
+    dates, people, budget = read_dates(x, t, state['today']), read_people(x, waiting, t['people']), read_budget(x, waiting)
     if dates: t['go'], t['back'] = dates
     if people is not None: t['people'] = people
-    if budget is not None: t['budget'] = budget or None
+    each = bool(budget and re.search(r'\b(?:per person|per head|each|a head|a person|pp)\b', x))
+    if budget is not None: t['budget'] = (budget * t['people'] if each else budget) or None
+    ask_again = ' ' + dict(QUESTIONS)[waiting] if waiting else ''
+    if re.search(r'\b(?:trains?|bus|buses|own car|drive|driving)\b', x) and not (dates or people or budget or to):
+        return dict(text='Trains, buses and your own car are not checked. I only price flights so far.' + ask_again, question=waiting, bill=state['bill'], changed=[], calls=0)
     told = {k for k, v in dict(dates=dates, people=people, budget=budget).items() if v is not None}
     skip = waiting and re.fullmatch(r"\W*(?:skip|no|don't know|not sure|any|whatever|yes|ok|okay|fine)\W*", x)
     if not (frm or to or told or skip):
         unknown = re.search(r"(?:planning|to|visit)\s+([A-Za-z]+)", text) if not state['trip']['to'] else None
-        return dict(text=(f'I do not know "{unknown[1]}" yet. ' if unknown else 'I did not understand that. ') + HELP, question=None, bill=state['bill'], changed=[], calls=0)
+        return dict(text=(f'I do not know "{unknown[1]}" yet. ' if unknown else 'I did not understand that. ') + HELP + ask_again, question=waiting, bill=state['bill'], changed=[], calls=0)
     if not t['to']:
         state['trip'], state['told'] = t, state['told'] | told
         return dict(text='Where do you want to go?', question='to', bill=None, changed=[], calls=0)
     wrong = _problem(t, state['today'])
     if wrong:
-        return dict(text=wrong + ' I kept the trip as it was.', question=waiting, bill=state['bill'], changed=[], calls=0)
+        return dict(text=wrong + ' I kept the trip as it was.' + ask_again, question=waiting, bill=state['bill'], changed=[], calls=0)
     old, before = state['bill'], len(S.CALLS)
     if waiting and (waiting in told or skip): state['told'].add(waiting)
     state['trip'], state['told'] = t, state['told'] | told | ({'from'} if frm else set())
@@ -161,14 +201,20 @@ def say(state, text):
     changed = [dict(id=l['id'], name=l['name'], before=was[l['id']], now=l['likely']) for l in new['lines'] if l['id'] in was and was[l['id']] != l['likely']]
     s, parts = new['total'], []
     without = f" without {', '.join(new['missing'])}, which I did not find" if new['missing'] else ''
+    when = f"{t['go']:%-d %B} to {t['back']:%-d %B %Y}"
+    if old:  # repeat what was understood, so that a wrong reading is seen at once
+        heard = [w for k, w in (('from', f"from {t['from']}"), ('to', f"to {t['to']}"), ('go', when), ('back', when), ('people', f"{t['people']} {'person' if t['people'] == 1 else 'people'}")) if str(t[k]) != str(old['trip'][k])]
+        if heard: parts.append('Now ' + ', '.join(dict.fromkeys(heard)) + '.')
+    if re.search(rf'\b{KID}\b', x): parts.append('Children are priced as adults here.')
+    if each: parts.append(f"{_rs(budget)} a person is {_rs(t['budget'])} for all.")
     if not old:
         parts.append(f"{'Rough price' if len(state['told'] & {'dates', 'people'}) < 2 else 'Price'} for {t['to']}: about {_rs(s['likely'])}{without}, between {_rs(s['low'])} and {_rs(s['high'])}.")
-        guess = [w for k, w in (('from', f"you start in {t['from']}"), ('dates', f"{t['go']:%-d %B} to {t['back']:%-d %B %Y}"), ('people', f"{t['people']} people")) if k not in state['told']]
+        guess = [w for k, w in (('from', f"you start in {t['from']}"), ('dates', when), ('people', f"{t['people']} people")) if k not in state['told']]
         if guess: parts.append('I assumed: ' + ', '.join(guess) + '.')
     else:
         d = s['likely'] - old['total']['likely']
         same = set(new['missing']) == set(old['missing'])
-        parts.append(f"New total: about {_rs(s['likely'])}{without}" + (f", {_rs(abs(d))} {'more' if d > 0 else 'less'}" if d and same else '') + '.')
+        parts.append(f"{'New total' if changed else 'The total stays'}: about {_rs(s['likely'])}{without}" + (f", {_rs(abs(d))} {'more' if d > 0 else 'less'}" if d and same else '') + '.')
         if changed: parts.append(f'{len(changed)} of {len(new["lines"])} lines changed, with {calls} new searches.' if calls else f'{len(changed)} of {len(new["lines"])} lines changed, and nothing had to be searched again.')
     if new['budget']:
         f, left = new['budget']['fits'], new['budget']['left']

@@ -7,6 +7,7 @@ import re
 from . import services as S
 from .places import AIR, codes
 
+OLDEST = 14  # days: older copies of a page are refused
 M = 'jan feb mar apr may jun jul aug sep oct nov dec'.split()
 W = 'mon tue wed thu fri sat sun'.split()
 _W = r'(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*'
@@ -75,11 +76,24 @@ def old_page(url, text, want, today):
     m = re.search(rf'(?:checked|updated|as of|seen)\D{{0,15}}?({_M})\s+(20\d\d)', text, re.I)
     if m and (today.year - int(m[2])) * 12 + today.month - 1 - M.index(m[1][:3].lower()) > 1:
         return True
-    m = re.search(rf'last updated (?:at|on)?:?\s*(\d{{1,2}}\s+{_M}\s+20\d\d)', text, re.I)
-    if m:
-        seen = read_date(m[1], today)
-        return bool(seen) and (today - seen).days > 14
     return False
+
+
+def page_date(text, today):
+    """(date, words) the page gives for its own prices, or (None, None)."""
+    for words in (r'last updated (?:at|on)?', r'\bas (?:on|of)'):
+        m = re.search(rf'{words}:?\s*(\d{{1,2}}\s+{_M}\s+20\d\d)', text, re.I)
+        d = m and read_date(m[1], today)
+        if d:
+            return d, f'its prices are from {d.day} {d:%b %Y}'
+    return None, None
+
+
+def url_airports(url, a, b):
+    """The airports in the address, like "udaipur-udr-to-navi-mumbai-nmi". None when it does not name both."""
+    words = [w.upper() for w in re.findall(r'[a-z]+', url.split('/', 3)[-1].lower())]
+    x, y = [w for w in words if w in codes(a)], [w for w in words if w in codes(b)]
+    return (x[0], y[0]) if x and y else None
 
 
 def near_words(text, s, e):
@@ -135,7 +149,7 @@ def page_fares(url, text, a, b, want, today=None):
         last = [h for h in heads if h[1] <= pos]
         return bool(last) and last[-1][2] and not any(last[-1][1] < x[0] <= pos for x in marks)
 
-    stamp = re.search(rf'last updated (?:at|on)?:?\s*(\d{{1,2}}\s+{_M}\s+20\d\d(?:\s+\d\d:\d\d)?)', text, re.I)
+    from_url = url_airports(url, a, b)
 
     def add(m, day, price, own=None, airport=None):
         if any(s < m.end() and m.start() < e for s, e in used):
@@ -144,7 +158,8 @@ def page_fares(url, text, a, b, want, today=None):
         d, v = read_date(day, want), rupees(price)
         if d and 1200 <= v <= 60000 and (own or way(m.start())) == (a, b) and not NOT_A_FARE.search(near_words(text, *m.span())) \
                 and (own or not under_bad_heading(m.start())):
-            out.append(dict(rs=v, day=d, airport=airport, quote=m[0][:140], seen=stamp and stamp[1]))
+            ago = re.search(r'^\W*Seen:\s*(\w+ \w+ ago)', text[m.end():m.end() + 40], re.I)
+            out.append(dict(rs=v, day=d, airport=airport or from_url, by_address=not airport and bool(from_url), quote=m[0][:140], seen=f'"Seen: {ago[1]}"' if ago else None))
 
     # 1. rows that name both airports: "Delhi (DEL) to Goa (GOX) ... Depart: Fri, Jan 08 2027 ... From ₹9,438"
     for m in re.finditer(rf'\(([A-Z]{{3}})\)\s*(?:to|\|)\s*[A-Za-z ]+\(([A-Z]{{3}})\)(?:(?!₹|\([A-Z]{{3}}\)).){{0,60}}?Depart:\s*({DATE})(?:(?!Depart|\([A-Z]{{3}}\)).){{0,45}}?({PRICE})', text, re.I):
@@ -171,7 +186,13 @@ def page_fares(url, text, a, b, want, today=None):
                     add(m, text[x[0]:x[1]], text[y[0]:y[1]])
             run = []
         run.append(t)
-    return out
+    date, words = page_date(text, today)
+    if not date and out and min(x['day'] for x in out) < today:  # a price calendar starts on the day it was made
+        date = min(x['day'] for x in out)
+        words = f'its calendar starts on {date.day} {date:%b %Y}'
+    if date and (today - date).days > OLDEST:
+        return []
+    return [dict(x, seen=x['seen'] or words) for x in out]
 
 
 def site(url):
@@ -216,6 +237,6 @@ def choose(pages, a, b, want, usd):
             continue
         s = summary([(x['url'], x['rs']) for x in hit])
         best = min(hit, key=lambda x: (abs(x['rs'] - s['likely']), x['airport'] is None))
-        return dict(s, exact=off == 0, day=str(best['day']), url=best['url'], quote=best['quote'], airport=best['airport'], seen=best.get('seen'),
+        return dict(s, exact=off == 0, day=str(best['day']), url=best['url'], quote=best['quote'], airport=best['airport'], by_address=best.get('by_address'), seen=best.get('seen'),
                     others=sorted({(site(x['url']), x['rs']) for x in hit}), flights=flights)
     return dict(found=False, flights=flights) if flights else None

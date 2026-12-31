@@ -9,7 +9,10 @@ What happened, 31 Dec:
 4. With 4 calls at once Udaipur still failed: one refused search held the only fare. Now 3 calls at once and longer waits.
    The trips below were not swapped again, and the readers were not changed after seeing them.
 5. The credits then ran out (plain "out_of_credits", no holds). Best result with the final rules: 2 of 3. NOT PASSED YET.
-6. A second review, offline: five more fixes in the readers and in this file. Not run live yet."""
+6. A second review, offline: five more fixes in the readers and in this file. Then the live run passed 3 of 3
+   (31 Dec, 09:54 IST, commit e54961e). Of the four other trips 3 passed. Kochi failed because six calls got no answer.
+7. A check of the saved pages found a fare from a 20 day old page and a trip that lands at the other Mumbai airport.
+   Pages older than 14 days are now refused, and a different airport is said. The result of the live run after that is in gate_result.json."""
 import datetime as D, json, os, sys, time
 from tripbill import bill, services as S
 from tripbill.__main__ import show

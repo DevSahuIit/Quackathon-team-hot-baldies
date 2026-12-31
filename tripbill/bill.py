@@ -91,7 +91,14 @@ def make(frm, to, go, back, people, budget=None):
             L.append(line('flight_' + k, must, name, None, None, f'No dated one-way fare found for {day}.', dep))
             continue
         air = ' to '.join(places.NAME.get(c, c) for c in f['airport']) if f['airport'] else 'airport not stated with this fare'
-        note = f"{f['likely']:,} a person, {'one way' if 'way' in f['quote'].lower() else 'read as one way'}, " + ('exact day' if f['exact'] else f"NEARBY DATE {f['day']}") + f". {f['sellers']} seller(s). {air}. From a stored copy of the page read {today}" + (f", which says its prices are from {f['seen']}" if f['seen'] else '') + '. Prices move.'
+        note = f"{f['likely']:,} a person, {'one way' if 'way' in f['quote'].lower() else 'read as one way'}, " + ('exact day' if f['exact'] else f"NEARBY DATE {f['day']}") + f". {f['sellers']} seller(s). {air}. From a stored copy of the page read {today}" + (f", which says: {f['seen']}" if f['seen'] else ', which gives no date for its prices') + '. Prices move.'
+        if f.get('by_address'):
+            note += ' The airports are from the address of the page.'
+        out = got['out']
+        if k == 'back' and out and out['airport'] and f['airport']:
+            for x, y, w in ((out['airport'][0], f['airport'][1], 'It lands at {1}, but the trip leaves from {0}.'), (out['airport'][1], f['airport'][0], 'It leaves from {1}, but you arrive at {0}.')):
+                if x != y:
+                    note += ' DIFFERENT AIRPORT: ' + w.format(places.NAME.get(x, x), places.NAME.get(y, y))
         if f['range']:
             note += ' Sellers are far apart, so this is a range.'
         L.append(line('flight_' + k, must, name, [f[x] * n for x in ('low', 'likely', 'high')], 'found', note, dep, f['url'], f['day'], quote=f['quote']))

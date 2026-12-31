@@ -27,6 +27,9 @@ base = {**tr, 'go': d('2027-01-08'), 'back': d('2027-01-12')}
 for text, a, b in [('what if we go a week later', '2027-01-15', '2027-01-19'), ('two days earlier', '2027-01-06', '2027-01-10'), ('one more night', '2027-01-08', '2027-01-13'), ('1 night less', '2027-01-08', '2027-01-11'), ('only 2 nights', '2027-01-08', '2027-01-10')]:
     ok(text, T.read_dates(text, base, TODAY), (d(a), d(b)))
 for text, w in [('what if we are 3?', 3), ('three of us', 3), ('just me', 1), ('4 people', 4), ('8 to 12 january', None), ('we are 3 nights there', None), ('a couple', 2)]: ok(text, T.read_people(text, None), w)
+for text, now, w in [('we are a family of 4', 2, 4), ('goa with 3 friends from 8 to 12 jan', 2, 4), ('me and my 2 friends', 2, 3), ('2 adults and 1 child', 2, 3), ('a couple with a kid', 2, 3), ('what if one person drops out', 4, 3),
+                     ('one more person', 2, 3), ('me and my wife', 5, 2), ('me, my wife and 2 kids', 2, 4), ('with a friend', 1, 2), ('2 more people join', 2, 4), ('one more night', 2, None), ('3 friends', 2, 3), ('budget 50000 per person', 2, None), ('what about a week later', 2, None)]: ok(text, T.read_people(text, None, now), w)
+for text, a, b in [('stay till 14 january', '2027-01-08', '2027-01-14'), ('come back on 14 january instead', '2027-01-08', '2027-01-14'), ('8/1 to 12/1', '2027-01-08', '2027-01-12'), ('next weekend', '2027-01-08', '2027-01-10'), ('mid january', '2027-01-15', '2027-01-19'), ('12 january to 8 january', '2027-01-12', '2027-01-08')]: ok(text, T.read_dates(text, base, TODAY), (d(a), d(b)))
 ok('bare 3', T.read_people('3', 'people'), 3); ok('bare 3 when not asked', T.read_people('3', None), None)
 for text, w in [('under 80000', 80000), ('budget 80k', 80000), ('budget is ₹1.2 lakh', 120000), ('₹75,000', 75000), ('8 to 12 january', None), ('3 people', None)]: ok(text, T.read_budget(text, None), w)
 ok('bare budget', T.read_budget('60,000', 'budget'), 60000); ok('no budget', T.read_budget('no', 'budget'), False)
@@ -41,6 +44,11 @@ two = r['bill']['total']['likely']
 r = T.say(s, 'What if we are 3?'); ok('3 people, no search', (r['calls'], r['bill']['trip']['people'], r['question']), (0, 3, None)); ok('it says so', 'nothing had to be searched again' in r['text'])
 r = T.say(s, 'back to 2 people'); ok('and back', r['bill']['total']['likely'], two)
 r = T.say(s, 'What if we go a week later?'); ok('a week later searches again', r['calls'] > 0 and r['bill']['trip']['go'] == '2027-01-15')
+r = T.say(s, 'budget 50000 per person'); ok('budget per person', r['bill']['budget']['amount'], 100000); ok('it says the sum', '₹100,000 for all' in r['text'])
+r = T.say(s, 'we are 2 adults and 1 child'); ok('it repeats what it heard', 'Now 3 people.' in r['text'] and 'priced as adults' in r['text'])
+r = T.say(s, 'what about the train?'); ok('trains', 'not checked' in r['text'] and r['calls'] == 0)
+q = T.start(TODAY); T.say(q, 'planning Goa'); r = T.say(q, 'hmm'); ok('the open question is asked again', 'Which dates?' in r['text'] and r['question'] == 'dates')
+r = T.say(q, '12 January to 8 January'); ok('wrong order is said', 'must be after' in r['text'])
 for text in ('tell me a joke', '12 to 8 January', '40 people'):
     keep = dict(s['trip']); r = T.say(s, text); ok(f'"{text}" changes nothing', (s['trip'], r['calls']), (keep, 0))
 r = T.say(T.start(TODAY), 'planning Paris'); ok('an unknown place is said', 'Paris' in r['text'] and r['bill'] is None)

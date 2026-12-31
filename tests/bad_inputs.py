@@ -93,6 +93,10 @@ CASES = [
  F('unknown destination with a dash', 'Delhi to Goa from ₹7,000. Delhi - Dubai Fri, 8 Jan ₹12,400', None),
  F('unknown start', 'Frankfurt to Goa Fri, 8 Jan ₹32,400', None),
  F('a good heading ends a bad one', 'Round trip fares: Thu, 7 Jan ₹14,000. One way fares: Fri, 8 Jan ₹8,256', 8256),
+ # ---- third review, from the live pages
+ F('page made 20 days ago', 'Flight Schedule as on 11 Dec 2026. Fri, 8 Jan ₹4,501', None),
+ F('calendar that starts 21 days ago', 'Thu, 10 Dec ₹5,100 Fri, 11 Dec ₹5,200 Fri, 8 Jan ₹4,501', None),
+ F('page made three days ago', 'Flight Schedule as on 28 Dec 2026. Fri, 8 Jan ₹8,256', 8256),
 ]
 
 # These three mistakes need more than one page, so they cannot be a row in CASES.

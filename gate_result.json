@@ -1,0 +1,1197 @@
+{
+ "when": "2026-12-31T04:24:39+00:00",
+ "passed": true,
+ "trips": [
+  {
+   "trip": [
+    "Delhi",
+    "Goa",
+    "2027-01-08",
+    "2027-01-12",
+    2
+   ],
+   "seconds": 14.9,
+   "calls": 16,
+   "failed_calls": 0,
+   "problems": [],
+   "bill": {
+    "trip": {
+     "from": "Delhi",
+     "to": "Goa",
+     "go": "2027-01-08",
+     "back": "2027-01-12",
+     "people": 2,
+     "nights": 4,
+     "rooms": 1
+    },
+    "lines": [
+     {
+      "id": "flight_out",
+      "group": "must pay",
+      "name": "Flight Delhi to Goa",
+      "low": 16512,
+      "likely": 17322,
+      "high": 18332,
+      "label": "found",
+      "note": "8,661 a person, one way, exact day. 4 seller(s). Delhi (DEL) to Goa Mopa (GOX, north). From a stored copy of the page read 2026-12-31. Prices move.",
+      "source": "https://flights.airindiaexpress.com/en/delhi-to-goa-flights",
+      "date": "2027-01-08",
+      "quote": "(DEL)to Goa (GOX) Depart: Fri, Jan 08 2027 One Way / Economy From ₹8,661",
+      "depends_on": [
+       "people",
+       "from",
+       "to",
+       "go"
+      ],
+      "included": true
+     },
+     {
+      "id": "flight_back",
+      "group": "must pay",
+      "name": "Flight Goa to Delhi",
+      "low": 15930,
+      "likely": 15930,
+      "high": 17974,
+      "label": "found",
+      "note": "7,965 a person, read as one way, exact day. 2 seller(s). airport not stated with this fare. From a stored copy of the page read 2026-12-31, which says its prices are from 31 Dec 2026 06:15. Prices move.",
+      "source": "https://www.ixigo.com/flight-schedule/goa-new-delhi-goi-del",
+      "date": "2027-01-12",
+      "quote": "Tue, 12 Jan ₹7,965",
+      "depends_on": [
+       "people",
+       "from",
+       "to",
+       "back"
+      ],
+      "included": true
+     },
+     {
+      "id": "bag",
+      "group": "must pay",
+      "name": "One 15 kg bag for two, both ways",
+      "low": 0,
+      "likely": 2500,
+      "high": 6000,
+      "label": "assumed",
+      "note": "Low: the fare includes a bag. High: a bag each. The cheapest fares are often cabin bag only.",
+      "source": null,
+      "date": null,
+      "quote": null,
+      "depends_on": [
+       "people"
+      ],
+      "included": true
+     },
+     {
+      "id": "booking",
+      "group": "must pay",
+      "name": "Booking fee",
+      "low": 0,
+      "likely": 700,
+      "high": 2000,
+      "label": "assumed",
+      "note": "About 200 to 500 a person on booking sites, shown only when you pay.",
+      "source": null,
+      "date": null,
+      "quote": null,
+      "depends_on": [
+       "people"
+      ],
+      "included": true
+     },
+     {
+      "id": "ride_there",
+      "group": "must pay",
+      "name": "Airport rides at the destination",
+      "low": 1824,
+      "likely": 2368,
+      "high": 3524,
+      "label": "assumed",
+      "note": "Goa Mopa (GOX, north) to Calangute: about 34 km each way, 1 car(s), 300 plus 18 to 43 rupees a km. Our own rate and distance (straight line x 1.35).",
+      "source": "https://daijiworld.com/news/newsDisplay?newsID=1326782",
+      "date": "2026-09-26",
+      "quote": null,
+      "depends_on": [
+       "people",
+       "from",
+       "to",
+       "go"
+      ],
+      "included": true
+     },
+     {
+      "id": "ride_home",
+      "group": "must pay",
+      "name": "Airport rides at home",
+      "low": 260,
+      "likely": 1000,
+      "high": 2000,
+      "label": "assumed",
+      "note": "Low: metro or bus. Likely: a prepaid taxi, both ways.",
+      "source": null,
+      "date": null,
+      "quote": null,
+      "depends_on": [
+       "people"
+      ],
+      "included": true
+     },
+     {
+      "id": "room",
+      "group": "must pay",
+      "name": "Room in Calangute, 4 nights",
+      "low": 19600,
+      "likely": 20160,
+      "high": 24000,
+      "label": "calculated",
+      "note": "5,040 a room and night before tax, 1 room(s). Middle of 5 dated prices on your nights. Rooms of 1,000 to 7,500 only.",
+      "source": "https://www.expedia.co.in/Calangute-Motels.d6084566-aaMotels.Travel-Guide-Accommodation",
+      "date": "2027-01-10",
+      "quote": "price is ₹5,040 ₹5,040 ₹5,292 total includes taxes & fees 10 Jan - 11 Jan 2027",
+      "depends_on": [
+       "people",
+       "to",
+       "go",
+       "back"
+      ],
+      "included": true
+     },
+     {
+      "id": "room_tax",
+      "group": "must pay",
+      "name": "Room tax (GST)",
+      "low": 980,
+      "likely": 1008,
+      "high": 1200,
+      "label": "calculated",
+      "note": "None up to 1,000 a night, 5% up to 7,500, 18% above.",
+      "source": "https://goa-tourism.com/stay/calangute-residency/",
+      "date": "2026-12-30",
+      "quote": null,
+      "depends_on": [
+       "people",
+       "to",
+       "go",
+       "back"
+      ],
+      "included": true
+     },
+     {
+      "id": "food",
+      "group": "daily spending",
+      "name": "Food",
+      "low": 5000,
+      "likely": 9000,
+      "high": 20000,
+      "label": "assumed",
+      "note": "500 to 2,000 a person and day.",
+      "source": null,
+      "date": null,
+      "quote": null,
+      "depends_on": [
+       "people",
+       "go",
+       "back"
+      ],
+      "included": true
+     },
+     {
+      "id": "local",
+      "group": "daily spending",
+      "name": "Local travel",
+      "low": 2400,
+      "likely": 4500,
+      "high": 7800,
+      "label": "assumed",
+      "note": "3 day(s) of getting around, 1 car(s), or two scooters at the low end.",
+      "source": null,
+      "date": null,
+      "quote": null,
+      "depends_on": [
+       "people",
+       "go",
+       "back"
+      ],
+      "included": true
+     },
+     {
+      "id": "activities",
+      "group": "your choice",
+      "name": "Tickets and activities",
+      "low": 0,
+      "likely": 2000,
+      "high": 5000,
+      "label": "assumed",
+      "note": "Take it out if you do not want it.",
+      "source": null,
+      "date": null,
+      "quote": null,
+      "depends_on": [
+       "people"
+      ],
+      "included": true
+     },
+     {
+      "id": "insurance",
+      "group": "your choice",
+      "name": "Travel insurance",
+      "low": 0,
+      "likely": 600,
+      "high": 1000,
+      "label": "assumed",
+      "note": "About 200 to 500 a person.",
+      "source": null,
+      "date": null,
+      "quote": null,
+      "depends_on": [
+       "people"
+      ],
+      "included": true
+     },
+     {
+      "id": "seats",
+      "group": "your choice",
+      "name": "Choosing seats",
+      "low": 0,
+      "likely": 1200,
+      "high": 6800,
+      "label": "assumed",
+      "note": "Off by default. 200 to 1,700 a seat.",
+      "source": null,
+      "date": null,
+      "quote": null,
+      "depends_on": [
+       "people"
+      ],
+      "included": false
+     },
+     {
+      "id": "reserve",
+      "group": "reserve",
+      "name": "Reserve, 10%",
+      "low": 6251,
+      "likely": 7709,
+      "high": 10883,
+      "label": "calculated",
+      "note": "For delays and surprises.",
+      "source": null,
+      "date": null,
+      "quote": null,
+      "depends_on": [
+       "people",
+       "from",
+       "to",
+       "go",
+       "back"
+      ],
+      "included": true
+     }
+    ],
+    "total": {
+     "low": 68757,
+     "likely": 84797,
+     "high": 119713
+    },
+    "missing": [],
+    "complete": true,
+    "flights_and_room": 53412,
+    "budget": null,
+    "not_checked": [
+     "Trains: not checked",
+     "Seats left on a flight: not checked"
+    ],
+    "flight_times": {
+     "out": [
+      {
+       "flight": "6E 5341",
+       "airline": "IndiGo",
+       "leaves": "05:00",
+       "lands": "07:35",
+       "takes": "2h 35m",
+       "frm": "DEL",
+       "to": "GOI"
+      },
+      {
+       "flight": "IX 1049",
+       "airline": "Air India Express",
+       "leaves": "05:35",
+       "lands": "08:20",
+       "takes": "2h 45m",
+       "frm": "DEL",
+       "to": "GOX"
+      },
+      {
+       "flight": "6E 2265",
+       "airline": "IndiGo",
+       "leaves": "06:20",
+       "lands": "08:40",
+       "takes": "2h 20m",
+       "frm": "DEL",
+       "to": "GOX"
+      },
+      {
+       "flight": "QP 1813",
+       "airline": "Akasa Air",
+       "leaves": "08:30",
+       "lands": "11:10",
+       "takes": "2h 40m",
+       "frm": "DEL",
+       "to": "GOX"
+      },
+      {
+       "flight": "6E 2277",
+       "airline": "IndiGo",
+       "leaves": "10:25",
+       "lands": "13:05",
+       "takes": "2h 40m",
+       "frm": "DEL",
+       "to": "GOI"
+      }
+     ],
+     "back": [
+      {
+       "flight": "6E 6243",
+       "airline": "IndiGo",
+       "leaves": "08:10",
+       "lands": "10:45",
+       "takes": "2h 35m",
+       "frm": "GOI",
+       "to": "DEL"
+      },
+      {
+       "flight": "IX 2764",
+       "airline": "Air India Express",
+       "leaves": "08:55",
+       "lands": "11:40",
+       "takes": "2h 45m",
+       "frm": "GOX",
+       "to": "DEL"
+      },
+      {
+       "flight": "6E 6869",
+       "airline": "IndiGo",
+       "leaves": "09:15",
+       "lands": "11:45",
+       "takes": "2h 30m",
+       "frm": "GOX",
+       "to": "DEL"
+      },
+      {
+       "flight": "QP 1814",
+       "airline": "Akasa Air",
+       "leaves": "11:45",
+       "lands": "14:25",
+       "takes": "2h 40m",
+       "frm": "GOX",
+       "to": "DEL"
+      },
+      {
+       "flight": "6E 2091",
+       "airline": "IndiGo",
+       "leaves": "13:45",
+       "lands": "16:25",
+       "takes": "2h 40m",
+       "frm": "GOI",
+       "to": "DEL"
+      }
+     ]
+    },
+    "made": "2026-12-31T04:24:07+00:00"
+   }
+  },
+  {
+   "trip": [
+    "Bengaluru",
+    "Goa",
+    "2027-01-22",
+    "2027-01-25",
+    2
+   ],
+   "seconds": 15.2,
+   "calls": 16,
+   "failed_calls": 0,
+   "problems": [],
+   "bill": {
+    "trip": {
+     "from": "Bengaluru",
+     "to": "Goa",
+     "go": "2027-01-22",
+     "back": "2027-01-25",
+     "people": 2,
+     "nights": 3,
+     "rooms": 1
+    },
+    "lines": [
+     {
+      "id": "flight_out",
+      "group": "must pay",
+      "name": "Flight Bengaluru to Goa",
+      "low": 9002,
+      "likely": 9002,
+      "high": 10998,
+      "label": "found",
+      "note": "4,501 a person, read as one way, exact day. 2 seller(s). airport not stated with this fare. From a stored copy of the page read 2026-12-31. Prices move.",
+      "source": "https://www.ixigo.com/flights/bengaluru-goa-airindia_express-ix-flights",
+      "date": "2027-01-22",
+      "quote": "Fri, 22 Jan ₹4,501",
+      "depends_on": [
+       "people",
+       "from",
+       "to",
+       "go"
+      ],
+      "included": true
+     },
+     {
+      "id": "flight_back",
+      "group": "must pay",
+      "name": "Flight Goa to Bengaluru",
+      "low": 7000,
+      "likely": 7000,
+      "high": 10294,
+      "label": "found",
+      "note": "3,500 a person, read as one way, exact day. 3 seller(s). airport not stated with this fare. From a stored copy of the page read 2026-12-31. Prices move.",
+      "source": "https://www.ixigo.com/flights/goa-bengaluru-indigo-6e-flights",
+      "date": "2027-01-25",
+      "quote": "Mon, 25 Jan ₹3,500",
+      "depends_on": [
+       "people",
+       "from",
+       "to",
+       "back"
+      ],
+      "included": true
+     },
+     {
+      "id": "bag",
+      "group": "must pay",
+      "name": "One 15 kg bag for two, both ways",
+      "low": 0,
+      "likely": 2500,
+      "high": 6000,
+      "label": "assumed",
+      "note": "Low: the fare includes a bag. High: a bag each. The cheapest fares are often cabin bag only.",
+      "source": null,
+      "date": null,
+      "quote": null,
+      "depends_on": [
+       "people"
+      ],
+      "included": true
+     },
+     {
+      "id": "booking",
+      "group": "must pay",
+      "name": "Booking fee",
+      "low": 0,
+      "likely": 700,
+      "high": 2000,
+      "label": "assumed",
+      "note": "About 200 to 500 a person on booking sites, shown only when you pay.",
+      "source": null,
+      "date": null,
+      "quote": null,
+      "depends_on": [
+       "people"
+      ],
+      "included": true
+     },
+     {
+      "id": "ride_there",
+      "group": "must pay",
+      "name": "Airport rides at the destination",
+      "low": 1572,
+      "likely": 2004,
+      "high": 2922,
+      "label": "assumed",
+      "note": "Goa Dabolim (GOI, south) to Calangute: about 27 km each way, 1 car(s), 300 plus 18 to 43 rupees a km. Our own rate and distance (straight line x 1.35). The fare does not say which airport, so this one is a guess.",
+      "source": "https://daijiworld.com/news/newsDisplay?newsID=1326782",
+      "date": "2026-09-26",
+      "quote": null,
+      "depends_on": [
+       "people",
+       "from",
+       "to",
+       "go"
+      ],
+      "included": true
+     },
+     {
+      "id": "ride_home",
+      "group": "must pay",
+      "name": "Airport rides at home",
+      "low": 260,
+      "likely": 1000,
+      "high": 2000,
+      "label": "assumed",
+      "note": "Low: metro or bus. Likely: a prepaid taxi, both ways.",
+      "source": null,
+      "date": null,
+      "quote": null,
+      "depends_on": [
+       "people"
+      ],
+      "included": true
+     },
+     {
+      "id": "room",
+      "group": "must pay",
+      "name": "Room in Calangute, 3 nights",
+      "low": 8619,
+      "likely": 15120,
+      "high": 19500,
+      "label": "calculated",
+      "note": "5,040 a room and night before tax, 1 room(s). Middle of 13 NEARBY DATE prices, within a week. Rooms of 1,000 to 7,500 only.",
+      "source": "https://www.expedia.co.in/Calangute-Hotels-Hotel-With-Free-Parking.0-0-d6084566-thotelwithfreeparking.Travel-Guide-Filter-Hotels",
+      "date": "2027-01-21",
+      "quote": "price is ₹5,040 ₹5,292 total includes taxes & fees 21 Jan - 22 Jan 2027",
+      "depends_on": [
+       "people",
+       "to",
+       "go",
+       "back"
+      ],
+      "included": true
+     },
+     {
+      "id": "room_tax",
+      "group": "must pay",
+      "name": "Room tax (GST)",
+      "low": 431,
+      "likely": 756,
+      "high": 975,
+      "label": "calculated",
+      "note": "None up to 1,000 a night, 5% up to 7,500, 18% above.",
+      "source": "https://goa-tourism.com/stay/calangute-residency/",
+      "date": "2026-12-30",
+      "quote": null,
+      "depends_on": [
+       "people",
+       "to",
+       "go",
+       "back"
+      ],
+      "included": true
+     },
+     {
+      "id": "food",
+      "group": "daily spending",
+      "name": "Food",
+      "low": 4000,
+      "likely": 7200,
+      "high": 16000,
+      "label": "assumed",
+      "note": "500 to 2,000 a person and day.",
+      "source": null,
+      "date": null,
+      "quote": null,
+      "depends_on": [
+       "people",
+       "go",
+       "back"
+      ],
+      "included": true
+     },
+     {
+      "id": "local",
+      "group": "daily spending",
+      "name": "Local travel",
+      "low": 1600,
+      "likely": 3000,
+      "high": 5200,
+      "label": "assumed",
+      "note": "2 day(s) of getting around, 1 car(s), or two scooters at the low end.",
+      "source": null,
+      "date": null,
+      "quote": null,
+      "depends_on": [
+       "people",
+       "go",
+       "back"
+      ],
+      "included": true
+     },
+     {
+      "id": "activities",
+      "group": "your choice",
+      "name": "Tickets and activities",
+      "low": 0,
+      "likely": 2000,
+      "high": 5000,
+      "label": "assumed",
+      "note": "Take it out if you do not want it.",
+      "source": null,
+      "date": null,
+      "quote": null,
+      "depends_on": [
+       "people"
+      ],
+      "included": true
+     },
+     {
+      "id": "insurance",
+      "group": "your choice",
+      "name": "Travel insurance",
+      "low": 0,
+      "likely": 600,
+      "high": 1000,
+      "label": "assumed",
+      "note": "About 200 to 500 a person.",
+      "source": null,
+      "date": null,
+      "quote": null,
+      "depends_on": [
+       "people"
+      ],
+      "included": true
+     },
+     {
+      "id": "seats",
+      "group": "your choice",
+      "name": "Choosing seats",
+      "low": 0,
+      "likely": 1200,
+      "high": 6800,
+      "label": "assumed",
+      "note": "Off by default. 200 to 1,700 a seat.",
+      "source": null,
+      "date": null,
+      "quote": null,
+      "depends_on": [
+       "people"
+      ],
+      "included": false
+     },
+     {
+      "id": "reserve",
+      "group": "reserve",
+      "name": "Reserve, 10%",
+      "low": 3248,
+      "likely": 5088,
+      "high": 8189,
+      "label": "calculated",
+      "note": "For delays and surprises.",
+      "source": null,
+      "date": null,
+      "quote": null,
+      "depends_on": [
+       "people",
+       "from",
+       "to",
+       "go",
+       "back"
+      ],
+      "included": true
+     }
+    ],
+    "total": {
+     "low": 35732,
+     "likely": 55970,
+     "high": 90078
+    },
+    "missing": [],
+    "complete": true,
+    "flights_and_room": 31122,
+    "budget": null,
+    "not_checked": [
+     "Trains: not checked",
+     "Seats left on a flight: not checked"
+    ],
+    "flight_times": {
+     "out": [
+      {
+       "flight": "IX 1353",
+       "airline": "Air India Express",
+       "leaves": "05:20",
+       "lands": "06:50",
+       "takes": "1h 30m",
+       "frm": "BLR",
+       "to": "GOI"
+      },
+      {
+       "flight": "6E 194",
+       "airline": "IndiGo",
+       "leaves": "06:10",
+       "lands": "07:30",
+       "takes": "1h 20m",
+       "frm": "BLR",
+       "to": "GOI"
+      },
+      {
+       "flight": "6E 6003",
+       "airline": "IndiGo",
+       "leaves": "07:15",
+       "lands": "08:35",
+       "takes": "1h 20m",
+       "frm": "BLR",
+       "to": "GOX"
+      },
+      {
+       "flight": "IX 1539",
+       "airline": "Air India Express",
+       "leaves": "11:05",
+       "lands": "12:30",
+       "takes": "1h 25m",
+       "frm": "BLR",
+       "to": "GOI"
+      },
+      {
+       "flight": "6E 6583",
+       "airline": "IndiGo",
+       "leaves": "11:20",
+       "lands": "12:40",
+       "takes": "1h 20m",
+       "frm": "BLR",
+       "to": "GOI"
+      }
+     ],
+     "back": [
+      {
+       "flight": "IX 2004",
+       "airline": "Air India Express",
+       "leaves": "07:25",
+       "lands": "08:40",
+       "takes": "1h 15m",
+       "frm": "GOI",
+       "to": "BLR"
+      },
+      {
+       "flight": "6E 249",
+       "airline": "IndiGo",
+       "leaves": "08:05",
+       "lands": "09:15",
+       "takes": "1h 10m",
+       "frm": "GOI",
+       "to": "BLR"
+      },
+      {
+       "flight": "6E 909",
+       "airline": "IndiGo",
+       "leaves": "09:10",
+       "lands": "10:25",
+       "takes": "1h 15m",
+       "frm": "GOX",
+       "to": "BLR"
+      },
+      {
+       "flight": "6E 6584",
+       "airline": "IndiGo",
+       "leaves": "13:15",
+       "lands": "14:25",
+       "takes": "1h 10m",
+       "frm": "GOI",
+       "to": "BLR"
+      },
+      {
+       "flight": "IX 1304",
+       "airline": "Air India Express",
+       "leaves": "14:10",
+       "lands": "15:25",
+       "takes": "1h 15m",
+       "frm": "GOX",
+       "to": "BLR"
+      }
+     ]
+    },
+    "made": "2026-12-31T04:24:23+00:00"
+   }
+  },
+  {
+   "trip": [
+    "Mumbai",
+    "Udaipur",
+    "2027-01-14",
+    "2027-01-17",
+    2
+   ],
+   "seconds": 16.7,
+   "calls": 16,
+   "failed_calls": 0,
+   "problems": [],
+   "bill": {
+    "trip": {
+     "from": "Mumbai",
+     "to": "Udaipur",
+     "go": "2027-01-14",
+     "back": "2027-01-17",
+     "people": 2,
+     "nights": 3,
+     "rooms": 1
+    },
+    "lines": [
+     {
+      "id": "flight_out",
+      "group": "must pay",
+      "name": "Flight Mumbai to Udaipur",
+      "low": 11740,
+      "likely": 11740,
+      "high": 11740,
+      "label": "found",
+      "note": "5,870 a person, read as one way, exact day. 2 seller(s). airport not stated with this fare. From a stored copy of the page read 2026-12-31, which says its prices are from 31 Dec 2026 09:00. Prices move.",
+      "source": "https://www.ixigo.com/flight-schedule/mumbai-udaipur-bom-udr",
+      "date": "2027-01-14",
+      "quote": "Thu, 14 Jan ₹5,870",
+      "depends_on": [
+       "people",
+       "from",
+       "to",
+       "go"
+      ],
+      "included": true
+     },
+     {
+      "id": "flight_back",
+      "group": "must pay",
+      "name": "Flight Udaipur to Mumbai",
+      "low": 11906,
+      "likely": 11906,
+      "high": 11906,
+      "label": "found",
+      "note": "5,953 a person, read as one way, exact day. 1 seller(s). airport not stated with this fare. From a stored copy of the page read 2026-12-31, which says its prices are from 26 Dec 2026 15:37. Prices move.",
+      "source": "https://www.ixigo.com/flights/udaipur-udr-to-navi-mumbai-nmi-distance",
+      "date": "2027-01-17",
+      "quote": "Sun, 17 Jan ₹5,953",
+      "depends_on": [
+       "people",
+       "from",
+       "to",
+       "back"
+      ],
+      "included": true
+     },
+     {
+      "id": "bag",
+      "group": "must pay",
+      "name": "One 15 kg bag for two, both ways",
+      "low": 0,
+      "likely": 2500,
+      "high": 6000,
+      "label": "assumed",
+      "note": "Low: the fare includes a bag. High: a bag each. The cheapest fares are often cabin bag only.",
+      "source": null,
+      "date": null,
+      "quote": null,
+      "depends_on": [
+       "people"
+      ],
+      "included": true
+     },
+     {
+      "id": "booking",
+      "group": "must pay",
+      "name": "Booking fee",
+      "low": 0,
+      "likely": 700,
+      "high": 2000,
+      "label": "assumed",
+      "note": "About 200 to 500 a person on booking sites, shown only when you pay.",
+      "source": null,
+      "date": null,
+      "quote": null,
+      "depends_on": [
+       "people"
+      ],
+      "included": true
+     },
+     {
+      "id": "ride_there",
+      "group": "must pay",
+      "name": "Airport rides at the destination",
+      "low": 1500,
+      "likely": 1900,
+      "high": 2750,
+      "label": "assumed",
+      "note": "UDR to Udaipur: about 25 km each way, 1 car(s), 300 plus 18 to 43 rupees a km. Our own rate and distance (straight line x 1.35).",
+      "source": null,
+      "date": null,
+      "quote": null,
+      "depends_on": [
+       "people",
+       "from",
+       "to",
+       "go"
+      ],
+      "included": true
+     },
+     {
+      "id": "ride_home",
+      "group": "must pay",
+      "name": "Airport rides at home",
+      "low": 260,
+      "likely": 1000,
+      "high": 2000,
+      "label": "assumed",
+      "note": "Low: metro or bus. Likely: a prepaid taxi, both ways.",
+      "source": null,
+      "date": null,
+      "quote": null,
+      "depends_on": [
+       "people"
+      ],
+      "included": true
+     },
+     {
+      "id": "room",
+      "group": "must pay",
+      "name": "Room in Udaipur, 3 nights",
+      "low": 13905,
+      "likely": 14850,
+      "high": 22410,
+      "label": "calculated",
+      "note": "4,950 a room and night before tax, 1 room(s). Middle of 3 dated prices on your nights. Rooms of 1,000 to 7,500 only.",
+      "source": "https://www.expedia.co.in/Udaipur-City-Centre-Udaipur-Hotels-Hotel-With-Restaurant.0-n6052927-0-thotelwithrestaurant.Travel-Guide-Filter-Hotels",
+      "date": "2027-01-14",
+      "quote": "price is ₹4,950 ₹4,950 ₹5,197 total includes taxes & fees 14 Jan - 15 Jan 2027",
+      "depends_on": [
+       "people",
+       "to",
+       "go",
+       "back"
+      ],
+      "included": true
+     },
+     {
+      "id": "room_tax",
+      "group": "must pay",
+      "name": "Room tax (GST)",
+      "low": 695,
+      "likely": 742,
+      "high": 1120,
+      "label": "calculated",
+      "note": "None up to 1,000 a night, 5% up to 7,500, 18% above.",
+      "source": "https://goa-tourism.com/stay/calangute-residency/",
+      "date": "2026-12-30",
+      "quote": null,
+      "depends_on": [
+       "people",
+       "to",
+       "go",
+       "back"
+      ],
+      "included": true
+     },
+     {
+      "id": "food",
+      "group": "daily spending",
+      "name": "Food",
+      "low": 4000,
+      "likely": 7200,
+      "high": 16000,
+      "label": "assumed",
+      "note": "500 to 2,000 a person and day.",
+      "source": null,
+      "date": null,
+      "quote": null,
+      "depends_on": [
+       "people",
+       "go",
+       "back"
+      ],
+      "included": true
+     },
+     {
+      "id": "local",
+      "group": "daily spending",
+      "name": "Local travel",
+      "low": 1600,
+      "likely": 3000,
+      "high": 5200,
+      "label": "assumed",
+      "note": "2 day(s) of getting around, 1 car(s), or two scooters at the low end.",
+      "source": null,
+      "date": null,
+      "quote": null,
+      "depends_on": [
+       "people",
+       "go",
+       "back"
+      ],
+      "included": true
+     },
+     {
+      "id": "activities",
+      "group": "your choice",
+      "name": "Tickets and activities",
+      "low": 0,
+      "likely": 2000,
+      "high": 5000,
+      "label": "assumed",
+      "note": "Take it out if you do not want it.",
+      "source": null,
+      "date": null,
+      "quote": null,
+      "depends_on": [
+       "people"
+      ],
+      "included": true
+     },
+     {
+      "id": "insurance",
+      "group": "your choice",
+      "name": "Travel insurance",
+      "low": 0,
+      "likely": 600,
+      "high": 1000,
+      "label": "assumed",
+      "note": "About 200 to 500 a person.",
+      "source": null,
+      "date": null,
+      "quote": null,
+      "depends_on": [
+       "people"
+      ],
+      "included": true
+     },
+     {
+      "id": "seats",
+      "group": "your choice",
+      "name": "Choosing seats",
+      "low": 0,
+      "likely": 1200,
+      "high": 6800,
+      "label": "assumed",
+      "note": "Off by default. 200 to 1,700 a seat.",
+      "source": null,
+      "date": null,
+      "quote": null,
+      "depends_on": [
+       "people"
+      ],
+      "included": false
+     },
+     {
+      "id": "reserve",
+      "group": "reserve",
+      "name": "Reserve, 10%",
+      "low": 4561,
+      "likely": 5814,
+      "high": 8713,
+      "label": "calculated",
+      "note": "For delays and surprises.",
+      "source": null,
+      "date": null,
+      "quote": null,
+      "depends_on": [
+       "people",
+       "from",
+       "to",
+       "go",
+       "back"
+      ],
+      "included": true
+     }
+    ],
+    "total": {
+     "low": 50167,
+     "likely": 63952,
+     "high": 95839
+    },
+    "missing": [],
+    "complete": true,
+    "flights_and_room": 38496,
+    "budget": null,
+    "not_checked": [
+     "Trains: not checked",
+     "Seats left on a flight: not checked"
+    ],
+    "flight_times": {
+     "out": [
+      {
+       "flight": "6E 5124",
+       "airline": "IndiGo",
+       "leaves": "07:15",
+       "lands": "08:45",
+       "takes": "1h 30m",
+       "frm": "BOM",
+       "to": "UDR"
+      },
+      {
+       "flight": "6E 2009",
+       "airline": "IndiGo",
+       "leaves": "10:05",
+       "lands": "11:15",
+       "takes": "1h 10m",
+       "frm": "NMI",
+       "to": "UDR"
+      },
+      {
+       "flight": "AI 2579",
+       "airline": "Air India",
+       "leaves": "10:30",
+       "lands": "12:10",
+       "takes": "1h 40m",
+       "frm": "BOM",
+       "to": "UDR"
+      },
+      {
+       "flight": "QP 1155",
+       "airline": "Akasa Air",
+       "leaves": "12:15",
+       "lands": "13:45",
+       "takes": "1h 30m",
+       "frm": "BOM",
+       "to": "UDR"
+      },
+      {
+       "flight": "AI 2593",
+       "airline": "Air India",
+       "leaves": "12:40",
+       "lands": "14:15",
+       "takes": "1h 35m",
+       "frm": "BOM",
+       "to": "UDR"
+      }
+     ],
+     "back": [
+      {
+       "flight": "6E 5028",
+       "airline": "IndiGo",
+       "leaves": "09:15",
+       "lands": "10:35",
+       "takes": "1h 20m",
+       "frm": "UDR",
+       "to": "BOM"
+      },
+      {
+       "flight": "6E 2010",
+       "airline": "IndiGo",
+       "leaves": "11:50",
+       "lands": "13:05",
+       "takes": "1h 15m",
+       "frm": "UDR",
+       "to": "NMI"
+      },
+      {
+       "flight": "AI 2580",
+       "airline": "Air India",
+       "leaves": "12:45",
+       "lands": "14:30",
+       "takes": "1h 45m",
+       "frm": "UDR",
+       "to": "BOM"
+      },
+      {
+       "flight": "QP 1156",
+       "airline": "Akasa Air",
+       "leaves": "14:40",
+       "lands": "16:10",
+       "takes": "1h 30m",
+       "frm": "UDR",
+       "to": "BOM"
+      },
+      {
+       "flight": "AI 2594",
+       "airline": "Air India",
+       "leaves": "14:50",
+       "lands": "16:35",
+       "takes": "1h 45m",
+       "frm": "UDR",
+       "to": "BOM"
+      }
+     ]
+    },
+    "made": "2026-12-31T04:24:39+00:00"
+   }
+  }
+ ]
+}
