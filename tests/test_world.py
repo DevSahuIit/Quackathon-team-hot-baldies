@@ -11,7 +11,8 @@ asked = []
 def call(route, a, timeout=20):
     S.CALLS.append(dict(service='test', ok=True, status=200, why=None))
     if 'geocoding' in route:
-        q = a['query']; asked.append(q['name']); return {'results': KNOWN.get(f"{q['name']}|{q.get('countryCode', '')}", [])}
+        q = a['query']; asked.append(q['name']); land = q.get('countryCode', ''); all_ = KNOWN.get(f"{q['name']}|", [])
+        return {'results': KNOWN.get(f"{q['name']}|{land}") or [x for x in all_ if x['country_code'] == land]}  # not recorded for one country: the same answer, only that country
     if 'frankfurter' in route: return {'rate': 25.0}
     q = a['body']['query']; days = [TODAY + D.timedelta(i) for i in range(1, 60)]
     if 'hotel' in q.lower():
@@ -73,6 +74,27 @@ if __name__ == '__main__':
     s, r = chat('Delhi to Dubai ' + DATES + ' for 2', 'why is food assumed?'); ok('why works abroad', 'World Bank' in r['text'])
     s, r = chat('planning xyzzyq'); ok('an unknown place', 'Xyzzyq' in r['text'] and r['bill'] is None)
     s, r = chat('Dubai ' + DATES + ' for 2'); r = T.say(s, 'comfort'); ok('comfort abroad uses the price level', B.band('comfort', None, 'Dubai')[1] > 40000 and '20,600' in r['text'])  # the made-up rooms cost 9,000, so there is none
+    # faults found by the second agent, with real place answers
+    def trip(said, frm, to):
+        try: s, r = chat(*said)
+        except Exception as e: return ok(f'{said}: {type(e).__name__}', False)
+        ok(f"{said}: {s['trip']['from']} to {s['trip']['to']}", (frm is None or s['trip']['from'] == frm) and s['trip']['to'] == to)
+        return s, r
+    trip(['Delhi to Goa ' + DATES + ' for 2', 'what about Bangkok instead'], 'Delhi', 'Bangkok'); trip(['Delhi to Goa ' + DATES + ' for 2', 'from London'], 'London', 'Goa')
+    trip(['Delhi to Dubai ' + DATES + ' for 2', 'what about Goa instead'], 'Delhi', 'Goa')
+    for said, to in (('Hong Kong', 'Hong Kong'), ('Cape Town', 'Cape Town'), ('Ho Chi Minh City', 'Ho Chi Minh City'), ('Saigon', 'Ho Chi Minh City'), ('Washington', 'Washington'), ('Mysore', 'Mysore'), ('Pondicherry', 'Pondicherry'), ('Coorg', 'Coorg'),
+                     ('Bombay', 'Mumbai'), ('Andaman', 'Port Blair'), ('Monaco', 'Monaco'), ('Macau', 'Macau'), ('Mauritius', 'Mauritius'), ('Colombo', 'Colombo'), ('Barcelona', 'Barcelona'), ('KL', 'Kuala Lumpur'), ('NYC', 'New York'), ('Mexico City', 'Mexico City'), ('Dubai City', 'Dubai')):
+        trip(['Delhi to ' + said + ' ' + DATES], 'Delhi', to)
+    ok('Washington has its airports', {'DCA', 'IAD'} <= set(P.codes('Washington'))); ok('Manali is the one in the mountains', P.world.look('manali')['region'] == 'Himachal Pradesh')
+    trip(['Goa from Singapore ' + DATES], 'Singapore', 'Goa'); trip(['Mumbai Dubai ' + DATES], 'Mumbai', 'Dubai'); trip(['Delhi se Dubai ' + DATES], 'Delhi', 'Dubai')
+    s, r = chat('Hyderabad, Pakistan ' + DATES); ok('a named country wins', P.country(s['trip']['to']) == 'PK' and s['trip']['to'] != 'Hyderabad'); trip(['Hyderabad ' + DATES], 'Delhi', 'Hyderabad')
+    trip(['South Korea ' + DATES, 'Seoul'], 'Delhi', 'Seoul')
+    for said in ('planning a surprise for my wife', 'take us to the mountains', 'south east asia trip', 'trip to relax', 'I want to go to a wedding'):
+        s, r = trip([said], None, None) or (None, dict(text='')); ok(f'{said}: asks where', 'Where do you want to go' in r['text'])
+    for name in ('birmingham', 'san jose', 'valencia'): ok(f'{name} is still asked', one(name)['kind'] == 'which')
+    P.learn(dict(kind='place', name='Noida', asked='noida', region='Uttar Pradesh', code='IN', country='India', currency='INR', spot=(28.58, 77.33), airports=['DEL', 'DXN'], own=True))
+    day = dict(go=GO, back=BACK, people=2)
+    ok('no flight between two towns with one airport', 'same airport' in (T._problem({'from': 'Delhi', 'to': 'Noida', **day}, TODAY) or '') and T._problem({'from': 'Delhi', 'to': 'Dubai', **day}, TODAY) is None)
     # pages: another route on the same page is still refused
     page = lambda t, u='https://www.ixigo.com/x': [f['rs'] for f in fares.page_fares(u, t, 'Delhi', 'Dubai', GO)]
     g = f'{GO:%-d %b}'

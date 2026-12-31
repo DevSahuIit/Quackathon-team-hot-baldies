@@ -3078,5 +3078,3594 @@
 "latitude": 40.78863,
 "longitude": -92.59241
 }
+],
+"hong kong|": [
+{
+"name": "Hong Kong",
+"country_code": "HK",
+"population": 7396076,
+"feature_code": "PPLC",
+"latitude": 22.27832,
+"longitude": 114.17469
+},
+{
+"name": "Hong Kong",
+"country_code": "HK",
+"population": 7498900,
+"feature_code": "PCLS",
+"latitude": 22.25,
+"longitude": 114.16667
+},
+{
+"name": "Hong Kong",
+"country_code": "HK",
+"population": 1195529,
+"feature_code": "ISL",
+"latitude": 22.26686,
+"longitude": 114.17885
+},
+{
+"name": "Hong Kong Island",
+"country_code": "HK",
+"population": 1195529,
+"feature_code": "PPLX",
+"latitude": 22.26302,
+"longitude": 114.18419
+},
+{
+"name": "Hong Kong",
+"admin1": "Baja California Sur",
+"country_code": "MX",
+"population": 5,
+"feature_code": "PPL",
+"latitude": 22.95805,
+"longitude": -109.93898
+},
+{
+"name": "Hong Kong Park",
+"country_code": "SG",
+"feature_code": "PPLX",
+"latitude": 1.33972,
+"longitude": 103.78556
+},
+{
+"name": "Hong Kong Park",
+"admin1": "Central and Western",
+"country_code": "HK",
+"feature_code": "PRK",
+"latitude": 22.27685,
+"longitude": 114.16111
+},
+{
+"name": "Hong Kong Disneyland",
+"feature_code": "AMUS",
+"latitude": 22.31598,
+"longitude": 114.04517
+},
+{
+"name": "Chek Lap Kok Airport",
+"admin1": "Islands",
+"country_code": "HK",
+"feature_code": "AIRP",
+"latitude": 22.31546,
+"longitude": 113.93372
+}
+],
+"macau|": [
+{
+"name": "Macao",
+"country_code": "MO",
+"population": 649335,
+"feature_code": "PPLC",
+"latitude": 22.20056,
+"longitude": 113.54611
+},
+{
+"name": "Macau",
+"admin1": "New Aquitaine",
+"country_code": "FR",
+"population": 3212,
+"feature_code": "PPL",
+"latitude": 45.0064,
+"longitude": -0.61947
+},
+{
+"name": "Macau",
+"admin1": "Rio Grande do Norte",
+"country_code": "BR",
+"population": 32039,
+"feature_code": "PPL",
+"latitude": -5.115,
+"longitude": -36.63444
+},
+{
+"name": "Macău",
+"admin1": "Cluj County",
+"country_code": "RO",
+"population": 805,
+"feature_code": "PPL",
+"latitude": 46.83092,
+"longitude": 23.29378
+},
+{
+"name": "Macau",
+"admin1": "Setúbal District",
+"country_code": "PT",
+"feature_code": "PPL",
+"latitude": 38.61667,
+"longitude": -8.91667
+},
+{
+"name": "Macau",
+"admin1": "Amazonas",
+"country_code": "BR",
+"feature_code": "PPL",
+"latitude": -7.51872,
+"longitude": -70.28305
+},
+{
+"name": "Macau",
+"admin1": "Rio Grande do Norte",
+"country_code": "BR",
+"feature_code": "AIRF",
+"latitude": -5.10111,
+"longitude": -36.64583
+},
+{
+"name": "Macáua",
+"admin1": "Gaza Province",
+"country_code": "MZ",
+"feature_code": "PPL",
+"latitude": -24.37389,
+"longitude": 32.65667
+},
+{
+"name": "Chefe Macáuè",
+"admin1": "Cabo Delgado Province",
+"country_code": "MZ",
+"feature_code": "PPL",
+"latitude": -13.71667,
+"longitude": 38.66833
+},
+{
+"name": "Macao",
+"country_code": "MO",
+"population": 685900,
+"feature_code": "PCLS",
+"latitude": 22.15778,
+"longitude": 113.55972
+},
+{
+"name": "Macaúbas",
+"admin1": "Estado de Bahia",
+"country_code": "BR",
+"population": 50161,
+"feature_code": "PPL",
+"latitude": -13.01944,
+"longitude": -42.69861
+},
+{
+"name": "Macauzo",
+"admin1": "Inhambane Province",
+"country_code": "MZ",
+"feature_code": "PPL",
+"latitude": -22.57111,
+"longitude": 35.3925
+},
+{
+"name": "Macauzo",
+"admin1": "Inhambane Province",
+"country_code": "MZ",
+"feature_code": "PPL",
+"latitude": -22.55167,
+"longitude": 35.04056
+},
+{
+"name": "Macauzo",
+"admin1": "Inhambane Province",
+"country_code": "MZ",
+"feature_code": "PPL",
+"latitude": -22.065,
+"longitude": 35.15528
+},
+{
+"name": "Macauzo",
+"admin1": "Inhambane Province",
+"country_code": "MZ",
+"feature_code": "PPL",
+"latitude": -21.90306,
+"longitude": 34.33806
+},
+{
+"name": "Macauze",
+"admin1": "Inhambane Province",
+"country_code": "MZ",
+"feature_code": "PPL",
+"latitude": -24.15806,
+"longitude": 34.88444
+},
+{
+"name": "Macaúso",
+"admin1": "Inhambane Province",
+"country_code": "MZ",
+"feature_code": "PPL",
+"latitude": -22.74056,
+"longitude": 34.79806
+},
+{
+"name": "Macauso",
+"admin1": "Inhambane Province",
+"country_code": "MZ",
+"feature_code": "PPL",
+"latitude": -21.70083,
+"longitude": 34.93778
+},
+{
+"name": "Macaúse",
+"admin1": "Inhambane Province",
+"country_code": "MZ",
+"feature_code": "PPL",
+"latitude": -22.16778,
+"longitude": 34.59139
+},
+{
+"name": "Macaúle",
+"admin1": "Gaza Province",
+"country_code": "MZ",
+"feature_code": "PPL",
+"latitude": -22.36389,
+"longitude": 33.37028
+}
+],
+"monaco|": [
+{
+"name": "Monaco",
+"admin1": "Municipality of Monaco",
+"country_code": "MC",
+"population": 32965,
+"feature_code": "PPLC",
+"latitude": 43.73718,
+"longitude": 7.42145
+},
+{
+"name": "Monaco",
+"admin1": "Municipality of Monaco",
+"country_code": "MC",
+"population": 38341,
+"feature_code": "PCLI",
+"latitude": 43.73141,
+"longitude": 7.41903
+},
+{
+"name": "Monaco",
+"admin1": "Calabria",
+"country_code": "IT",
+"feature_code": "PPL",
+"latitude": 39.88333,
+"longitude": 16.53333
+},
+{
+"name": "Monaco",
+"admin1": "California",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 33.87307,
+"longitude": -118.35924
+},
+{
+"name": "Mónaco",
+"admin1": "Cesar Department",
+"country_code": "CO",
+"feature_code": "PPL",
+"latitude": 10.03392,
+"longitude": -73.32087
+},
+{
+"name": "Mónaco",
+"admin1": "Quiché",
+"country_code": "GT",
+"feature_code": "PPL",
+"latitude": 16.00203,
+"longitude": -91.12323
+},
+{
+"name": "Monaco",
+"admin1": "Pando",
+"country_code": "BO",
+"feature_code": "PPL",
+"latitude": -11.77292,
+"longitude": -68.26987
+},
+{
+"name": "Monaco",
+"country_code": "RE",
+"feature_code": "PPL",
+"latitude": -20.92787,
+"longitude": 55.59359
+},
+{
+"name": "Monacofjellet",
+"admin1": "Svalbard",
+"country_code": "SJ",
+"feature_code": "MT",
+"latitude": 78.65797,
+"longitude": 10.95478
+},
+{
+"name": "Monaco",
+"admin1": "Nelson Region",
+"country_code": "NZ",
+"population": 2460,
+"feature_code": "PPLX",
+"latitude": -41.29827,
+"longitude": 173.21017
+},
+{
+"name": "Mónaco",
+"admin1": "Bogota D.C.",
+"country_code": "CO",
+"feature_code": "PPLX",
+"latitude": 4.70179,
+"longitude": -74.05802
+},
+{
+"name": "Mónaco",
+"admin1": "Antioquia",
+"country_code": "CO",
+"feature_code": "PPLX",
+"latitude": 6.24965,
+"longitude": -75.553
+},
+{
+"name": "Mónaco",
+"admin1": "Provincia de San José",
+"country_code": "CR",
+"feature_code": "PPLX",
+"latitude": 9.90168,
+"longitude": -84.08367
+},
+{
+"name": "Monacobreen",
+"admin1": "Svalbard",
+"country_code": "SJ",
+"feature_code": "GLCR",
+"latitude": 79.5,
+"longitude": 12.55
+},
+{
+"name": "Monaco Park",
+"admin1": "Colorado",
+"country_code": "US",
+"feature_code": "PRK",
+"latitude": 39.80028,
+"longitude": -104.9125
+},
+{
+"name": "Monaco Park",
+"admin1": "Western Australia",
+"country_code": "AU",
+"feature_code": "PRK",
+"latitude": -32.07611,
+"longitude": 115.8167
+},
+{
+"name": "Monaco-Ville",
+"admin1": "Municipality of Monaco",
+"country_code": "MC",
+"population": 1064,
+"feature_code": "PPLX",
+"latitude": 43.73147,
+"longitude": 7.4217
+},
+{
+"name": "Monaco, Cape",
+"country_code": "AQ",
+"feature_code": "CAPE",
+"latitude": -64.71714,
+"longitude": -64.27816
+},
+{
+"name": "Monaco Gardens",
+"admin1": "Florida",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 28.0808,
+"longitude": -82.516
+},
+{
+"name": "Monaco Estates",
+"admin1": "South Carolina",
+"country_code": "US",
+"feature_code": "PPLX",
+"latitude": 34.69594,
+"longitude": -82.79736
+}
+],
+"luxembourg|": [
+{
+"name": "Luxembourg",
+"country_code": "LU",
+"population": 686970,
+"feature_code": "PCLI",
+"latitude": 49.75,
+"longitude": 6.16667
+},
+{
+"name": "Luxembourg",
+"admin1": "Luxembourg",
+"country_code": "LU",
+"population": 76684,
+"feature_code": "PPLC",
+"latitude": 49.60982,
+"longitude": 6.13268
+},
+{
+"name": "Luxemburg",
+"admin1": "Wisconsin",
+"country_code": "US",
+"population": 2556,
+"feature_code": "PPL",
+"latitude": 44.53861,
+"longitude": -87.70398
+},
+{
+"name": "Luxembourg Gardens",
+"admin1": "Île-de-France Region",
+"country_code": "FR",
+"feature_code": "PRK",
+"latitude": 48.84693,
+"longitude": 2.33716
+},
+{
+"name": "Luxembourg-Kirchberg",
+"admin1": "Luxembourg",
+"country_code": "LU",
+"population": 10725,
+"feature_code": "PPLX",
+"latitude": 49.62389,
+"longitude": 6.14944
+},
+{
+"name": "Luxembourg Findel Airport",
+"admin1": "Luxembourg",
+"country_code": "LU",
+"feature_code": "AIRP",
+"latitude": 49.62658,
+"longitude": 6.21152
+}
+],
+"cape town|": [
+{
+"name": "Cape Town",
+"admin1": "Western Cape",
+"country_code": "ZA",
+"population": 4772846,
+"feature_code": "PPLA",
+"latitude": -33.92584,
+"longitude": 18.42322
+},
+{
+"name": "Cape Townshend",
+"admin1": "Queensland",
+"country_code": "AU",
+"feature_code": "CAPE",
+"latitude": -22.2,
+"longitude": 150.5
+},
+{
+"name": "Cape Town International Airport",
+"admin1": "Western Cape",
+"country_code": "ZA",
+"feature_code": "AIRP",
+"latitude": -33.96481,
+"longitude": 18.60167
+}
+],
+"ho chi minh city|": [
+{
+"name": "Ho Chi Minh City",
+"admin1": "Ho Chi Minh City (HCMC)",
+"country_code": "VN",
+"population": 14002598,
+"feature_code": "PPL",
+"latitude": 10.82302,
+"longitude": 106.62965
+}
+],
+"washington|": [
+{
+"name": "Washington D.C.",
+"admin1": "District of Columbia",
+"country_code": "US",
+"population": 689545,
+"feature_code": "PPLC",
+"latitude": 38.89511,
+"longitude": -77.03637
+},
+{
+"name": "Washington",
+"admin1": "Pennsylvania",
+"country_code": "US",
+"population": 13497,
+"feature_code": "PPLA2",
+"latitude": 40.17396,
+"longitude": -80.24617
+},
+{
+"name": "Washington",
+"admin1": "Indiana",
+"country_code": "US",
+"population": 12078,
+"feature_code": "PPLA2",
+"latitude": 38.65922,
+"longitude": -87.17279
+},
+{
+"name": "Washington",
+"admin1": "North Carolina",
+"country_code": "US",
+"population": 9788,
+"feature_code": "PPLA2",
+"latitude": 35.54655,
+"longitude": -77.05217
+},
+{
+"name": "Washington",
+"admin1": "Iowa",
+"country_code": "US",
+"population": 7408,
+"feature_code": "PPLA2",
+"latitude": 41.29918,
+"longitude": -91.69294
+},
+{
+"name": "Washington",
+"admin1": "Georgia",
+"country_code": "US",
+"population": 3981,
+"feature_code": "PPLA2",
+"latitude": 33.73679,
+"longitude": -82.73931
+},
+{
+"name": "Washington",
+"admin1": "Kansas",
+"country_code": "US",
+"population": 1085,
+"feature_code": "PPLA2",
+"latitude": 39.81806,
+"longitude": -97.05086
+},
+{
+"name": "Washington",
+"admin1": "Virginia",
+"country_code": "US",
+"population": 128,
+"feature_code": "PPLA2",
+"latitude": 38.71345,
+"longitude": -78.15944
+},
+{
+"name": "Washington",
+"admin1": "Utah",
+"country_code": "US",
+"population": 24299,
+"feature_code": "PPL",
+"latitude": 37.13054,
+"longitude": -113.50829
+},
+{
+"name": "Washington",
+"admin1": "Illinois",
+"country_code": "US",
+"population": 16664,
+"feature_code": "PPL",
+"latitude": 40.70365,
+"longitude": -89.40731
+},
+{
+"name": "Washington",
+"admin1": "Missouri",
+"country_code": "US",
+"population": 14050,
+"feature_code": "PPL",
+"latitude": 38.55811,
+"longitude": -91.01209
+},
+{
+"name": "Washington",
+"admin1": "New Jersey",
+"country_code": "US",
+"population": 6498,
+"feature_code": "PPL",
+"latitude": 40.75843,
+"longitude": -74.97934
+},
+{
+"name": "Washington",
+"admin1": "Connecticut",
+"country_code": "US",
+"population": 3466,
+"feature_code": "PPL",
+"latitude": 41.63148,
+"longitude": -73.31067
+},
+{
+"name": "Washington",
+"admin1": "Maine",
+"country_code": "US",
+"population": 1398,
+"feature_code": "PPL",
+"latitude": 44.27369,
+"longitude": -69.36727
+},
+{
+"name": "Washington",
+"admin1": "West Virginia",
+"country_code": "US",
+"population": 1175,
+"feature_code": "PPL",
+"latitude": 39.26119,
+"longitude": -81.6718
+},
+{
+"name": "Washington",
+"admin1": "Vermont",
+"country_code": "US",
+"population": 1035,
+"feature_code": "PPL",
+"latitude": 44.10562,
+"longitude": -72.4326
+},
+{
+"name": "Washington",
+"admin1": "Louisiana",
+"country_code": "US",
+"population": 956,
+"feature_code": "PPL",
+"latitude": 30.61631,
+"longitude": -92.05706
+},
+{
+"name": "Washington",
+"admin1": "New Hampshire",
+"country_code": "US",
+"population": 953,
+"feature_code": "PPL",
+"latitude": 43.17591,
+"longitude": -72.09675
+},
+{
+"name": "Washington",
+"admin1": "Oklahoma",
+"country_code": "US",
+"population": 634,
+"feature_code": "PPL",
+"latitude": 35.05896,
+"longitude": -97.48448
+},
+{
+"name": "Washington",
+"admin1": "California",
+"country_code": "US",
+"population": 185,
+"feature_code": "PPL",
+"latitude": 39.35934,
+"longitude": -120.79911
+}
+],
+"mysuru|": [
+{
+"name": "Mysuru",
+"admin1": "Karnataka",
+"country_code": "IN",
+"population": 920550,
+"feature_code": "PPLA2",
+"latitude": 12.29791,
+"longitude": 76.63925
+}
+],
+"puducherry|": [
+{
+"name": "Puducherry",
+"admin1": "Puducherry",
+"country_code": "IN",
+"population": 657209,
+"feature_code": "PPLA",
+"latitude": 11.93381,
+"longitude": 79.82979
+}
+],
+"madikeri|": [
+{
+"name": "Madikeri",
+"admin1": "Karnataka",
+"country_code": "IN",
+"population": 33540,
+"feature_code": "PPL",
+"latitude": 12.42602,
+"longitude": 75.7382
+}
+],
+"andaman|": [
+{
+"name": "Andaman Islands",
+"admin1": "Andaman and Nicobar",
+"country_code": "IN",
+"population": 343125,
+"feature_code": "ISLS",
+"latitude": 12.41647,
+"longitude": 92.7831
+},
+{
+"name": "Andamān",
+"admin1": "Tamil Nadu",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 10.03311,
+"longitude": 78.16505
+},
+{
+"name": "Andamanolobe",
+"admin1": "Sava Region",
+"country_code": "MG",
+"feature_code": "PPL",
+"latitude": -13.7,
+"longitude": 49.9
+},
+{
+"name": "Andamangalam",
+"admin1": "Tamil Nadu",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 10.97981,
+"longitude": 79.47277
+}
+],
+"surprise|": [
+{
+"name": "Surprise",
+"admin1": "Arizona",
+"country_code": "US",
+"population": 143148,
+"feature_code": "PPL",
+"latitude": 33.63059,
+"longitude": -112.33322
+},
+{
+"name": "Surprise",
+"admin1": "Nebraska",
+"country_code": "US",
+"population": 43,
+"feature_code": "PPL",
+"latitude": 41.10862,
+"longitude": -97.31115
+},
+{
+"name": "Surprise",
+"admin1": "New York",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 42.39258,
+"longitude": -73.94985
+},
+{
+"name": "Surprise",
+"admin1": "Reunion",
+"country_code": "RE",
+"feature_code": "PPL",
+"latitude": -21.1513,
+"longitude": 55.3021
+},
+{
+"name": "Surprise",
+"admin1": "Indiana",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 38.97061,
+"longitude": -86.05887
+},
+{
+"name": "Surprise",
+"admin1": "Tennessee",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 35.64618,
+"longitude": -84.63383
+},
+{
+"name": "Surprise",
+"admin1": "Virginia",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 38.40207,
+"longitude": -78.0675
+},
+{
+"name": "Turners Mill",
+"admin1": "Missouri",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 36.76645,
+"longitude": -91.26652
+},
+{
+"name": "Surprise Station",
+"admin1": "California",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 41.57378,
+"longitude": -120.43634
+},
+{
+"name": "Surprise",
+"admin1": "Saskatchewan",
+"country_code": "CA",
+"feature_code": "PPLL",
+"latitude": 50.26681,
+"longitude": -109.96829
+},
+{
+"name": "Surprise",
+"admin1": "British Columbia",
+"country_code": "CA",
+"feature_code": "PPLL",
+"latitude": 59.63274,
+"longitude": -133.42027
+},
+{
+"name": "Prospect Peak",
+"admin1": "Wyoming",
+"country_code": "US",
+"feature_code": "MT",
+"latitude": 44.88799,
+"longitude": -110.5027
+},
+{
+"name": "Surprise Peak",
+"admin1": "Nevada",
+"country_code": "US",
+"feature_code": "MT",
+"latitude": 39.40687,
+"longitude": -115.98506
+},
+{
+"name": "Surprise Hill",
+"admin1": "Montana",
+"country_code": "US",
+"feature_code": "MT",
+"latitude": 48.25551,
+"longitude": -114.99904
+},
+{
+"name": "Surprise Point",
+"admin1": "Alberta",
+"country_code": "CA",
+"feature_code": "PK",
+"latitude": 52.66672,
+"longitude": -118.26907
+},
+{
+"name": "Surprise Ridge",
+"admin1": "KwaZulu-Natal",
+"country_code": "ZA",
+"feature_code": "MT",
+"latitude": -28.64781,
+"longitude": 28.96206
+},
+{
+"name": "Surprise Hill",
+"admin1": "Barima-Waini",
+"country_code": "GY",
+"feature_code": "PPL",
+"latitude": 7.81667,
+"longitude": -59.8
+},
+{
+"name": "Surprise Hill",
+"admin1": "Virginia",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 37.87013,
+"longitude": -76.31383
+},
+{
+"name": "Surprise Dam",
+"admin1": "Northern Territory",
+"country_code": "AU",
+"feature_code": "DAM",
+"latitude": -24.88361,
+"longitude": 135.6813
+},
+{
+"name": "Surprise Dam",
+"admin1": "South Australia",
+"country_code": "AU",
+"feature_code": "DAM",
+"latitude": -32.24348,
+"longitude": 135.1116
+}
+],
+"colombo|": [
+{
+"name": "Colombo",
+"admin1": "Western Province",
+"country_code": "LK",
+"population": 648034,
+"feature_code": "PPLC",
+"latitude": 6.93548,
+"longitude": 79.84868
+},
+{
+"name": "Colombo",
+"admin1": "Paraná",
+"country_code": "BR",
+"population": 232212,
+"feature_code": "PPLA2",
+"latitude": -25.29167,
+"longitude": -49.22417
+},
+{
+"name": "Colombo",
+"admin1": "Lombardy",
+"country_code": "IT",
+"population": 49,
+"feature_code": "PPL",
+"latitude": 45.47715,
+"longitude": 10.2264
+},
+{
+"name": "Colombo",
+"admin1": "Abruzzo",
+"country_code": "IT",
+"population": 36,
+"feature_code": "PPL",
+"latitude": 42.34827,
+"longitude": 14.34411
+},
+{
+"name": "Colombo",
+"admin1": "Lombardy",
+"country_code": "IT",
+"population": 22,
+"feature_code": "PPL",
+"latitude": 45.7403,
+"longitude": 8.99393
+},
+{
+"name": "Colombo",
+"admin1": "Free State",
+"country_code": "ZA",
+"feature_code": "PPL",
+"latitude": -29.83572,
+"longitude": 26.52906
+},
+{
+"name": "Colombo",
+"admin1": "Maluku",
+"country_code": "ID",
+"feature_code": "PPL",
+"latitude": -4.52844,
+"longitude": 129.89276
+},
+{
+"name": "Colombo",
+"admin1": "São Paulo",
+"country_code": "BR",
+"feature_code": "PPL",
+"latitude": -20.81667,
+"longitude": -49.78333
+},
+{
+"name": "Colombo",
+"admin1": "Atlántida Department",
+"country_code": "HN",
+"feature_code": "PPL",
+"latitude": 15.66667,
+"longitude": -87.2
+},
+{
+"name": "Colombo",
+"admin1": "Colima",
+"country_code": "MX",
+"feature_code": "PPL",
+"latitude": 19.0625,
+"longitude": -104.25833
+},
+{
+"name": "Colombo",
+"admin1": "Maranhão",
+"country_code": "BR",
+"feature_code": "PPL",
+"latitude": -3.38966,
+"longitude": -44.49683
+},
+{
+"name": "Calombo",
+"admin1": "Tete",
+"country_code": "MZ",
+"feature_code": "PPL",
+"latitude": -15.83111,
+"longitude": 32.14611
+},
+{
+"name": "Colombo",
+"admin1": "Rio Grande do Sul",
+"country_code": "BR",
+"feature_code": "PPLL",
+"latitude": -28.90694,
+"longitude": -51.86917
+},
+{
+"name": "Colomboy",
+"admin1": "Departamento de Córdoba",
+"country_code": "CO",
+"feature_code": "PPL",
+"latitude": 8.75,
+"longitude": -75.5
+},
+{
+"name": "Colombotte",
+"admin1": "Bourgogne-Franche-Comté",
+"country_code": "FR",
+"population": 48,
+"feature_code": "PPL",
+"latitude": 47.6623,
+"longitude": 6.28469
+},
+{
+"name": "Calumbagan",
+"admin1": "Mimaropa",
+"country_code": "PH",
+"feature_code": "PPL",
+"latitude": 11.6895,
+"longitude": 120.1407
+},
+{
+"name": "Colombourg",
+"admin1": "Quebec",
+"country_code": "CA",
+"feature_code": "PPLX",
+"latitude": 48.74926,
+"longitude": -79.14148
+},
+{
+"name": "Colombo Nuovo",
+"admin1": "Lombardy",
+"country_code": "IT",
+"population": 39,
+"feature_code": "PPL",
+"latitude": 45.47688,
+"longitude": 10.229
+},
+{
+"name": "Colombo, Mount",
+"country_code": "AQ",
+"feature_code": "MT",
+"latitude": -76.51667,
+"longitude": -144.73334
+},
+{
+"name": "Columbus Glacier",
+"admin1": "Alaska",
+"country_code": "US",
+"feature_code": "GLCR",
+"latitude": 60.40639,
+"longitude": -141.0861
+}
+],
+"victoria|": [
+{
+"name": "Victoria",
+"admin1": "British Columbia",
+"country_code": "CA",
+"population": 289625,
+"feature_code": "PPLA",
+"latitude": 48.4359,
+"longitude": -123.35155
+},
+{
+"name": "Victoria",
+"admin1": "Central and Western",
+"country_code": "HK",
+"population": 956800,
+"feature_code": "PPL",
+"latitude": 22.2875,
+"longitude": 114.14417
+},
+{
+"name": "Vitória",
+"admin1": "Espírito Santo",
+"country_code": "BR",
+"population": 312656,
+"feature_code": "PPLA",
+"latitude": -20.31944,
+"longitude": -40.33778
+},
+{
+"name": "Las Tunas",
+"admin1": "Las Tunas Province",
+"country_code": "CU",
+"population": 203684,
+"feature_code": "PPLA",
+"latitude": 20.96135,
+"longitude": -76.95192
+},
+{
+"name": "Victoria",
+"admin1": "Texas",
+"country_code": "US",
+"population": 67574,
+"feature_code": "PPLA2",
+"latitude": 28.80527,
+"longitude": -97.0036
+},
+{
+"name": "Victoria",
+"admin1": "La Rivière Anglaise",
+"country_code": "SC",
+"population": 22881,
+"feature_code": "PPLC",
+"latitude": -4.62001,
+"longitude": 55.45501
+},
+{
+"name": "Victoria",
+"country_code": "MT",
+"population": 6596,
+"feature_code": "PPLA",
+"latitude": 36.04473,
+"longitude": 14.24118
+},
+{
+"name": "Victoria",
+"admin1": "Saint Mark Parish",
+"country_code": "GD",
+"population": 2256,
+"feature_code": "PPLA",
+"latitude": 12.19021,
+"longitude": -61.70677
+},
+{
+"name": "Durango",
+"admin1": "Durango",
+"country_code": "MX",
+"population": 518709,
+"feature_code": "PPL",
+"latitude": 24.02032,
+"longitude": -104.65756
+},
+{
+"name": "Victoria",
+"admin1": "Mimaropa",
+"country_code": "PH",
+"population": 52215,
+"feature_code": "PPLA3",
+"latitude": 13.17722,
+"longitude": 121.27806
+},
+{
+"name": "Victoria",
+"admin1": "Brașov County",
+"country_code": "RO",
+"population": 10247,
+"feature_code": "PPLA2",
+"latitude": 45.72968,
+"longitude": 24.7028
+},
+{
+"name": "Victoria",
+"admin1": "Caldas Department",
+"country_code": "CO",
+"population": 4723,
+"feature_code": "PPLA2",
+"latitude": 5.31648,
+"longitude": -74.91101
+},
+{
+"name": "Victoria",
+"admin1": "Iași County",
+"country_code": "RO",
+"population": 4305,
+"feature_code": "PPLA2",
+"latitude": 47.28333,
+"longitude": 27.58333
+},
+{
+"name": "Victoria",
+"admin1": "Brăila County",
+"country_code": "RO",
+"population": 3942,
+"feature_code": "PPLA2",
+"latitude": 44.81667,
+"longitude": 27.61667
+},
+{
+"name": "Victoria",
+"admin1": "Guanajuato",
+"country_code": "MX",
+"population": 2564,
+"feature_code": "PPLA2",
+"latitude": 21.21187,
+"longitude": -100.21654
+},
+{
+"name": "Victoria",
+"admin1": "Calabarzon",
+"country_code": "PH",
+"population": 24456,
+"feature_code": "PPLA3",
+"latitude": 14.2277,
+"longitude": 121.3292
+},
+{
+"name": "Victorias City",
+"admin1": "Western Visayas",
+"country_code": "PH",
+"population": 86510,
+"feature_code": "PPLA3",
+"latitude": 10.90154,
+"longitude": 123.0705
+},
+{
+"name": "Victoria",
+"admin1": "Minnesota",
+"country_code": "US",
+"population": 8676,
+"feature_code": "PPL",
+"latitude": 44.85857,
+"longitude": -93.66163
+},
+{
+"name": "Victoria",
+"admin1": "Eastern Visayas",
+"country_code": "PH",
+"population": 2718,
+"feature_code": "PPLA3",
+"latitude": 12.44722,
+"longitude": 124.31111
+},
+{
+"name": "Victoria",
+"admin1": "Virginia",
+"country_code": "US",
+"population": 1677,
+"feature_code": "PPL",
+"latitude": 36.99487,
+"longitude": -78.22722
+}
+],
+"san jose|": [
+{
+"name": "San Jose",
+"admin1": "California",
+"country_code": "US",
+"population": 997368,
+"feature_code": "PPLA2",
+"latitude": 37.33939,
+"longitude": -121.89496
+},
+{
+"name": "San José",
+"admin1": "Provincia de San José",
+"country_code": "CR",
+"population": 335007,
+"feature_code": "PPLC",
+"latitude": 9.93388,
+"longitude": -84.08489
+},
+{
+"name": "San Jose",
+"admin1": "Mimaropa",
+"country_code": "PH",
+"population": 143495,
+"feature_code": "PPL",
+"latitude": 12.35275,
+"longitude": 121.06761
+},
+{
+"name": "San Jose del Monte",
+"admin1": "Central Luzon",
+"country_code": "PH",
+"population": 357828,
+"feature_code": "PPLA3",
+"latitude": 14.81389,
+"longitude": 121.04528
+},
+{
+"name": "San Jose",
+"admin1": "Tinian",
+"country_code": "MP",
+"population": 15000,
+"feature_code": "PPLA",
+"latitude": 14.96823,
+"longitude": 145.61998
+},
+{
+"name": "San Jose",
+"admin1": "Balearic Islands",
+"country_code": "ES",
+"population": 2341,
+"feature_code": "PPLA3",
+"latitude": 38.92239,
+"longitude": 1.29437
+},
+{
+"name": "San Jose",
+"admin1": "Caraga",
+"country_code": "PH",
+"population": 26735,
+"feature_code": "PPLA2",
+"latitude": 10.18,
+"longitude": 125.56833
+},
+{
+"name": "San Jose",
+"admin1": "Catamarca",
+"country_code": "AR",
+"population": 12700,
+"feature_code": "PPLA2",
+"latitude": -28.38756,
+"longitude": -65.70087
+},
+{
+"name": "San José",
+"admin1": "Nariño",
+"country_code": "CO",
+"population": 1772,
+"feature_code": "PPLA2",
+"latitude": 1.69659,
+"longitude": -78.24482
+},
+{
+"name": "San José",
+"admin1": "Caldas Department",
+"country_code": "CO",
+"population": 1724,
+"feature_code": "PPLA2",
+"latitude": 5.08066,
+"longitude": -75.79168
+},
+{
+"name": "San José",
+"admin1": "Petén",
+"country_code": "GT",
+"population": 1201,
+"feature_code": "PPLA2",
+"latitude": 16.98333,
+"longitude": -89.9
+},
+{
+"name": "San José",
+"admin1": "Panamá Oeste Province",
+"country_code": "PA",
+"population": 1444,
+"feature_code": "PPLA3",
+"latitude": 8.53542,
+"longitude": -79.92357
+},
+{
+"name": "San José",
+"admin1": "Andalusia",
+"country_code": "ES",
+"population": 1012,
+"feature_code": "PPL",
+"latitude": 36.76048,
+"longitude": -2.10912
+},
+{
+"name": "San José",
+"admin1": "Los Santos Province",
+"country_code": "PA",
+"population": 523,
+"feature_code": "PPLA3",
+"latitude": 7.67704,
+"longitude": -80.24339
+},
+{
+"name": "San Jose",
+"admin1": "New Mexico",
+"country_code": "US",
+"population": 137,
+"feature_code": "PPL",
+"latitude": 35.39727,
+"longitude": -105.47501
+},
+{
+"name": "San José",
+"admin1": "Veraguas Province",
+"country_code": "PA",
+"population": 84,
+"feature_code": "PPLA3",
+"latitude": 8.46578,
+"longitude": -80.80365
+},
+{
+"name": "San José",
+"admin1": "Durango",
+"country_code": "MX",
+"feature_code": "MT",
+"latitude": 23.40373,
+"longitude": -104.09444
+},
+{
+"name": "San Jose",
+"admin1": "Western Visayas",
+"country_code": "PH",
+"feature_code": "PPLA2",
+"latitude": 10.745,
+"longitude": 121.9415
+},
+{
+"name": "San José",
+"admin1": "Nariño",
+"country_code": "CO",
+"feature_code": "PPLA2",
+"latitude": 1.47446,
+"longitude": -77.08144
+},
+{
+"name": "San José",
+"admin1": "Chiapas",
+"country_code": "MX",
+"feature_code": "MTS",
+"latitude": 16.96464,
+"longitude": -92.05926
+}
+],
+"mauritius|": [
+{
+"name": "Mauritius",
+"country_code": "MU",
+"population": 1243741,
+"feature_code": "PCLI",
+"latitude": -20.3,
+"longitude": 57.58333
+},
+{
+"name": "Mauritius",
+"country_code": "MU",
+"population": 1219265,
+"feature_code": "ISL",
+"latitude": -20.3,
+"longitude": 57.58333
+}
+],
+"kuala lumpur|": [
+{
+"name": "Kuala Lumpur",
+"admin1": "Kuala Lumpur",
+"country_code": "MY",
+"population": 1453975,
+"feature_code": "PPLC",
+"latitude": 3.1412,
+"longitude": 101.68653
+},
+{
+"name": "Kuala Lumpur Village",
+"admin1": "Kuala Lumpur",
+"country_code": "MY",
+"feature_code": "PPLX",
+"latitude": 3.15427,
+"longitude": 101.68486
+},
+{
+"name": "Kuala Lumpur Bird Park",
+"admin1": "Kuala Lumpur",
+"country_code": "MY",
+"feature_code": "PRK",
+"latitude": 3.1419,
+"longitude": 101.689
+},
+{
+"name": "Kuala Lumpur International Airport",
+"admin1": "Selangor",
+"country_code": "MY",
+"feature_code": "AIRP",
+"latitude": 2.74558,
+"longitude": 101.70992
+}
+],
+"south korea|": [
+{
+"name": "South Korea",
+"country_code": "KR",
+"population": 51684564,
+"feature_code": "PCLI",
+"latitude": 36.5,
+"longitude": 127.75
+}
+],
+"new zealand|": [
+{
+"name": "New Zealand",
+"country_code": "NZ",
+"population": 5324700,
+"feature_code": "PCLI",
+"latitude": -42.0,
+"longitude": 174.0
+},
+{
+"name": "New Zealand",
+"country_code": "NZ",
+"feature_code": "ISLS",
+"latitude": -42.0,
+"longitude": 174.0
+},
+{
+"name": "New Zealand",
+"admin1": "Prince Edward Island",
+"country_code": "CA",
+"feature_code": "PPLL",
+"latitude": 46.4168,
+"longitude": -62.31532
+},
+{
+"name": "New Zealand",
+"admin1": "England",
+"country_code": "GB",
+"feature_code": "PPLX",
+"latitude": 52.92294,
+"longitude": -1.50454
+},
+{
+"name": "New Zealand",
+"admin1": "England",
+"country_code": "GB",
+"feature_code": "PPLL",
+"latitude": 50.73139,
+"longitude": -2.756
+},
+{
+"name": "New Zealand, Mount",
+"country_code": "AQ",
+"feature_code": "MT",
+"latitude": -74.18333,
+"longitude": 162.5
+},
+{
+"name": "New Zealand Hill",
+"admin1": "New Hampshire",
+"country_code": "US",
+"feature_code": "MT",
+"latitude": 42.89648,
+"longitude": -70.88478
+},
+{
+"name": "New Zealand Village",
+"admin1": "Pahang",
+"country_code": "MY",
+"feature_code": "PPL",
+"latitude": 3.65,
+"longitude": 102.86667
+},
+{
+"name": "New Zealand Gully Dam",
+"admin1": "Western Australia",
+"country_code": "AU",
+"feature_code": "DAM",
+"latitude": -31.24568,
+"longitude": 119.319
+}
+],
+"mexico city|": [
+{
+"name": "Mexico City",
+"admin1": "Mexico City",
+"country_code": "MX",
+"population": 12294193,
+"feature_code": "PPLC",
+"latitude": 19.42847,
+"longitude": -99.12766
+}
+],
+"dubai city|": [],
+"rome|": [
+{
+"name": "Rome",
+"admin1": "Lazio",
+"country_code": "IT",
+"population": 2318895,
+"feature_code": "PPLC",
+"latitude": 41.89193,
+"longitude": 12.51133
+},
+{
+"name": "Rome",
+"admin1": "Georgia",
+"country_code": "US",
+"population": 36323,
+"feature_code": "PPLA2",
+"latitude": 34.25704,
+"longitude": -85.16467
+},
+{
+"name": "Rome",
+"admin1": "New York",
+"country_code": "US",
+"population": 32573,
+"feature_code": "PPL",
+"latitude": 43.21285,
+"longitude": -75.45573
+},
+{
+"name": "Rome",
+"admin1": "Illinois",
+"country_code": "US",
+"population": 1738,
+"feature_code": "PPL",
+"latitude": 40.88309,
+"longitude": -89.50259
+},
+{
+"name": "Rome",
+"admin1": "Pennsylvania",
+"country_code": "US",
+"population": 418,
+"feature_code": "PPL",
+"latitude": 41.85841,
+"longitude": -76.34077
+},
+{
+"name": "Rome",
+"admin1": "Iowa",
+"country_code": "US",
+"population": 117,
+"feature_code": "PPL",
+"latitude": 40.98141,
+"longitude": -91.68239
+},
+{
+"name": "Rome",
+"admin1": "Indiana",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 37.92339,
+"longitude": -86.52359
+},
+{
+"name": "Rome",
+"admin1": "Mississippi",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 33.96317,
+"longitude": -90.47843
+},
+{
+"name": "Rome",
+"admin1": "Ohio",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 41.60478,
+"longitude": -80.86537
+},
+{
+"name": "Rome",
+"admin1": "Wisconsin",
+"country_code": "US",
+"population": 2697,
+"feature_code": "PPL",
+"latitude": 44.2206,
+"longitude": -89.80843
+},
+{
+"name": "Rome",
+"admin1": "Maine",
+"country_code": "US",
+"population": 1019,
+"feature_code": "PPL",
+"latitude": 44.58506,
+"longitude": -69.86922
+},
+{
+"name": "Rome",
+"admin1": "Wisconsin",
+"country_code": "US",
+"population": 689,
+"feature_code": "PPL",
+"latitude": 42.98029,
+"longitude": -88.63121
+},
+{
+"name": "Alum Creek",
+"admin1": "West Virginia",
+"country_code": "US",
+"population": 1749,
+"feature_code": "PPL",
+"latitude": 38.286,
+"longitude": -81.811
+},
+{
+"name": "Commercial Point",
+"admin1": "Ohio",
+"country_code": "US",
+"population": 1611,
+"feature_code": "PPL",
+"latitude": 39.7684,
+"longitude": -83.05713
+},
+{
+"name": "Dix",
+"admin1": "Illinois",
+"country_code": "US",
+"population": 457,
+"feature_code": "PPL",
+"latitude": 38.44172,
+"longitude": -88.93756
+},
+{
+"name": "Romeo",
+"admin1": "Michigan",
+"country_code": "US",
+"population": 3625,
+"feature_code": "PPL",
+"latitude": 42.80281,
+"longitude": -83.01299
+},
+{
+"name": "Romeo",
+"admin1": "Colorado",
+"country_code": "US",
+"population": 387,
+"feature_code": "PPL",
+"latitude": 37.17223,
+"longitude": -105.9853
+},
+{
+"name": "Rome",
+"admin1": "West Papua",
+"country_code": "ID",
+"feature_code": "PPL",
+"latitude": -3.6326,
+"longitude": 133.6839
+},
+{
+"name": "Romé",
+"admin1": "Viana do Castelo District",
+"country_code": "PT",
+"feature_code": "PPL",
+"latitude": 41.7108,
+"longitude": -8.76479
+},
+{
+"name": "Rome",
+"admin1": "Gelderland",
+"country_code": "NL",
+"feature_code": "PPL",
+"latitude": 51.79417,
+"longitude": 5.32222
+}
+],
+"sydney|": [
+{
+"name": "Sydney",
+"admin1": "New South Wales",
+"country_code": "AU",
+"population": 5638830,
+"feature_code": "PPLA",
+"latitude": -33.86785,
+"longitude": 151.20732
+},
+{
+"name": "Sydney",
+"admin1": "Nova Scotia",
+"country_code": "CA",
+"population": 105968,
+"feature_code": "PPL",
+"latitude": 46.1351,
+"longitude": -60.1831
+},
+{
+"name": "Sydney",
+"admin1": "Florida",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 27.96336,
+"longitude": -82.20731
+},
+{
+"name": "Sidney",
+"admin1": "Ohio",
+"country_code": "US",
+"population": 20858,
+"feature_code": "PPLA2",
+"latitude": 40.28422,
+"longitude": -84.1555
+},
+{
+"name": "Sydney",
+"admin1": "North West",
+"country_code": "ZA",
+"feature_code": "PPL",
+"latitude": -26.21554,
+"longitude": 23.11599
+},
+{
+"name": "Sydney",
+"admin1": "Tafea",
+"country_code": "VU",
+"feature_code": "PPL",
+"latitude": -19.53333,
+"longitude": 169.26666
+},
+{
+"name": "Sydney",
+"admin1": "North Dakota",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 46.73082,
+"longitude": -98.76983
+},
+{
+"name": "Sydney",
+"admin1": "Nova Scotia",
+"country_code": "CA",
+"feature_code": "PPL",
+"latitude": 46.15014,
+"longitude": -60.18175
+},
+{
+"name": "Islotes Las Toscas",
+"admin1": "Canelones",
+"country_code": "UY",
+"feature_code": "ISLS",
+"latitude": -34.81667,
+"longitude": -55.55
+},
+{
+"name": "Sydney",
+"admin1": "England",
+"country_code": "GB",
+"feature_code": "PPLX",
+"latitude": 53.10316,
+"longitude": -2.41996
+},
+{
+"name": "Sydney Butte",
+"admin1": "Idaho",
+"country_code": "US",
+"feature_code": "MT",
+"latitude": 43.5349,
+"longitude": -114.79201
+},
+{
+"name": "Sydney Cone",
+"admin1": "British Columbia",
+"country_code": "CA",
+"feature_code": "MT",
+"latitude": 49.52103,
+"longitude": -126.32011
+},
+{
+"name": "Sydney Heads",
+"admin1": "Queensland",
+"country_code": "AU",
+"feature_code": "MT",
+"latitude": -21.41472,
+"longitude": 148.57944
+},
+{
+"name": "Sydney CBD",
+"admin1": "New South Wales",
+"country_code": "AU",
+"population": 25654,
+"feature_code": "PPLX",
+"latitude": -33.86482,
+"longitude": 151.20773
+},
+{
+"name": "Sydney Mines",
+"admin1": "Nova Scotia",
+"country_code": "CA",
+"population": 12353,
+"feature_code": "PPL",
+"latitude": 46.23669,
+"longitude": -60.21767
+},
+{
+"name": "Sydney Forks",
+"admin1": "Nova Scotia",
+"country_code": "CA",
+"population": 1081,
+"feature_code": "PPL",
+"latitude": 46.0604,
+"longitude": -60.30385
+},
+{
+"name": "Sydney River",
+"admin1": "Nova Scotia",
+"country_code": "CA",
+"population": 455,
+"feature_code": "PPL",
+"latitude": 46.11684,
+"longitude": -60.21515
+},
+{
+"name": "Sydney se Kop",
+"admin1": "Northern Cape",
+"country_code": "ZA",
+"feature_code": "MT",
+"latitude": -31.67668,
+"longitude": 24.01236
+},
+{
+"name": "Haumagalu",
+"admin1": "Nukunonu",
+"country_code": "TK",
+"feature_code": "ISLET",
+"latitude": -9.12818,
+"longitude": -171.78905
+},
+{
+"name": "Sydney on Vaal",
+"admin1": "Northern Cape",
+"country_code": "ZA",
+"feature_code": "PPL",
+"latitude": -28.44454,
+"longitude": 24.31583
+}
+],
+"hyderabad|": [
+{
+"name": "Hyderabad",
+"admin1": "Telangana",
+"country_code": "IN",
+"population": 6993262,
+"feature_code": "PPLA",
+"latitude": 17.38405,
+"longitude": 78.45636
+},
+{
+"name": "Hyderābād",
+"admin1": "Sindh",
+"country_code": "PK",
+"population": 1921275,
+"feature_code": "PPLA2",
+"latitude": 25.39689,
+"longitude": 68.37718
+},
+{
+"name": "Hyderabad",
+"admin1": "Punjab",
+"country_code": "PK",
+"feature_code": "PPL",
+"latitude": 31.34602,
+"longitude": 71.69621
+},
+{
+"name": "Hyderabad",
+"admin1": "Sindh",
+"country_code": "PK",
+"feature_code": "PPL",
+"latitude": 25.5,
+"longitude": 69.59444
+},
+{
+"name": "Hyderabad",
+"admin1": "Punjab",
+"country_code": "PK",
+"feature_code": "PPL",
+"latitude": 29.78445,
+"longitude": 71.89209
+},
+{
+"name": "Hyderabad",
+"admin1": "Punjab",
+"country_code": "PK",
+"feature_code": "PPL",
+"latitude": 33.06676,
+"longitude": 73.13763
+},
+{
+"name": "Hyderabad City",
+"admin1": "Sindh",
+"country_code": "PK",
+"feature_code": "PPL",
+"latitude": 25.38759,
+"longitude": 68.36326
+},
+{
+"name": "Hyderabad Town",
+"admin1": "Sindh",
+"country_code": "PK",
+"feature_code": "PPLX",
+"latitude": 25.39815,
+"longitude": 68.33515
+},
+{
+"name": "Hyderabad Colony",
+"admin1": "Punjab",
+"country_code": "PK",
+"feature_code": "PPL",
+"latitude": 32.14119,
+"longitude": 72.63568
+},
+{
+"name": "Hyderabad Lines",
+"admin1": "Sindh",
+"country_code": "PK",
+"feature_code": "PPLX",
+"latitude": 24.9236,
+"longitude": 67.1942
+},
+{
+"name": "Hyderabad Airport",
+"admin1": "Sindh",
+"country_code": "PK",
+"feature_code": "AIRP",
+"latitude": 25.31831,
+"longitude": 68.36569
+},
+{
+"name": "Hyderabad Heliport",
+"admin1": "Sindh",
+"country_code": "PK",
+"feature_code": "AIRH",
+"latitude": 25.39186,
+"longitude": 68.35544
+},
+{
+"name": "Begumpet Airport",
+"admin1": "Telangana",
+"country_code": "IN",
+"feature_code": "AIRP",
+"latitude": 17.45312,
+"longitude": 78.46759
+}
+],
+"valencia|": [
+{
+"name": "Valencia",
+"admin1": "Valencia",
+"country_code": "ES",
+"population": 824340,
+"feature_code": "PPLA",
+"latitude": 39.47391,
+"longitude": -0.37966
+},
+{
+"name": "Valencia",
+"admin1": "Carabobo",
+"country_code": "VE",
+"population": 1619470,
+"feature_code": "PPLA",
+"latitude": 10.16153,
+"longitude": -68.00044
+},
+{
+"name": "Valencia",
+"admin1": "California",
+"country_code": "US",
+"population": 148456,
+"feature_code": "PPL",
+"latitude": 34.44361,
+"longitude": -118.60953
+},
+{
+"name": "NIA Valencia",
+"admin1": "Northern Mindanao",
+"country_code": "PH",
+"population": 223620,
+"feature_code": "PPL",
+"latitude": 7.90639,
+"longitude": 125.09417
+},
+{
+"name": "Valencia",
+"admin1": "Los Ríos",
+"country_code": "EC",
+"population": 18841,
+"feature_code": "PPLA2",
+"latitude": -0.95312,
+"longitude": -79.35513
+},
+{
+"name": "Valencia",
+"admin1": "Departamento de Córdoba",
+"country_code": "CO",
+"population": 10652,
+"feature_code": "PPLA2",
+"latitude": 8.25801,
+"longitude": -76.14928
+},
+{
+"name": "Valencia",
+"admin1": "Central Visayas",
+"country_code": "PH",
+"population": 2429,
+"feature_code": "PPLA3",
+"latitude": 9.6097,
+"longitude": 124.208
+},
+{
+"name": "Valencia",
+"admin1": "Pennsylvania",
+"country_code": "US",
+"population": 579,
+"feature_code": "PPL",
+"latitude": 40.67479,
+"longitude": -79.9895
+},
+{
+"name": "Valencia",
+"admin1": "Central Visayas",
+"country_code": "PH",
+"feature_code": "PPLA3",
+"latitude": 9.2815,
+"longitude": 123.2455
+},
+{
+"name": "Valencia",
+"admin1": "Central Visayas",
+"country_code": "PH",
+"population": 5027,
+"feature_code": "PPL",
+"latitude": 10.136,
+"longitude": 123.6126
+},
+{
+"name": "Valencia",
+"admin1": "Eastern Visayas",
+"country_code": "PH",
+"population": 3771,
+"feature_code": "PPL",
+"latitude": 11.10889,
+"longitude": 124.5725
+},
+{
+"name": "Valencia",
+"admin1": "Central Visayas",
+"country_code": "PH",
+"population": 3471,
+"feature_code": "PPL",
+"latitude": 9.77158,
+"longitude": 123.36742
+},
+{
+"name": "Valencia",
+"admin1": "New Mexico",
+"country_code": "US",
+"population": 2192,
+"feature_code": "PPL",
+"latitude": 34.7995,
+"longitude": -106.7003
+},
+{
+"name": "Valencia",
+"admin1": "Guanajuato",
+"country_code": "MX",
+"population": 337,
+"feature_code": "PPL",
+"latitude": 20.64389,
+"longitude": -100.96194
+},
+{
+"name": "Valencia",
+"admin1": "Ica",
+"country_code": "PE",
+"population": 303,
+"feature_code": "PPL",
+"latitude": -13.518,
+"longitude": -76.15136
+},
+{
+"name": "Valencia",
+"admin1": "Chiapas",
+"country_code": "MX",
+"population": 9,
+"feature_code": "PPL",
+"latitude": 16.06333,
+"longitude": -92.96194
+},
+{
+"name": "Valencia",
+"admin1": "Chiapas",
+"country_code": "MX",
+"population": 4,
+"feature_code": "PPL",
+"latitude": 16.30667,
+"longitude": -92.01222
+},
+{
+"name": "Valencia",
+"admin1": "Veracruz",
+"country_code": "MX",
+"population": 3,
+"feature_code": "PPL",
+"latitude": 21.52743,
+"longitude": -97.765
+},
+{
+"name": "Priest River",
+"admin1": "Idaho",
+"country_code": "US",
+"population": 1758,
+"feature_code": "PPL",
+"latitude": 48.18097,
+"longitude": -116.91157
+},
+{
+"name": "Valencia",
+"admin1": "Calabarzon",
+"country_code": "PH",
+"feature_code": "PPL",
+"latitude": 14.052,
+"longitude": 121.6568
+}
+],
+"santiago|": [
+{
+"name": "Santiago",
+"admin1": "Santiago Metropolitan",
+"country_code": "CL",
+"population": 4837295,
+"feature_code": "PPLC",
+"latitude": -33.45694,
+"longitude": -70.64827
+},
+{
+"name": "Santiago de Cuba",
+"admin1": "Santiago de Cuba Province",
+"country_code": "CU",
+"population": 555865,
+"feature_code": "PPLA",
+"latitude": 20.02287,
+"longitude": -75.82171
+},
+{
+"name": "Santiago",
+"admin1": "Cagayan Valley",
+"country_code": "PH",
+"population": 108414,
+"feature_code": "PPLA3",
+"latitude": 16.68808,
+"longitude": 121.5487
+},
+{
+"name": "Querétaro City",
+"admin1": "Querétaro",
+"country_code": "MX",
+"population": 1594212,
+"feature_code": "PPLA",
+"latitude": 20.58806,
+"longitude": -100.38806
+},
+{
+"name": "Santiago",
+"admin1": "Veraguas Province",
+"country_code": "PA",
+"population": 45355,
+"feature_code": "PPLA",
+"latitude": 8.1,
+"longitude": -80.98333
+},
+{
+"name": "Santiago del Estero",
+"admin1": "Santiago del Estero",
+"country_code": "AR",
+"population": 252192,
+"feature_code": "PPLA",
+"latitude": -27.80047,
+"longitude": -64.26285
+},
+{
+"name": "Santiago de los Caballeros",
+"admin1": "Santiago Province",
+"country_code": "DO",
+"population": 1200000,
+"feature_code": "PPLA",
+"latitude": 19.45036,
+"longitude": -70.69085
+},
+{
+"name": "Santiago de Compostela",
+"admin1": "Galicia",
+"country_code": "ES",
+"population": 99536,
+"feature_code": "PPLA",
+"latitude": 42.88052,
+"longitude": -8.54569
+},
+{
+"name": "Santiago",
+"admin1": "Putumayo Department",
+"country_code": "CO",
+"population": 6836,
+"feature_code": "PPLA2",
+"latitude": 1.14844,
+"longitude": -77.0045
+},
+{
+"name": "Santiago",
+"admin1": "Norte de Santander Department",
+"country_code": "CO",
+"population": 1032,
+"feature_code": "PPLA2",
+"latitude": 7.86432,
+"longitude": -72.7162
+},
+{
+"name": "Santiago",
+"admin1": "Guerrero",
+"country_code": "MX",
+"feature_code": "MT",
+"latitude": 17.18185,
+"longitude": -98.66169
+},
+{
+"name": "Santiago",
+"admin1": "Cuzco Department",
+"country_code": "PE",
+"population": 64075,
+"feature_code": "PPL",
+"latitude": -13.52728,
+"longitude": -71.9843
+},
+{
+"name": "Santiago",
+"admin1": "Ilocos",
+"country_code": "PH",
+"feature_code": "PPLA3",
+"latitude": 17.2939,
+"longitude": 120.4449
+},
+{
+"name": "Santiago",
+"admin1": "Asturias",
+"country_code": "ES",
+"feature_code": "PPL",
+"latitude": 43.53162,
+"longitude": -6.55718
+},
+{
+"name": "Santiago",
+"admin1": "Basque Country",
+"country_code": "ES",
+"feature_code": "PPL",
+"latitude": 43.10942,
+"longitude": -2.58428
+},
+{
+"name": "Santiago",
+"admin1": "Loja",
+"country_code": "EC",
+"feature_code": "PPLA3",
+"latitude": -3.7938,
+"longitude": -79.28192
+},
+{
+"name": "Santiago",
+"admin1": "Bolívar",
+"country_code": "EC",
+"feature_code": "PPLA3",
+"latitude": -1.69968,
+"longitude": -78.99985
+},
+{
+"name": "Santiago",
+"admin1": "Lima region",
+"country_code": "PE",
+"feature_code": "PPLA3",
+"latitude": -12.09555,
+"longitude": -76.23041
+},
+{
+"name": "Santiago",
+"admin1": "Minnesota",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 45.53913,
+"longitude": -93.81997
+},
+{
+"name": "Santiago",
+"admin1": "Rio Grande do Sul",
+"country_code": "BR",
+"population": 48938,
+"feature_code": "PPL",
+"latitude": -29.19167,
+"longitude": -54.86722
+}
+],
+"manali|": [
+{
+"name": "Manali",
+"admin1": "Tamil Nadu",
+"country_code": "IN",
+"population": 35248,
+"feature_code": "PPL",
+"latitude": 13.16667,
+"longitude": 80.26667
+},
+{
+"name": "Manali",
+"admin1": "Himachal Pradesh",
+"country_code": "IN",
+"population": 8096,
+"feature_code": "PPL",
+"latitude": 32.2574,
+"longitude": 77.17481
+},
+{
+"name": "Manali",
+"admin1": "Tamil Nadu",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 10.57779,
+"longitude": 79.65246
+},
+{
+"name": "Manali",
+"admin1": "Tamil Nadu",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 13.3618,
+"longitude": 80.05283
+},
+{
+"name": "Manali",
+"admin1": "Tamil Nadu",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 11.54764,
+"longitude": 76.48539
+},
+{
+"name": "Manali",
+"admin1": "Kerala",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 11.33307,
+"longitude": 76.29453
+},
+{
+"name": "Manali",
+"admin1": "Kerala",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 10.77739,
+"longitude": 76.66489
+},
+{
+"name": "Mānali",
+"admin1": "Tamil Nadu",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 10.96178,
+"longitude": 79.74706
+},
+{
+"name": "Manali",
+"admin1": "Tamil Nadu",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 11.37407,
+"longitude": 78.07246
+},
+{
+"name": "Manalio",
+"admin1": "Bas-Uele",
+"country_code": "CD",
+"feature_code": "PPL",
+"latitude": 3.51604,
+"longitude": 24.48114
+},
+{
+"name": "Manalia",
+"admin1": "Uttarakhand",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 29.89685,
+"longitude": 79.41904
+},
+{
+"name": "Mañalich",
+"admin1": "Mayabeque",
+"country_code": "CU",
+"feature_code": "PPLA3",
+"latitude": 22.81112,
+"longitude": -82.14748
+},
+{
+"name": "Manaling",
+"admin1": "Western Visayas",
+"country_code": "PH",
+"feature_code": "PPL",
+"latitude": 10.552,
+"longitude": 122.0204
+},
+{
+"name": "Manaling",
+"admin1": "Autonomous Region in Muslim Mindanao",
+"country_code": "PH",
+"feature_code": "PPL",
+"latitude": 5.81011,
+"longitude": 121.19549
+},
+{
+"name": "Manalisco",
+"admin1": "Jalisco",
+"country_code": "MX",
+"population": 1231,
+"feature_code": "PPL",
+"latitude": 21.06038,
+"longitude": -102.92194
+},
+{
+"name": "Manalisse",
+"admin1": "West Sulawesi",
+"country_code": "ID",
+"feature_code": "PPL",
+"latitude": -2.6426,
+"longitude": 118.9716
+},
+{
+"name": "Manalisco",
+"admin1": "Jalisco",
+"country_code": "MX",
+"feature_code": "PPL",
+"latitude": 21.21667,
+"longitude": -102.95
+},
+{
+"name": "Manalicun",
+"admin1": "Shandong",
+"country_code": "CN",
+"feature_code": "PPL",
+"latitude": 35.93854,
+"longitude": 115.95119
+},
+{
+"name": "Manalicun",
+"admin1": "Henan",
+"country_code": "CN",
+"feature_code": "PPL",
+"latitude": 35.88377,
+"longitude": 115.82428
+},
+{
+"name": "Manalihara",
+"admin1": "Androy Region",
+"country_code": "MG",
+"feature_code": "PPL",
+"latitude": -24.65,
+"longitude": 45.48333
+}
+],
+"port louis|": [
+{
+"name": "Port Louis",
+"admin1": "Port Louis District",
+"country_code": "MU",
+"population": 155226,
+"feature_code": "PPLC",
+"latitude": -20.16194,
+"longitude": 57.49889
+},
+{
+"name": "Port-Louis",
+"admin1": "Guadeloupe",
+"country_code": "GP",
+"population": 5515,
+"feature_code": "PPL",
+"latitude": 16.41749,
+"longitude": -61.53045
+},
+{
+"name": "Port-Louis",
+"admin1": "Brittany Region",
+"country_code": "FR",
+"population": 3020,
+"feature_code": "PPL",
+"latitude": 47.70638,
+"longitude": -3.35334
+},
+{
+"name": "Scarborough",
+"admin1": "Tobago",
+"country_code": "TT",
+"population": 17000,
+"feature_code": "PPLA",
+"latitude": 11.18229,
+"longitude": -60.73525
+},
+{
+"name": "Port Louis",
+"admin1": "Guadeloupe",
+"country_code": "GP",
+"feature_code": "PPL",
+"latitude": 15.91317,
+"longitude": -61.28775
+},
+{
+"name": "Port Louisa",
+"admin1": "Iowa",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 41.2392,
+"longitude": -91.13126
+},
+{
+"name": "Port Louis South",
+"country_code": "FK",
+"feature_code": "PPL",
+"latitude": -51.6,
+"longitude": -58.15
+},
+{
+"name": "Port Louis Settlement",
+"country_code": "FK",
+"feature_code": "PPL",
+"latitude": -51.52367,
+"longitude": -58.10896
+},
+{
+"name": "Port Louisa National Wildlife Refuge - Louisa Division",
+"admin1": "Iowa",
+"country_code": "US",
+"feature_code": "PRK",
+"latitude": 41.21574,
+"longitude": -91.10949
+},
+{
+"name": "Mark Twain National Wildlife Refuge",
+"admin1": "Illinois",
+"country_code": "US",
+"feature_code": "PRK",
+"latitude": 41.1167,
+"longitude": -90.95431
+}
+],
+"seoul|": [
+{
+"name": "Seoul",
+"admin1": "Seoul",
+"country_code": "KR",
+"population": 10349312,
+"feature_code": "PPLC",
+"latitude": 37.566,
+"longitude": 126.9784
+},
+{
+"name": "Séouléo",
+"admin1": "Far North",
+"country_code": "CM",
+"feature_code": "PPL",
+"latitude": 10.85006,
+"longitude": 14.10217
+},
+{
+"name": "Séoulgué",
+"admin1": "Centre-Nord Region",
+"country_code": "BF",
+"feature_code": "PPL",
+"latitude": 12.93333,
+"longitude": -0.81667
+},
+{
+"name": "Séoulétié",
+"admin1": "Vallée du Bandama District",
+"country_code": "CI",
+"population": 882,
+"feature_code": "PPL",
+"latitude": 7.76743,
+"longitude": -5.51053
+},
+{
+"name": "Séoulasso",
+"admin1": "Ségou",
+"country_code": "ML",
+"feature_code": "PPL",
+"latitude": 13.2392,
+"longitude": -4.6974
+},
+{
+"name": "Seoulnadeuri",
+"admin1": "Gyeongsangbuk-do",
+"country_code": "KR",
+"feature_code": "PPL",
+"latitude": 36.60858,
+"longitude": 128.41583
+},
+{
+"name": "Seouls Corners",
+"admin1": "Ontario",
+"country_code": "CA",
+"feature_code": "PPL",
+"latitude": 44.78098,
+"longitude": -76.80085
+},
+{
+"name": "Seoullaendeu",
+"admin1": "Gyeonggi-do",
+"country_code": "KR",
+"feature_code": "PRK",
+"latitude": 37.43417,
+"longitude": 127.01972
+},
+{
+"name": "Seoul Forest",
+"admin1": "Seoul",
+"country_code": "KR",
+"feature_code": "PRK",
+"latitude": 37.5443,
+"longitude": 127.0415
+},
+{
+"name": "Seoul Air Base",
+"admin1": "Gyeonggi-do",
+"country_code": "KR",
+"feature_code": "AIRP",
+"latitude": 37.44694,
+"longitude": 127.11317
+},
+{
+"name": "Seouldae-gongwon",
+"admin1": "Gyeonggi-do",
+"country_code": "KR",
+"feature_code": "PRK",
+"latitude": 37.43,
+"longitude": 127.01583
+},
+{
+"name": "Seouldae-gongwon",
+"admin1": "Gyeonggi-do",
+"country_code": "KR",
+"feature_code": "PRK",
+"latitude": 37.42528,
+"longitude": 127.01944
+}
+],
+"melbourne|": [
+{
+"name": "Melbourne",
+"admin1": "Victoria",
+"country_code": "AU",
+"population": 5435590,
+"feature_code": "PPLA",
+"latitude": -37.814,
+"longitude": 144.96332
+},
+{
+"name": "Melbourne",
+"admin1": "Florida",
+"country_code": "US",
+"population": 84678,
+"feature_code": "PPL",
+"latitude": 28.08363,
+"longitude": -80.60811
+},
+{
+"name": "Melbourne",
+"admin1": "Arkansas",
+"country_code": "US",
+"population": 1779,
+"feature_code": "PPLA2",
+"latitude": 36.05951,
+"longitude": -91.90848
+},
+{
+"name": "Melbourne",
+"admin1": "Iowa",
+"country_code": "US",
+"population": 827,
+"feature_code": "PPL",
+"latitude": 41.94138,
+"longitude": -93.10326
+},
+{
+"name": "Melbourne",
+"admin1": "England",
+"country_code": "GB",
+"population": 793,
+"feature_code": "PPLA3",
+"latitude": 53.88755,
+"longitude": -0.85925
+},
+{
+"name": "Melbourne",
+"admin1": "Kentucky",
+"country_code": "US",
+"population": 467,
+"feature_code": "PPL",
+"latitude": 39.02978,
+"longitude": -84.36633
+},
+{
+"name": "Melbourne",
+"admin1": "England",
+"country_code": "GB",
+"population": 4404,
+"feature_code": "PPL",
+"latitude": 52.8219,
+"longitude": -1.42522
+},
+{
+"name": "Melbourne",
+"admin1": "Tennessee",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 36.17952,
+"longitude": -83.99297
+},
+{
+"name": "Melbourne",
+"admin1": "Missouri",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 40.14168,
+"longitude": -93.78772
+},
+{
+"name": "Melbourne",
+"admin1": "California",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 39.28323,
+"longitude": -123.65085
+},
+{
+"name": "Melbourne",
+"admin1": "Washington",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 46.94537,
+"longitude": -123.626
+},
+{
+"name": "Melbourne",
+"admin1": "Nova Scotia",
+"country_code": "CA",
+"feature_code": "PPL",
+"latitude": 43.78404,
+"longitude": -66.0551
+},
+{
+"name": "Melbourne",
+"admin1": "Quebec",
+"country_code": "CA",
+"feature_code": "PPL",
+"latitude": 45.65559,
+"longitude": -72.14677
+},
+{
+"name": "Melborne",
+"admin1": "Alabama",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 33.57289,
+"longitude": -88.20281
+},
+{
+"name": "Morgnec",
+"admin1": "Maryland",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 39.25372,
+"longitude": -76.0005
+},
+{
+"name": "Melbourne",
+"admin1": "Manitoba",
+"country_code": "CA",
+"feature_code": "PPLL",
+"latitude": 49.87332,
+"longitude": -99.19
+},
+{
+"name": "Melbourne CBD",
+"admin1": "Victoria",
+"country_code": "AU",
+"population": 60057,
+"feature_code": "PPLX",
+"latitude": -37.81501,
+"longitude": 144.96657
+},
+{
+"name": "Melbourne Beach",
+"admin1": "Florida",
+"country_code": "US",
+"population": 3219,
+"feature_code": "PPL",
+"latitude": 28.06835,
+"longitude": -80.56033
+},
+{
+"name": "Melbourne Dam",
+"admin1": "Arizona",
+"country_code": "US",
+"feature_code": "DAM",
+"latitude": 34.83974,
+"longitude": -111.11153
+},
+{
+"name": "Melbourne Ridge",
+"admin1": "Quebec",
+"country_code": "CA",
+"feature_code": "PPL",
+"latitude": 45.55476,
+"longitude": -72.21177
+}
+],
+"manali|IN": [
+{
+"name": "Manali",
+"admin1": "Tamil Nadu",
+"country_code": "IN",
+"population": 35248,
+"feature_code": "PPL",
+"latitude": 13.16667,
+"longitude": 80.26667
+},
+{
+"name": "Manali",
+"admin1": "Himachal Pradesh",
+"country_code": "IN",
+"population": 8096,
+"feature_code": "PPL",
+"latitude": 32.2574,
+"longitude": 77.17481
+},
+{
+"name": "Manali",
+"admin1": "Tamil Nadu",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 10.57779,
+"longitude": 79.65246
+},
+{
+"name": "Manali",
+"admin1": "Tamil Nadu",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 13.3618,
+"longitude": 80.05283
+},
+{
+"name": "Manali",
+"admin1": "Tamil Nadu",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 11.54764,
+"longitude": 76.48539
+},
+{
+"name": "Manali",
+"admin1": "Kerala",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 11.33307,
+"longitude": 76.29453
+},
+{
+"name": "Manali",
+"admin1": "Kerala",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 10.77739,
+"longitude": 76.66489
+},
+{
+"name": "Mānali",
+"admin1": "Tamil Nadu",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 10.96178,
+"longitude": 79.74706
+},
+{
+"name": "Manali",
+"admin1": "Tamil Nadu",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 11.37407,
+"longitude": 78.07246
+},
+{
+"name": "Manalia",
+"admin1": "Uttarakhand",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 29.89685,
+"longitude": 79.41904
+},
+{
+"name": "Manalikara",
+"admin1": "Tamil Nadu",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 8.29032,
+"longitude": 77.31379
+},
+{
+"name": "Manalithara",
+"admin1": "Kerala",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 10.63584,
+"longitude": 76.28648
+},
+{
+"name": "Manalipouzha",
+"admin1": "Kerala",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 10.99045,
+"longitude": 75.92569
+},
+{
+"name": "Manalippattu",
+"admin1": "Puducherry",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 12.02737,
+"longitude": 79.62931
+},
+{
+"name": "Manalippattu",
+"admin1": "Tamil Nadu",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 12.03205,
+"longitude": 79.73899
+}
+],
+"washington|US": [
+{
+"name": "Washington D.C.",
+"admin1": "District of Columbia",
+"country_code": "US",
+"population": 689545,
+"feature_code": "PPLC",
+"latitude": 38.89511,
+"longitude": -77.03637
+},
+{
+"name": "Washington",
+"admin1": "Pennsylvania",
+"country_code": "US",
+"population": 13497,
+"feature_code": "PPLA2",
+"latitude": 40.17396,
+"longitude": -80.24617
+},
+{
+"name": "Washington",
+"admin1": "Indiana",
+"country_code": "US",
+"population": 12078,
+"feature_code": "PPLA2",
+"latitude": 38.65922,
+"longitude": -87.17279
+},
+{
+"name": "Washington",
+"admin1": "North Carolina",
+"country_code": "US",
+"population": 9788,
+"feature_code": "PPLA2",
+"latitude": 35.54655,
+"longitude": -77.05217
+},
+{
+"name": "Washington",
+"admin1": "Iowa",
+"country_code": "US",
+"population": 7408,
+"feature_code": "PPLA2",
+"latitude": 41.29918,
+"longitude": -91.69294
+},
+{
+"name": "Washington",
+"admin1": "Georgia",
+"country_code": "US",
+"population": 3981,
+"feature_code": "PPLA2",
+"latitude": 33.73679,
+"longitude": -82.73931
+},
+{
+"name": "Washington",
+"admin1": "Kansas",
+"country_code": "US",
+"population": 1085,
+"feature_code": "PPLA2",
+"latitude": 39.81806,
+"longitude": -97.05086
+},
+{
+"name": "Washington",
+"admin1": "Virginia",
+"country_code": "US",
+"population": 128,
+"feature_code": "PPLA2",
+"latitude": 38.71345,
+"longitude": -78.15944
+},
+{
+"name": "Washington",
+"admin1": "Utah",
+"country_code": "US",
+"population": 24299,
+"feature_code": "PPL",
+"latitude": 37.13054,
+"longitude": -113.50829
+},
+{
+"name": "Washington",
+"admin1": "Illinois",
+"country_code": "US",
+"population": 16664,
+"feature_code": "PPL",
+"latitude": 40.70365,
+"longitude": -89.40731
+},
+{
+"name": "Washington",
+"admin1": "Missouri",
+"country_code": "US",
+"population": 14050,
+"feature_code": "PPL",
+"latitude": 38.55811,
+"longitude": -91.01209
+},
+{
+"name": "Washington",
+"admin1": "New Jersey",
+"country_code": "US",
+"population": 6498,
+"feature_code": "PPL",
+"latitude": 40.75843,
+"longitude": -74.97934
+},
+{
+"name": "Washington",
+"admin1": "Connecticut",
+"country_code": "US",
+"population": 3466,
+"feature_code": "PPL",
+"latitude": 41.63148,
+"longitude": -73.31067
+},
+{
+"name": "Washington",
+"admin1": "Maine",
+"country_code": "US",
+"population": 1398,
+"feature_code": "PPL",
+"latitude": 44.27369,
+"longitude": -69.36727
+},
+{
+"name": "Washington",
+"admin1": "West Virginia",
+"country_code": "US",
+"population": 1175,
+"feature_code": "PPL",
+"latitude": 39.26119,
+"longitude": -81.6718
+},
+{
+"name": "Washington",
+"admin1": "Vermont",
+"country_code": "US",
+"population": 1035,
+"feature_code": "PPL",
+"latitude": 44.10562,
+"longitude": -72.4326
+},
+{
+"name": "Washington",
+"admin1": "Louisiana",
+"country_code": "US",
+"population": 956,
+"feature_code": "PPL",
+"latitude": 30.61631,
+"longitude": -92.05706
+},
+{
+"name": "Washington",
+"admin1": "New Hampshire",
+"country_code": "US",
+"population": 953,
+"feature_code": "PPL",
+"latitude": 43.17591,
+"longitude": -72.09675
+},
+{
+"name": "Washington",
+"admin1": "Oklahoma",
+"country_code": "US",
+"population": 634,
+"feature_code": "PPL",
+"latitude": 35.05896,
+"longitude": -97.48448
+},
+{
+"name": "Washington",
+"admin1": "California",
+"country_code": "US",
+"population": 185,
+"feature_code": "PPL",
+"latitude": 39.35934,
+"longitude": -120.79911
+}
+],
+"hyderabad|PK": [
+{
+"name": "Hyderābād",
+"admin1": "Sindh",
+"country_code": "PK",
+"population": 1921275,
+"feature_code": "PPLA2",
+"latitude": 25.39689,
+"longitude": 68.37718
+},
+{
+"name": "Hyderabad",
+"admin1": "Punjab",
+"country_code": "PK",
+"feature_code": "PPL",
+"latitude": 31.34602,
+"longitude": 71.69621
+},
+{
+"name": "Hyderabad",
+"admin1": "Sindh",
+"country_code": "PK",
+"feature_code": "PPL",
+"latitude": 25.5,
+"longitude": 69.59444
+},
+{
+"name": "Hyderabad",
+"admin1": "Punjab",
+"country_code": "PK",
+"feature_code": "PPL",
+"latitude": 29.78445,
+"longitude": 71.89209
+},
+{
+"name": "Hyderabad",
+"admin1": "Punjab",
+"country_code": "PK",
+"feature_code": "PPL",
+"latitude": 33.06676,
+"longitude": 73.13763
+},
+{
+"name": "Hyderabad City",
+"admin1": "Sindh",
+"country_code": "PK",
+"feature_code": "PPL",
+"latitude": 25.38759,
+"longitude": 68.36326
+},
+{
+"name": "Hyderabad Town",
+"admin1": "Sindh",
+"country_code": "PK",
+"feature_code": "PPLX",
+"latitude": 25.39815,
+"longitude": 68.33515
+},
+{
+"name": "Hyderabad Colony",
+"admin1": "Punjab",
+"country_code": "PK",
+"feature_code": "PPL",
+"latitude": 32.14119,
+"longitude": 72.63568
+},
+{
+"name": "Hyderabad Lines",
+"admin1": "Sindh",
+"country_code": "PK",
+"feature_code": "PPLX",
+"latitude": 24.9236,
+"longitude": 67.1942
+},
+{
+"name": "Hyderabad Airport",
+"admin1": "Sindh",
+"country_code": "PK",
+"feature_code": "AIRP",
+"latitude": 25.31831,
+"longitude": 68.36569
+},
+{
+"name": "Hyderabad Heliport",
+"admin1": "Sindh",
+"country_code": "PK",
+"feature_code": "AIRH",
+"latitude": 25.39186,
+"longitude": 68.35544
+}
+],
+"port louis|MU": [
+{
+"name": "Port Louis",
+"admin1": "Port Louis District",
+"country_code": "MU",
+"population": 155226,
+"feature_code": "PPLC",
+"latitude": -20.16194,
+"longitude": 57.49889
+}
+],
+"mysuru|IN": [
+{
+"name": "Mysuru",
+"admin1": "Karnataka",
+"country_code": "IN",
+"population": 920550,
+"feature_code": "PPLA2",
+"latitude": 12.29791,
+"longitude": 76.63925
+}
+],
+"puducherry|IN": [
+{
+"name": "Puducherry",
+"admin1": "Puducherry",
+"country_code": "IN",
+"population": 657209,
+"feature_code": "PPLA",
+"latitude": 11.93381,
+"longitude": 79.82979
+}
+],
+"madikeri|IN": [
+{
+"name": "Madikeri",
+"admin1": "Karnataka",
+"country_code": "IN",
+"population": 33540,
+"feature_code": "PPL",
+"latitude": 12.42602,
+"longitude": 75.7382
+}
+],
+"ho chi minh city|VN": [
+{
+"name": "Ho Chi Minh City",
+"admin1": "Ho Chi Minh City (HCMC)",
+"country_code": "VN",
+"population": 14002598,
+"feature_code": "PPL",
+"latitude": 10.82302,
+"longitude": 106.62965
+}
+],
+"delhi|TH": [],
+"seoul|KR": [
+{
+"name": "Seoul",
+"admin1": "Seoul",
+"country_code": "KR",
+"population": 10349312,
+"feature_code": "PPLC",
+"latitude": 37.566,
+"longitude": 126.9784
+},
+{
+"name": "Seoulnadeuri",
+"admin1": "Gyeongsangbuk-do",
+"country_code": "KR",
+"feature_code": "PPL",
+"latitude": 36.60858,
+"longitude": 128.41583
+},
+{
+"name": "Seoullaendeu",
+"admin1": "Gyeonggi-do",
+"country_code": "KR",
+"feature_code": "PRK",
+"latitude": 37.43417,
+"longitude": 127.01972
+},
+{
+"name": "Seoul Forest",
+"admin1": "Seoul",
+"country_code": "KR",
+"feature_code": "PRK",
+"latitude": 37.5443,
+"longitude": 127.0415
+},
+{
+"name": "Seoul Air Base",
+"admin1": "Gyeonggi-do",
+"country_code": "KR",
+"feature_code": "AIRP",
+"latitude": 37.44694,
+"longitude": 127.11317
+},
+{
+"name": "Seouldae-gongwon",
+"admin1": "Gyeonggi-do",
+"country_code": "KR",
+"feature_code": "PRK",
+"latitude": 37.43,
+"longitude": 127.01583
+},
+{
+"name": "Seouldae-gongwon",
+"admin1": "Gyeonggi-do",
+"country_code": "KR",
+"feature_code": "PRK",
+"latitude": 37.42528,
+"longitude": 127.01944
+}
+],
+"birmingham|US": [
+{
+"name": "Birmingham",
+"admin1": "Alabama",
+"country_code": "US",
+"population": 196357,
+"feature_code": "PPLA2",
+"latitude": 33.52066,
+"longitude": -86.80249
+},
+{
+"name": "Birmingham",
+"admin1": "Michigan",
+"country_code": "US",
+"population": 20857,
+"feature_code": "PPL",
+"latitude": 42.5467,
+"longitude": -83.21132
+},
+{
+"name": "Birmingham",
+"admin1": "Iowa",
+"country_code": "US",
+"population": 433,
+"feature_code": "PPL",
+"latitude": 40.87891,
+"longitude": -91.94712
+},
+{
+"name": "Birmingham",
+"admin1": "New Jersey",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 39.97595,
+"longitude": -74.71016
+},
+{
+"name": "Birmingham",
+"admin1": "Ohio",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 41.33005,
+"longitude": -82.36072
+},
+{
+"name": "Cartersville",
+"admin1": "Georgia",
+"country_code": "US",
+"population": 20319,
+"feature_code": "PPLA2",
+"latitude": 34.16533,
+"longitude": -84.80231
+},
+{
+"name": "Birmingham",
+"admin1": "Missouri",
+"country_code": "US",
+"population": 193,
+"feature_code": "PPL",
+"latitude": 39.16584,
+"longitude": -94.45134
+},
+{
+"name": "Birmingham",
+"admin1": "Pennsylvania",
+"country_code": "US",
+"population": 89,
+"feature_code": "PPL",
+"latitude": 40.64784,
+"longitude": -78.19529
+},
+{
+"name": "Princeton",
+"admin1": "Alabama",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 34.84342,
+"longitude": -86.24304
+},
+{
+"name": "Birmingham",
+"admin1": "Georgia",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 34.16649,
+"longitude": -84.33298
+},
+{
+"name": "Birmingham",
+"admin1": "Kansas",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 39.40916,
+"longitude": -95.68248
+},
+{
+"name": "Birmingham",
+"admin1": "Kentucky",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 36.90644,
+"longitude": -88.22364
+},
+{
+"name": "Birmingham",
+"admin1": "Mississippi",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 34.40844,
+"longitude": -88.76922
+},
+{
+"name": "Birmingham",
+"admin1": "Pennsylvania",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 39.90511,
+"longitude": -75.59437
+},
+{
+"name": "Birmingham",
+"admin1": "Virginia",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 37.07261,
+"longitude": -81.81373
+},
+{
+"name": "Birmingham",
+"admin1": "Illinois",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 40.26421,
+"longitude": -90.82097
+},
+{
+"name": "Birmingham",
+"admin1": "Indiana",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 40.93782,
+"longitude": -86.10944
+},
+{
+"name": "Birmingham",
+"admin1": "Indiana",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 40.46865,
+"longitude": -86.85279
+},
+{
+"name": "Birmingham",
+"admin1": "Ohio",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 40.17535,
+"longitude": -81.43734
+},
+{
+"name": "Warm Beach",
+"admin1": "Washington",
+"country_code": "US",
+"population": 2437,
+"feature_code": "PPL",
+"latitude": 48.17065,
+"longitude": -122.3646
+}
 ]
 }
