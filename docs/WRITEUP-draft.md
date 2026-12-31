@@ -8,11 +8,11 @@ For Delhi to Goa, 2 people, 8 to 12 January, flights and room were ₹54,424 and
 
 Tell us where you want to go. You get the whole price at once, and every number says whether it was **found**, **calculated** or **assumed**. Then ask "What if we are 3?" and see what changes.
 
-Then it talks with you, one question at a time: who travels, is an elder with you, comfort or a low price or both within a budget. Below the bill are places and dishes with free pictures. They are prepared data, not a live search.
-
-With an elder it suggests flights without an early start and the airport with the shorter drive.
+Then it talks with you, one question at a time: who travels, is an elder with you, comfort or a low price or both within a budget. With an elder it suggests flights without an early start and the airport with the shorter drive.
 
 At the end you choose between two real hotels, for example one 0.8 km from the beach, or one 2.4 km away with a better rating. It tells you what each one means for the whole trip, not only for the room.
+
+Below the bill are places and dishes with free pictures. They are prepared data, not a live search.
 
 ## For other agents
 The bill is also a tool that any AI agent can call (MCP). We gave it to a Claude agent that had no other tool from us, with our saved answers, and asked if Goa fits 90,000 rupees for two. It answered yes, only just: likely ₹86,570, of which ₹30,174 is only assumed.
