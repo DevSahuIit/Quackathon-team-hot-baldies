@@ -862,6 +862,7 @@ def _say(state, text, choice=None, given=None):
     fewer = elder is False and t['elder'] and people is None  # the elder stays at home, so the number changes too
     if elder is not None: t['elder'] = elder
     if to and to != state['trip']['to']: t['near'] = None
+    if to and waiting == 'budget' and budget is None: state['asked'] = [q for q in state['asked'] if q != 'budget']  # another place is no answer, so the budget is asked again
     other = bool(re.search(CANCEL, x)) and not hotel
     keep = t['hotel'] if dates and not (to or near or style or other or hotel) else None  # other nights: the same hotel, when it has a price for them
     if keep: t['hotel'] = None

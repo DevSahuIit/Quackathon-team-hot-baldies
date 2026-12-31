@@ -44,6 +44,7 @@ r = T.say(s, 'best value'); ok('then the kind of trip', (r['question'], r['bill'
 r = T.say(s, '8 to 12 January'); ok('dates update', (r['bill']['trip']['go'], r['question']), ('2027-01-08', 'people'))
 r = T.say(s, '2'); ok('people', (r['question'], r['calls']), ('wish', 0))
 r = T.say(s, 'no'); ok('no wish, no more questions', r['question'], None)
+q = T.start(TODAY); T.say(q, 'planning Goa'); r = T.say(q, 'actually Udaipur'); ok('another place instead of a budget: the budget is asked again', (r['bill']['trip']['to'], r['question']), ('Udaipur', 'budget'))
 q = T.start(TODAY); T.say(q, 'planning Goa'); r = T.say(q, '80000, comfort, 8 to 12 January, 2 people'); ok('what was said is not asked again', r['question'] not in ('budget', 'aim', 'dates', 'people'))
 two = r['bill']['total']['likely']
 r = T.say(s, 'What if we are 3?'); ok('3 people, no search', (r['calls'], r['bill']['trip']['people'], r['question']), (0, 3, None)); ok('it says so', 'nothing had to be searched again' in r['text'])

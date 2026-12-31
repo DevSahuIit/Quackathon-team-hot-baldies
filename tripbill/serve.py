@@ -42,7 +42,8 @@ def answer(m):
             r = talk.say(CHATS[chat], text, choice if isinstance(choice, dict) else None)
         except ValueError as e:
             r = dict(text=str(e), question=None, bill=CHATS[chat]['bill'], changed=[], calls=0)
-        CHATS[chat]['early'] = None  # the full answer is here
+        finally:
+            CHATS[chat]['early'] = None  # the full answer is here, or there is none
         r['services'], r['steps'] = tally(), list(loop.NOW)
         open_ = CHATS[chat].get('open')
         r['found'] = find.used(r['bill'] and r['bill']['trip'], bool(open_) and isinstance(open_[2], list) and any(o.get('by') for o in open_[2]))  # which services were found for a need, tried or refused, and why

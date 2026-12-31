@@ -220,7 +220,8 @@ async function send(text) {
   text = text.trim();
   if (text && busy && early && !next) { next = { text, bubble: say('me', text) }; $('text').value = ''; tips([]); $('form').querySelector('button').disabled = true; return; }
   if (!text || busy) return;
-  busy = true; $('form').querySelector('button').disabled = true; $('text').value = ''; tips([]);
+  busy = true; $('form').querySelector('button').disabled = true; tips([]);
+  if ($('text').value.trim() === text || !next) $('text').value = '';  // keep what was typed after an early answer
   if (next) { $('log').append(next.bubble); next = null; } else say('me', text);  // typed early: its bubble is already there
   early = null;
   const box = el('details', 'steps'); box.hidden = true; $('log').append(box);
@@ -249,6 +250,7 @@ async function send(text) {
   } catch {
     clearInterval(look);
     say('bad', 'The answer did not arrive. Check that the program is running, then send it again.');
+    early?.remove();
     if (next) { next.bubble.remove(); next = null; }  // an early answer makes no sense without the trip
     $('text').value = text; $('work').textContent = '';
   }
