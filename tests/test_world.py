@@ -112,6 +112,13 @@ if __name__ == '__main__':
     day = dict(go=GO, back=BACK, people=2)
     ok('two towns with one airport go by road', T._problem({'from': 'Delhi', 'to': 'Noida', **day}, TODAY) is None and 15 < B.by_road('Delhi', 'Noida')['km'] < 40 and T._problem({'from': 'Delhi', 'to': 'Dubai', **day}, TODAY) is None)
     ok('a city with the name of its region is a city', one('phuket')['kind'] == 'place' and one('kyoto')['kind'] == 'place')
+    # famous places that are not cities: found, or asked. Never another place without a question
+    for q, w in (('lombok', 'Lombok Island'), ('palawan', 'Palawan Island')): r = one(q); ok(f'{q} is the island', r['kind'] == 'place' and r['name'] == w)
+    for q, w in (('ranthambore', 'Ranthambore National Park'), ('zion national park', 'Zion National Park'), ('isle of skye', 'Isle of Skye'), ('boracay', 'Boracay Island')): r = one(q); ok(f'{q} is asked', r['kind'] == 'which' and r['options'][0]['name'] == w)
+    r = one('amarnath'); ok('Amarnath is no suburb of Mumbai', r['kind'] == 'which' and 'Ladakh' in r['options'][0]['label'] and len(r['options']) == 2)
+    ok('Periyar is not simply Erode', one('periyar')['kind'] == 'which'); ok('a place on the equator', one('galapagos')['kind'] != 'failed')
+    s, r = chat('Delhi to Zion National Park ' + DATES); ok('Zion National Park is not Jerusalem', r['bill'] is None and 'Utah' in r['text']); r = T.say(s, 'yes'); ok('and yes plans it', r['bill'] and 'Zion' in s['trip']['to'])
+    s, r = chat('Delhi to Wayanad ' + DATES); ok('an unknown place: the town near it', 'near' in r['text'] and r['bill'] is None); r = T.say(s, 'Kochi'); ok('then it is planned', r['bill'] and s['trip']['to'] == 'Kochi' and str(s['trip']['go']) == '2027-01-20')
     # by road: near places without a big airport
     ids = lambda r: {l['id'] for l in r['bill']['lines']}
     s, r = chat('okay i want to travel to mathura'); ok('Mathura gets a bill at once', s['trip']['to'] == 'Mathura' and r['bill'] and 'by road' in r['text'] and 120 < r['bill']['trip']['road'] < 220)

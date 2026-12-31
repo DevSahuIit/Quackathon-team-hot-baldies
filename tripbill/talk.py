@@ -71,7 +71,8 @@ somewhere anywhere someplace something everything nothing place places location 
 _NAME = r"([a-z][a-z'-]+(?: [a-z][a-z'-]+){0,3})"
 OLD = {'mysore', 'pondicherry', 'allahabad', 'baroda', 'calicut', 'tanjore', 'trichy', 'gurgaon', 'mangalore', 'belgaum', 'hubli', 'benares', 'poona', 'simla', 'ooty'}  # old names that Indian ticket and hotel sites still use
 ABROAD = re.compile('|'.join(re.escape(v[0].lower()) for c, v in world.LAND.items() if c not in ('IN', 'GE')))
-BEFORE = {'new', 'south', 'north', 'east', 'west'}  # New York, South Korea
+KINDS = {'national', 'park', 'island', 'islands', 'lake', 'lakes', 'valley', 'bay', 'falls', 'mountain'}  # they end a name: Zion National Park is not Zion
+BEFORE = {'new', 'south', 'north', 'east', 'west', 'lake'}  # New York, South Korea, Lake Como
 SHORT = {'kl': 'kuala lumpur', 'nyc': 'new york', 'hk': 'hong kong', 'uk': 'united kingdom', 'usa': 'united states', 'uae': 'united arab emirates'}
 _KNOWN = '|'.join([*(v[1] for v in places.AIR.values()), *(n.lower() for n in places.GATE)])
 SLOTS = [('to', rf"\b(?:trips?|tour|travel\w*|go|going|fly|flying|flights?|head|heading|holiday|vacation|honeymoon|move|take (?:me|us))\s+to\s+{_NAME}"),
@@ -102,7 +103,8 @@ def strangers(x):
             if role == 'to' and re.match(r'nice(?: (?:for|from|in|on|with|and)\b|$)', m[1]) and not re.match(r'\s*[a-z]', x[m.end():] if len(all_) == 1 else ''): yield role, 'Nice'; continue  # "a trip to Nice", not "to nice places"
             for i, w in enumerate(all_):
                 if w in BEFORE and i + 1 < len(all_) and all_[i + 1] not in COMMON: words.append(w); continue
-                if w in ('city', 'town') and words: words.append(w); continue  # Cape Town, Mexico City
+                if w in KINDS | {'city', 'town'} and words: words.append(w); continue  # Cape Town, Mexico City
+                if w == 'of' and words and words[-1] in ('isle', 'rann', 'valley', 'gulf') and i + 1 < len(all_): words.append(w); continue  # Isle of Skye
                 if w in COMMON or w.startswith("i'"):
                     if words or role == 'to': break
                     continue
@@ -119,14 +121,15 @@ def bare(x):
     """The name in a message that is little else than a name: "Dubai", "what about Hanoi", "Kyoto for 5 days"."""
     m = BARE.search(x)
     words = [w for w in m[1].split()] if m else []
-    while words and words[-1] in COMMON and not (len(words) > 1 and words[-1] in ('city', 'town')): words.pop()
-    return ' '.join(words) if words and not set(words) & (COMMON - BEFORE - {'city', 'town'}) and len(' '.join(words)) > 2 else None
+    while words and words[-1] in COMMON and not (len(words) > 1 and words[-1] in KINDS | {'city', 'town'}): words.pop()
+    return ' '.join(words) if words and not set(words) & (COMMON - BEFORE - KINDS - {'city', 'town'}) and len(' '.join(words)) > 2 else None
 
 
 def find(name, x='', country=None, sure=True):
     """The place that is meant by this name: (its name in our tables, None), or (None, what to say, options).
     x: the message, in which "Paris, Texas" or "London, Canada" says which one. sure=False: the word may be no place at all, so only a town counts."""
     if world.ALSO.get(name.lower(), ('',))[0] in places.FIXED and not country: return world.ALSO[name.lower()][0], None, []
+    if not country and not re.search(r',', x) and name.title() in places.FIXED: return name.title(), None, []  # Kochi, as an answer: the one on our own list
     for city in (name.lower().split(),):  # "Bali Indonesia", without a comma
         for k in (3, 2, 1):
             head, tail = ' '.join(city[:-k]), ' '.join(city[-k:])
@@ -142,7 +145,7 @@ def find(name, x='', country=None, sure=True):
     named = named or bool(part)
     key = ('place', name.lower(), country, part)
     r = B.memo(key, lambda: world.look(name.lower(), country, part), lambda v: v['kind'] != 'failed')
-    if r['kind'] == 'unknown' and re.search(r' (?:city|town)$', name.lower()): return find(name[:-5], x, country, sure)  # "Dubai City"
+    if r['kind'] == 'unknown' and re.search(r' (?:city|town|island|islands|lake|lakes|valley|bay|falls)$', name.lower()): return find(name.rsplit(' ', 1)[0], x, country, sure)  # "Dubai City"
     if r['kind'] in ('place', 'which') and after:
         region = [p for p in [*r.get('options', []), *([r] if r['kind'] == 'place' else [])] if any(w and re.match(rf'{re.escape(w.lower())}\b', after[1]) for w in (p['region'], p['country']))]
         if len(region) == 1: r = dict(region[0], kind='place')
@@ -157,14 +160,14 @@ def find(name, x='', country=None, sure=True):
     if r.get('spelled'):
         names = '; '.join(f"{i}. {o['label']}" for i, o in enumerate(r['options'], 1)) if len(r['options']) > 1 else r['options'][0]['label']
         return None, f'I do not know {name.title()}. Did you mean {names}?' if sure is not False else '', r['options'] if sure is not False else []
-    if r.get('small'): return None, f"I found only a small place with this name: {r['options'][0]['label']}. Do you mean that one?" if sure else '', r['options'] if sure else []
+    if r.get('small'): return None, (f"I found only a small place with this name: {r['options'][0]['label']}. Do you mean that one?" if 0 < r['options'][0]['people'] < 20000 else f"I found {r['options'][0]['label']}. Do you mean that one?") if sure else '', r['options'] if sure else []
     if r['kind'] == 'region': return None, f"{r['name']} is a region of {r['country']}, and prices differ from city to city. Which city? For example {max(((c['population'], c['name']) for n in places.FIXED for c in world.cities()[0].get(n.lower(), []) if r['code'] == 'IN' and c['country_code'] == 'IN' and c['admin1'] == r['name'] and c['population'] > 25000), default=(0, r['city']))[1]}.", r['code']
     if r['kind'] == 'which' and (sure or r['options'][0]['people'] >= 15000):
         return None, 'There is more than one: ' + '; '.join(f"{i}. {o['label']}" for i, o in enumerate(r['options'], 1)) + '. Which one do you mean?', r['options']
     if r['kind'] == 'country':
         return None, f"{r['country']} is a whole country, and prices differ from city to city. Which city?" + (f" For example {r['capital']}." if r['capital'] else ''), r['code']
     if r['kind'] == 'failed': return None, f'I could not look up {name.title()} right now. Please try again.' if sure else '', []
-    return None, f'I do not know a place called {name.title()}.' if sure else '', []
+    return None, f'I do not know a place called {name.title()}. Which town or city is it near?' if sure else '', '?' if sure else []
 
 
 def pick(x, options):
@@ -591,7 +594,7 @@ def _say(state, text, choice=None, given=None):
         role, first, options = open_place
         if isinstance(options, str):
             name = bare(x)
-            got, words, more = find(name, x, options) if name else (None, '', [])
+            got, words, more = find(name, x, None if options == '?' else options) if name else (None, '', [])
             if words and isinstance(more, list) and more: state['open'] = (role, first, more); return _ask(state, words)
         else:
             one = pick(x, options); got = places.learn(one) if one else None

@@ -82,6 +82,17 @@ def label(x):
     return ', '.join(dict.fromkeys(p for p in (x['name'], x.get('admin1'), LAND[x['country_code']][0]) if p))
 
 
+WELL_KNOWN = {'mysore', 'pondicherry', 'allahabad', 'baroda', 'calicut', 'tanjore', 'trichy', 'gurgaon', 'mangalore', 'belgaum', 'hubli', 'benares', 'banaras', 'poona', 'simla', 'ooty',
+              'bombay', 'madras', 'calcutta', 'bangalore', 'cochin', 'trivandrum', 'alleppey', 'saigon', 'rangoon', 'kiev', 'peking'}  # old names that everybody still uses: no question needed
+KIND = re.compile(r' (?:islands?|national park)$')  # Lombok is found as Lombok Island
+
+
+def called(x, name):
+    """Is this the place's name? Also without the word for what it is."""
+    own = plain(x['name'])
+    return own == plain(name) or KIND.sub('', own) == KIND.sub('', plain(name))
+
+
 def look(name, country=None, part=None):
     """country: a two-letter code or a name, when the person gave one ("London, Canada"). part: a region ("Paris, Texas")."""
     also, region = (ALSO.get(plain(name)) if not country else None), None
@@ -91,6 +102,7 @@ def look(name, country=None, part=None):
     if country and country.upper() not in LAND:
         country = next((c for c, v in LAND.items() if plain(v[0]) == plain(country)), None)
     r = S.call('open-meteo-geocoding:get:/v1/search', {'query': {'name': search, 'count': '20', **({'countryCode': country.upper()} if country else {})}})
+    for x in (r.get('results') or [] if isinstance(r, dict) else []): x.setdefault('latitude', 0.0); x.setdefault('longitude', 0.0)  # the service leaves out a zero: places on the equator
     main, other, regions = cities()
     fits = lambda x: (not country or x['country_code'] == country.upper()) and (not part or plain(x.get('admin1') or '') == plain(part))
     if not isinstance(r, dict):
@@ -98,10 +110,17 @@ def look(name, country=None, part=None):
         if not any(fits(x) for x in main.get(plain(search), []) + other.get(plain(search), [])): return dict(kind='failed')
     hits = [x for x in r.get('results') or [] if x.get('country_code') in LAND and ((x.get('feature_code') or '')[:3] in ('PPL', 'PCL', 'ISL'))]
     hits += [x for x in main.get(plain(search), []) if (not country or x['country_code'] == country.upper()) and not any(plain(y['name']) == plain(search) and km((x['latitude'], x['longitude']), (y['latitude'], y['longitude'])) < 30 for y in hits)]
-    same = [x for x in hits if plain(x['name']) == plain(search)]
+    same = [x for x in hits if called(x, search)]
+    if not same: same = [x for x in r.get('results') or [] if x.get('country_code') in LAND and x.get('feature_code') in ('PRK', 'MT', 'MTS') and called(x, search)][:3]  # Ranthambore is a park. No people live there, so it is always asked
     if part: same = [x for x in same if fits(x)]
     if also and hits: same = [x for x in hits if not region or x.get('admin1') == region][:1]
     old = max((x for x in other.get(plain(search), []) if fits(x)), key=lambda x: x['population'], default=None)
+    words = lambda s: set(plain(s).split())
+    if old and not also and plain(search) not in WELL_KNOWN and not (words(search) <= words(old['name']) or words(old['name']) <= words(search)) \
+            and max([x.get('population') or 0 for x in same], default=0) * CLEAR <= old['population']:  # Amarnath is a shrine in Kashmir and also an old name of a suburb of Mumbai: ask, do not price
+        real = [x for x in r.get('results') or [] if x.get('country_code') in LAND and (x.get('feature_code') or '')[:3] in ('PPL', 'ISL', 'PRK', 'MT') and called(x, search) and km((x['latitude'], x['longitude']), (old['latitude'], old['longitude'])) > 60]
+        seen = [x for i, x in enumerate(real) if not any(km((x['latitude'], x['longitude']), (y['latitude'], y['longitude'])) < 60 for y in real[:i]) and x['country_code'] == old['country_code']][:2]
+        return dict(kind='which', small=not seen, options=[dict(label=label(x), **{k: v for k, v in _place(x, x['name']).items() if k != 'kind'}) for x in (*seen, old)])
     if old and not also and old['population'] >= CLEAR * max([x.get('population') or 0 for x in same], default=0): same = [old]  # Benares is Varanasi. The name of a much smaller real place does not win
     most = max([x.get('population') or 0 for x in same], default=0)
     area = regions.get(plain(search))
@@ -131,6 +150,7 @@ def look(name, country=None, part=None):
     first = apart[0].get('feature_code') == 'PPLC'  # a capital that is also the biggest: Colombo
     if len(apart) > 1 and not first and size[0] < CLEAR * max(size[1], 1000):
         real = [x for x, n in zip(apart, size) if n * CLEAR >= size[0]][:4]
+        if len(real) == 1: return dict(kind='which', small=True, options=[dict(label=label(real[0]), **{k: v for k, v in _place(real[0], shown).items() if k != 'kind'})])
         return dict(kind='which', options=[dict(label=label(x), shared=True, **{k: v for k, v in _place(x, shown).items() if k != 'kind'}) for x in real])
     if old and apart == [old]: shown = old['name']
     little = not also and not country and size[0] < SMALL.get(apart[0]['country_code'], 20000)
