@@ -238,6 +238,7 @@ async function send(text) {
     changed = new Set(r.changed.map(c => c.id));
     choice = r.choice; unsure = r.unsure; guess = r.guess || [];
     if (r.bill) { bill = r.bill; draw(); sights(bill.trip.to); $('text').placeholder = 'Answer, or ask "what if"'; }
+    if (r.afresh) { bill = null; choice = {}; $('bill').replaceChildren(); }
     if (early) early.textContent = r.text; else early = say('it', r.text);  // the full reply takes the place of the early question
     if (r.sort) { order = r.sort; draw('room'); }
     if (r.no_credits) say('bad', 'Produck says the credits are used up, so some prices could not be searched.');
