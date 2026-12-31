@@ -139,6 +139,8 @@ if __name__ == '__main__':
         s, r = chat('Bengaluru to Goa ' + DATES + ' for 2', q); ok(f'{q}: no other place', (s['trip']['from'], s['trip']['to']) == ('Delhi', 'Goa'))
     for q in ('not Goa, Mathura', 'forget Goa, Mathura it is', 'is Mathura cheaper?', 'can we do Mathura instead of Goa', 'same trip but Mathura', 'switch to Mathura', 'we changed our mind, Mathura', 'my wife wants Mathura', 'what would Mathura cost'):
         s, r = chat('Delhi to Goa ' + DATES + ' for 2', q); ok(f'{q}: the new place', s['trip']['to'] == 'Mathura' and s['trip']['people'] == 2)
+    for q in ('we want to stay in Jaipur ' + DATES, 'stay at Jaipur, from Delhi'): s, r = chat(q); ok(f'{q}: a destination', (s['trip']['from'], s['trip']['to']) == ('Delhi', 'Jaipur'))
+    ok('stay in Jaipur is no new start', chat('Mumbai to Goa ' + DATES, 'can we stay in Jaipur')[0]['trip']['to'] == 'Jaipur')
     s, r = chat('Delhi to Goa ' + DATES + ' for 2', 'Mathura for 3 people'); ok('new place and more people', (s['trip']['to'], s['trip']['people']) == ('Mathura', 3))
     for q in ('is it cheaper?', 'not goa', 'try baga', 'i want calangute', 'my wife wants a pool', 'so nice', 'show me hotels', 'no breakfast', 'ok saving then', 'try surprise'):
         ok(f'{q}: still Goa', chat('Delhi to Goa ' + DATES + ' for 2', q)[0]['trip']['to'] == 'Goa')

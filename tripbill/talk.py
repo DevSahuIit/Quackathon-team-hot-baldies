@@ -52,7 +52,7 @@ def read_places(x):
     hits = sorted((m.start(), n) for n, r in names.items() for m in r.finditer(x))
     frm = to = None
     for pos, n in hits:
-        if re.search(r'\b(?:from|leaving|starting in|start in|(?:live|living|based|stay) (?:in|near|at))\s+$', x[:pos]) or (re.match(r'\w+(?: \w+)?\s+to\s+', x[pos:]) and any(p > pos for p, _ in hits)):
+        if re.search(r'\b(?:from|leaving|starting in|start in|(?:live|living|based) (?:in|near|at))\s+$', x[:pos]) or (re.match(r'\w+(?: \w+)?\s+to\s+', x[pos:]) and any(p > pos for p, _ in hits)):
             frm = frm or n
         else:
             to = to or n
