@@ -82,6 +82,7 @@ B, Q, Y = (dict(name=x, type='string') for x in ('base', 'quote', 'symbol'))
 WORLD = {'euro': [dict(route('euro:get:/rates', []), auth_policy='public'), route('euro:get:/rate/{base}/{quote}', [B, Q])], 'desk': [route('desk:get:/exchange_rate', [Y])], 'shares': [route('shares:get:/price', [Y])]}
 today, sent = time.strftime('%Y-%m-%d'), []
 SAYS = {'euro': dict(rate=93.57, date=today), 'desk': dict(rate=93.63, timestamp=time.time())}
+S.RATES = Path(tempfile.mkdtemp()) / 'x' / 'rates.json'  # not the real one
 direct = 'frankfurter:get:/rate/{base}/{quote}'
 def once(id, args, timeout): sent.append((id, args)); return {'rate': 90.0} if id == direct else SAYS[id.split(':')[0]]
 S.once = once
@@ -96,6 +97,14 @@ r, l, d = rates(euro=None); ok('one is down: the other counts, and we say so', (
 ok('an old rate is refused', rates(euro=dict(rate=80, date='2020-01-01'))[0], 93.63)
 r, l, d = rates(euro=None, desk=None); ok('nobody answers: our own choice', (r, l['Frankfurter']), (90.0, 'fallback'))
 fresh(); F._busy.clear(); F._ask = slow; t0 = time.time(); r = S.rate('USD'); ok('the list is not there yet: nobody waits for it', (r, time.time() - t0 < .25), (90.0, True)); F._busy['rate'].join(); F._ask = ask
+# nobody answers at all: the last good rate, when it is not too old
+def none(id, args, timeout): return None
+S.once = none; fresh(); day = lambda n: time.strftime('%Y-%m-%d', time.localtime(time.time() - n * 86400))
+ok('the last good rate, with its day', (S.rate('USD'), S.RATE_FROM, F.LOG[-1]['state'], day(0) in F.LOG[-1]['why']), (90.0, {'USD': day(0)}, 'fallback', True))
+ok('another currency has none', S.rate('EUR'), None)
+for n_, want in ((7, 88.0), (9, None), (-2, None)): S.RATES.write_text(json.dumps({'USD': [88.0, day(n_)]})); ok(f'{n_} days old', S.rate('USD'), want)
+S.RATES.write_text('{broken'); ok('a broken file: None, no crash', S.rate('USD'), None)
+S.once = once; ok('a new answer repairs the file and clears the old day', (S.rate('USD'), S.RATE_FROM, json.loads(S.RATES.read_text())), (90.0, {}, {'USD': [90.0, day(0)]}))
 for name, body in (('empty', {}), ('a list', []), ('no date', dict(rate=5)), ('words', dict(rate='x', date=today))): ok(f'unreadable rate: {name}', F._read_rate(body), None)
 src = (Path(__file__).parent.parent / 'tripbill' / 'find.py').read_text().split('"""', 2)[2].lower()
 ok('no service is named in the code', [w for w in ('graphhopper', 'exa:', 'tavily', 'osrm', 'mapbox', 'frankfurter', 'twelve') if w in src], [])

@@ -148,6 +148,24 @@ def tavily(query, n=8, domains=None):
     return _pages(call('tavily:post:/search', {'body': body}), 'content')
 
 
+RATES = Path.home() / '.cache' / 'tripbill' / 'rates.json'  # the last good rate of each currency, with its day
+RATE_FROM = {}  # currency: day of the rate, only when we had to use an old one
+
+
+def _last_rate(cur, new=None):
+    """Keep a good rate, or give back the last one with its day when it is at most 7 days old. A file that cannot be read or written is no reason to stop."""
+    with _lock:
+        try: old = json.loads(RATES.read_text())
+        except (OSError, ValueError): old = {}
+        try:
+            if new:
+                RATES.parent.mkdir(parents=True, exist_ok=True); part = RATES.with_suffix(f'.{os.getpid()}')
+                part.write_text(json.dumps({**old, cur: [new, time.strftime('%Y-%m-%d')]})); part.replace(RATES); return None
+            value, day = old[cur]
+            if 0 <= time.time() - time.mktime(time.strptime(day, '%Y-%m-%d')) < 8 * 86400 and value > 0: return value, day
+        except (OSError, KeyError, TypeError, ValueError): return None
+
+
 def rate(cur):
     """Rupees for one unit of `cur`, or None. Two services found through Produck must agree. When they do not, or none is found in time:
     Frankfurter, our own choice, because without a rate we would lose every fare in dollars. About 3 seconds for each of the two steps at most."""
@@ -158,6 +176,13 @@ def rate(cur):
     if not out:
         t0 = time.time(); r = once(route, args, 3); out = r.get('rate') if isinstance(r, dict) else None
         find._log('rate', 'Frankfurter', 'fallback' if out else 'failed', f'1 {cur} is {out:.4g} rupees; our own choice, not found through Produck' if out else f'{cur}: no answer', time.time() - t0)
+    RATE_FROM.pop(cur, None)
+    if out: _last_rate(cur, out)
+    else:
+        old = _last_rate(cur)
+        if old:
+            out, RATE_FROM[cur] = old
+            find._log('rate', 'Our last good rate', 'fallback', f'1 {cur} was {out:.4g} rupees, from {old[1]}; nobody answered now')
     if out and mode() == 'save': SAVED.mkdir(exist_ok=True); file.write_text(json.dumps(out))
     return out
 
