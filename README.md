@@ -23,7 +23,7 @@ The same bill is a tool for other AI agents (MCP, still no other packages). In C
 Then ask your agent: "We are 2 people in Delhi with 90,000 rupees. Does Goa from 8 to 12 January fit?" It gets one tool, `trip_bill`. Every line keeps its label, source and quote, so your agent can say which numbers are only assumed. Wrong input gets a sentence it can act on, and nothing is searched for it.
 
 ## How it works
-1. Everything is searched through Produck (Exa and Tavily). For a flight, code checks each answer and stops when two sellers have the exact day, or after three searches when one has it. Otherwise it goes on, up to six searches. The page shows these steps. The room always gets four searches, because room prices differ more. Frankfurter gives the dollar rate, Open-Meteo the position of the place.
+1. Everything is searched through Produck (Exa and Tavily). For a flight, code checks each answer and stops when two sellers have the exact day, or after three searches when one has it. Otherwise it goes on, up to six searches. The page shows these steps. The room always gets four searches, because room prices differ more. Open-Meteo gives the position of the place. For road distances and exchange rates the app asks Produck which services there are, see "Services found while the app runs".
 2. Plain code reads the pages, not an AI. It needs the right direction, the exact day and a rupee sign or dollar sign beside the number. When it is unclear what a price means, it is refused.
 3. Every line has a low, likely and high number, a label, a source and a date. Missing is "not found", never 0.
 4. A line remembers its lookups. Going from 2 to 3 people asks nothing again.

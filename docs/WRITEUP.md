@@ -16,8 +16,16 @@ Below the bill are places and dishes with free pictures. They are prepared data,
 ## For other agents
 The bill is also a tool that any AI agent can call (MCP). We gave it to a Claude agent that had no other tool from us, with our saved answers, and asked if Goa fits 90,000 rupees for two. It answered yes, only just: likely ₹86,570, of which ₹30,174 is only assumed.
 
+## It finds services while it runs
+For two needs the app has no fixed first choice. It tells Produck what it needs, for example "road distance between two places", and gets a list of services. It leaves out those that need an account of their own or cannot take the question, tries the rest on your own trip, and lets plain code check the answer. The page shows who was chosen, who was not, and why.
+- **Road distance.** GraphHopper was found this way. An answer is refused when it is shorter than the straight line, more than four times as long, at an impossible speed, or without the part that says what is ferry. So the sea to Santorini or Capri is not priced as a road.
+- **Exchange rate.** Frankfurter and Twelve Data take different requests. The app fits the request to each, asks both at once, and uses the rate only when they are at most 1% apart. When only one answers, the page says so.
+- **When Produck's search is down**, which happened while we tested, the app waits at most 4 seconds and then asks a fallback that we chose. The page calls it a fallback, not a discovery.
+
+It is still small: for road distance only one of the listed services was open to our key, so that is finding and checking, not a contest. For web pages with prices only Exa and Tavily were open to us, and we use both.
+
 ## How it uses Produck
-- Exa and Tavily find pages with fares and room prices. Frankfurter gives the dollar rate. Open-Meteo gives the position of the place.
+- Exa and Tavily find pages with fares and room prices. Open-Meteo gives the position of the place.
 - For flights it decides step by step: ask a service, let code check the answer, stop when two sellers have the exact day, else ask the next. The page shows each step and why it stopped.
 - One service is not enough. Exa's page for a single day always gave flight times and airports, but a price on only 1 of 9 routes. Seller calendars filled that gap.
 - When a search is refused or finds nothing, the others still answer. When nobody does, the line says "not found", never 0.
@@ -33,11 +41,14 @@ It also showed that one check in our own gate could never fail. We fixed it, and
 - 12 new flights on less common routes, chosen before the test: the exact day for 11, the day after for one, with 36 of 72 possible searches
 - Searching step by step, with the five searches we had then, on 8 flights it had not seen before: the same fare on all 8 as with every search, with 21 searches instead of 40
 - Trips abroad, 4 routes chosen before the test: 6 of 8 flights found, all for the exact day, each checked by hand against its page. The other two said "not found". The reader was changed after that run, and Madrid to Lisbon, tried after it, still found no fare
+- Service found for road distance, live: it answered 10 of 12 routes. The other two were refused, one with an error and one with a cut reply, and the fallback is there for such cases. The land routes were within 13 km of a second service, except one with another ferry crossing
+- Exchange rate, live, 7 currencies: both services answered and agreed on 6. For the Nepali rupee only one answered
+- "okay i want to travel to mathura", typed once, live: a full bill in 10 seconds, with the room price found word for word on its page. Before, the app refused this trip, because Mathura has no big airport
 - From 2 to 3 people: 0 new searches, 11 of 14 lines changed
 - Not measured: a Produck replay against a run from zero. The plugin had no credits on our account when we wanted to run it, so we give no reuse numbers
 
 ## Limits
-- It takes any city with regular flights nearby, prices near places by road (the distance comes from a service that the app finds through Produck while it runs; the rate a kilometre is our own), and asks when a name is shared or is a whole country. It works best from, to and inside India: when neither end is in India, a fare is often not found.
+- It takes any city with regular flights nearby, prices near places by road with our own rate a kilometre, and asks when a name is shared or is a whole country. It works best from, to and inside India: when neither end is in India, a fare is often not found.
 - Abroad, food and rides are our Indian amounts moved by the World Bank price level, and marked as assumed. Bags, insurance and a visa are not in the total, and the bill says so.
 - Not every day has a price. It works best for popular routes in the next weeks.
 - Room prices are the weakest number. Many hotel prices are from a nearby day, and the bill says which.
