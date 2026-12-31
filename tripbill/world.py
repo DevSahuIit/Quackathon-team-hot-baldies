@@ -47,6 +47,13 @@ def spot(name, country):
     return (c['latitude'], c['longitude']) if c else None
 
 
+def towns(name, country, least=40000):
+    """The positions of the towns with this name in the country, from our own list. least: a small town far away often only shares its name with a district
+    of the place we mean. Dwarka in Gujarat has 38,873 people and is also a part of Delhi, Kurseong near Darjeeling has 46,427."""
+    main, other, _ = cities()
+    return [(c['latitude'], c['longitude']) for c in main.get(plain(name), []) + other.get(plain(name), []) if c['country_code'] == country and c['population'] >= least]
+
+
 def km(a, b):
     la, lo, lb, lp = map(math.radians, (*a, *b))
     h = math.sin((lb - la) / 2) ** 2 + math.cos(la) * math.cos(lb) * math.sin((lp - lo) / 2) ** 2

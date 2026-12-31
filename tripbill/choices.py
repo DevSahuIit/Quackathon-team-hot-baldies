@@ -28,7 +28,7 @@ def choices(make, budget=None):
         line = next(l for l in b['lines'] if l['id'] == 'room')
         if b['missing']: row['why'] = 'a price is missing'; continue
         if guessed(b): row['why'] = 'no dated room price found'; continue
-        h = next((h for h in b['hotels']['all'] if h['url'] == line['source']), None)
+        h = next((h for h in b['hotels']['all'] if line['name'].startswith(h['name'] + ', ') and h['url'] == line['source']), None)
         row.update(total=b['total']['likely'], plan=b['plan']['likely'], room=line['name'].rsplit(',', 1)[0], rating=h and h['rating'], km=h and h['away'] and h['away']['km'])
         if budget: row['over'] = max(0, row['total'] + row['plan'] - budget); row['fits'] = not row['over']
         first = rows[0]

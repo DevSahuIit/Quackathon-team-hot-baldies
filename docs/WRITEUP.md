@@ -33,6 +33,8 @@ For three needs the app has no fixed first choice. It tells Produck what it need
 
 It is still small: for road distance and for famous places only one of the listed services could answer with our key, so that is finding and checking, not a contest. For web pages with prices only Exa and Tavily were open to us, and we use both.
 
+**What would get worse with three fixed calls instead?** Until now, no answer that we measured. We asked for 15 currencies, live: Frankfurter, the service we would have fixed, answered all 15, and Twelve Data 14. So finding services has not yet saved an answer that a fixed call would have lost. What it gave us is a check: for 14 of 15 currencies a second service confirmed the rate to within 1%. With one fixed call nobody would notice a wrong rate. For road distance, 2 of 12 routes were refused, and there the fallback that we chose helps, not a second service that was found. We expect more from it when Produck lists more services that work with one key.
+
 ## How it uses Produck
 - Exa and Tavily find pages with fares and room prices. Open-Meteo gives the position of the place.
 - For flights it decides step by step: ask a service, let code check the answer, stop when the two cheapest sellers have the same price for the day, else ask the next. An earlier version stopped at any two sellers, and on Delhi to Goa it missed a fare of ₹8,256 because it already had ₹8,825. The page shows each step and why it stopped.
