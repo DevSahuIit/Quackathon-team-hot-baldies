@@ -9,6 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from . import loop, fares, fit, places, rooms, services as S
 
 MEMO, _lock = {}, threading.Lock()
+LAST = {}  # the fares of the bill before, also the ones not sure enough to remember
 KM_CAR = (18, 26, 43)  # rupees per km for an airport taxi: low, likely, high (Goa's notified sedan rate is 26 to 43 after 8 km)
 GOA_TARIFF = 'https://daijiworld.com/news/newsDisplay?newsID=1326782'
 GST = 'https://goa-tourism.com/stay/calangute-residency/'
@@ -44,7 +45,7 @@ def room_tax(price):
     return 0 if price <= 1000 else .05 if price <= 7500 else .18
 
 
-def look_up(trip, pool):
+def look_up(trip, pool, same_flights=False):
     """Ask the services for everything this trip needs, at the same time. Returns fares, room, position of the room."""
     o, city, go, back = places.gateway(trip['from']), places.gateway(trip['to']), trip['go'], trip['back']
     stay = trip['near'] or places.STAY.get(trip['to'], trip['to'])
@@ -53,7 +54,7 @@ def look_up(trip, pool):
     legs = {'out': (o, city, go), 'back': (city, o, back)}
     jobs = {}
     for k, leg in legs.items():
-        if ('fare', *leg) not in MEMO:
+        if ('fare', *leg) not in MEMO and not (same_flights and leg in LAST):
             jobs[k] = pool.submit(lambda leg=leg: loop.flight(leg, usd.result(), pool.submit))
     room_key = ('room', stay, go, back)
     if room_key not in MEMO:
@@ -62,7 +63,8 @@ def look_up(trip, pool):
     spot = pool.submit(memo, ('spot', stay), lambda: S.locate(stay))
     done = {k: j.result() for k, j in jobs.items()}
     got, whole = {k: v[0] for k, v in done.items()}, {k: v[1] for k, v in done.items()}  # after a failed search, only an exact answer is remembered
-    r = {k: memo(('fare', *leg), lambda: _keep(fares.choose(got[k], *leg, usd.result())), lambda v: v['exact'] or whole[k]) for k, leg in legs.items()}
+    r = {k: LAST[leg] if same_flights and leg in LAST else memo(('fare', *leg), lambda: _keep(fares.choose(got[k], *leg, usd.result())), lambda v: v['exact'] or whole[k]) for k, leg in legs.items()}
+    LAST.clear(); LAST.update({leg: r[k] for k, leg in legs.items()})
     pages = got['room'] if 'room' in got else MEMO[room_key]
     r['room'] = rooms.choose(pages, go, back, today, (stay,), trip['band'])
     if pages and 'room' in got and (whole['room'] or r['room'] and r['room']['exact'] == 0):  # the pages serve every style, so changing the style asks nothing
@@ -100,7 +102,7 @@ def add_up(b, choice=None):
     return b
 
 
-def make(frm, to, go, back, people, budget=None, choice=None, style='usual', elder=False, near=None):
+def make(frm, to, go, back, people, budget=None, choice=None, style='usual', elder=False, near=None, same_flights=False):
     """elder: door to door by car, seats chosen. near: price the room in this area, up to 20,000 a night, because the place matters more than the price."""
     how_ = dict(STYLES[style])
     if near:
@@ -114,7 +116,7 @@ def make(frm, to, go, back, people, budget=None, choice=None, style='usual', eld
     if nights < 1 or n < 1 or trip['go'] < D.date.today():
         raise ValueError('The dates or the number of people do not make a trip.')
     with ThreadPoolExecutor(14) as pool:
-        got, spot, stay = look_up(trip, pool)
+        got, spot, stay = look_up(trip, pool, same_flights)
     n_rooms, cars, days = n if how_['own_room'] else -(-n // 2), -(-n // 4), nights + 1
     lean = lambda v: (v[0], {'low': v[0], 'high': v[2]}.get(how_['end'], v[1]), v[2])
     said = {'low': ' Saving: the low end is the likely one.', 'high': ' Comfort: the high end is the likely one.'}.get(how_['end'], '')

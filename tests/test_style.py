@@ -101,6 +101,13 @@ r = tell('budget 900000'); ok('money left: it names a better trip', 'comfort tri
 # no room of the comfort class anywhere: the idea for the budget must not search again and again
 S.exa = S.tavily = lambda q, *a, **k: [(u, t.replace('₹9,000', '₹3,000').replace('₹9,450', '₹3,150')) for u, t in pages(q)]
 bill.MEMO.clear(); tell('8 to 12 January'); asked.clear(); tell('budget 800000'); tell('budget 700000'); r = tell('what if we are 3?'); ok('an idea never searches', not asked and r['calls'] == 0)
+# no rooms near the place and a service is down: falling back must not search the flights twice
+def half(q, *a, **k):
+    if 'hotel' not in q and 'calendar' not in q: return asked.append(q)
+    return [] if 'Anjuna' in q else [(u, t.replace('8 Jan', '9 Jan').replace('12 Jan', '13 Jan')) for u, t in pages(q)]
+S.exa = S.tavily = half; tell('usual trip'); bill.MEMO.clear(); asked.clear(); r = tell('a hotel near Anjuna'); once = [q for q in asked if 'flight' in q]
+ok('falling back asks for the flights once', 'no room prices near Anjuna' in r['text'] and len(once) <= 10)
+S.exa = S.tavily = near_pages; bill.MEMO.clear(); tell('a hotel near Baga'); r = tell('Back to 2 people, any area'); ok('two things in one sentence', r['bill']['trip']['people'] == 2 and r['bill']['trip']['near'] is None)
 # many places share a name: exactly this name, closest to the trip
 import importlib.util; call, S.call = S.call, lambda route, args: {'results': [dict(name=n, country_code='IN', latitude=y, longitude=x) for n, y, x in (('Bagaha', 27.1, 84.1), ('Bāga', 24.8, 79.4), ('Baga', 15.565, 73.755))]}
 real_locate = importlib.util.spec_from_file_location('fresh', S.__file__); fresh = importlib.util.module_from_spec(real_locate); real_locate.loader.exec_module(fresh); fresh.call = S.call; S.call = call

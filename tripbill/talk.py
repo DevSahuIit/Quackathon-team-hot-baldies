@@ -317,11 +317,11 @@ def say(state, text, choice=None):
     old, before = state['bill'], len(S.CALLS)
     if waiting and (waiting in told or skip): state['told'].add(waiting)
     state['trip'], state['told'] = t, state['told'] | told | ({'from'} if frm else set())
-    make = lambda style: B.make(t['from'], t['to'], t['go'], t['back'], t['people'], t['budget'], state['choice'], style, t['elder'], t['near'])
+    make = lambda style, **k: B.make(t['from'], t['to'], t['go'], t['back'], t['people'], t['budget'], state['choice'], style, t['elder'], t['near'], **k)
     new = make(t['style'])
     if t['near'] and 'room' in new['missing']:
         said.append(f"I found no room prices near {t['near']}, so the room is priced in {places.STAY.get(t['to'], t['to'])}.")
-        t['near'] = None; new = make(t['style'])
+        t['near'] = None; new = make(t['style'], same_flights=True)
     asked = [c for c in S.CALLS[before:] if c['why'] != 'switched off']
     calls, refused = len(asked), any(not c['ok'] for c in S.CALLS[before:])
     state['bill'] = new
