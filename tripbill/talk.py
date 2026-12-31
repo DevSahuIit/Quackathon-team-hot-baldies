@@ -836,6 +836,9 @@ def say(state, text, choice=None):
 def _small(state, text):
     """Changes and questions that need the trip as it is: fewer friends, another month, the whole bill, and what we cannot know."""
     x, b, t = re.sub(r'\s+', ' ', text.lower().replace('’', "'")).strip(), state['bill'], state['trip']
+    if (b or 'dates' in state['told'] or state.get('must')) and (m := re.fullmatch(rf"\W*(?:(?:and|but|so|ok|okay|no|actually|we|i|can|could|will|would|want|like|need|have|must|to|should|then|'ll|'d)\W*)*(?:(?:come|coming|be|get|getting|fly|flying|go|going|travel) (?:back|home)|return(?:ing)?)(?: home)? (?:on |by )?(?:the )?(\d\d?)(?:st|nd|rd|th)?(?: (?:only|please|instead|{MONTH}))?\W*", x)):  # only the day of the way back
+        back = next((d for i in range(1, 32) if (d := t['go'] + D.timedelta(i)).day == int(m[1])), None)
+        if back: return _message(state, f"{t['go']:%-d %B %Y} to {back:%-d %B %Y}")
     if not b: return None
     if r := _own(state, x): return r
     if m := re.search(rf'\b({NUM}|one|two|three) (?:of (?:them|us|my friends|the group)|friends?|people) (?:might |may |will |are |have )?(?:drop\w*|back\w* out|cancel\w*|not com\w+|can(?:\'?t|not| not) (?:come|join|make it)|leav\w+|bail\w*)', x):
@@ -861,7 +864,7 @@ def _small(state, text):
     if m := re.search(rf"\b(?:extend|add|stay|longer|more)\b.*?\b{NUM} (?:more |extra )?(?:day|night)s?\b", x):
         if re.search(r'\b(?:extend|add|more|extra|longer)\b', x): return _message(state, f"{t['go']:%-d %B %Y} to {t['back'] + D.timedelta(_n(m[1])):%-d %B %Y}")
     if state['waiting'] == 'hotel' and len(state.get('pair') or ()) < 2 and re.fullmatch(CHEAPER, x): state['waiting'] = None; return _message(state, 'make it cheaper')  # one hotel on the table: cheaper means the trip
-    if re.search(r"\b(?:can'?t|cannot|can not|won'?t|hates?|(?:do|does)(?:n'?t| not) (?:like|want|do))\b.*\b(?:train|bus|journeys?|rides?)\b", x) and re.search(r'\b(?:kids?|child\w*|son|daughter|baby|mother|father|mom|mum|dad|parents?|wife|husband|grand\w+|long)\b', x) and not t.get('by'):
+    if re.search(r"\b(?:can'?t|cannot|can not|won'?t|hates?|no|not|without|pain|(?:do|does)(?:n'?t| not) (?:like|want|do))\b.*\b(?:train|bus|journeys?|rides?)\b", x) and re.search(r'\b(?:kids?|child\w*|son|daughter|baby|mother|father|mom|mum|dad|parents?|wife|husband|grand\w+|long)\b', x) and not t.get('by'):
         state['note'] = 'Then I keep the plane, the shortest way.'; return _message(state, 'keep the flight')
     if re.search(r'\b(?:train|bus)\b.*\b(?:back|return\w*|home)\b.*\b(?:plane|flight|fly\w*|air)\b|\b(?:plane|flight|fly\w*)\b.*\b(?:back|return\w*|home)\b.*\b(?:train|bus)\b|\b(?:train|bus)\b.*\bone way\b|\bone way\b.*\b(?:train|bus)\b', x): return _ask(state, 'I price the same way there and back. Say "by train" for both ways, and compare it with the plane on the bill.')
     if re.fullmatch(r"\W*(?:what|which|show|list)\b(?: \w+){0,3} (?:assumptions|guesses|estimates)\b.*", x): return _message(state, 'how sure are you')
@@ -980,7 +983,7 @@ def _about(state, text):
     if has(r'students?|senior citizen|coupons?|promo\w*|offers?|cashback'): return _ask(state, 'I do not know such discounts. The site can show one when you pay, so the price could only be lower. Say "cheaper", and I look for other ways.')
     if has(r'what time|when (?:do|does|is|will)|how (?:many hours|long)') and has(r'fly|flight|leave|plane'): return _ask(state, 'I read the price of the day and not the hour of the flight here. The page of the flight line shows the times.')
     if has(r'are you (?:sure|certain)|really|confirm\w*'): return _message(state, 'how sure are you')
-    if has(r'(?:hotel|room)') and has(r'name|which one|called'): return _ask(state, 'The room is in ' + next(l['name'] for l in b['lines'] if l['id'] == 'room') + '.')
+    if has(r'(?:hotel|room)') and has(r'name|which (?:one|hotel|room)|what hotel|called'): return _ask(state, 'The room is in ' + _room_words(b))
     if has(r'(?:check|look|search|try) (?:it |this )?(?:again|once more|one more time)'): return _message(state, 'make it cheaper')
     if has(r'(?:two|2|three|3|more|some|other) (?:options?|choices|plans)'): return _message(state, 'make it cheaper')
     if has(r'(?:above|over|below|at least|minimum) (?:\d|\w+) (?:rating|stars?|points)|rat(?:ing|ed) (?:above|over|at least|of)'): return _message(state, 'sort hotels by rating')
@@ -1030,6 +1033,14 @@ def _about(state, text):
     if m := re.search(r'\b(?:near|close to|next to|around|beside)(?: to)? (?:the )?([a-z]+)(?: beach| area| side)?\W*$', x):
         if m[1] not in ('here', 'there', 'it', 'me', 'us', 'that', 'airport', 'station') and not re.search(r'\d', x): return _message(state, f'hotel near {m[1]}')
     return None
+
+
+def _room_words(b):
+    """The room of the bill. Without one name it is the middle of several prices, and the hotels that were read stand next to it."""
+    l = next(l for l in b['lines'] if l['id'] == 'room')
+    if not l['name'].startswith('Room in '): return l['name'].rsplit(',', 1)[0] + (f", in {h['area']}" if (h := next((h for h in b['hotels']['all'] if l['name'].startswith(h['name'])), None)) and h.get('area') else '') + '.'
+    some = b['hotels']['all'][:3]
+    return f"{l['name'][8:].split(',')[0]}, not one hotel yet: the price is the middle of several pages." + (' Hotels I read there: ' + '; '.join(f"{h['name']}, {_rs(h['rs'])} a night" for h in some) + '. Say a name, and I take it.' if some else ' Open the page of the room line to choose one.')
 
 
 def _message_with(state, note, words):

@@ -159,7 +159,7 @@ def closest(make, t, now, today, budget, keep=(), missed=None, must=None, gentle
         new = b if step == (by, style, n, move) else price(build(*step))
         if new is None: continue
         go = t['go'] + D.timedelta(move)
-        what = {'way': {'train': 'AC train', 'sleeper': 'Sleeper train, no AC', 'bus': 'Bus'}.get(by, '') + ' and no flight' * (not now['trip'].get('road')), 'room': 'A cheaper room', 'nights': f"{n} night{'s' * (n > 1)}, not {nights}", 'dates': f'{day(go)}, not {day(t["go"])}'}[part]
+        what = {'way': {'train': 'AC train', 'sleeper': 'Sleeper train, no AC', 'bus': 'Bus'}.get(by, '') + ' and no flight' * (not now['trip'].get('road')), 'room': 'A cheaper room', 'nights': f"{n} night{'s' * (n > 1)}, not {nights}", 'dates': f'{day(go)} to {day(go + D.timedelta(n))}, not {day(t["go"])} to {day(t["back"])}'}[part]
         cut, more = was['total']['likely'] - new['total']['likely'], ''
         if part == 'way': more = (f"about {far(new)} hours each way" + (', so leave a day earlier' if far(new) >= 18 else ', mostly at night' if far(new) >= 8 else '')) if far(new) else 'no page says how long it takes'
         if part == 'room': what, more = (what, room(new)['name'].rsplit(',', 1)[0]) if cut else ('Simple food and shared rides', '')

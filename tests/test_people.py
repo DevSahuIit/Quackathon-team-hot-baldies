@@ -57,6 +57,8 @@ person('second language', 'Hello, I wish travel to Goa, I am now Delhi', 'the 4 
 person('does not know, maybe january', 'goa', 'delhi', 'dont know maybe january', q='dates')
 person('there, back and home', 'Kindly provide fare and hotel for Bengaluru - Goa - Bengaluru, 22/01/2027 to 25/01/2027, 2 adults', from_='Bengaluru', to='Goa', go=J(22), back=J(25), people=2, q='budget')
 person('leaving on a day', 'take my wife to Goa', 'We stay in Bangalore', 'reaching 22 jan leaving 25th', from_='Bengaluru', go=J(22), back=J(25))
+person('a wedding, and the day back later', 'namaste, my nephew is getting married in goa on 16 january, me and my wife will go from pune', 'we can come back on 18th', from_='Pune', go=J(15), back=J(18), people=2, q='budget')
+person('the day back alone', 'goa from delhi 4 to 8 january for 2', 'returning on 9th', go=J(4), back=J(9), people=2, q='budget')
 person('an interview', 'I need to be in Goa on 6 January for an interview, coming from Delhi', 'alone', from_='Delhi', go=J(5), people=1, q='budget')
 person('a range for a wedding', 'goa from delhi 4 to 8 january for a wedding', from_='Delhi', go=J(4), back=J(8))
 person('first week', 'goa', 'delhi', 'first week of jan', q='dates')
