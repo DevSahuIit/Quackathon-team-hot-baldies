@@ -34,10 +34,10 @@ def dated(url, text, today):
     return out
 
 
-def undated(text):
+def undated(text, band=(1000, 7500)):
     """Loose nightly prices, only good enough for an assumed range."""
     v = [rupees(m[1]) for m in re.finditer(rf'({PRICE})\s*(?:per|a|/) ?night', text, re.I) if not NOT_A_ROOM.search(text[max(0, m.start() - 40):m.end() + 20])]
-    return [x for x in v if 1000 <= x <= 7500]
+    return [x for x in v if band[0] <= x <= band[1]]
 
 
 def searches(place, go):
@@ -61,11 +61,11 @@ def about(url, names):
     return any('-' + '-'.join(re.findall(r'[a-z]+', n.lower())) + '-' in slug for n in names)
 
 
-def choose(pages, go, back, today, names):
-    """An ordinary room (1,000 to 7,500 a night). At least three dated prices, as close to the trip as possible, else an assumed range.
+def choose(pages, go, back, today, names, band=(1000, 7500)):
+    """An ordinary room is 1,000 to 7,500 a night; band sets another class. At least three dated prices, as close to the trip as possible, else an assumed range.
     Prices on the trip nights always count. A nearby New Year price (20 December to 5 January) only counts for a trip that starts in those days."""
     pages = [p for p in pages if about(p[0], names)]
-    all_ = {(x['rs'], x['day']): x for u, t in pages for x in dated(u, t, today) if 1000 <= x['rs'] <= 7500}.values()
+    all_ = {(x['rs'], x['day']): x for u, t in pages for x in dated(u, t, today) if band[0] <= x['rs'] <= band[1]}.values()
     peak = lambda d: (d.month, d.day) >= (12, 20) or (d.month, d.day) <= (1, 5)
     all_ = [x for x in all_ if go <= x['day'] < back or peak(x['day']) == peak(go)]
     trip = [x for x in all_ if go <= x['day'] < back]
@@ -78,7 +78,7 @@ def choose(pages, go, back, today, names):
         mid = _q(v, .5)
         best = min(pool, key=lambda x: abs(x['rs'] - mid))
         return dict(likely=mid, low=_q(v, .1), high=_q(v, .9), n=len(pool), exact=exact, day=str(best['day']), url=best['url'], quote=best['quote'])
-    v = [x for _, t in pages for x in undated(t)] + [x['rs'] for x in all_]
+    v = [x for _, t in pages for x in undated(t, band)] + [x['rs'] for x in all_]
     if len(v) >= 3:
         return dict(likely=_q(v, .5), low=_q(v, .1), high=_q(v, .9), n=len(v), exact=None, day=None, url=pages[-1][0], quote=None)
     return None

@@ -40,6 +40,8 @@ function line(l, v) {
     a.href = l.source; a.target = '_blank'; a.rel = 'noopener noreferrer';
     more.append(el('p', '', a));
   }
+  const fit = bill.fit && (l.id === 'flight_out' ? bill.fit.out : l.id === 'flight_back' ? bill.fit.back : null);
+  if (fit) more.append(el('p', 'fit', `For ${bill.fit.who} I would take ${fit.name}` + (fit.why.length ? `: ${fit.why.join(', ')}.` : '.')), el('p', '', bill.fit.ask[0]));
   const times = l.id === 'flight_out' ? bill.flight_times.out : l.id === 'flight_back' ? bill.flight_times.back : [];
   if (times.length) more.append(el('p', '', 'Some direct flights that day:'), el('ul', '', ...times.map(f => el('li', '', `${f.leaves} ${f.frm} to ${f.lands} ${f.to}, ${f.airline}`))));
   if (l.group === 'your choice') {
@@ -147,7 +149,7 @@ async function send(text) {
     if (r.no_credits) say('bad', 'Produck says the credits are used up, so some prices could not be searched.');
     $('work').textContent = done(r);
     if (r.services.length) rows(r.services);
-    tips(!r.bill ? ["I'm planning Goa"] : r.question === 'dates' ? ['8 to 12 January', 'Next weekend'] : r.question === 'people' ? ['2 people', 'Family of 4'] : r.question === 'budget' ? ['80000', 'No budget'] : [`What if we are ${r.bill.trip.people + 1}?`, 'One more night', 'A week later']);
+    tips(!r.bill ? ["I'm planning Goa"] : r.question === 'dates' ? ['8 to 12 January', 'Next weekend'] : r.question === 'people' ? ['2 people', 'Family of 4'] : r.question === 'budget' ? ['80000', 'No budget'] : r.question === 'needs' ? ['Nothing special', 'Comfort first', 'An elder travels with us'] : [`What if we are ${r.bill.trip.people + 1}?`, 'One more night', ...['Comfort trip', 'Business trip', 'Saving trip', 'Usual trip'].filter(x => !x.toLowerCase().startsWith(r.bill.trip.style)).slice(0, 1)]);
     $('log').scrollTop = 1e9;
   } catch {
     clearInterval(look);
