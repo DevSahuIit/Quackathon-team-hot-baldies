@@ -56,8 +56,11 @@ def check(b, secs):
     for l in b['lines']:  # the price in the total is the first offer, the cheapest one, and it has a page and its words
         if l['label'] in ('found', 'calculated') and l['likely'] is not None and l['id'] != 'room_tax' and not (l['source'] and l['quote']): bad.append(f"{l['id']}: no page or quote")
         o = l.get('offers')
-        if o and (o[0]['url'] != l['source'] or o[0]['quote'] != l['quote'] or o[0]['rs'] != min(x['rs'] for x in o)): bad.append(f"{l['id']}: not the cheapest offer")
-        if o and l['id'].startswith('flight') and l['likely'] != o[0]['rs'] * b['trip']['people']: bad.append(f"{l['id']}: not the first offer times the people")
+        p = l.get('chosen') or o and o[0]  # the flight chosen for its value, when its page gives its own price; else the first offer
+        if o and o[0]['rs'] != min(x['rs'] for x in o): bad.append(f"{l['id']}: the first offer is not the cheapest")
+        if p and (p['url'] != l['source'] or p['quote'] != l['quote']): bad.append(f"{l['id']}: the price is not from the page it names")
+        if l.get('chosen') and not (l['chosen']['flight'] in l['quote'] and l['chosen']['flight'] in l['note']): bad.append(f"{l['id']}: the price is not of the flight it names")
+        if p and l['id'].startswith('flight') and l['likely'] != p['rs'] * b['trip']['people']: bad.append(f"{l['id']}: not the named price times the people")
     if secs > LIMIT: bad.append(f'{secs:.0f} s is over {LIMIT} s')
     return bad
 

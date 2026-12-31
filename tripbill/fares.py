@@ -138,9 +138,10 @@ def exa_table(url, text, a, b, want, usd):
     for r in re.finditer(r'\| ([A-Z0-9]{2} \d+) \| ([^|]+?) \| (\d\d:\d\d) \| (\d\d:\d\d)[^|]*\| ([^|]+?) \| ([A-Z]{3}) → ([A-Z]{3}) \|(?: (~?)\$(\d+) \|)?', text):
         if r[6] not in codes(a) or r[7] not in codes(b):
             continue
-        flights.append(dict(flight=r[1], airline=r[2].split(' (')[0], leaves=r[3], lands=r[4], takes=r[5], frm=r[6], to=r[7]))
+        flights.append(dict(flight=r[1], airline=r[2].split(' (')[0], leaves=r[3], lands=r[4], takes=r[5], frm=r[6], to=r[7]))  # the table has only flights without a stop
         if r[9] and not r[8] and usd:
             fares.append(dict(rs=round(int(r[9]) * usd), day=want, airport=(r[6], r[7]), quote=f'{r[1]} {r[6]} → {r[7]} ${r[9]}'))
+            flights[-1].update(rs=fares[-1]['rs'], quote=fares[-1]['quote'], url=url)
     return fares, flights
 
 
