@@ -5,6 +5,9 @@ ROOT = Path(__file__).parent.parent
 sys.path[:0] = [str(ROOT)]
 from tripbill import agent as A, bill as B, services as S
 bad, asked = [], []
+from tripbill import world
+PLACES = json.loads((ROOT / 'tests' / 'world_places.json').read_text())
+S.call = lambda route, a, timeout=20: {'results': PLACES.get(f"{a['query']['name']}|{a['query'].get('countryCode', '')}", [])} if 'geocoding' in route else None
 
 
 def ok(name, x):
@@ -37,7 +40,7 @@ ok('the lines that count add up', sum(l.get('likely', 0) for l in b['lines'] if 
 ok('with an unknown price the budget is not judged', json.loads(call(**TRIP, budget=500000)['content'][0]['text'])['budget']['fits'] is None)
 
 n = len(asked)
-for name, a, word in (('no dates', {k: TRIP[k] for k in ('from', 'to', 'people')}, 'go, back'), ('unknown place', dict(TRIP, to='Atlantis'), 'I know: '), ('a list as place', dict(TRIP, to=['Goa']), 'I know: '), ('past', dict(TRIP, go='2020-01-01'), 'past'),
+for name, a, word in (('no dates', {k: TRIP[k] for k in ('from', 'to', 'people')}, 'go, back'), ('unknown place', dict(TRIP, to='Atlantis'), 'do not know a place'), ('a list as place', dict(TRIP, to=['Goa']), 'must be the name of a city'), ('a shared name', dict(TRIP, to='Birmingham'), 'more than one'), ('a country', dict(TRIP, to='Vietnam'), 'whole country'), ('past', dict(TRIP, go='2020-01-01'), 'past'),
                       ('back before go', dict(TRIP, back=str(GO)), 'way back'), ('not a date', dict(TRIP, go='soon'), 'dates like'), ('a number as date', dict(TRIP, go=5), 'dates like'), ('0 people', dict(TRIP, people=0), '1 to 12'), ('true people', dict(TRIP, people=True), 'whole number'),
                       ('text people', dict(TRIP, people='2'), 'whole number'), ('low budget', dict(TRIP, budget=5), '1000 or more'), ('style', dict(TRIP, style='royal'), 'one of'), ('elder', dict(TRIP, elder='yes'), 'true or false'), ('same city', dict(TRIP, to='Delhi'), 'same airport'), ('extra', dict(TRIP, card='x'), 'do not know card')):
     r = call(**a); ok((name, r['content'][0]['text']), r['isError'] and word in r['content'][0]['text'])
@@ -56,7 +59,7 @@ R = [json.loads(l) for l in p.stdout.splitlines()]
 ok('one reply for each message, none for a notification', len(R) == 8 and p.returncode == 0)
 ok('initialize', R[0]['result']['protocolVersion'] == '2025-03-26' and 'tools' in R[0]['result']['capabilities'])
 ok('errors have their codes', [r['error']['code'] for r in (R[1], R[3], R[4], R[6])] == [-32700, -32601, -32600, -32602])
-ok('the tool is listed', R[2]['result']['tools'][0]['name'] == 'trip_bill' and 'Goa' in R[2]['result']['tools'][0]['inputSchema']['properties']['to']['enum'])
+ok('the tool is listed', R[2]['result']['tools'][0]['name'] == 'trip_bill' and 'enum' not in R[2]['result']['tools'][0]['inputSchema']['properties']['to'])
 ok('ping keeps its id', R[5] == dict(jsonrpc='2.0', id='x', result={}))
 ok('a list as arguments', R[7]['result']['isError'])
 print('agent tests: ' + ('all passed' if not bad else f'{len(bad)} failed'))

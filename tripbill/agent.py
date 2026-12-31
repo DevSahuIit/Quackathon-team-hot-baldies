@@ -7,11 +7,11 @@ CITIES = [c for c in [*places.AIR, *places.GATE] if places.gateway(c)]
 STYLES = list(B.STYLES)
 TOOL = dict(
     name='trip_bill',
-    description='The whole price of a trip in India by plane, in rupees: flights, room, tax, bags, rides, food, local travel and a reserve. Every line has a low, likely and high number and a label: found on a page, calculated from found prices, or assumed. '
+    description='The whole price of a trip by plane, in rupees, for any city with an airport near it. It works best for trips from or to India: flights, room, tax, bags, rides, food, local travel and a reserve. Every line has a low, likely and high number and a label: found on a page, calculated from found prices, or assumed. '
                 'A line without a price says "not found", never 0. It searches live, so it takes about 10 to 20 seconds. It books nothing. Tell the user which lines are assumed and what is missing.',
     inputSchema=dict(type='object', additionalProperties=False, required=['from', 'to', 'go', 'back', 'people'], properties={
-        'from': dict(type='string', enum=CITIES, description='City where the trip starts'),
-        'to': dict(type='string', enum=CITIES, description='Where the trip goes'),
+        'from': dict(type='string', maxLength=80, description='City where the trip starts, not a country. Add the country or state when the name is shared: "London, Canada"'),
+        'to': dict(type='string', maxLength=80, description='City where the trip goes, written the same way'),
         'go': dict(type='string', format='date', description='Day of the flight there, YYYY-MM-DD'),
         'back': dict(type='string', format='date', description='Day of the flight back, YYYY-MM-DD'),
         'people': dict(type='integer', minimum=1, maximum=12),
@@ -27,7 +27,7 @@ def trip_bill(a):
     if extra: raise ValueError(f"I do not know {', '.join(extra)}. I know: {', '.join(known)}.")
     if gone: raise ValueError(f"Please give me also: {', '.join(gone)}.")
     for k in ('from', 'to'):
-        if a[k] not in CITIES: raise ValueError(f"I do not know the place in '{k}'. I know: {', '.join(CITIES)}.")
+        if not isinstance(a[k], str) or not 2 < len(a[k].strip()) <= 80: raise ValueError(f"'{k}' must be the name of a city.")
     try: go, back = (D.date.fromisoformat(a[k]) for k in ('go', 'back'))
     except (TypeError, ValueError): raise ValueError("'go' and 'back' must be dates like 2027-01-08.") from None
     people, budget, style, elder = a['people'], a.get('budget'), a.get('style', 'usual'), a.get('elder', False)
@@ -35,6 +35,13 @@ def trip_bill(a):
     if budget is not None and (type(budget) is not int or budget < 1000): raise ValueError("'budget' must be a whole number of rupees, 1000 or more.")
     if style not in STYLES: raise ValueError(f"'style' must be one of: {', '.join(STYLES)}.")
     if type(elder) is not bool: raise ValueError("'elder' must be true or false.")
+    a = dict(a)
+    for k in ('from', 'to'):
+        if a[k] in CITIES: continue
+        name = a[k].split(',')[0].strip()
+        got, words, _ = T.find(name, a[k].lower().strip())
+        if not got: raise ValueError(f"'{k}': {words}" + (' Send the name with its country or state.' if 'more than one' in words else ''))
+        a[k] = got
     wrong = T._problem(dict(a, go=go, back=back, people=people), D.date.today())
     if wrong: raise ValueError(wrong)
     before = len(S.CALLS)
@@ -42,7 +49,7 @@ def trip_bill(a):
     calls, names = S.CALLS[before:], {l['id']: l['name'] for l in b['lines']}
     return dict(
         trip=b['trip'], total=b['total'], currency='INR', flights_and_room=b['flights_and_room'],
-        complete=b['complete'], not_found=[names[i] for i in b['missing']],
+        complete=b['complete'], not_found=[names[i] for i in b['missing']], not_in_total=[names[i] for i in b['unpriced']],
         budget=b['budget'], searches=len(calls), searches_failed=sum(not c['ok'] for c in calls),
         lines=[{k: l[k] for k in ('group', 'name', 'low', 'likely', 'high', 'label', 'note', 'source', 'quote', 'nearby') if l[k] is not None} | ({} if l['included'] else {'counted': False}) for l in b['lines']],
         suggested_flights=b['fit'],

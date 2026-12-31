@@ -4,7 +4,7 @@ Only row layouts we have seen are read. Each price belongs to one date. The dire
 else from the last "X to Y" before it, else from the address of the page."""
 import datetime as D
 import re
-from . import places, services as S
+from . import places, services as S, world
 from .places import AIR, codes
 
 OLDEST = 14  # days: older copies of a page are refused
@@ -41,6 +41,17 @@ CPAIR = re.compile(r'\b([A-Z]{3})\s*(?:to|→|–|-|->)\s*([A-Z]{3})\b')
 MENU = re.compile(r'one[- ]?way\s*[|/,]?\s*round[- ]?trip\s*[|/,]?\s*(?:multi[- ]?city)?', re.I)
 NOT_A_FARE = re.compile(r'round[- ]?trip|\breturn\b|two[- ]?way|\bsave\b|\boff\b|cashback|discount|coupon|\bemi\b|/\s?month|per month|'
                         r'total for|\b\d+ (?:travell?ers|adults|people|passengers|persons)|business|first class|premium|\bfee\b|\bbag', re.I)
+
+
+RATES = {}  # (currency, day): rupees
+
+
+def in_rupees(cur, amount):
+    """A price in another currency, with the rate of today. None without a rate: then the price is not used."""
+    if cur not in {v[1] for v in world.LAND.values()}: return None
+    key = (cur, str(D.date.today()))
+    if not RATES.get(key): RATES[key] = S.rate(cur)
+    return RATES[key] and round(amount * RATES[key])
 
 
 def rupees(s):
@@ -165,11 +176,14 @@ def page_fares(url, text, a, b, want, today=None):
 
     from_url = url_airports(url, a, b)
 
-    def add(m, day, price, own=None, airport=None):
+    def add(m, day, price, own=None, airport=None, cur=None):
         if any(s < m.end() and m.start() < e for s, e in used):
             return
         used.append(m.span())
         d, v = read_date(day, want), rupees(price)
+        if cur:
+            if not d or abs((d - want).days) > 3 or own != (a, b): return  # no rate is asked for a price that cannot count
+            v = in_rupees(cur, float(price.replace(',', ''))) or 0
         if d and least <= v <= most and (own or way(m.start())) == (a, b) and not NOT_A_FARE.search(near_words(text, *m.span())) \
                 and (own or not under_bad_heading(m.start())):
             ago = re.search(r'^\W*Seen:\s*(\w+ \w+ ago)', text[m.end():m.end() + 40], re.I)
@@ -181,6 +195,9 @@ def page_fares(url, text, a, b, want, today=None):
     #    "DEL–GOI, Fri, Jan 08 2027: From ₹9,438"
     for m in re.finditer(rf'\b([A-Z]{{3}})\s?[–-]\s?([A-Z]{{3}}),\s*((?i:{DATE})):\s*From\s*({PRICE})', text):
         add(m, m[3], m[4], (CODE.get(m[1]), CODE.get(m[2])), (m[1], m[2]))
+    #    the same row of an airline in its own currency: "ORY–FCO, 15 Jan 2027: From EUR56". Only one date, so one way
+    for m in re.finditer(rf'\b([A-Z]{{3}})\s?[–-]\s?([A-Z]{{3}}),\s*((?i:{DATE})):\s*From\s*(?!INR)([A-Z]{{3}})\s?(\d[\d,]*(?:\.\d+)?)', text):
+        add(m, m[3], m[5], (CODE.get(m[1]), CODE.get(m[2])), (m[1], m[2]), m[4])
     # 2. "₹ 8,256 Oneway fare on 8 January", "₹7,485 on 11 Jan"
     for m in re.finditer(rf'({PRICE})\s*(?:one-?\s?way fare\s*)?on\s+({DATE})', text, re.I):
         add(m, m[2], m[1])

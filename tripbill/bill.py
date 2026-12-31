@@ -4,6 +4,7 @@ A line remembers its lookups by the inputs it depends on, so a change asks again
 Empty answers are never remembered."""
 import datetime as D
 import math
+import re
 import threading
 from concurrent.futures import ThreadPoolExecutor
 from . import loop, fares, fit, hotels, places, rooms, services as S, world
@@ -167,6 +168,8 @@ def make(frm, to, go, back, people, budget=None, choice=None, style='usual', eld
             continue
         air = ' to '.join(places.NAME.get(c, c) for c in f['airport']) if f['airport'] else 'airport not stated with this fare'
         note = f"{f['likely']:,} a person, {'one way' if 'way' in f['quote'].lower() else 'read as one way'}, " + ('exact day' if f['exact'] else f"NEARBY DATE {f['day']}") + f". {f['sellers']} seller(s). {air}. From a stored copy of the page read {today}" + (f", which says: {f['seen']}" if f['seen'] else ', which gives no date for its prices') + '. Prices move.'
+        other = re.search(r'From\s*(?!INR)([A-Z]{3})\s?\d', f['quote'])
+        if other: note += f' The page gives it in {other[1]}, changed to rupees with the rate of today.'
         if f.get('by_address'):
             note += ' The airports are from the address of the page.'
         out = got['out']

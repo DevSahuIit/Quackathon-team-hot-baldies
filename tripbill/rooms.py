@@ -6,7 +6,7 @@ from . import services as S
 from .fares import DATE, PRICE, read_date, rupees
 
 _D = r'\d{1,2} [A-Z][a-z]{2}'
-EXPEDIA = re.compile(rf'price is ({PRICE})((?: {PRICE})*) total includes taxes (?:&|and) fees ({_D}(?: \d{{4}})?) - ({_D} \d{{4}})')
+EXPEDIA = re.compile(rf'price is ({PRICE})((?: {PRICE})*) total (?:includes taxes (?:&|and) fees )?({_D}(?: \d{{4}})?) - ({_D} \d{{4}})')
 PLAIN = re.compile(rf'({PRICE}|\d[\d,]+ INR)\s*(?:per room )?(?:per|a|/) ?night,? ({_D}(?: \d{{4}})?) - ({_D} \d{{4}})')
 NOT_A_ROOM = re.compile(r'per person|per head|sharing|dorm|\bbed in\b|\bsave\b|\boff\b|for \d+ (?:nights|rooms)|\bbunk\b', re.I)
 
@@ -24,6 +24,7 @@ def dated(url, text, today, tax=1.25):
             if not first or first < today or not 1 <= (last - first).days <= 30:
                 continue
             if rx is EXPEDIA:
+                if 'includes' not in m[0] and tax <= 1.25: continue  # for some countries the page only says "total". Inside India it always says more
                 if re.search(r'dorm|hostel|\bbunk', text[max(0, m.start() - 60):m.start()], re.I):
                     continue
                 total = rupees(re.findall(PRICE, m[0])[-1])  # the first number must be one night: times nights plus tax gives the total

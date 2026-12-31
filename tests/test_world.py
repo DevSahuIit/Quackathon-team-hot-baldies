@@ -80,4 +80,9 @@ if __name__ == '__main__':
     ok('the other direction', page(f'Dubai to Delhi {g} ₹21,000') == []); ok('another city', page(f'Delhi to Bangkok {g} ₹21,000') == [] and page(f'Delhi to Helsinki {g} ₹21,000') == [])
     ok('Goa does not take a fare to Dubai', fares.page_fares('https://www.ixigo.com/x', f'Delhi to Dubai {g} ₹21,000', 'Delhi', 'Goa', GO) == [])
     ok('a range of days is a return trip', page(f'DEL–DXB, {GO:%-d %b %Y} – {BACK:%-d %b %Y}: From INR30,363') == [])
+    euro = lambda t: [f['rs'] for f in fares.page_fares('https://www.wizzair.com/x', t, 'Delhi', 'Dubai', GO)]
+    ok('an airline row in its own currency', euro(f'DEL–DXB, {GO:%-d %b %Y}: From EUR100 ') == [2500])
+    ok('not the other way, not a return trip, not an unknown currency', euro(f'DXB–DEL, {GO:%-d %b %Y}: From EUR100 ') == euro(f'DEL–DXB, {GO:%-d %b %Y} – {BACK:%-d %b %Y}: From EUR100 ') == euro(f'DEL–DXB, {GO:%-d %b %Y}: From QQQ100 ') == [])
+    short = f'The price is ₹6,628 ₹6,628 ₹8,020 total {GO:%-d %b} - {GO + D.timedelta(1):%-d %b %Y}'
+    ok('a room page that only says total', len(rooms.dated('https://www.expedia.co.in/Tokyo-Hotels', short, TODAY, 1.4)) == 1 and rooms.dated('https://www.expedia.co.in/Goa-Hotels', short, TODAY) == [])
     print(f'world tests: {n[0] - len(bad)} of {n[0]} passed'); sys.exit(bool(bad))
