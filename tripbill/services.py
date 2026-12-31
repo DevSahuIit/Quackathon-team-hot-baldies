@@ -110,6 +110,21 @@ def call(route, args, timeout=20):
     return out if good else None
 
 
+def once(route, args, timeout):
+    """One try, for a service that was found while the app runs: a slow or broken one must not hold up the bill. The answer, or None."""
+    body = json.dumps({'route_id': route, **args}).encode()
+    head = {'Authorization': f'Bearer {key()}', 'Content-Type': 'application/json', 'User-Agent': 'tripbill/0.1'}
+    t0, status, out = time.time(), 0, None
+    try:
+        with _few, urllib.request.urlopen(urllib.request.Request(BASE + 'call', body, head), timeout=timeout) as r: reply = json.loads(r.read())
+        status, out = reply.get('status', 200), None if reply.get('body_truncated') else reply.get('body')
+    except urllib.error.HTTPError as e: status = e.code
+    except (OSError, ValueError): pass
+    good = status == 200 and isinstance(out, (dict, list))
+    with _lock: CALLS.append(dict(service=route.split(':')[0], seconds=round(time.time() - t0, 1), ok=good, status=status, why=None if good else 'no usable answer'))
+    return out if good else None
+
+
 def _pages(reply, field):
     if reply is None:
         return None  # the search failed, which is not the same as finding nothing

@@ -1,0 +1,119 @@
+"""Find a service for a need while the app runs: ask Produck, look at each candidate, try it on the traveller's own question, let code check the answer, keep the one that passed.
+
+No service is named here. A need says what we have, what we want back and how code can tell a wrong answer:
+    best('road', ((28.65, 77.23), (27.50, 77.67)))   # {'km': 160, 'ferry': 0, 'hours': 2.5, 'service': 'GraphHopper'} or None
+LOG holds what happened to every candidate, also why one was refused. The page can show it."""
+import json, math, re, threading, time, urllib.error, urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from . import services as S
+
+LOG = []            # dict(need, service, state: 'refused' | 'failed' | 'chosen', why, seconds)
+FOUND = {}          # need: (when, routes that our key can call, in the order they are tried)
+SECONDS = 9         # for one question, all candidates together
+KEEP = 3600         # after this the services are looked up again
+_lock, _looking = threading.Lock(), threading.Lock()
+
+
+def _ask(goal, provider=None, timeout=6):
+    """Produck's own search: services for a goal, or the routes of one service. None when it does not answer."""
+    body = json.dumps({'query': goal, **({'provider': provider} if provider else {})}).encode()
+    head = {'Authorization': f'Bearer {S.key()}', 'Content-Type': 'application/json', 'User-Agent': 'tripbill/0.1'}
+    try:
+        with urllib.request.urlopen(urllib.request.Request(S.BASE + 'search', body, head), timeout=timeout) as r: return json.loads(r.read())
+    except (OSError, ValueError): return None
+
+
+def _log(need, service, state, why, seconds=0):
+    with _lock:
+        LOG[:] = [x for x in LOG if (x['need'], x['service']) != (NEEDS[need]['say'], service)] + [dict(need=NEEDS[need]['say'], service=service, state=state, why=why, seconds=round(seconds, 1))]
+
+
+def look(need):
+    """The routes that could answer, best first. Asked once and kept, because the search takes some seconds."""
+    with _looking: return _look(need)
+
+
+def _look(need):
+    old = FOUND.get(need)
+    if old and time.time() - old[0] < KEEP: return old[1]
+    n, listed, usable = NEEDS[need], {}, []
+    with ThreadPoolExecutor(6) as pool:
+        for reply in pool.map(_ask, n['goals']):
+            for p in (reply or {}).get('providers', []): listed.setdefault(p['id'], p.get('name') or p['id'])
+        # The same words do not always bring the same routes, so every service is asked with all our goals
+        pairs = [(goal, p) for p in listed for goal in n['goals']]
+        replies = dict(zip(pairs, pool.map(lambda x: _ask(*x), pairs)))
+    for p, name in listed.items():
+        mine = [replies[goal, p] for goal in n['goals']]; reply = next((r for r in mine if r), None)
+        routes = list({r['routeId']: r for x in mine for r in (x or {}).get('candidates', [])}.values())
+        ready = [r for r in routes if r.get('auth_policy') in ('public', 'instant')]
+        fit = [r for r in ready if n['fit'](r)]
+        if fit: usable += [dict(id=r['routeId'], name=name) for r in fit[:2]]
+        else: _log(need, name, 'refused', 'did not answer' if reply is None else 'needs an account of its own' if routes and not ready else 'cannot take this question')
+    if usable: FOUND[need] = (time.time(), usable)
+    return usable
+
+
+def best(need, value):
+    """The first checked answer, with the name of its service, or None. The winner is asked first next time; when it goes wrong, the others get their turn."""
+    n, t0 = NEEDS[need], time.time()
+    for r in list(look(need)):
+        left = SECONDS - (time.time() - t0)
+        if left < 1: break
+        t1 = time.time(); body = S.once(r['id'], n['args'](value), left); took = time.time() - t1
+        answer = n['read'](body) if body is not None else None
+        why = 'no answer' if body is None else 'the answer has no ' + n['wants'] if answer is None else n['check'](answer, value)
+        if why: _log(need, r['name'], 'failed', why, took); continue
+        _log(need, r['name'], 'chosen', n['proof'](answer, value), took)
+        with _lock:
+            when, routes = FOUND[need]; FOUND[need] = (when, [r, *(x for x in routes if x is not r)])
+        return dict(answer, service=r['name'])
+    return None
+
+
+# ---- the way by road between two positions
+def _line(text):
+    """The points of an encoded line (Google polyline, 5 decimals)."""
+    out, at, i = [], [0, 0], 0
+    while i < len(text):
+        for k in (0, 1):
+            shift = value = 0
+            while True:
+                c = ord(text[i]) - 63; i += 1; value |= (c & 31) << shift; shift += 5
+                if c < 32: break
+            at[k] += ~(value >> 1) if value & 1 else value >> 1
+        out.append((at[0] / 1e5, at[1] / 1e5))
+    return out
+
+
+def _km(a, b):
+    la, lo, lb, lp = map(math.radians, (*a, *b))
+    return 12742 * math.asin(math.sqrt(math.sin((lb - la) / 2) ** 2 + math.cos(la) * math.cos(lb) * math.sin((lp - lo) / 2) ** 2))
+
+
+def _takes_points(route):
+    p = {x['name']: x.get('type') for x in (route.get('card') or {}).get('requiredParams') or []}
+    return route.get('method') == 'GET' and p == {'point': 'array'}
+
+
+def _read_road(body):
+    try:
+        p = body['paths'][0]; pts = _line(p['points']) if isinstance(p.get('points'), str) else []
+        sea = sum(_km(u, v) for a, b, kind in (p.get('details') or {}).get('road_environment', []) if kind == 'ferry' for u, v in zip(pts[a:b], pts[a + 1:b + 1]))
+        return dict(km=max(1, round(p['distance'] / 1000 - sea)), ferry=round(sea), hours=round(p['time'] / 3.6e6, 1), ends=(pts[0], pts[-1]) if pts else None)
+    except (AttributeError, KeyError, IndexError, TypeError, ValueError): return None
+
+
+def _check_road(x, ab):
+    air, way = _km(*ab), x['km'] + x['ferry']
+    if way < .95 * air - 1: return f'{way} km by road is shorter than the straight line, {air:.0f} km'
+    if air > 5 and way > 4 * air: return f'{way} km is more than four times the straight line, {air:.0f} km'
+    if x['ends'] and max(_km(x['ends'][0], ab[0]), _km(x['ends'][1], ab[1])) > 15: return 'no road within 15 km of one of the places'
+    if x['hours'] <= 0 or not 5 <= way / x['hours'] <= 130: return f"{way} km in {x['hours']} hours cannot be right"
+
+
+NEEDS = {'road': dict(
+    say='road distance between two places', goals=('road distance between two places', 'directions by car', 'calculate a route'), wants='distance', fit=_takes_points,
+    args=lambda ab: {'query': {'point': [f'{p[0]:.4f},{p[1]:.4f}' for p in ab], 'profile': 'car', 'instructions': 'false', 'details': ['road_environment']}},
+    read=_read_road, check=_check_road,
+    proof=lambda x, ab: f"{x['km']} km by road" + (f" and {x['ferry']} km by ferry" if x['ferry'] else '') + f", the straight line is {_km(*ab):.0f} km")}
