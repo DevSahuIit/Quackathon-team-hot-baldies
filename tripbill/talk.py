@@ -6,7 +6,7 @@ Try it: python3 -m tripbill.talk"""
 import copy
 import datetime as D
 import re
-from . import freeter, bill as B, hotels as H, places, services as S, world, sights
+from . import ask, freeter, bill as B, hotels as H, places, services as S, world, sights
 from . import choices
 from .fares import CITY, M, _M
 
@@ -481,6 +481,9 @@ def read_people(x, waiting, now=2):
 
 def read_budget(x, waiting):
     """Rupees, False for "no budget", None when nothing is said."""
+    if re.search(r"\b(?:forget|drop|remove|ignore|skip|cancel|without|no|not have) (?:about )?(?:the |my |our |any |a )?budget\b(?! (?:hotel|trip|room|flight|airline))", x): return False
+    if re.search(ask.MONEY, x): return False
+    if ask.seen(x) or ask.nightly(x): return None
     if waiting == 'budget' and re.fullmatch(r"\W*(?:no|none|nope|not really|no (?:budget|idea|limit)|skip|(?:i am |i'm )?(?:not sure|flexible)(?: yet)?|(?:i )?(?:don't|do not) (?:know|have one)(?: yet)?|any(?:thing)?|open|whatever|what (?:do|would) you (?:suggest|recommend|think)|you (?:choose|decide))\W*", x):
         return False
     m = re.search(r'(₹|\brs\.?|\binr|budget|under|below|within|at most|max(?:imum)?)\D{0,12}(\d[\d,]*(?:\.\d+)?)\s*(k\b|thousand|lakhs?|lacs?|l\b)?(?!\s*(?:people|night|day|person|adult))', x) \
@@ -497,7 +500,7 @@ ALWAYS = {'food': r'food|meals?', 'bag': r'bags?|baggage|luggage', 'booking': r'
 
 
 STYLE = {'business': r"(?:business|work|office|client) (?:trip|travell?er|travel|person|meeting)|(?:for|on) (?:business|work)\b(?! class)|conference|i am a business|i'm a business|^\W*business\W*$",
-         'luxury': r'luxur\w+|extravagan\w+|lavish\w*|splurge|fancy|(?:go )?all out|(?:5|five)[- ]stars?|money is no (?:issue|problem|object)',
+         'luxury': r'luxur\w+|extravagan\w+|lavish\w*|splurge|fancy|(?:go )?all out|(?:5|five)[- ]stars?' + '|' + ask.MONEY,
          'comfort': r'comfort(?:able|ably)?|(?:nice|good|better|premium) (?:hotel|room)|honeymoon',
          'saving': r'(?:cheap|low[- ]cost|budget|saver|saving) (?:trip|hotel|room|stay|travell?er|style)|backpack\w*|save money|as cheap as possible|cheapest|less comfort\w*',
          'usual': r'(?:usual|normal|ordinary|standard) (?:trip|hotel|room|style|way|bill)'}
@@ -511,7 +514,7 @@ def read_style(x):
 
 
 ELDER = r"\b(?:elder(?:s|ly)?(?! (?:brother|sister|son|daughter|cousin))|senior citizens?|seniors?|old (?:parents?|people|man|woman)|grand(?:ma|pa|mother|father|parents?|mom|dad)|(?:old|aged) (?:mother|father|mom|dad)|can(?:'t|not) walk (?:much|far|long)|wheelchair)\b"
-NEAR = re.compile(r"\b(?:hotel|room|stay|staying|place|resort)\b[^.,]*?\b(?:near|close to|close by|closeby|next to|around|beside)\b\s*(?:to\s+)?(?:the\s+|my\s+)?([a-z][a-z ]*)?", re.I)
+NEAR = re.compile(r"\b(?:hotel|room|stay|staying|place|resort)\b[^.,]*?\b(?:near|close to|close by|closeby|next to|around(?!\s*(?:₹|rs|inr|\d))|beside)\b\s*(?:to\s+)?(?:the\s+|my\s+)?([a-z][a-z ]*)?", re.I)
 STOP = re.compile(r"\b(?:even|if|and|but|with|for|please|is|are|okay|ok|so|because|though|although|from|in|at|,)\b.*", re.I)
 
 
@@ -522,7 +525,7 @@ def read_aim(x, waiting):
     if waiting != 'aim':
         return 'both' if re.fullmatch(r'\W*(?:actually |rather |now )?both\W*', x) else 'saving' if re.search(r'\b(?:low|lower|lowest) (?:price|cost)\b', x) else None
     if re.search(r'\b(?:both|balance\w*|mix|middle|in between|in the middle)\b', x): return 'both'
-    return 'saving' if re.search(r'\b(?:low|price|cheap\w*|budget|money|save|saving|cost)\b', x) and not read_style(x) else None
+    return 'saving' if re.search(r'\b(?:low|price|cheap\w*|budget|money|save|saving|cost)\b', x) and not re.search(r'\d', x) and read_budget(x, None) is None and not read_style(x) else None  # "budget 90000" is an amount and not a kind of trip
 
 
 def read_hotel(x, bill, pair, waiting):
@@ -811,14 +814,23 @@ def _rs(v):
 
 UNDO = r'\W*(?:undo(?: (?:that|it|this|the last (?:change|one)))?|go back|take (?:that|it) back|(?:change|put) (?:it|that) back)(?: please)?\W*'
 
+AFRESH = r'\W*(?:start (?:over|again|afresh|from (?:scratch|the beginning))|restart|reset|new trip|begin again)(?: please)?\W*'
+
 
 def say(state, text, choice=None):
     """One message. Every change keeps a copy of the trip before it, so "undo" gives back exactly what was there."""
+    if re.fullmatch(AFRESH, text.lower()):
+        today = state['today']; state.clear(); state.update(start(today))
+        return dict(text='All right, from the beginning. Where do you want to go?', question='to', bill=None, changed=[], calls=0, afresh=True, guess=_guess(state))
+    if state['past'] and state['past'][-1]['trip']['people'] < state['trip']['people'] and re.fullmatch(r"\W*(?:(?:ok|okay|and|so|then|now|no|actually)\W+)*(?:without (?:her|him|them)|(?:she|he|they) (?:is|are|will|does|do)?(?:n't| not)[ a-z]*)\W*", text.lower().replace('’', "'")): text = 'undo'  # who came last stays at home
+    elif state['bill'] and state['trip']['people'] > 1 and re.fullmatch(r"\W*(?:she|he|they) (?:is|are|will|can|does|do)?(?:n't| ?not) (?:come|coming|join|joining|travel\w*|go|going)\W*", text.lower().replace('’', "'")):
+        state['waiting'], state['q'] = 'people', 'How many are you now?'
+        return dict(text=state['q'], question='people', bill=state['bill'], changed=[], calls=0, guess=_guess(state))
     if re.fullmatch(UNDO, text.lower()) and state['bill']:
         now, past = state['bill'], state['past']
         if past: state.update(past.pop())
         new, was = state['bill'], {l['id']: l['likely'] for l in now['lines']}
-        text = f"Undone. The total is about {_rs(new['total']['likely'])} again." if now is not new else 'There is nothing to undo.'
+        text = ('Undone. ' + (f"The total is about {_rs(new['total']['likely'])} again." if new['total']['likely'] else 'The trip is as it was before.')) if now is not new else 'There is nothing to undo.'
         changed = [dict(id=l['id'], name=l['name'], before=was.get(l['id']), now=l['likely']) for l in new['lines'] if was.get(l['id']) != l['likely']]
         return dict(text=text + (' ' + state['q'] if state['waiting'] else ''), question=state['waiting'], bill=new, changed=changed, calls=0, pair=[h['name'] for h in state['pair']], guess=_guess(state))
     if state['bill'] and re.fullmatch(r'\W*(?:i am a |i\'m a )?freeters?(?: mode)?\W*', text.lower().replace('’', "'")):  # a small secret, see freeter.py
@@ -840,6 +852,7 @@ def _ask(state, words):
 def _say(state, text, choice=None, given=None):
     """choice: what the person ticked on the page since the last message. given: places already found, {'to': 'Dubai'}."""
     x = re.sub(r'\s+', ' ', text.lower().replace('’', "'")).strip()
+    x = ask.words(x)
     x = re.sub(rf"\b(?:{'|'.join(SHORT)})\b", lambda m: SHORT[m[0]], x)
     x = re.sub(r'\b(to|from|in|visit) la(?=\W*$|[,.!?]| (?:for|from|in|on|with|next|to)\b| \d)', r'\1 los angeles', x)  # not La Paz
     x = re.sub(r'\b(?:maybe|may be|perhaps|probably|i think|i guess)\b', ' ', x)  # "maybe 1 lakh" is not the 1st of May
@@ -882,7 +895,7 @@ def _say(state, text, choice=None, given=None):
         if new_place and not new_place[0]:
             state['open'] = ('to', text, new_place[2]) if new_place[2] else None
             return _ask(state, new_place[1] + ' I kept the trip as it was.')
-        if new_place: given, x = {'to': new_place[0]}, new_place[1]
+        if new_place: given, x = {'from' if new_place[0] == state['trip']['from'] and 'from' not in state['told'] else 'to': new_place[0]}, new_place[1]  # "Delhi" after "Goa": yes, that start
         B.add_up(state['bill'], state['choice'])
         back = dict(question=state['waiting'], bill=state['bill'], calls=0)
         again = ' ' + state['q'] if state['waiting'] else ''
@@ -892,7 +905,7 @@ def _say(state, text, choice=None, given=None):
             found = sorted(state['bill']['hotels']['all'], key=H.SORT[order])[:3]
             text = f"Hotels by {order}: " + '; '.join(f"{h['name']}, {_rs(h['rs'])} a night, {_far(h, state['bill']['hotels']['sight'])}" + (f", {h['rating']:g} out of 10" if h['rating'] else '') for h in found) + '. The room line on the bill has all of them.' if found else 'I could not read single hotels for this trip.'
             return dict(back, text=text + again, changed=[], sort=order)
-        why = None if read_dates(x, state['trip'], state['today']) or read_people(x, None) is not None or read_budget(x, None) else explain(state['bill'], x)
+        why = None if read_dates(x, state['trip'], state['today']) or read_people(x, None) is not None or read_budget(x, None) else explain(state['bill'], x) or ask.answer(state['bill'], x, _rs)
         if why: return dict(back, text=why + again, changed=[], pair=[h['name'] for h in state['pair']])
         if state['waiting'] == 'hotel' and len(state['pair']) > 1 and re.fullmatch(r'\W*(?:yes|yeah|ok|okay|sure|fine|take it)\W*', x):
             return dict(back, text='Which one, the first or the second?', changed=[], pair=[h['name'] for h in state['pair']])
@@ -907,7 +920,7 @@ def _say(state, text, choice=None, given=None):
             state['choice'].update(want); B.add_up(state['bill'], state['choice'])
             if not _names(state['bill'], want): return dict(back, text='This trip is by road, so there are no seats to choose.' + again, changed=[])
             return dict(back, text=f"{_names(state['bill'], want)}: {'counted' if list(want.values())[0] else 'taken out'}. {_plan(state['bill'])}" + again, changed=[dict(id=k) for k in want])
-        if state['waiting'] not in ('aim', 'hotel') and read_near(x) is None and read_style(x) is None and re.search(r'\b(?:expensive|costly|so much|so high|cheaper|biggest|most money)\b', x):
+        if state['waiting'] not in ('aim', 'hotel') and read_near(x) is None and read_style(x) is None and re.search(r'\b(?:expensive|costly|so much|so high|cheaper|biggest|most money|too much|too high)\b', x):
             top = sorted((l for l in state['bill']['lines'] if l['included'] and l['likely']), key=lambda l: -l['likely'])[:3]
             return dict(back, text='The largest lines are ' + ', '.join(f"{l['name']} {_rs(l['likely'])}" for l in top) + '. Try other dates or fewer nights, or take out activities.' + again, changed=[])
     t, waiting = dict(state['trip']), state['waiting']
@@ -956,6 +969,10 @@ def _say(state, text, choice=None, given=None):
     if frm: t['from'] = frm
     if to: t['to'] = to
     dates, people, budget = (None, None, None) if hotel else (read_dates(x, t, state['today']), read_people(x, waiting, t['people']), read_budget(x, waiting))
+    if not state['bill'] and not hotel and budget is None and not ask.seen(x) and not ask.nightly(x) and (m := re.search(r'(?<![\d/.-])(\d{2,3},?\d{3}|\d{1,2},\d\d,\d{3})(?![\d/-]|,\d)(?!\s*(?:km|people|nights?|days?|(?:st|nd|rd|th)\b))', x)): budget = read_budget(m[1], 'budget')  # "2 people 90000"
+    if not state['bill'] and ask.nightly(x): note.append('I cannot set a limit for one night in a hotel.')
+    if not state['bill'] and ask.seen(x): note.append('I did not take the price that you saw as your budget.')
+    if waiting == 'budget' and people is None and 'people' not in state['told'] and re.fullmatch(r'\W*(?:[1-9]|1[0-2])\W*', x): people = int(re.search(r'\d+', x)[0])  # no budget is 2 rupees
     if waiting == 'people' and people is None and re.fullmatch(r'\W*(?:just |only )?(?:me|myself|i am alone)\W*', x): people = 1
     if re.search(r'\b(?:family|parents|kids|children)\b', x): state['who'] = 'family'
     party = not hotel and read_party(re.sub(r'\bw/?(?=\s)', 'with', re.sub(r'\s(?:n|&)\s', ' and ', x)), t['people'])[1]
@@ -1028,15 +1045,18 @@ def _say(state, text, choice=None, given=None):
         if got: return _say(state, text, choice, {'to': got})
         if words: state['open'] = ('to', text, more) if more else None; return _ask(state, words)
         unknown = re.search(r"(?:planning|to|visit)\s+([A-Za-z]+)", text) if not state['trip']['to'] else None
-        if not state['trip']['to'] and (not unknown or unknown[1].lower() in COMMON): return dict(text='Where do you want to go? Name a city, for example Goa, Dubai or Hanoi.', question='to', bill=None, changed=[], calls=0)
+        if not state['trip']['to'] and (not unknown or unknown[1].lower() in COMMON): return dict(text=ask.no_place(x) or 'Where do you want to go? Name a city, for example Goa, Dubai or Hanoi.', question='to', bill=None, changed=[], calls=0)
         return dict(text=(f'I do not know "{unknown[1]}" yet. ' if unknown else 'I did not understand that. ') + HELP + ask_again, question=waiting, bill=state['bill'], changed=[], calls=0)
     if not t['to']:
         state['trip'], state['told'] = t, state['told'] | told
-        return dict(text='Where do you want to go?', question='to', bill=None, changed=[], calls=0)
+        return dict(text=ask.no_place(x) or 'Where do you want to go?', question='to', bill=None, changed=[], calls=0)
     if not state['bill'] and not frm and 'from' not in state['told'] and t['from'] == t['to']:  # "Delhi" as the destination: our own guess for the start is wrong
         state['trip'], state['told'], state['waiting'], state['q'] = t, state['told'] | told, 'from', 'Which city do you start from?'
         return dict(text=f"{t['to']}, good. {state['q']}", question='from', bill=None, changed=[], calls=0)
     wrong = _problem(t, state['today'])
+    if wrong and not state['bill'] and people is not None and not 1 <= people <= 12:  # the place and the dates stay said
+        t['people'] = state['trip']['people']; state['trip'], state['told'], state['waiting'], state['q'] = t, state['told'] | (told - {'people'}) | ({'from'} if frm else set()), 'people', 'How many of you shall I price?'
+        return dict(text=f"{wrong} {state['q']}", question='people', bill=None, changed=[], calls=0)
     if wrong:
         return dict(text=wrong + ' I kept the trip as it was.' + ask_again, question=waiting, bill=state['bill'], changed=[], calls=0)
     old, before = state['bill'], len(S.CALLS)
@@ -1079,12 +1099,14 @@ def _say(state, text, choice=None, given=None):
     s, P = new['total'], []
     add = lambda rank, text: P.append((rank, text))  # rank 1 always stays, higher ranks go first when the reply gets long
     without = f" without these, because I found no price: {_names(new, new['missing'])}" if new['missing'] else ''
+    gap = f"I found no price yet for {_names(new, new['missing'])}" if new['missing'] else 'I found no price yet'
     when = f"{t['go']:%-d %B} to {t['back']:%-d %B %Y}"
     crowd = f"{t['people']} {'person' if t['people'] == 1 else 'people'}"
     if old:  # repeat what was understood, so that a wrong reading is seen at once
         heard = [w for k, w in (('from', f"from {t['from']}"), ('to', f"to {t['to']}"), ('go', when), ('back', when), ('people', crowd)) if str(t[k]) != str(old['trip'][k])]
         if waiting: heard += [w for v, w in ((dates, when), (people, crowd), (budget, f"{_rs(t['budget'])} for the whole trip" if t['budget'] else 'no budget')) if v is not None]
         if heard: add(1, ('Got it: ' if waiting else 'Now ') + ', '.join(dict.fromkeys(heard)) + '.')
+        if budget is False and not waiting: add(1, 'No budget any more.')
         if hotel: add(1, f"{hotel['name']} it is.")
         if t['aim'] == 'both' and (aim or budget is not None or t['style'] != old['trip']['style']):
             add(1, f"The most comfort that fits is {_said(t['style'], t['to'])[4:].split(', the ')[0].rstrip('.').replace(': ', ', ')}." if t['budget'] and new['budget']['fits'] else 'Even a saving trip does not fit that budget.' if t['budget'] and not new['missing'] else 'Comfort within a budget, good.')
@@ -1101,7 +1123,7 @@ def _say(state, text, choice=None, given=None):
         if {'dates', 'people', 'budget'} <= told: state['asked'] = [*QUESTIONS, 'hotel']  # everything was said, so nothing is asked
         else: add(1, f"Cool, let's plan {t['to']}.")
         guess = [w for k, w in (('dates', 'the dates'), ('people', 'the number of people')) if k not in state['told']]  # who and what the number is for comes before the number
-        add(1, (f"{'A first guess' if guess else 'The price'} for {crowd} from {t['from']}, {when}: about {_rs(s['likely'])} for {new['covers']}{without}{'' if guess else ', from pages with these prices'}." if s['likely'] else f"{t['go']:%-d %B} to {t['back']:%-d %B %Y}: I found no price yet{without}.") + ' ' + _plan(new) + ('' if guess else (' A checked bag can cost extra.' if 'bag' in new['unpriced'] and 'visa' not in new['unpriced'] else '')))
+        add(1, (f"{'A first guess' if guess else 'The price'} for {crowd} from {t['from']}, {when}: about {_rs(s['likely'])} for {new['covers']}{without}{'' if guess else ', from pages with these prices'}." if s['likely'] else f"{t['go']:%-d %B} to {t['back']:%-d %B %Y}: {gap}.") + ' ' + _plan(new) + ('' if guess else (' A checked bag can cost extra.' if 'bag' in new['unpriced'] and 'visa' not in new['unpriced'] else '')))
         if t['aim'] == 'both' and t['budget'] and t['style'] != 'comfort' and new['budget']['fits']: add(1, 'A comfort trip does not fit that budget, so this is the best that fits.')
         other_ = (['your city'] if 'from' not in state['told'] else []) + [g.replace('number of ', '') for g in guess]
         if other_: add(1, f"I guessed {_and(other_)}, so tell me what is different.")
@@ -1114,7 +1136,7 @@ def _say(state, text, choice=None, given=None):
         same = set(new['missing']) == set(old['missing']) and not (weak and refused) and not again  # a missing source is not a cheaper trip
         if again: add(1, 'All services answered again.')
         moved = new['plan']['likely'] != old['plan']['likely']
-        if changed or d or not waiting: add(1, (f"I found no price yet{without}" if not s['likely'] else f"{'New total' if changed or d else 'The total stays'}: about {_rs(s['likely'])}{without}") + (f", {_rs(abs(d))} {'more' if d > 0 else 'less'}" if d and same and s['likely'] else '') + '.' + (' ' + _plan(new) if moved else ''))
+        if changed or d or not waiting: add(1, (gap if not s['likely'] else f"{'New total' if changed or d else 'The total stays'}: about {_rs(s['likely'])}{without}") + (f", {_rs(abs(d))} {'more' if d > 0 else 'less'}" if d and same and s['likely'] else '') + '.' + (' ' + _plan(new) if moved else ''))
         elif moved: add(1, _plan(new))
         if refused and new['missing'] and not weak: add(1, 'Some services did not answer.')
         if weak and (refused or not hotel): add(1 if refused else 2, ('Fewer services answered, so this is less sure: ' if refused else 'Less sure than before: ') + _names(new, weak) + '.')
