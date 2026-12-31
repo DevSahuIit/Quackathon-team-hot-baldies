@@ -164,8 +164,12 @@ def closest(make, t, now, today, budget, keep=(), missed=None, must=None, gentle
         if part == 'way': more = (f"about {far(new)} hours each way" + (', so leave a day earlier' if far(new) >= 18 else ', mostly at night' if far(new) >= 8 else '')) if far(new) else 'no page says how long it takes'
         if part == 'room': what, more = (what, room(new)['name'].rsplit(',', 1)[0]) if cut else ('Simple food and shared rides', '')
         gives.append(dict(part=part, what=what, more=more, saves=cut, guess=was['plan']['likely'] - new['plan']['likely'])); done, was = step, new
+    other, whole_stay = None, [p for p in plans if p[1][2] == nights]
+    if n < nights and whole_stay:  # fewer nights reach the budget, but a long way for a short stay may not be worth it: the full stay stands next to it
+        _, p2, b2 = min(whole_stay, key=lambda p: (whole(p[2]), p[0])); k2 = build(*p2); note, brief = notes(b2, now, t, {x: x in k2 for x in ('go', 'by', 'style')})
+        other = dict(label=label(k2, t), say=f'Stay all {nights} nights', total=b2['total']['likely'], saves=saving(now, b2), note=note, brief=brief, apply=k2, hotel=named(b2), over=max(0, b2['total']['likely'] - budget))
     k = build(by, style, n, move); note, brief = notes(b, now, t, {x: x in k for x in ('go', 'by', 'style')})
-    return dict(label=label(k, t), say='Take this plan', total=b['total']['likely'], saves=saving(now, b), note=note, brief=brief, apply=k, hotel=named(b), gives=gives, level=top, plan=b['plan']['likely'])
+    return dict(label=label(k, t), say='Take this plan', total=b['total']['likely'], saves=saving(now, b), note=note, brief=brief, apply=k, hotel=named(b), gives=gives, level=top, plan=b['plan']['likely'], other=other)
 
 
 def month(make, t, now, rounds):

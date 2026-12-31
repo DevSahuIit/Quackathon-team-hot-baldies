@@ -823,7 +823,7 @@ def say(state, text, choice=None):
     """One message. Every reply carries the cheaper ways that are open now, also after "undo"."""
     r = _message(state, text, choice)
     if note := state.pop('note', ''): r = dict(r, text=f"{note} {r['text']}")
-    return dict(r, must=str(state['must'][1]) if state.get('must') else None, keep=sorted(state.get('keep') or ()), gap=state.get('gap', '') if state['waiting'] == 'cheaper' else '', cheaper=[{k: o[k] for k in ('label', 'total', 'saves', 'note', 'brief', 'say', 'gives', 'level', 'plan') if k in o} for o in (state.get('offers') or []) if state['waiting'] == 'cheaper'])
+    return dict(r, must=str(state['must'][1]) if state.get('must') else None, keep=sorted(state.get('keep') or ()), gap=state.get('gap', '') if state['waiting'] == 'cheaper' else '', cheaper=[{k: o[k] for k in ('label', 'total', 'saves', 'note', 'brief', 'say', 'gives', 'level', 'plan', 'over') if k in o} for o in (state.get('offers') or []) if state['waiting'] == 'cheaper'])
 
 
 def _message(state, text, choice=None):
@@ -907,11 +907,12 @@ def _cheaper(state, make, find=False):
     if t['budget'] and (now['total']['likely'] > t['budget'] or find and cheaper.whole(now) > t['budget']) and not now['missing'] and c.get('closest') != keep:  # over the budget: the whole way there at once, with what has to give
         c['closest'] = keep; o = cheaper.closest(make, t, now, state['today'], t['budget'], keep, missed, must, gentle)
         if o:
-            c['seen'].append(cheaper.key(o['apply']))
+            c['seen'] += [cheaper.key(z['apply']) for z in (o, o['other']) if z]
             for g in o['gives']: g['less'] = f"{_rs(abs(g['saves']))} {'less' if g['saves'] > 0 else 'more'}" if g['saves'] else f"about {_rs(g['guess'])} less in our estimate" if g['guess'] > 0 else 'same price'
-            state['gap'] = _gap(t, missed); state['offers'] = [o]; state['waiting'], state['q'] = 'cheaper', 'Shall I take this plan?'
+            state['gap'] = _gap(t, missed); state['offers'] = [o] + [o['other']] * bool(o['other']); state['waiting'], state['q'] = 'cheaper', 'Shall I take this plan?'
             start_ = f"There is a way for {_rs(t['budget'])}" if o['level'] == 0 else f"Travel and room fit {_rs(t['budget'])}, and food and rides come on top, about {_rs(o['plan'])}" if o['level'] == 1 else f"The closest I get to {_rs(t['budget'])} is {_rs(o['total'])}"
             words = f"{start_}. What changes: " + '; '.join(f"{g['what']}{' (' + g['more'] + ')' if g['more'] else ''}, {g['less']}" for g in o['gives']) + f". Total {_rs(o['total'])}, now {_rs(now['total']['likely'])}."
+            if o['other']: words += f" Or {o['other']['say'].lower()}: {_rs(o['other']['total'])}" + (f", {_rs(o['other']['over'])} over your budget." if o['other']['over'] else '.')
             if any(g['part'] == 'way' for g in o['gives']): words += ' Train and bus fares are without a date, I do not check free seats.'
             words += (' ' + state['gap'] if state['gap'] else '') + ' Shall I take it? Or tell me what must stay, for example "my dates are fixed".'
             return dict(text=words, question='cheaper', bill=now, changed=[], calls=len([x for x in S.CALLS[before:] if x['why'] != 'switched off']), pair=[])
@@ -958,7 +959,7 @@ def _which(x, offers):
         if x.strip(' .!') in (o['say'].lower(), o['label'].lower()): return o
     n = re.fullmatch(r"\W*(?:(?:i |we )?(?:take|want|prefer|choose) |option |number |yes,? )?(?:the )?(1|2|3|4|first|second|third|fourth)(?: (?:one|option))?(?: please)?\W*", x)
     if n: i = dict(first=1, second=2, third=3, fourth=4).get(n[1]) or int(n[1]); return offers[i - 1] if i <= len(offers) else None
-    if len(offers) == 1 and re.fullmatch(r'\W*(?:yes|yeah|yep|ok|okay|sure|take it|do it)(?: please| take it)?\W*', x): return offers[0]
+    if (len(offers) == 1 or offers and offers[0].get('gives')) and re.fullmatch(r'\W*(?:yes|yeah|yep|ok|okay|sure|take it|do it)(?: please| take it)?\W*', x): return offers[0]
     if re.fullmatch(r"\W*(?:take )?(?:the )?(?:cheapest|all|everything|both|together|all together|all of (?:it|them))(?: one| option)?\W*", x): return min(offers, key=lambda o: o['total'])
     m = re.fullmatch(r"\W*(?:(?:ok|okay|yes|then|i|we|take|go|with|by|want|prefer|the|a) )*(sleeper|train|bus|dates?|days?|room|hotel|night less|fewer nights?)(?: (?:option|one|please|train))?\W*", x)
     if not m: return None

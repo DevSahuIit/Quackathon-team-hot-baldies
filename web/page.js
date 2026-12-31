@@ -334,6 +334,7 @@ function plan(r) {
   t.replaceChildren(
     x ? el('div', 'plan', el('p', 'sum', rs(x.total)), el('p', 'what', 'What changes'), ...x.gives.map(g => el('div', 'part', el('span', 'name', g.what, g.more ? el('small', '', g.more[0].toUpperCase() + g.more.slice(1)) : null), el('span', 'num', g.less)))) : '',
     x ? el('div', 'acts', button('main', 'Take this plan', () => { picked = x.note || ''; send(x.say); }), button('', 'Other ways', () => send('cheaper'))) : el('div', 'acts', button('', 'Change the budget', () => ask('budget')), button('', 'Other ways', () => send('cheaper'))),
+    r.cheaper[1] ? button('card', '', () => { picked = r.cheaper[1].note || ''; send(r.cheaper[1].say); }, el('b', '', `Or ${r.cheaper[1].say[0].toLowerCase() + r.cheaper[1].say.slice(1)}`), el('span', 'price', rs(r.cheaper[1].total)), el('span', 'note', cap(r.cheaper[1].label)), r.cheaper[1].over ? el('span', 'less over', `${rs(r.cheaper[1].over)} over`) : null) : '',
     el('p', 'what', 'What must stay?'), el('div', 'stays', ...keep),
     x && x.gives.some(g => g.part === 'way') ? el('p', 'small', 'Train and bus fares have no date. Free seats are not checked.') : '', r.gap ? el('p', 'small', r.gap) : '',
     button('plain', 'Keep it as it is', () => answer('')));

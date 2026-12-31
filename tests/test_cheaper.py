@@ -139,6 +139,11 @@ r = T.say(st, 'keep the plane'); ok('dates and plane stay: the lowest is said, a
 r = T.say(st, 'cheaper'); ok('and the other ways keep them as well', all(not {'go', 'by'} & set(o['apply']) for o in st['offers']) or 'so I searched' in r['text'])
 r = T.say(st, 'the flight can change'); ok('a part can be given free again', r['keep'] == ['dates'] and any(g['part'] == 'way' for g in r['cheaper'][0]['gives']))
 for q in ('i have to go', 'is there any way', 'make it work', 'find a way for ₹6,000', 'we must be there'): st, r = talk(LOW + '6000', q); ok(('asking for a way', q), r['cheaper'] and r['cheaper'][0].get('gives'))
+st, r = talk(LOW + '9000', 'find a way'); o = r['cheaper']
+ok('fewer nights: the full stay stands next to it, a little over', len(o) == 2 and o[1]['say'] == 'Stay all 4 nights' and o[1]['total'] > o[0]['total'] and o[1]['over'] == max(0, o[1]['total'] - 9000) and 'stay all 4 nights' in r['text'])
+r = T.say(st, 'Stay all 4 nights'); ok('and taking it gives that total', r['bill']['total']['likely'] == o[1]['total'] and r['bill']['trip']['nights'] == 4)
+st, r = talk(LOW + '9000', 'find a way', 'yes'); ok('yes takes the plan', r['bill']['total']['likely'] == o[0]['total'])
+st, r = talk(LOW + '9000', 'find a way', 'keep the nights'); ok('with all nights kept there is no second one', len(r['cheaper']) == 1)
 for x, inside in (('i have an exam on 16 january', True), ('my interview is on jan 15', True), ('there is a wedding on 24 january', False)):
     st, r = talk(LOW + '12000', x); r = r if r['cheaper'] else T.say(st, 'find a way'); on = st['must'][1]; go, back = (st['offers'][0]['apply'].get(k, st['trip'][k]) for k in ('go', 'back'))
     ok(('they are there the day before, and not sent home that day', x), go < on < back and (st['trip']['go'] == D.date(2027, 1, 14)) == inside)
