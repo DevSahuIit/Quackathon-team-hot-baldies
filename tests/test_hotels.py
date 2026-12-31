@@ -58,13 +58,15 @@ gap = '### 2. Sold Out Inn Sold Out Inn Property class: 3.0 Calangute 9.0 out of
 ok('a hotel without a price does not take the price of the next one', set(on_list(gap, card('Palm Inn', 3000, 8.2, 40, 9))) == {'Palm Inn'})
 ok('two prices in one card: not clear, so left out', on_list(card('Palm Inn', 3000, 8.2, 40, 9) + 'The price is ₹4,000 ₹4,200 total includes taxes & fees 9 Jan - 10 Jan 2027') == {})
 ok('a hostel is not a room', on_list(card('Sea Hostel', 1500, 8.2, 40, 9)) == {})
-pick = lambda *c: H.room(H.measure(list(on_list(*c, go=D.date(2027, 1, 14)).values()))[1], (1000, 7500), D.date(2027, 1, 14), D.date(2027, 1, 17), ('Calangute',))[0]['name']
+pick = lambda *c: H.room(H.measure(list(on_list(*c, go=D.date(2027, 1, 14)).values()))[1], (1000, 7500), D.date(2027, 1, 14), D.date(2027, 1, 17), ('Calangute',), reach=(0, 21))[0]['name']
+ok('no price on the nights: the best value within three weeks, not the closest day', pick(card('Dear Close', 7380, 8.4, 50, 11), card('Good Value', 5200, 9.4, 50, 24)) == 'Good Value')
 ok('the price on the nights is in the bill', pick(card('On Time', 5800, '8.0', 50, 14), card('Two Early', 3300, '8.0', 50, 12)) == 'On Time')
 from tripbill import world as W
 HILL = (27.04, 88.26)
 def kept(place, spot, *c): return [h['name'] for h in H.read(H.local([(LIST.replace('Calangute', place), f'# {place} Hotels ' + ''.join(c))], place, spot, lambda n: W.towns(n, 'IN')), TODAY, GO)]
 ok('a hotel in another town is not in the list, a district and a near town are', kept('Darjeeling', HILL, card('Hill Inn', 3000, 8.2, 40, 9, 'Darjeeling'), card('Spa Casino', 3100, 8.2, 40, 9, 'Gangtok'), card('Tea House', 3200, 8.2, 40, 9, 'Kurseong'), card('Mall House', 3300, 8.2, 40, 9, 'Chowrasta')) == ['Hill Inn', 'Mall House'])
 ok('Vrindavan is near Mathura', kept('Mathura', W.spot('Mathura', 'IN'), card('Temple Inn', 3000, 8.2, 40, 9, 'Vrindavan')) == ['Temple Inn'])
+ok('Dwarka is a part of Delhi, not the town in Gujarat', kept('Delhi', (28.65, 77.22), card('Metro Inn', 3000, 8.2, 40, 9, 'Dwarka'), card('Circle Inn', 3100, 8.2, 40, 9, 'Connaught Place')) == ['Metro Inn', 'Circle Inn'])
 ok('a page that mixes two far places: unknown names go too', kept('Srinagar', (34.08, 74.80), card('Lake Inn', 3000, 8.2, 40, 9, 'Srinagar'), card('Ganga Inn', 3100, 8.2, 40, 9, 'Rishikesh'), card('Bridge Inn', 3200, 8.2, 40, 9, 'Lakshman Jhula')) == ['Lake Inn'])
 own = hotel('Palm Inn', 3600, 8.4, 0.5, 6, 'walk', day=14)
 both = on_list(card('Palm Inn', 3000, 8.2, 40, 9), more=[own])['Palm Inn']

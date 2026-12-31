@@ -128,7 +128,7 @@ def look_up(trip, pool, same_flights=False):
     pages = got['room'] if 'room' in got else MEMO[room_key]
     rich = (lux.result() or []) if lux else []
     centre = trip['near'] and (places.WHERE.get(places.STAY.get(trip['to'])) or world.spot(trip['to'], land)) or spot.result()
-    here = lambda found: hotels.local(found or [], places.STAY.get(trip['to'], trip['to']) if trip['near'] else stay, centre, lambda name: world.towns(name, land))
+    here = lambda found: hotels.local(found or [], places.STAY.get(trip['to'], trip['to']) if trip['near'] else stay, centre, lambda name: world.towns(name, land)) if land == 'IN' else found or []  # abroad a district often has the name of a big city: Kita in Osaka
     r['room'] = rooms.choose(here((pages or []) + rich), go, back, today, places.NAMES.get(stay, (stay,)), trip['band'], tax=tax)
     if pages and 'room' in got and (whole['room'] or r['room'] and r['room']['exact'] == 0):  # the pages serve every style, so changing the style asks nothing
         memo(room_key, lambda: pages)
@@ -299,12 +299,12 @@ def make(frm, to, go, back, people, budget=None, choice=None, style='usual', eld
     if not road: L.append(line('ride_home', must, 'Airport rides at home', much(lean((1000 * cars if elder else 130 * n, 1000 * cars, 2000 * cars)), x_home), 'assumed', ('A taxi from door to door, no metro or bus, because an elder travels along.' if elder else 'Low: metro or bus. Middle: a prepaid taxi, both ways.') + said + scaled(frm), ['people']))
 
     r, dep, ours = got['room'], ['people', 'to', 'go', 'back'], not hotel
-    taken, least = hotels.room(got['hotels'][1], how_['band'], trip['go'], trip['back'], places.NAMES.get(stay, (stay,)), near, style)
-    if not taken and not hotel:  # no named hotel within a week: one from within three weeks, but only when it costs no more than the middle price of the rooms we found
-        far, least_ = hotels.room(got['hotels'][1], how_['band'], trip['go'], trip['back'], places.NAMES.get(stay, (stay,)), near, style, (21,))
-        if far and (not r or r['exact'] != 0 and far['rs'] <= r['likely']): taken, least = far, least_
+    pick = lambda *reach: hotels.room(got['hotels'][1], how_['band'], trip['go'], trip['back'], places.NAMES.get(stay, (stay,)), near, style, *reach)
+    taken, least = pick((0, 21))
+    away = max((trip['go'] - D.date.fromisoformat(taken['day'])).days, (D.date.fromisoformat(taken['day']) - trip['back']).days + 1) if taken else 0
+    if away > 7 and r and (r['exact'] == 0 or taken['rs'] > r['likely']): taken, least = pick((0, 7))  # a price from so far away only when the usual rooms cost no less
     hotel = hotel or taken
-    _, other = hotels.room(got['hotels'][1], how_['band'], trip['go'], trip['back'], places.NAMES.get(stay, (stay,)), near, style, (21,))
+    _, other = pick((21,))
     if not hotel or not other or hotels.OTHER_DAY * other['rs'] > hotel['rs'] or least and other['name'] == least['name']: other = None  # a quarter: what we allow for a price of another day
     def tax_line(prices, rn, label, rate):
         """In India the rate is the law. Abroad it is what the hotel pages add themselves."""
