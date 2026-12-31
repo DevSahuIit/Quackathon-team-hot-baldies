@@ -55,7 +55,7 @@ Airports: OurAirports (public domain). Cities, their other names, regions, curre
 ## Status
 Trips abroad, live on 31 December: on 4 routes chosen before the run, 6 of 8 flights were found, all 6 for the exact day, and each was checked by hand against its page. The other two, Paris to Rome and back, said "not found". The reader was changed after that run, to read more currencies. Madrid to Lisbon, tried after the change, still found no fare.
 
-**The gate passed live, 3 of 3 trips, on 31 December at 12:43 IST**, 16 to 21 seconds per trip and no failed call. The full answer, with a quote and a source for every fare, is in `gate_result.json`.
+**The gate passed live, 3 of 3 trips, on 31 December at 18:47 IST**, 10 to 14 seconds per trip and no failed call. The full answer, with a quote and a source for every fare, is in `gate_result.json`.
 
 Four other trips also passed, 4 of 4, at 12:19 (`gate_more.json`): Mumbai to Jaipur, Delhi to Srinagar, Mumbai to Kochi, Bengaluru to Jaipur.
 
