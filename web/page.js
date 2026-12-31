@@ -240,9 +240,11 @@ function kinds(list) {
 }
 // Ways to spend less, each with what it really saves. The words come from the server, a press sends them.
 function cheaper(list) {
-  $('tips').replaceChildren(el('div', 'kinds save', ...list.map(x => {
-    const b = el('button', '', el('b', '', x.label), el('span', 'less', `${rs(x.saves)} less`), el('span', '', `${rs(x.total)} in all`), x.note ? el('span', '', x.note) : null);
-    b.type = 'button'; b.onclick = () => send(x.say); return b;
+  const now = totals().total.likely;
+  $('tips').replaceChildren(el('div', 'save', ...list.map((x, i) => {
+    const b = el('button', '', el('b', '', `${i + 1}. ${x.label[0].toUpperCase()}${x.label.slice(1)}`), el('span', 'less', `${rs(x.saves)} less`),
+      el('span', 'note', (x.total < now ? `${rs(x.total)} in all` : `${rs(x.total)} in all, but no car to pay`) + (x.note ? `. ${x.note[0].toUpperCase()}${x.note.slice(1)}` : '')));
+    b.type = 'button'; b.title = x.note || ''; b.onclick = () => send(x.say); return b;
   })));
 }
 function say(cls, text) { const p = el('p', cls, text); $('log').append(p); $('log').scrollTop = 1e9; return p; }
@@ -292,7 +294,8 @@ async function send(text) {
     choice = r.choice; unsure = r.unsure; saver = Array.isArray(r.cheaper); guess = r.guess || [];
     if (r.bill) { bill = r.bill; draw(); sights(bill.trip.to); $('text').placeholder = 'Answer, or ask "what if"'; }
     if (r.afresh) { bill = null; choice = {}; $('bill').replaceChildren(); }
-    if (early) early.textContent = r.text; else early = say('it', r.text);  // the full reply takes the place of the early question
+    const words = r.cheaper?.length ? r.text.replace(/^\d\. .*\n/gm, '') : r.text;  // the numbered ways stand on the buttons
+    if (early) early.textContent = words; else early = say('it', words);  // the full reply takes the place of the early question
     if (r.sort) { order = r.sort; opening = 'room'; }
     if (r.no_credits) say('bad', 'Produck says the credits are used up, so some prices could not be searched.');
     $('work').textContent = done(r);
