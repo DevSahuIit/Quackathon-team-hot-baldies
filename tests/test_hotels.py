@@ -81,6 +81,18 @@ st, r = talk('Delhi to Goa 8 to 12 January, 2 people, budget 80000'); ok('everyt
 st, r = talk("I'm planning Goa", '8 to 12 January', '2', 'comfort'); ok('comfort: one more search finds the second hotel', sum("what's nearby" in q for q in asked) == 1 and set(r['pair']) == {'Grand Bay', 'Far Palace'})
 ok('replies stay short', len(re.findall(r'[.?!](?: |$)', re.sub(r'\d\.\d', '', r['text']))) <= 8)
 T.say(st, r['pair'][0]); r = T.say(st, 'cheaper hotel'); ok('a cheaper hotel: the list by price', r['text'].startswith('Hotels by price: ') and r['sort'] == 'price')
+PEOPLE = [('plan a 3 night goa trip for 3 from delhi, 8 january', 3), ('goa for two', 2), ('goa for 4, 8 january', 4), ('goa for 3 nights', None), ('goa for 8 to 12 january', None), ('goa for 8 january', None), ('budget for 2 lakh', None), ('go for one more night', None), ('for 80000', None), ('for 1,20,000', None)]
+for x, n in PEOPLE: ok(('people', x, T.read_people(x, None)), T.read_people(x, None) == n)
+ELDERS = [('what if my grandmother does not come?', False), ('my grandmother is not coming', False), ('grandma stays home', False), ('without my grandmother', False), ("my grandmother isn't coming", False), ('my grandmother comes', True), ('my grandmother cannot walk much', True), ('with my grandmother, not on a business trip', True)]
+for x, n in ELDERS[:-1]: ok(('elder', x), T.read_elder(x) == n)
+ok('Baga beach is Baga', T.read_near('the hotel should be close to baga beach') == 'Baga' and T.read_near('hotel near the beach') == '')
+st, r = talk("I'm planning Goa", '8 to 12 January', 'family of 4', 'yes, my mother', 'low price', 'no'); n = r['bill']['trip']['people']
+r = T.say(st, 'what if my grandmother does not come?'); ok('the elder stays home: asks how many', not r['bill']['trip']['elder'] and r['question'] == 'people' and 'How many are you now?' in r['text'])
+r = T.say(st, '3'); ok('and takes the answer', r['bill']['trip']['people'] == 3)
+st, r = talk("I'm planning Goa", '8 to 12 January', '2', 'comfort'); r = T.say(st, 'ok'); ok('ok to two hotels asks which', 'first or the second' in r['text'] and r['question'] == 'hotel' and len(r['pair']) == 2)
+r = T.say(st, 'the first'); ok('the first', r['bill']['trip']['hotel'] == r['bill']['trip']['hotel'] and r['bill']['trip']['hotel'] is not None)
+r = T.say(st, 'cancel the hotel'); ok('cancel the hotel', r['bill']['trip']['hotel'] is None and 'middle price again' in r['text'])
+T.say(st, 'no preference'); r = T.say(st, 'actually low price'); ok('low price later', r['bill']['trip']['style'] == 'saving')
 D9, D8 = D.date(2027, 1, 9), D.date(2027, 1, 8)
 ok('a New Year price does not count for a later trip', H.read([hotel('Party', 9000, 8, 1, 9, 'walk', day=2)], TODAY, D8) == [] and len(H.read([hotel('Party', 9000, 8, 1, 9, 'walk', day=2)], TODAY, D.date(2027, 1, 2))) == 1)
 ok('nor a price a month away', H.read([hotel('Late', 9000, 8, 1, 9, 'walk', day=30)], TODAY, D8) == [])

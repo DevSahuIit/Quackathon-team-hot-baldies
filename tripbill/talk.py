@@ -134,6 +134,9 @@ def read_people(x, waiting, now=2):
     m = re.search(rf'\b{NUM}\s+(?:people|persons?|adults?|friends|travell?ers|of us)\b', x) or re.search(rf"\b(?:we are|we're|if we were|for us|total)\s+{NUM}\b(?!\s*(?:night|day|week|{KID}))", x)
     if m and m[1] not in ('a', 'an'):
         return _n(m[1]) + (kids if 'adult' in m[0] else 0)
+    m = re.search(r'\bfor (\d\d?|one|two|three|four|five|six)(?=\s*(?:$|[.?!;]|,(?!\d)|(?:from|in|on|with|and|please|we|at|next|this|flying|leaving|starting)\b))', x)  # "Goa for 3 from Delhi", not "for 3 nights"
+    if m:
+        return _n(m[1])
     if re.search(r'\bcouple\b(?! of)', x):
         return 2 + kids
     if re.search(rf'\b(?:me|i|with|and),? (?:and )?(?:my|a) {ONE_MORE}\b', x):
@@ -182,7 +185,8 @@ STOP = re.compile(r"\b(?:even|if|and|but|with|for|please|is|are|okay|ok|so|becau
 def read_aim(x, waiting):
     """'both' for comfort within a budget; a style for a bare answer to the question."""
     if re.search(r"\b(?:comfort\w*|nice|good)\b.{0,40}\b(?:within|in|on|inside|under)\b.{0,20}\bbudget\b|\bbudget\b.{0,60}\bcomfort", x): return 'both'
-    if waiting != 'aim': return None
+    if waiting != 'aim':
+        return 'both' if re.fullmatch(r'\W*(?:actually |rather |now )?both\W*', x) else 'saving' if re.search(r'\b(?:low|lower|lowest) (?:price|cost)\b', x) else None
     if re.search(r'\b(?:both|balance\w*|mix|middle|in between|in the middle)\b', x): return 'both'
     return 'saving' if re.search(r'\b(?:low|price|cheap\w*|budget|money|save|saving|cost)\b', x) and not read_style(x) else None
 
@@ -203,6 +207,9 @@ def read_hotel(x, bill, pair, waiting):
     return hit[0] if len(hit) == 1 else None
 
 
+CANCEL = r'\b(?:any|no|another|other|different) hotels?\b|\b(?:cancel|drop|forget|remove|undo) (?:the |this |that |my )?hotel\b'
+
+
 def read_sort(x):
     if not re.search(r'\b(?:sort|show|list|compare|order)\b.*\bhotels?\b|\bhotels? by\b|\bsort\b', x): return None
     return 'distance' if re.search(r'\b(?:distance|near\w*|clos\w+|far)\b', x) else 'rating' if re.search(r'\b(?:rat\w+|review\w*|best)\b', x) else 'price'
@@ -215,8 +222,7 @@ def _far(h, sight):
 def ask_hotel(state, new, make):
     """Two real hotels and what each one means for the whole trip, or one, or nothing to ask."""
     t = state['trip']
-    wide = (1000, 20000)
-    band = wide if t['near'] else B.STYLES[t['style']]['band']
+    band = (1000, 20000) if t['near'] else B.STYLES[t['style']]['band']
     def options(band):
         b = make(t['style'], same_flights=True)
         ok = [h for h in b['hotels']['all'] if h['away'] and (h['rating'] or 0) >= 7 and band[0] <= h['rs'] <= band[1]]
@@ -226,8 +232,6 @@ def ask_hotel(state, new, make):
     if not H.two(ok, band) and not state['looked']:
         state['looked'] = True
         B.more_hotels(t['to'], t['near'], t['go']); b, ok = options(band)
-    if t['aim'] == 'both' and not H.two(ok, band):  # not two of the class that fits, so any class within the budget
-        band = wide; b, ok = options(band)
     two, sight = H.two(ok, band), b['hotels']['sight']
     state['bill'] = b
     if not two:
@@ -241,8 +245,10 @@ def ask_hotel(state, new, make):
 
 
 def read_elder(x):
-    m = re.search(rf"(\bno |\bwithout (?:an? |the )?|n't )?{ELDER}", x)
-    return None if not m else not m[1]
+    m = re.search(rf"(\bno |\bwithout (?:an? |the |my |our )?|n't |\bnot )?{ELDER}(.*)", x)
+    if not m: return None
+    stays = re.search(r"\b(?:not|cannot|never|no longer|stays? (?:at )?home|staying (?:at )?home|cancel\w*|drops? out|dropped out)\b|n't\b", re.sub(r"\b(?:cannot|can't|can not|not able to|doesn't|does not) (?:walk|climb|stand)\b", '', m[2]))
+    return not (m[1] or stays)
 
 
 def read_near(x):
@@ -250,6 +256,7 @@ def read_near(x):
     m = NEAR.search(x)
     if not m or read_sort(x): return None
     name = STOP.sub('', m[1] or '').strip()
+    name = re.sub(r' (?:beach|area)$', '', name)  # the place is found as Baga, not as Baga Beach
     return '' if name in ('', 'location', 'office', 'me', 'us', 'venue', 'work', 'place', 'meeting', 'there', 'beach', 'airport', 'city', 'centre', 'center') else name.title()
 
 
@@ -331,7 +338,9 @@ def say(state, text, choice=None):
             found = sorted(state['bill']['hotels']['all'], key=H.SORT[order])[:3]
             text = f"Hotels by {order}: " + '; '.join(f"{h['name']}, {_rs(h['rs'])} a night, {_far(h, state['bill']['hotels']['sight'])}" + (f", {h['rating']:g} out of 10" if h['rating'] else '') for h in found) + '. The room line on the bill has all of them.' if found else 'I could not read single hotels for this trip.'
             return dict(back, text=text + again, changed=[], sort=order)
-        want = None if read_aim(x, state['waiting']) or read_hotel(x, state['bill'], state['pair'], state['waiting']) or read_style(x) or read_elder(x) is not None or read_near(x) is not None else read_choice(x)
+        if state['waiting'] == 'hotel' and len(state['pair']) > 1 and re.fullmatch(r'\W*(?:yes|yeah|ok|okay|sure|fine|take it)\W*', x):
+            return dict(back, text='Which one, the first or the second?', changed=[], pair=[h['name'] for h in state['pair']])
+        want = None if state['trip']['hotel'] and re.search(CANCEL, x) or read_aim(x, state['waiting']) or read_hotel(x, state['bill'], state['pair'], state['waiting']) or read_style(x) or read_elder(x) is not None or read_near(x) is not None else read_choice(x)
         if isinstance(want, str):
             return dict(back, text=f"{_names(state['bill'], [want])} is part of every trip here. You can take out activities, insurance and seats." + again, changed=[])
         if want:
@@ -364,9 +373,10 @@ def say(state, text, choice=None):
     if aim == 'both': t['aim'] = 'both'
     elder, said = read_elder(x), []
     if waiting == 'elder' and elder is None: elder = True if re.match(r'\W*(?:yes|yeah|yep|one|two|my)\b', x) else False if re.match(r'\W*(?:no|none|nope)\b', x) else None
+    fewer = elder is False and t['elder'] and people is None  # the elder stays at home, so the number changes too
     if elder is not None: t['elder'] = elder
     if to and to != state['trip']['to']: t['near'] = None
-    other = bool(re.search(r'\b(?:any|no|another|other|different) hotels?\b', x)) and not hotel
+    other = bool(re.search(CANCEL, x)) and not hotel
     if t['hotel'] and (to or dates or near or style or other) and not hotel: t['hotel'] = None; said.append('The room is a middle price again, not one hotel.')
     if other: state['asked'] = [q for q in state['asked'] if q != 'hotel']
     if hotel: t['hotel'] = hotel
@@ -470,7 +480,8 @@ def say(state, text, choice=None):
     open_ = [k for k in QUESTIONS if k not in state['told'] and k not in state['asked'] and not (k == 'elder' and state['who'] != 'family') and not (k == 'budget' and t['style'] == 'comfort' and t['aim'] != 'both')]
     state['waiting'], state['pair'] = (open_[0] if open_ else None), []
     if open_: state['q'] = QUESTIONS[open_[0]]
-    elif 'hotel' not in state['asked'] and not t['hotel'] and not refused and not new['missing']:
+    if fewer: state['waiting'], state['q'] = 'people', 'How many are you now?'
+    elif not open_ and 'hotel' not in state['asked'] and not t['hotel'] and not refused and not new['missing']:
         state['asked'].append('hotel')
         q = ask_hotel(state, new, make)
         new, calls = state['bill'], len([c for c in S.CALLS[before:] if c['why'] != 'switched off'])
