@@ -31,6 +31,7 @@ def pages(q):
 
 
 S.exa = lambda q, n=5, chars=0, domains=None: pages(q)
+S.google = lambda frm, to, day: []  # no live page in a test
 S.tavily = lambda q, n=8, domains=None: pages(q)
 S.rate, S.locate = lambda c: 90.0, lambda p, near=None: (15.54, 73.75)
 

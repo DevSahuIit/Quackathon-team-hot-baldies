@@ -14,6 +14,7 @@ def pages(kind, q):
     a, b = ('goa', 'delhi') if q.lower().startswith('goa') else ('delhi', 'goa')
     return [(f'https://www.ixigo.com/{a}-{b}-flights', ' '.join(f'{d} Jan ₹{8000 + d:,}' for d in range(7, 21)))]
 S.exa = lambda q, n=5, chars=0, domains=None: pages('room' if 'hotel' in q else 'fare', q)
+S.google = lambda frm, to, day: []  # no live page in a test
 S.tavily = lambda q, n=8, domains=None: pages('room' if 'hotel' in q else 'fare', q)
 S.rate = lambda c: 90.0
 S.locate = lambda p: (15.54, 73.75)

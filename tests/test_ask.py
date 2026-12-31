@@ -13,6 +13,7 @@ def pages(q):
     a, b = ('goa', 'new-delhi') if q.lower().startswith('goa') else ('new-delhi', 'goa')
     return [(f'https://www.ixigo.com/{a}-{b}-flights', ' '.join(f'{d} Jan ₹8,000' for d in range(1, 29)))]
 S.exa = lambda q, n=5, chars=0, domains=None: pages(q)
+S.google = lambda frm, to, day: []  # no live page in a test
 S.tavily = lambda q, n=8, domains=None: pages(q)
 def ok(name, got, want=True):
     global n

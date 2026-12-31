@@ -169,7 +169,7 @@ def line(id, group, name, v, label, note, depends, url=None, day=None, on=True, 
 
 
 PRICED = ('found', 'calculated')  # read from a page, or worked out from such prices. Only these are in the total
-SELLER = {'ixigo.com': 'ixigo', 'makemytrip.com': 'MakeMyTrip', 'easemytrip.com': 'EaseMyTrip', 'cleartrip.com': 'Cleartrip', 'yatra.com': 'Yatra', 'goibibo.com': 'Goibibo', 'exa.ai': 'Exa flights', 'expedia.co.in': 'Expedia', 'skyscanner.co.in': 'Skyscanner', 'kayak.co.in': 'Kayak', 'goindigo.in': 'IndiGo'}
+SELLER = {'ixigo.com': 'ixigo', 'makemytrip.com': 'MakeMyTrip', 'easemytrip.com': 'EaseMyTrip', 'cleartrip.com': 'Cleartrip', 'yatra.com': 'Yatra', 'goibibo.com': 'Goibibo', 'exa.ai': 'Exa flights', 'expedia.co.in': 'Expedia', 'skyscanner.co.in': 'Skyscanner', 'kayak.co.in': 'Kayak', 'goindigo.in': 'IndiGo', 'google.com': 'Google Flights'}
 
 
 def deal(f):
@@ -180,7 +180,8 @@ def deal(f):
     out = f"This flight: ₹{c['rs']:,} a person at {seller(c['url'])}. " if c and c['rs'] > low['rs'] else ''
     out += f"Cheapest we found: ₹{low['rs']:,} a person at {seller(low['url'])}" + (f", the dearest of {f['sellers']} sellers is ₹{f['high']:,}." if f['high'] > low['rs'] else '.')
     s = f['season']
-    if s and s['here']:
+    if f.get('level'): out += f" Google Flights says prices for this day are {f['level']} now." + (f" The usual fare in these weeks is ₹{s['usual']:,}." if s else '')
+    elif s and s['here']:
         x = s['here'] / s['usual']
         out += f" The usual fare on this route in these weeks is ₹{s['usual']:,}, so this is " + ('a cheap day.' if x <= .9 else 'a dear day.' if x >= 1.1 else 'an ordinary day.')
         if s['near'] and s['near']['rs'] <= .95 * min(s['here'], low['rs']): out += f" On {day(s['near']['day'])}: ₹{s['near']['rs']:,}."
@@ -272,7 +273,7 @@ def make(frm, to, go, back, people, budget=None, choice=None, style='usual', eld
             L.append(line('flight_' + k, must, name, None, None, f'No dated one-way fare found for {day}.', dep))
             continue
         air = ' to '.join(places.NAME.get(c, c) for c in f['airport']) if f['airport'] else 'airport not stated with this fare'
-        note = f"{f['likely']:,} a person, {'one way' if 'way' in f['quote'].lower() else 'read as one way'}, " + ('exact day' if f['exact'] else f"NEARBY DATE {f['day']}") + f". {f['sellers']} seller(s). {air}. From a stored copy of the page read {today}" + (f", which says: {f['seen']}" if f['seen'] else ', which gives no date for its prices') + '. Prices move.'
+        note = f"{f['likely']:,} a person, {'one way' if 'way' in f['quote'].lower() else 'read as one way'}, " + ('exact day' if f['exact'] else f"NEARBY DATE {f['day']}") + f". {f['sellers']} seller(s). {air}. " + (f'Read live on Google Flights on {today}. Prices move.' if f.get('live') else f'From a stored copy of the page read {today}' + (f", which says: {f['seen']}" if f['seen'] else ', which gives no date for its prices') + '. Prices move.')
         note += f.get('picked', '')
         other = re.search(r'From\s*(?!INR)([A-Z]{3})\s?\d', f['quote'])
         if other: note += f' The page gives it in {other[1]}, changed to rupees with the rate of today.'
