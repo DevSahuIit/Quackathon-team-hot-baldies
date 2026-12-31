@@ -1,4 +1,4 @@
-"""Places to see and dishes for each destination, with free pictures. tools/make_cards.py chose them from Wikivoyage, Wikidata and Wikimedia Commons.
+"""Places to see and dishes for each destination, with free pictures. tools/make_cards.py chose them from Wikivoyage, Wikidata and Wikimedia Commons, and we checked them by hand.
 
 They are data in cards.json, so nothing is searched here. The browser loads the pictures itself, after the bill."""
 import json
@@ -19,7 +19,7 @@ def look(to):
         ask = f"A hotel near {c['name']}"
         name = talk.read_near(ask.lower()) if c['lat'] else None
         fee = c['price'] and c['price'].split('.')[0].split(';')[0].strip()  # the first part only, and only when the page was edited lately
-        return dict({k: c[k] for k in ('name', 'img', 'file', 'author', 'licence', 'licence_url')}, what=c['what'][:1].upper() + c['what'][1:], near=ask if name and where(name, to) and bill.road_km(mid, where(name, to)) <= 40 else None,
+        return dict({k: c[k] for k in ('name', 'img', 'file', 'author', 'licence', 'licence_url')}, what=c['what'][:1].upper() + c['what'][1:], near=ask if name and 'cremation' not in c['what'].lower() and where(name, to) and bill.road_km(mid, where(name, to)) <= 40 else None,
                     fee=f"{fee} (Wikivoyage, edited {c['price_seen'][:7]})" if fee and len(fee) < 45 and (c['price_seen'] or '') >= '2025' else None)
     return {k: [card(c) for c in d[k]] for k in ('see', 'eat')}
 

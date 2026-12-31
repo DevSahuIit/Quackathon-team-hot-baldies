@@ -16,4 +16,5 @@ for to in sights.CARDS:
         if c.get('near'): ok(f"{to}, {c['name']}: the button is understood", sights.where(talk.read_near(c['near'].lower()), to))
 ok('unknown place: no cards, no error', sights.look('Nowhere') == {'see': [], 'eat': []} and sights.look('') == {'see': [], 'eat': []} and sights.where('Baga', 'Nowhere') is None)
 ok('a beach is found with and without the word', sights.where('Vagator', 'Goa') == sights.where('Vagator Beach', 'Goa') != None)
+ok('no hotel button at a cremation ghat', [c['near'] for c in sights.look('Varanasi')['see'] if 'Manikarnika' in c['name']] == [None])
 print('card tests: ' + ('all passed' if not bad else f'{len(bad)} failed')); sys.exit(bool(bad))

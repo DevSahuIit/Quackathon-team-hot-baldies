@@ -211,10 +211,12 @@ def trip(dest):
     ok = credit(pl + di)
     return {"title": page["title"], "state": state, "places": [c for c in ok if "from" in c][:6], "dishes": [c for c in ok if "why" in c][:4]}
 if __name__ == "__main__":
-    # python3 tools/make_cards.py Goa Udaipur ... : add or renew these destinations in tripbill/cards.json
+    # python3 tools/make_cards.py Goa Udaipur ... : add these destinations to tripbill/cards.json
     import pathlib
     out = pathlib.Path(__file__).parent.parent / "tripbill" / "cards.json"
+    # The cards were corrected by hand afterwards, so a place that is already there is left alone. Take it out of cards.json first to renew it.
     for x in sys.argv[1:]:
+        if out.exists() and x in json.loads(out.read_text()): print(x, 'is there already, left alone'); continue
         try: r = trip(x)
         except Exception as e: print(x, "failed:", type(e).__name__, e, flush=True); continue
         if not r: print(x, "no page", flush=True); continue

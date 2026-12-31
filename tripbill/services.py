@@ -1,5 +1,5 @@
 """Calls to services through Produck. Standard library only. The key never leaves this file."""
-import hashlib, json, os, re, threading, time, unicodedata, urllib.error, urllib.request
+import hashlib, http.client, json, os, re, socket, threading, time, unicodedata, urllib.error, urllib.request
 from pathlib import Path
 
 BASE = 'https://agentic.tryproduck.com/api/v1/'
@@ -8,6 +8,51 @@ CALLS = []  # one entry per call: service, seconds, ok. The page shows it live, 
 SAVED = Path(__file__).parent.parent / 'saved'  # stays on this computer, not in the repo
 # TRIPBILL=save keeps every good answer. TRIPBILL=saved reads only those and calls nobody. Anything else is live.
 _lock, _kept = threading.Lock(), set()
+
+
+HOST = BASE.split('/')[2]
+_addresses = {}  # host: its addresses, the one that worked last comes first
+
+
+def _connect(where, timeout=20, source=None):
+    """Produck has two addresses, and one of them can hang while the other answers in 0.1 seconds. So wait 3 seconds, then take the other.
+    The address lookup itself can hang for 10 seconds, so it is done once and kept while it works."""
+    host, port = where
+    known, error = _addresses.get(host), OSError('no address')
+    if not known:
+        known = _addresses[host] = list(dict.fromkeys(x[4][0] for x in socket.getaddrinfo(host, port, 0, socket.SOCK_STREAM)))
+    for ip in [*known, *known]:
+        try:
+            line = socket.create_connection((ip, port), 3)
+        except OSError as e:
+            error = e; continue
+        line.settimeout(timeout)
+        _addresses[host] = [ip, *(x for x in known if x != ip)]
+        return line
+    _addresses.pop(host, None)
+    raise error
+
+
+class _Connection(http.client.HTTPSConnection):
+    def __init__(self, *a, **k):
+        super().__init__(*a, **k)
+        self._create_connection = _connect
+
+
+class _Handler(urllib.request.HTTPSHandler):
+    def https_open(self, request):
+        return self.do_open(_Connection, request, context=self._context)
+
+
+urllib.request.install_opener(urllib.request.build_opener(_Handler))
+
+
+def warm():
+    """Find an address that works before the first question, so that nobody waits for it."""
+    for _ in range(3):
+        try: return not _connect((HOST, 443)).close()
+        except OSError: pass
+    return False
 
 
 def mode():
