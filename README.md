@@ -29,10 +29,11 @@ Then ask your agent: "We are 2 people in Delhi with 90,000 rupees. Does Goa from
 4. A line remembers its lookups. Going from 2 to 3 people asks nothing again.
 5. The conversation is read by plain code too. A first guess comes at once, as a range, and says who and which dates it is for, then one question at a time: dates, who travels, comfort or low price or both within a budget. What you already said is not asked again.
    Then it offers two real hotels with distance, guest rating and what each one means for the whole trip. An elder, a business trip or "a hotel near Baga" change the bill and the suggested flights, with the reason.
-6. Below the bill are places and dishes with pictures. This is prepared data, not a live search: `tools/make_cards.py` chose it and we checked every card by hand, from Wikivoyage, Wikidata and Wikimedia Commons, each picture with its author and free licence. Your browser loads the pictures from Wikimedia after the bill.
+6. Below the bill are places and dishes with pictures. This is prepared data, not a live search: `tools/make_cards.py` chose it from Wikivoyage, Wikidata and Wikimedia Commons, and an AI agent corrected the choice afterwards. Each picture has its author and free licence. Your browser loads the pictures from Wikimedia after the bill.
 7. "undo" gives back the trip before the last change. On the page, assumed numbers carry a tag and open to show why. Under "Services" you can turn one off and see what the others still find.
 
 ## What we do not promise
+- Only trips by plane inside India, to the places we know. Any other place is named in the answer, and never replaced by another city.
 - Prices are from stored copies of pages, up to 14 days old. The bill says how old when the page does. Look again before you book.
 - Business class is noted, not priced. Whether a hotel has a lift is not checked, and the page says so.
 - Many hotel prices are from a nearby day, not your nights. The bill says which day, and adds a quarter at the high end as our own allowance.
@@ -41,9 +42,9 @@ Then ask your agent: "We are 2 people in Delhi with 90,000 rupees. Does Goa from
 - Exact-day fares are not always there. On 12 new flights on less common routes and dates up to 20 February we found 11, and for one only the day after. An earlier version found 7 of 12 on another set.
 
 ## Status
-**The gate passed live, 3 of 3 trips, on 31 December at 12:19 IST**, twice in a row, 10 to 17 seconds per trip and no refused search. The full answer, with a quote and a source for every fare, is in `gate_result.json`.
+**The gate passed live, 3 of 3 trips, on 31 December at 12:43 IST**, 16 to 21 seconds per trip and no failed call. The full answer, with a quote and a source for every fare, is in `gate_result.json`.
 
-Four other trips also passed, 4 of 4, at the same time (`gate_more.json`): Mumbai to Jaipur, Delhi to Srinagar, Mumbai to Kochi, Bengaluru to Jaipur.
+Four other trips also passed, 4 of 4, at 12:19 (`gate_more.json`): Mumbai to Jaipur, Delhi to Srinagar, Mumbai to Kochi, Bengaluru to Jaipur.
 
 It did not pass at every earlier try. At 12:13 it failed, because one fare was on a single page and the search no longer returned it. `gate.py` lists what failed and what we changed.
 

@@ -29,7 +29,7 @@ Plain code reads the prices, not an AI. A second AI agent attacked it twice with
 It also showed that one check in our own gate could never fail. We fixed it, and the gate became harder to pass.
 
 ## Results
-- Gate, live: 3 of 3 trips passed on 31 December, 12:19 IST, twice in a row, 10 to 17 seconds each. Four other trips passed 4 of 4
+- Gate, live: 3 of 3 trips passed on 31 December, 12:43 IST, 16 to 21 seconds each. Four other trips passed 4 of 4 at 12:19
 - It failed at 12:13, 2 of 3: one fare was on a single page, and the search no longer returned it. The app said "not found", never a wrong number. We added one search on five ticket sites and tested it on new routes before keeping it
 - 12 new flights on less common routes, chosen before the test: the exact day for 11, the day after for one, with 36 of 72 possible searches
 - Searching step by step, with the five searches we had then, on 8 flights it had not seen before: the same fare on all 8 as with every search, with 21 searches instead of 40
@@ -37,6 +37,7 @@ It also showed that one check in our own gate could never fail. We fixed it, and
 - Produck replay against a run from zero, 3 and 3 on the same trips: [pass rate, turns, time for all six. If the plugin gets no credits, cut this line and say why]
 
 ## Limits
+- Only trips by plane inside India, to the places we know. For any other place it says so, and never plans another trip instead.
 - Not every day has a price. It works best for popular routes in the next weeks.
 - Room prices are the weakest number. Many hotel prices are from a nearby day, and the bill says which.
 - Prices come from stored copies of pages. Trains are not checked. We never say a trip is safe or bookable.

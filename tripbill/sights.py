@@ -1,4 +1,4 @@
-"""Places to see and dishes for each destination, with free pictures. tools/make_cards.py chose them from Wikivoyage, Wikidata and Wikimedia Commons, and we checked them by hand.
+"""Places to see and dishes for each destination, with free pictures. tools/make_cards.py chose them from Wikivoyage, Wikidata and Wikimedia Commons, and an AI agent corrected them.
 
 They are data in cards.json, so nothing is searched here. The browser loads the pictures itself, after the bill."""
 import json
