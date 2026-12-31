@@ -150,6 +150,10 @@ if __name__ == '__main__':
         s, r = chat('Bengaluru to Goa ' + DATES + ' for 2', q); ok(f'{q}: the new place', s['trip']['to'] == city)
     for q in ('i live near jaipur', 'goa is fine', 'goa is nice, any wifi?', 'my mother wants a quiet room', 'we want breakfast', 'is it safe?', 'goa is hot, right?'):
         s, r = chat('Bengaluru to Goa ' + DATES + ' for 2', q); ok(f'{q}: still Goa', s['trip']['to'] == 'Goa')
+    for q, frm, to in (('not jaipur', 'Delhi', 'Goa'), ('not jaipur but udaipur', 'Delhi', 'Udaipur'), ('i changed my mind, mumbai is where we start', 'Mumbai', 'Goa'), ('my friend in mumbai likes goa', 'Delhi', 'Goa'),
+                       ('Goa is nice, but Jaipur?', 'Delhi', 'Jaipur'), ('goa or jaipur?', 'Delhi', 'Jaipur'), ('forget it, delhi is home', 'Delhi', 'Goa'), ('Manali for 3 people', 'Delhi', 'Manali'), ('switch to Manali', 'Delhi', 'Manali')):
+        s, r = chat('Delhi to Goa ' + DATES + ' for 2', q); ok(f'{q}: {frm} to {to}', (s['trip']['from'], s['trip']['to']) == (frm, to) and 'same' not in r['text'])
+    s, r = chat('Delhi to Goa ' + DATES + ' for 2', 'switch to Blorptown'); ok('an unknown place is named, and the trip stays', 'Blorptown' in r['text'] and 'I kept' in r['text'] and s['trip']['to'] == 'Goa')
     ok('an agent can confirm by the full name', T.confirmed('Machu Picchu (15th-century Inca citadel in Peru)') and T.confirmed('Machu Picchu (a pizza place)') is None)
     ok('Goa has no famous place service', chat('Mumbai to Goa ' + DATES)[1]['bill']['trip']['place_by'] is None)
     KNOWN.setdefault('dinner|', [dict(name='Dinner Island', admin1='Florida', country_code='US', feature_code='ISL', latitude=29.7, longitude=-81.3)]); s, r = chat('Delhi to Goa ' + DATES + ' for 2', 'ok lets go to dinner'); ok('dinner is no island', 'Island' not in r['text'] and s['trip']['to'] == 'Goa')

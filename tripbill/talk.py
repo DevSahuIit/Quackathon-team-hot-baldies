@@ -211,7 +211,7 @@ def find(name, x='', country=None, sure=True):
 
 
 LEAD = re.compile(r"^\W*(?:(?:" + '|'.join((
-    r"(?:i|we)(?: have|'ve)? changed (?:my|our) minds?", r"ok(?:ay)?|no|nah|actually|well|hmm|so|and|or|then|now|maybe|sorry|wait|please|to|for|is|prefer|try",
+    r"(?:i|we)(?: have|'ve)? changed (?:my|our) minds?", r"ok(?:ay)?|no|nah|actually|well|hmm|so|and|or|but|then|now|maybe|sorry|wait|please|to|for|is|prefer|try",
     r"(?:what|how) about|make it|go(?: to)?|let'?s (?:go|do|try|visit|take)", r"(?:change|switch|move)(?: it| that| the trip)?(?: to)?",
     r"(?:i|we)(?: would|'d)?(?: rather| now)?(?: want| prefer| like| choose| pick| mean| meant)?(?: to)?(?: go| visit| do)?", r"show(?: me| us)?|compare(?: it| that)?(?: with| to)?",
     r"(?:the )?same (?:trip|dates?|days|budget|thing|plan)(?: but)?", r"(?:my |the )?(?:\w+ )?(?:wants?|prefers?|likes?|would like)", r"would|will|(?:what|how much) (?:does|would|will|is)|(?:scrap|forget|leave|drop|cancel) (?:that|it|this)",
@@ -219,7 +219,19 @@ LEAD = re.compile(r"^\W*(?:(?:" + '|'.join((
 TRAIL = re.compile(r"(?:\W*\b(?:it is|instead|then|now|please|cheaper|better|cost(?:s)?|be|too|also|with the same (?:budget|dates?|days)|(?:for |on )?the same (?:budget|dates?|days)))+\W*$")
 
 
-MOVES = re.compile(r"\b(?:(?:switch|change|move|go|going)(?: it| that| the trip)? to|replace \w+ (?:with|by)|visit|same trip but)\b|\binstead\W*$")
+MOVES = re.compile(r"\b(?:(?:switch|change|move)(?: it| that| the trip)? to|replace \w+ (?:with|by)|same trip but)\b|\binstead\W*$")
+
+
+_THEIR = r"(?:friends?|brother|sister|cousin|uncle|aunt|son|daughter|parents?|mother|father|mom|dad|family|office|boss|relatives?)"
+
+
+def asides(x, trip):
+    """Take out the places that are no destination: "not Jaipur", "my friend in Mumbai likes Goa". "Mumbai is where we start" becomes "from Mumbai"."""
+    x = re.sub(r"^\W*(?:forget|scrap|leave|cancel|drop) (?:it|that|this)\b[,.;]\s*", '', x)
+    x = re.sub(rf"\b({_KNOWN})\s+is\s+(?:where (?:we|i) (?:start|live|leave|begin|are|am)(?: from)?|(?:my |our )?(?:home|start(?:ing (?:point|city))?))\b", r'from \1', x)
+    if not re.search(r'\b(?:visit|see|meet)', x): x = re.sub(rf"\b((?:my|our|his|her|their|a) (?:\w+ )?{_THEIR}) (?:who (?:is|lives) )?in (?:{_KNOWN})\b", r'\1', x)
+    here = CITY[trip['to']] if trip['to'] in CITY else re.compile(re.escape(trip['to'].lower()))
+    return re.sub(rf"\b(?:not|anywhere but|except|no more)(?: to| in)?\s+({_KNOWN})\b(?!\s*(?:airport|railway|station))", lambda m: m[0] if here.fullmatch(m[1]) else ' ', x)
 
 
 def another(x, trip, bill):
@@ -227,6 +239,7 @@ def another(x, trip, bill):
     Only a word that is really a town counts. A sight or a hotel of the trip on the page is no new destination."""
     here = CITY[trip['to']].pattern if trip['to'] in CITY else re.escape(trip['to'].lower())
     y = re.sub(rf"(?:\bbut )?\b(?:not|forget(?: about)?|instead of|rather than|skip|no more|drop|cancel)\s+(?:{here})\b(?: trip)?", ' ', x)
+    y = re.sub(rf"^\W*(?:{here}) or ", ' ', y)
     y = re.sub(rf"\b(?:replace|swap|change|switch)\s+(?:{here})\s+(?:with|for|to|by)\b|\b(?:than|over|or)\s+(?:{here})\b", ' ', y)
     parts = [p for p in re.split(r'[,.;!?]+', y) if p.strip()]
     if len(parts) > 1 and re.search(rf"\b(?:{here})\b|\b(?:scrap|forget|leave|cancel|changed)\b", y): y = parts[-1]  # "Goa is boring, Jaipur?"
@@ -236,8 +249,10 @@ def another(x, trip, bill):
     if not name or name != m[1] or sights.where(name, trip['to']) or any(name in h['name'].lower() for h in bill['hotels']['all']): return None
     got, words, more = next(((c, None, []) for c, r in CITY.items() if r.fullmatch(name)), None) or find(name, x, sure=False)
     if not got and not words:  # a small place, or one that we do not know: it is asked when the sentence clearly means a place, and never dropped without a word
-        _, asked, more = find(name, x)
-        if MOVES.search(x) or more and more != '?' and re.match(r' for \d', y[m.end():]): words = asked
+        there, asked, more = find(name, x)
+        clear = MOVES.search(x) or re.match(r' for \d', y[m.end():])
+        if there and (clear or any(c['country_code'] == 'IN' for c in world.cities()[0].get(world.plain(name), []))): got = there  # Manali has 8,000 people
+        elif not there and (MOVES.search(x) or clear and more and more != '?'): words = asked
     if words: return None, words, more
     return (got, y[m.end():]) if got and got != trip['to'] else None
 
@@ -799,6 +814,9 @@ def _say(state, text, choice=None, given=None):
     if choice:
         state['choice'].update({k: bool(v) for k, v in choice.items() if k in OPTIONAL})
     if state['bill']:
+        if not given:
+            said, x = x, asides(x, state['trip'])
+            if said != x and not x.strip(' .,!?'): return _ask(state, f"All right, not that one. I keep {state['trip']['to']}.")
         new_place = another(x, state['trip'], state['bill']) if not given else None
         if new_place and not new_place[0]:
             state['open'] = ('to', text, new_place[2]) if new_place[2] else None
