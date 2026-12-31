@@ -219,8 +219,11 @@ LEAD = re.compile(r"^\W*(?:(?:" + '|'.join((
 TRAIL = re.compile(r"(?:\W*\b(?:it is|instead|then|now|please|cheaper|better|cost(?:s)?|be|too|also|with the same (?:budget|dates?|days)|(?:for |on )?the same (?:budget|dates?|days)))+\W*$")
 
 
+MOVES = re.compile(r"\b(?:(?:switch|change|move|go|going)(?: it| that| the trip)? to|replace \w+ (?:with|by)|visit|same trip but)\b|\binstead\W*$")
+
+
 def another(x, trip, bill):
-    """Another destination in the middle of a chat: "is Jaipur cheaper?", "not Goa, Kochi", "same trip but Mathura". Gives (the place, the rest of the sentence), or None.
+    """Another destination in the middle of a chat: "is Jaipur cheaper?", "not Goa, Kochi", "same trip but Mathura". Gives (the place, the rest of the sentence), (None, our question, its options), or None.
     Only a word that is really a town counts. A sight or a hotel of the trip on the page is no new destination."""
     here = CITY[trip['to']].pattern if trip['to'] in CITY else re.escape(trip['to'].lower())
     y = re.sub(rf"(?:\bbut )?\b(?:not|forget(?: about)?|instead of|rather than|skip|no more|drop|cancel)\s+(?:{here})\b(?: trip)?", ' ', x)
@@ -231,7 +234,11 @@ def another(x, trip, bill):
     m = re.match(r"([a-z][a-z'-]+(?: [a-z][a-z'-]+){0,3}?)(?=$|[,.!?]| (?:for|from|with|on|in|and|but|instead|next|this|\d))", y)
     name = m and bare(m[1])
     if not name or name != m[1] or sights.where(name, trip['to']) or any(name in h['name'].lower() for h in bill['hotels']['all']): return None
-    got = next((c for c, r in CITY.items() if r.fullmatch(name)), None) or find(name, sure=False)[0]
+    got, words, more = next(((c, None, []) for c, r in CITY.items() if r.fullmatch(name)), None) or find(name, x, sure=False)
+    if not got and not words:  # a small place, or one that we do not know: it is asked when the sentence clearly means a place, and never dropped without a word
+        _, asked, more = find(name, x)
+        if MOVES.search(x) or more and more != '?' and re.match(r' for \d', y[m.end():]): words = asked
+    if words: return None, words, more
     return (got, y[m.end():]) if got and got != trip['to'] else None
 
 
@@ -793,6 +800,9 @@ def _say(state, text, choice=None, given=None):
         state['choice'].update({k: bool(v) for k, v in choice.items() if k in OPTIONAL})
     if state['bill']:
         new_place = another(x, state['trip'], state['bill']) if not given else None
+        if new_place and not new_place[0]:
+            state['open'] = ('to', text, new_place[2]) if new_place[2] else None
+            return _ask(state, new_place[1] + ' I kept the trip as it was.')
         if new_place: given, x = {'to': new_place[0]}, new_place[1]
         B.add_up(state['bill'], state['choice'])
         back = dict(question=state['waiting'], bill=state['bill'], calls=0)
