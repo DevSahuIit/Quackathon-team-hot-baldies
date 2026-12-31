@@ -328,6 +328,7 @@ function plan(r) {
   asking = null; show('ways'); const x = r.cheaper[0], t = $('tips'), b = rs(bill.budget.amount), now = rs(totals().total.likely);
   $('ask').textContent = !x ? `${now} is the lowest with these fixed` : x.level === 2 ? `The closest I get to ${b}` : x.level === 1 ? `Travel and room fit ${b}` : `A way for ${b}`; Bot.set(x && x.level < 2 ? 'happy' : 'worry');
   $('lead').textContent = !x ? 'What could change?' : x.level === 1 ? `Food and rides come on top, about ${rs(x.plan)}, our estimate.` : `Now it is ${now}.`;
+  if (r.must) $('lead').textContent += ` You are there on ${day(r.must)}.`;
   $('text').placeholder = 'or say what must stay'; t.className = 'tips wide';
   const keep = Object.entries(STAY).filter(([k]) => k === 'way' ? !bill.trip.road && !bill.trip.ground : k === 'room' ? bill.trip.style !== 'saving' : true).map(([k, [name, on, off]]) => { const c = button('stay' + (r.keep.includes(k) ? ' on' : ''), name, () => send(r.keep.includes(k) ? off : on)); c.setAttribute('aria-pressed', r.keep.includes(k)); return c; });
   t.replaceChildren(
