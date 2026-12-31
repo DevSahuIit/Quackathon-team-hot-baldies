@@ -256,3 +256,11 @@ h1, .lead, .small { text-wrap: balance; }
 @keyframes hear { 50% { box-shadow: 0 0 0 7px #1a63d626; } }
 .part .page { margin-top: 2px; }
 .part .page a { color: var(--blue); }
+.tips .plan { text-align: left; }
+.tips .plan .sum { text-align: center; }
+.plan .num { max-width: 150px; font-size: 16px; color: var(--blue); }
+.what { margin: 10px 0 4px; font-size: 15px; color: var(--soft); text-align: center; }
+.stays { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.stay { padding: 9px 16px 6px; border: 1px solid var(--line); border-radius: 99px; background: #fff; cursor: pointer; }
+.stay:hover { border-color: var(--blue); }
+.stay.on { background: var(--pale); border-color: var(--blue); color: var(--blue); font-weight: 600; }

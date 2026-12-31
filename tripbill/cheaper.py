@@ -64,7 +64,7 @@ def label(k, t):
     return ' + '.join(w)
 
 
-def look(make, t, now, today, seen=(), step=0, missed=None):
+def look(make, t, now, today, seen=(), step=0, missed=None, keep=()):
     """Options that cost less than the bill now, the largest saving first: label, say, total, saves, note, apply.
     make(style, **k) gives a bill. seen: options that were shown before. step: how often the person asked. missed: gets the ways to travel that no page has a fare for."""
     seen, reach = set(seen), REACH[min(step, len(REACH) - 1)]
@@ -95,8 +95,9 @@ def look(make, t, now, today, seen=(), step=0, missed=None):
     if t['by'] in ('sleeper', 'bus'): ride = [k for k in ride if k['by'] != 'train']
     for k in ride: ways.append(best([k]))
     if style != 'saving' and not t['near']: ways.append(best([dict(style='saving')]))
-    if nights > 1: ways.append(best([move(1, 0), move(0, -1)]))
-    ways = [w for w in ways if w]
+    if nights > (2 if ((now['trip'].get('ground') or {}).get('hours') or 0) >= 12 else 1): ways.append(best([move(1, 0), move(0, -1)]))
+    fixed = lambda w: 'go' in w and 'dates' in keep or 'by' in w and 'way' in keep or 'style' in w and 'room' in keep or 'go' in w and 'nights' in keep and (w['back'] - w['go']).days != nights
+    ways = [w for w in ways if w and not fixed(w)]  # keep: what must stay for the person
     pick = lambda name: min((w for w in ways if name in w), key=lambda w: whole(price(**w)), default={})
     same = lambda w: 'go' not in w or (w['back'] - w['go']).days == nights
     calm = min((w for w in ways if 'by' in w and w['by'] != 'sleeper'), key=lambda w: whole(price(**w)), default={})
@@ -137,12 +138,14 @@ def closest(make, t, now, today, budget, keep=(), missed=None):
     stay = sorted({nights, *(() if {'nights', 'dates'} & set(keep) else (max(1, nights - 1), max(1, nights // 2), 1))}, reverse=True)
     build = lambda by, style, n, move: {**({'by': by} if by else {}), **({'style': style} if style else {}), **({'go': t['go'] + D.timedelta(move), 'back': t['go'] + D.timedelta(move + n)} if n != nights or move else {})}
     best = {}
-    for n in stay:  # the best days for a flight, once for each length. By road every day costs the same
-        moves = [] if 'dates' in keep or now['trip'].get('road') else [i for i in range(-REACH[-1], REACH[-1] + 1) if t['go'] + D.timedelta(i) > today]
+    for n in stay:  # the best days for a flight, once for each length, unless the flights alone cost more than the budget and there is a train. By road every day costs the same
+        full = n != nights and price(build(None, styles[-1], nights, best[nights]))
+        moves = [] if 'dates' in keep or now['trip'].get('road') or full and len(rides) > 1 and flights(full) > budget else [i for i in range(-REACH[-1], REACH[-1] + 1) if t['go'] + D.timedelta(i) > today]
         ok = [(whole(b), abs(i), i) for i in moves if (b := price(build(None, styles[-1], n, i)))]
         best[n] = min(ok)[2] if ok else 0
     weigh = lambda by, style, n, move: {None: 0, 'train': 2, 'bus': 3, 'sleeper': 4}[by] + bool(style) + 2 * (nights - n) + bool(move)
-    plans = [(weigh(*p), p, b) for p in {(by, style, n, i) for by in rides for style in styles for n in stay for i in ({0, best[n]} if not by else {0})} if (b := price(build(*p))) and whole(b) <= whole(now) - LEAST]
+    far = lambda b: (b['trip'].get('ground') or {}).get('hours') or 0  # nobody sits a day in a train for one night
+    plans = [(weigh(*p), p, b) for p in {(by, style, n, i) for by in rides for style in styles for n in stay for i in ({0, best[n]} if not by else {0})} if (b := price(build(*p))) and whole(b) <= whole(now) - LEAST and b['total']['likely'] < now['total']['likely'] and (p[2] >= min(nights, 2 if far(b) >= 12 else 1))]
     if not plans: return None
     level = lambda b: 0 if whole(b) <= budget else 1 if b['total']['likely'] <= budget else 2
     top = min(level(b) for *_, b in plans)
@@ -155,10 +158,10 @@ def closest(make, t, now, today, budget, keep=(), missed=None):
         if new is None: continue
         go = t['go'] + D.timedelta(move)
         what = {'way': {'train': 'AC train', 'sleeper': 'Sleeper train, no AC', 'bus': 'Bus'}.get(by, '') + ' and no flight' * (not now['trip'].get('road')), 'room': 'A cheaper room', 'nights': f"{n} night{'s' * (n > 1)}, not {nights}", 'dates': f'{day(go)}, not {day(t["go"])}'}[part]
-        more = ''
-        if part == 'way': more = f"about {new['trip']['ground']['hours']} hours each way" if new['trip']['ground']['hours'] else 'no page says how long it takes'
-        if part == 'room': more = room(new)['name'].rsplit(',', 1)[0]
-        gives.append(dict(part=part, what=what, more=more, saves=was['total']['likely'] - new['total']['likely'])); done, was = step, new
+        cut, more = was['total']['likely'] - new['total']['likely'], ''
+        if part == 'way': more = (f"about {far(new)} hours each way" + (', so leave a day earlier' if far(new) >= 18 else ', mostly at night' if far(new) >= 8 else '')) if far(new) else 'no page says how long it takes'
+        if part == 'room': what, more = (what, room(new)['name'].rsplit(',', 1)[0]) if cut else ('Simple food and shared rides', '')
+        gives.append(dict(part=part, what=what, more=more, saves=cut, guess=was['plan']['likely'] - new['plan']['likely'])); done, was = step, new
     k = build(by, style, n, move); note, brief = notes(b, now, t, {x: x in k for x in ('go', 'by', 'style')})
     return dict(label=label(k, t), say='Take this plan', total=b['total']['likely'], saves=saving(now, b), note=note, brief=brief, apply=k, hotel=named(b), gives=gives, level=top, plan=b['plan']['likely'])
 

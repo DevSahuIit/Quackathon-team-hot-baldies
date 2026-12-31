@@ -229,6 +229,7 @@ function done(r) {
 
 // ---- One thing at a time. A view is one screen: start, ask, wait, result, ways or full.
 const view = () => document.body.dataset.view;
+const tried = new Set();
 let picked = '';  // the note of the saving that was chosen, shown with the new total
 const cap = x => x && x[0].toUpperCase() + x.slice(1);
 let asking = null, known = null, told = [], last = null, reply = '';
@@ -310,16 +311,32 @@ function result() {
     return el('div', 'part', el('span', 'name', name, small ? el('small', '', small) : null, name === 'Tax' ? null : from(ls.find(l => l.source))), el('span', 'num', none ? 'no price found' : rs(sum), guess && !none ? el('small', '', 'our estimate') : null));
   };
   const room = at(/^room$/)[0], ground = at(/^ride_(out|back)_/), date = room && /^\d{4}-/.test(room.nearby || '') ? `, price of ${day(room.nearby)}` : room?.nearby ? ', prices of other nights' : '';
-  const fit = bill.missing.length ? 'A price is missing, so this is not the whole trip' : !b ? '' : total.likely > b.amount ? `${rs(b.amount)} is not enough for this trip` : left < 0 ? `${rs(-left)} over your budget of ${rs(b.amount)}` : `${unsure ? 'Would fit' : 'Fits'} your budget, ${rs(left)} left`;
+  const fit = bill.missing.length ? 'A price is missing, so this is not the whole trip' : !b ? '' : total.likely > b.amount ? `${rs(total.likely - b.amount)} over your ${rs(b.amount)}` : left < 0 ? `${rs(b.amount - total.likely)} left for food and rides, about ${rs(plan.likely)} needed` : `${unsure ? 'Would fit' : 'Fits'} your budget, ${rs(left)} left`;
   const bag = bill.unpriced?.length ? ' No price is known for ' + bill.lines.filter(l => bill.unpriced.includes(l.id)).map(l => l.name[0].toLowerCase() + l.name.slice(1)).join(', ') + '.' : '';
   $('result').replaceChildren(
     el('p', total.likely ? 'sum' : 'sum none', total.likely ? rs(total.likely) : 'No price found'), fit ? el('p', 'fits' + (left < 0 || bill.missing.length ? ' over' : ''), fit) : '',
     el('div', 'parts', part('Flights', at(/^flight_/)), ground.length ? part(ground[0].name.split(',')[0], ground, 'lowest fares, without a date') : null, room ? part('Room', [room], room.name + date) : null, room && bill.hotels?.all.length > 1 ? button('plain others', `See ${bill.hotels.all.length} hotels`, () => { draw('room'); show('full'); $('bill').querySelector('.hotels')?.scrollIntoView({ block: 'center' }); }) : null, part('Tax', at(/^room_tax$/))),
     el('p', 'small', `Food and rides are our estimate, about ${rs(plan.likely)}, and not in this price.${bag} Prices move, so open the page before you book.`),
-    el('div', 'acts', saver && total.likely ? button('main', 'Make it cheaper', () => send('Can we make it cheaper?')) : null, button('', 'See every price', () => show('full'))),
+    el('div', 'acts', saver && total.likely ? b && total.likely > b.amount ? button('main', 'Find a way', () => send(`Find a way for ${rs(b.amount)}`)) : button('main', 'Make it cheaper', () => send('Can we make it cheaper?')) : null, button('', 'See every price', () => show('full'))),
     b && total.likely > b.amount ? el('div', 'acts less-room', button('plain', 'Another place', () => ask('to')), button('plain', 'Change the budget', () => ask('budget'))) : bill.trip.road ? '' : button('plain', 'Any wish?', () => ask('wish')));
 }
 function answer(text) { show('result'); asking = null; $('ask').textContent = ''; $('lead').textContent = text || ''; $('tips').replaceChildren(); $('text').placeholder = 'Ask or change anything'; }
+
+// Over the budget: the plan that comes closest, what changes for it, and what must stay. A press on a part looks again.
+const STAY = { dates: ['My dates', 'My dates are fixed', 'My dates can change'], nights: ['The nights', 'Keep the nights', 'The nights can change'], way: ['The flight', 'Keep the flight', 'The flight can change'], room: ['The hotel', 'Keep the hotel', 'The hotel can change'] };
+function plan(r) {
+  asking = null; show('ways'); const x = r.cheaper[0], t = $('tips'), b = rs(bill.budget.amount), now = rs(totals().total.likely);
+  $('ask').textContent = !x ? `${now} is the lowest with these fixed` : x.level === 2 ? `The closest I get to ${b}` : x.level === 1 ? `Travel and room fit ${b}` : `A way for ${b}`; Bot.set(x && x.level < 2 ? 'happy' : 'worry');
+  $('lead').textContent = !x ? 'What could change?' : x.level === 1 ? `Food and rides come on top, about ${rs(x.plan)}, our estimate.` : `Now it is ${now}.`;
+  $('text').placeholder = 'or say what must stay'; t.className = 'tips wide';
+  const keep = Object.entries(STAY).filter(([k]) => k === 'way' ? !bill.trip.road && !bill.trip.ground : k === 'room' ? bill.trip.style !== 'saving' : true).map(([k, [name, on, off]]) => { const c = button('stay' + (r.keep.includes(k) ? ' on' : ''), name, () => send(r.keep.includes(k) ? off : on)); c.setAttribute('aria-pressed', r.keep.includes(k)); return c; });
+  t.replaceChildren(
+    x ? el('div', 'plan', el('p', 'sum', rs(x.total)), el('p', 'what', 'What changes'), ...x.gives.map(g => el('div', 'part', el('span', 'name', g.what, g.more ? el('small', '', g.more[0].toUpperCase() + g.more.slice(1)) : null), el('span', 'num', g.less)))) : '',
+    x ? el('div', 'acts', button('main', 'Take this plan', () => { picked = x.note || ''; send(x.say); }), button('', 'Other ways', () => send('cheaper'))) : el('div', 'acts', button('', 'Change the budget', () => ask('budget')), button('', 'Other ways', () => send('cheaper'))),
+    el('p', 'what', 'What must stay?'), el('div', 'stays', ...keep),
+    x && x.gives.some(g => g.part === 'way') ? el('p', 'small', 'Train and bus fares have no date. Free seats are not checked.') : '', r.gap ? el('p', 'small', r.gap) : '',
+    button('plain', 'Keep it as it is', () => answer('')));
+}
 
 // Ways to spend less, each with what it really saves. The words come from the server, a press sends them.
 function ways(r) {
@@ -338,10 +355,10 @@ function log(cls, text) { const p = el('p', cls, text); $('log').append(p); $('m
 async function send(text) {
   text = text.trim();
   if (!text || busy) return;
-  const from = view(), key = asking, note = picked, less = !!bill && /cheap|expensive|less money|save/i.test(text) && !note; picked = '';
+  const from = view(), key = asking, note = picked, less = !!bill && /cheap|find a way|fixed|keep the|can change|expensive|less money|save/i.test(text) && !note; picked = '';
   if (key && bill) text = ASKS[key].full(text);  // a value that is changed later: "Mumbai" becomes "from Mumbai"
   busy = true; document.body.classList.add('busy'); $('text').value = ''; $('text').readOnly = true; $('send').disabled = true; log('me', text);
-  const wait = setTimeout(() => { if (from !== 'full') { show('wait'); $('ask').textContent = less ? 'Looking for savings' : 'Looking for real prices'; $('lead').textContent = less ? 'Looking at other days, trains, buses and rooms' : 'on ticket and hotel pages, through Produck'; } Bot.set('look'); }, 350);
+  const wait = setTimeout(() => { if (from !== 'full') { show('wait'); $('ask').textContent = less && bill.budget && totals().total.likely > bill.budget.amount ? `Looking for a way for ${rs(bill.budget.amount)}` : less ? 'Looking for savings' : 'Looking for real prices'; $('lead').textContent = less ? 'Looking at other days, trains, buses and rooms' : 'on ticket and hotel pages, through Produck'; } Bot.set('look'); }, 350);
   const poll = setInterval(async () => {
     try { const p = await (await fetch('/progress?chat=' + chat)).json(); if (busy && p.services.length) { if (from !== 'full' && !less) $('lead').textContent = progress(p.services); Bot.write(p.services.reduce((a, x) => a + x.answered, 0) / 3); steps($('steps'), p.steps); } } catch { /* the answer itself will say what is wrong */ }
   }, 700);
@@ -367,8 +384,12 @@ async function send(text) {
   found(r.found || []); row();
   $('work').textContent = r.no_credits ? 'Produck says the credits are used up, so some prices could not be searched.' : done(r) || 'Prices found through Produck';
   const q = r.question; document.body.classList.toggle('low', !!r.bill);
+  // Over the budget: nobody has to press for a way. The page looks for one itself, once for each trip.
+  const trip = JSON.stringify([known?.from, known?.to, known?.go, known?.back, known?.people, known?.budget]);
+  if (r.bill?.budget && !r.bill.missing.length && r.bill.total.likely > r.bill.budget.amount && from !== 'ways' && from !== 'full' && q !== 'cheaper' && !tried.has(trip)) { tried.add(trip); return send(`Find a way for ${rs(r.bill.budget.amount)}`); }
   if (!r.bill) { ask(ASKS[q] ? q : 'to', r.month ? '' : q === key && key || !ASKS[q] ? short(r.text) : '', r); if (known?.to && !was) $('ask').textContent = `${known.to}, nice. ${$('ask').textContent}`; }
-  else if (q === 'cheaper' && r.cheaper) ways(r);
+  else if (q === 'cheaper' && (r.cheaper[0]?.gives || !r.cheaper.length)) plan(r);
+  else if (q === 'cheaper') ways(r);
   else if (q === 'aim' || q === 'elder' || q === 'people' && !told.includes('people')) ask(q, '', r);
   else if (q === 'hotel' && r.pair?.length && key === 'wish') ask('hotel', '', r);
   else if (from === 'full') show('full');
