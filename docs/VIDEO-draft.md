@@ -3,12 +3,14 @@ Recorded live in an automated browser, with captions. Numbers and service names 
 
 | On screen | Caption says |
 |---|---|
-| Title | The price of a trip is not flights and a room |
-| "okay i want to travel to mathura" | Any city, not a fixed list. No big airport, so the bill counts a car and no flight |
-| The services it found, opened | It asked Produck which services can answer, code checks the answer, the page says why others were not used |
-| "What about Goa from 8 to 12 January?", the search steps appear | Ask one service, check each answer with code, stop when it is enough |
-| The bill, one line opened | Flights and room against the likely total. Found, calculated or assumed, with the source and its exact words |
-| Family of 4, my mother, both within a budget, 200000 | One question at a time, flights that suit an elder, the most comfort that fits |
+| Title | The lowest price is not always the best trip |
+| "i want to go to goa from bengaluru" | It asks for the budget at once, while it searches through Produck |
+| "80000", the four kinds of trip appear | The same trip four ways, each with its real price |
+| "best value", dates, a couple | One question at a time. What was said is not asked again |
+| The total, one flight line opened | Only prices with a source are in the total. The usual fare on this route shows if the day is dear |
+| "no early flight" | People change their wishes, and the plan follows |
 | Two hotels, one is taken | What each one means for the whole trip |
-| "What if we are 5?" | It needs 3 rooms, nothing is searched again |
-| Limits, then the services | What it does not do |
+| "what if we are 3?" | Nothing is searched again |
+| "okay i want to travel to mathura" and the services it found | Any place. It asked Produck which service can measure the road, and code checks the answer |
+| An AI agent uses the same tool | The text of a real run, question shortened |
+| Limits | What it does not do |

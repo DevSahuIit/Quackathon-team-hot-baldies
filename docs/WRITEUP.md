@@ -3,7 +3,7 @@ Team Hot Baldies, IIT Jammu
 
 Search sites show the lowest price. But the lowest price can be a flight that lands at midnight, or a room far from everything, and food and rides come on top.
 
-So we ask what you can spend and what you want, and look for the best value. For Delhi to Goa, 2 people, 8 to 12 January, from answers we had saved:
+So we ask what you can spend and what you want, and look for the best value. For Delhi to Goa, 2 people, 8 to 12 January, from the live test of 31 December for best value, and the same answers for the others:
 
 | Kind of trip | Flights, room and tax |
 |---|---|
@@ -45,7 +45,7 @@ Plain code reads the prices, not an AI. A second AI agent attacked it twice with
 It also showed that one check in our own gate could never fail. We fixed it, and the gate became harder to pass.
 
 ## Results
-- Gate, live: 3 of 3 trips passed on 31 December, 19:34 IST, 11 to 13 seconds each. Four other trips passed 4 of 4 at 12:19
+- Gate, live: 3 of 3 trips passed on 31 December, 20:27 IST, 14 to 22 seconds each, no failed call. All 28 quotes are in the page they name. Four other trips passed 4 of 4 at 12:19, with an earlier version
 - It failed at 12:13, 2 of 3: one fare was on a single page, and the search no longer returned it. The app said "not found", never a wrong number. We added one search on five ticket sites and tested it on new routes before keeping it
 - 12 new flights on less common routes, chosen before the test: the exact day for 11, the day after for one, with 36 of 72 possible searches
 - Searching step by step, with the five searches we had then, on 8 flights it had not seen before: the same fare on all 8 as with every search, with 21 searches instead of 40
@@ -62,7 +62,7 @@ It also showed that one check in our own gate could never fail. We fixed it, and
 - It takes any city with regular flights nearby, prices near places by road with our own rate a kilometre, and asks when a name is shared or is a whole country. It works best from, to and inside India: when neither end is in India, a fare is often not found.
 - Abroad, food and rides are our Indian amounts moved by the World Bank price level, and marked as assumed. Bags, insurance and a visa have no price here, and the bill says so.
 - Not every day has a price. It works best for popular routes in the next weeks.
-- Room prices are the weakest number. Many hotel prices are from a nearby day, and the bill says which.
+- Room prices are the weakest number. Some places have no single hotel with a good rating and a price near your nights. Then the room is a middle price, and the bill says so. Many hotel prices are from a nearby day, and the bill says which.
 - Prices come from stored copies of pages. Train and bus tickets are not checked. We never say a trip is safe or bookable.
 
 ## Next
