@@ -61,7 +61,7 @@ def _file(tool, args): return S.SAVED / ('app-' + hashlib.sha256(json.dumps([too
 def run(tool, args, seconds=9):
     """The answer of a tool as data, or None."""
     file = _file(tool, args)
-    if S.mode() == 'saved': return json.loads(file.read_text())['answer'] if file.exists() else None
+    if S.mode() == 'saved' and (file.exists() or not (tool.startswith('GOOGLE_MAPS') and S.asks())): return json.loads(file.read_text())['answer'] if file.exists() else None  # TRIPBILL_ASK=live: places are asked for, prices are not
     if not ON[0]: return None
     t0, out, why = time.time(), None, None
     try:

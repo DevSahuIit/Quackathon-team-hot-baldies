@@ -47,6 +47,7 @@ def run(tool, args, seconds): calls.append(args['textQuery']); return dict(place
 st = dict(trip=trip); r = guide.maps(st, 'i am free after 2pm on 14 can i enjoy the city?', run)
 ok('open when the person is free, the first to close comes first', r and [p['name'] for p in r[1]] == ['Albert Hall', 'Hawa Mahal', 'The City Palace'] and 'open until 5 pm' in r[0] and 'open until 6:30 pm' in r[0] and [p['name'] for p in r[2]][:1] == ['Hawa Mahal'])
 ok('near the college', guide.maps(st, 'my college is near sitapura, what can i see', run) and calls[-1] == 'tourist attractions near Sitapura, Jaipur')
+ok('near my hotel', guide.about('my hotel is near calangute, what can i see there') and not guide.about('a hotel near calangute') and guide.maps(st, 'my hotel is near calangute, what can i see there', run) and 'near Calangute' in calls[-1])
 ok('others are others on the map too', guide.maps(st, 'other places to see', run) is None)
 ok('food', 'For local food' in guide.maps(dict(trip=trip), 'what about food?', run)[0] and calls[-1] == 'restaurants for local food in Jaipur')
 ok('no map, no answer', guide.maps(dict(trip=trip), 'places to see', lambda *a: None) is None and guide.maps(dict(trip=trip), 'is it cold?', run) is None)

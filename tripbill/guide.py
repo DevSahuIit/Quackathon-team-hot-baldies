@@ -6,11 +6,16 @@ import datetime as D, itertools, re
 from . import bill as B, places, services as S, sights
 
 NOT = r"\b(?:cheap\w*|price[sd]?|costs?|how much|hotels?|rooms?|options?|flights?|budget|bill|undo|tickets?)\b"
+def _bill(x):
+    """Is it about the bill? "My hotel is near Baga, what can I see" is not."""
+    return re.search(NOT, re.sub(r'\b(?:my|our|the) hotel(?: is| will be)? (?=(?:in|at|near|around|close to|next to)\b)', '', x))
+
+
 SPOT = r"(?:places?|points?|spots?|locations?|sights?|attractions?|monuments?|city|town|market|somewhere|something|anything|things?|what|where)"
 SEE = rf"\b(?:sight-?see\w*|roam\w*|explor\w+|enjoy\w*|things to do|what to do|tourist \w+|attractions?|ghum\w*)\b|\b{SPOT}\b.*\b(?:see|visit|go around|look at|do)\b|\b(?:see|visit)\b.*\b{SPOT}\b|\b(?:recommend\w*|suggest\w*)\b.*\b(?:places?|locations?|area|near\w*|around|taxi|cab|city)\b"
 FREE = r"\b(?:free|done|over|finish\w*|available)\b(?: \w+){0,3}? (?P<side>after|from|by|at|until|till|before) (?P<at>\d\d?(?::\d\d)? ?(?:am|pm)|noon|lunch)\b|\b(?P<side2>after|from|until|till|before) (?P<at2>\d\d?(?::\d\d)? ?(?:am|pm)|noon|lunch)\b.*\bfree\b|\bfree time\b|\b(?:free|empty) (?:hours|day|evening|afternoon|morning)\b|\b(?:in )?between time\b|\btime in between\b"
 FOOD = r"^\W*(?:(?:and|but|so|ok|okay) )*(?:what|how) about (?:the |my )?(?:food|eating|meals?|lunch|dinner)\b|\b(?:what|where)\b.*\b(?:eat|dish\w*)\b|\b(?:famous|local|special|best) (?:food|dish\w*|snacks?)\b|^\W*(?:the )?food\W*$"
-ANCHOR = r"(?P<what>college|university|school|exam\w*|cent(?:re|er)|venue|office|interview|wedding|hospital|station|i|we)\b(?: \w+)? (?:is|am|are|will be)(?: held)? (?:in|at|near|on|around|close to|next to) (?:the )?(?P<name>[a-z][a-z .-]{2,40})"
+ANCHOR = r"(?P<what>hotel|college|university|school|exam\w*|cent(?:re|er)|venue|office|interview|wedding|hospital|station|i|we)\b(?: \w+)? (?:is|am|are|will be)(?: held)? (?:in|at|near|on|around|close to|next to) (?:the )?(?P<name>[a-z][a-z .-]{2,40})"
 VAGUE = r"\b(?:highway|road|college|university|school|hotel|station|airport|outside|there|here|city|town|morning|evening|afternoon|night|time|home|exam\w*|\w+day|january|february|march|april|may|june|july|august|september|october|november|december)\b"
 
 
@@ -52,7 +57,7 @@ def reply(state, x, find):
     if where and g and not at and not wants and not free:
         if not re.search(ANCHOR, x): return None
         return f'I could not find {where.title()} in {to}. Name a bigger area or a sight near it.', []
-    if not at and (not (wants or free) or re.search(NOT, x)): return None
+    if not at and (not (wants or free) or _bill(x)): return None
     more = bool(g and re.search(r'\b(?:more|other|else|another|different)\b', x))
     if free and (free['at'] or free['at2']): g['free'] = f"{free['side'] or free['side2']} {free['at'] or free['at2']}"
     if at: g['at'], g['name'] = at, where.title()
@@ -102,7 +107,7 @@ def maps(state, x, run):
     """(words, pages, places) from Google Maps, or None: places that are open when the person is free, near each other, the one that closes first comes first.
     run(tool, arguments, seconds) is apps.run, which needs the Produck program on this computer."""
     eat = bool(re.search(FOOD, x) or re.search(r'\b(?:restaurants?|cafes?|dhabas?)\b', x))
-    if not (eat or re.search(SEE, x) or re.search(FREE, x)) or re.search(NOT, x): return None
+    if not (eat or re.search(SEE, x) or re.search(FREE, x)) or _bill(x): return None
     t, g = state['trip'], dict(state.get('guide') or {}); name = area(x, False)
     if name: g['name'] = name.title()
     if free := re.search(FREE, x):
@@ -140,7 +145,7 @@ SITE = re.compile(r'^https?://(?:www\.)?|/.*$')
 
 def about(x):
     """Is this a question about the place, and not about the bill?"""
-    return bool((re.search(TOPIC, x) and re.search(ASKED, x) or re.search(SEE, x) or re.search(FREE, x) or re.search(FOOD, x)) and not re.search(NOT, x))
+    return bool((re.search(TOPIC, x) and re.search(ASKED, x) or re.search(SEE, x) or re.search(FREE, x) or re.search(FOOD, x)) and not _bill(x))
 
 
 def web(state, text):
