@@ -163,18 +163,19 @@ function rows(list) {
 // Services the program did not know before: it told Produck what it needs and tried what came back. The newest answer of each service counts.
 const STATE = { chosen: 'Chosen', failed: 'Tried, not used', refused: 'Not tried', fallback: 'Our own fallback' };
 function found(list) {
-  const box = $('found'), needs = [...new Set(list.filter(x => x.state !== 'refused').map(x => x.need))], heads = [];
+  const box = $('found'), needs = [...new Set(list.filter(x => x.state !== 'refused').map(x => x.need))], good = [], none = [];
   const parts = needs.map(need => {
     const last = [...new Map(list.filter(x => x.need === need).map(x => [x.service, x])).values()];
     const newest = list.filter(x => x.need === need && (x.state === 'chosen' || x.state === 'fallback')).pop();
-    const won = newest && newest.state === 'chosen' ? newest.service : null;
-    heads.push(won ? `Found through Produck: ${won} for ${need}` : `Nothing usable found through Produck for ${need}` + (newest ? `, so our fallback ${newest.service} answered` : ''));
+    // two services can answer the same need, such as two exchange rates that agree
+    if (newest && newest.state === 'chosen') good.push(`${last.filter(x => x.state === 'chosen').map(x => x.service).join(' and ')} for ${need}`);
+    else none.push(`Nothing usable found through Produck for ${need}` + (newest ? `, so our fallback ${newest.service} answered` : ''));
     const order = Object.keys(STATE);
     last.sort((a, b) => order.indexOf(a.state) - order.indexOf(b.state));
     return el('div', '', el('b', '', `Needed: ${need}`), ...last.map(x => el('p', x.state,
       el('span', '', x.service), el('span', '', STATE[x.state] || x.state), el('span', '', x.why + (x.seconds && x.state !== 'refused' ? ` (${x.seconds} s)` : '')))));
   });
-  box.replaceChildren(el('summary', '', heads.join('. ')), ...parts);
+  box.replaceChildren(el('summary', '', [...(good.length ? ['Found through Produck: ' + good.join(', ')] : []), ...none].join('. ')), ...parts);
   box.hidden = !needs.length;
 }
 
