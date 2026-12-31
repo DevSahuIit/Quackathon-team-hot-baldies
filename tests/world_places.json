@@ -8499,5 +8499,343 @@
 "longitude": 14.26
 }
 ],
-"queen victoria market melbourne|": []
+"queen victoria market melbourne|": [],
+"golden gate bridge|": [],
+"golden gate|": [
+{
+"name": "Golden Gate",
+"admin1": "Illinois",
+"country_code": "US",
+"population": 68,
+"feature_code": "PPL",
+"latitude": 38.35949,
+"longitude": -88.20421
+},
+{
+"name": "Golden Gate",
+"admin1": "Utah",
+"country_code": "US",
+"feature_code": "MT",
+"latitude": 38.93553,
+"longitude": -110.83766
+},
+{
+"name": "Golden Gate",
+"admin1": "Florida",
+"country_code": "US",
+"population": 23961,
+"feature_code": "PPL",
+"latitude": 26.18787,
+"longitude": -81.69509
+},
+{
+"name": "Golden Gate",
+"admin1": "Florida",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 27.16255,
+"longitude": -80.21616
+},
+{
+"name": "Golden Gate",
+"admin1": "Nairobi County",
+"country_code": "KE",
+"feature_code": "PPLX",
+"latitude": -1.31328,
+"longitude": 36.84034
+},
+{
+"name": "Golden Gate",
+"admin1": "Khartoum State",
+"country_code": "SD",
+"feature_code": "PRK",
+"latitude": 15.6265,
+"longitude": 32.48965
+},
+{
+"name": "Golden Gates",
+"admin1": "Aguas Buenas",
+"country_code": "PR",
+"feature_code": "PPL",
+"latitude": 18.26079,
+"longitude": -66.05405
+},
+{
+"name": "Golden Gate Range",
+"admin1": "Nevada",
+"country_code": "US",
+"feature_code": "MTS",
+"latitude": 37.92801,
+"longitude": -115.39725
+},
+{
+"name": "Golden Gate Hill",
+"admin1": "Nevada",
+"country_code": "US",
+"feature_code": "MT",
+"latitude": 40.29824,
+"longitude": -118.18847
+},
+{
+"name": "Golden Gate Hill",
+"admin1": "Idaho",
+"country_code": "US",
+"feature_code": "MT",
+"latitude": 44.94685,
+"longitude": -115.48289
+},
+{
+"name": "Golden Gate Hill",
+"admin1": "California",
+"country_code": "US",
+"feature_code": "MT",
+"latitude": 38.24714,
+"longitude": -120.74438
+},
+{
+"name": "Golden Gate Park",
+"admin1": "Illinois",
+"country_code": "US",
+"feature_code": "PRK",
+"latitude": 41.65837,
+"longitude": -87.61088
+},
+{
+"name": "Golden Gate Park",
+"admin1": "California",
+"country_code": "US",
+"feature_code": "PRK",
+"latitude": 37.76943,
+"longitude": -122.48621
+},
+{
+"name": "Golden Gate Drop",
+"admin1": "Idaho",
+"country_code": "US",
+"feature_code": "DAM",
+"latitude": 43.64127,
+"longitude": -116.81514
+},
+{
+"name": "Golden Gate Park",
+"admin1": "California",
+"country_code": "US",
+"feature_code": "PPLX",
+"latitude": 37.76936,
+"longitude": -122.48348
+},
+{
+"name": "Golden Gate Mountain",
+"admin1": "Arizona",
+"country_code": "US",
+"feature_code": "MT",
+"latitude": 32.20897,
+"longitude": -111.10593
+},
+{
+"name": "Golden Gate Point",
+"admin1": "Florida",
+"country_code": "US",
+"feature_code": "CAPE",
+"latitude": 27.33366,
+"longitude": -82.55038
+},
+{
+"name": "Golden Gate Estates",
+"admin1": "Ohio",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 41.36444,
+"longitude": -83.13056
+},
+{
+"name": "Golden Gates Estates",
+"admin1": "Florida",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 26.16703,
+"longitude": -81.52953
+},
+{
+"name": "Golden Gate Heights",
+"admin1": "California",
+"country_code": "US",
+"feature_code": "PPLX",
+"latitude": 37.75472,
+"longitude": -122.47111
+}
+],
+"bed|": [
+{
+"name": "Bedok New Town",
+"country_code": "SG",
+"population": 276990,
+"feature_code": "PPL",
+"latitude": 1.32639,
+"longitude": 103.94167
+},
+{
+"name": "Bed",
+"admin1": "Gujarat",
+"country_code": "IN",
+"population": 8229,
+"feature_code": "PPL",
+"latitude": 22.43103,
+"longitude": 69.89983
+},
+{
+"name": "Bedford",
+"admin1": "Massachusetts",
+"country_code": "US",
+"population": 12502,
+"feature_code": "PPL",
+"latitude": 42.49065,
+"longitude": -71.27617
+},
+{
+"name": "Bédar",
+"admin1": "Andalusia",
+"country_code": "ES",
+"population": 786,
+"feature_code": "PPLA3",
+"latitude": 37.19389,
+"longitude": -1.98166
+},
+{
+"name": "Bádice",
+"admin1": "Nitra Region",
+"country_code": "SK",
+"population": 390,
+"feature_code": "PPL",
+"latitude": 48.39904,
+"longitude": 18.12554
+},
+{
+"name": "Bedford",
+"admin1": "England",
+"country_code": "GB",
+"population": 106940,
+"feature_code": "PPLA2",
+"latitude": 52.13459,
+"longitude": -0.46632
+},
+{
+"name": "Bayd",
+"admin1": "Ghazni",
+"country_code": "AF",
+"feature_code": "PPL",
+"latitude": 33.43099,
+"longitude": 68.12113
+},
+{
+"name": "Bedi",
+"admin1": "Gujarat",
+"country_code": "IN",
+"population": 21327,
+"feature_code": "PPL",
+"latitude": 22.50143,
+"longitude": 70.04363
+},
+{
+"name": "Lawrence G. Hanscom Field",
+"admin1": "Massachusetts",
+"country_code": "US",
+"feature_code": "AIRP",
+"latitude": 42.46982,
+"longitude": -71.28839
+},
+{
+"name": "Bed",
+"admin1": "Sudurpashchim Pradesh",
+"country_code": "NP",
+"feature_code": "PPLL",
+"latitude": 29.26258,
+"longitude": 81.04218
+},
+{
+"name": "Będzin",
+"admin1": "Silesia",
+"country_code": "PL",
+"population": 58236,
+"feature_code": "PPLA2",
+"latitude": 50.32607,
+"longitude": 19.12565
+},
+{
+"name": "Beder",
+"admin1": "Central Jutland",
+"country_code": "DK",
+"population": 9430,
+"feature_code": "PPL",
+"latitude": 56.06025,
+"longitude": 10.21179
+},
+{
+"name": "Bedum",
+"admin1": "Groningen",
+"country_code": "NL",
+"population": 7765,
+"feature_code": "PPL",
+"latitude": 53.30083,
+"longitude": 6.60278
+},
+{
+"name": "Bédée",
+"admin1": "Brittany Region",
+"country_code": "FR",
+"population": 3478,
+"feature_code": "PPL",
+"latitude": 48.17999,
+"longitude": -1.94469
+},
+{
+"name": "Bedek",
+"admin1": "Stara Zagora",
+"country_code": "BG",
+"feature_code": "MT",
+"latitude": 42.75,
+"longitude": 25.43333
+},
+{
+"name": "Beda",
+"admin1": "Shinyanga",
+"country_code": "TZ",
+"feature_code": "PPL",
+"latitude": -3.55,
+"longitude": 33.3
+},
+{
+"name": "Beda",
+"admin1": "Mwanza",
+"country_code": "TZ",
+"feature_code": "PPL",
+"latitude": -2.6,
+"longitude": 33.0
+},
+{
+"name": "Bédé",
+"admin1": "Basse-Kotto Prefecture",
+"country_code": "CF",
+"feature_code": "PPL",
+"latitude": 4.65,
+"longitude": 20.96667
+},
+{
+"name": "Bedo",
+"admin1": "Oromiya",
+"country_code": "ET",
+"feature_code": "PPL",
+"latitude": 9.43333,
+"longitude": 37.13333
+},
+{
+"name": "Bedo",
+"admin1": "Oromiya",
+"country_code": "ET",
+"feature_code": "PPL",
+"latitude": 9.25,
+"longitude": 37.51667
+}
+],
+"new york marathon|": []
 }

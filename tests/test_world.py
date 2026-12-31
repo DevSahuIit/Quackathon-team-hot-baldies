@@ -125,6 +125,9 @@ if __name__ == '__main__':
         r = T.say(s, 'yes'); ok(f'and yes plans {q}', r['bill'] and r['bill']['trip']['place_by'] == 'Wikipedia' and P.country(s['trip']['to']) == {'Peru': 'PE', 'India': 'IN', 'Turkey': 'TR'}[land])
     for q, w in (('Green Park Kanpur', 'Kanpur'), ('Old Town Prague', 'Prague'), ('Queen Victoria Market Melbourne', 'Melbourne')):
         s, r = chat(f'trip to {q} ' + DATES); ok(f'{q}: the city is asked', r['bill'] is None and f'I know {w}' in r['text']); r = T.say(s, 'yes'); ok(f'and yes plans {w}', r['bill'] and s['trip']['to'].startswith(w))
+    s, r = chat('Delhi to Golden Gate Bridge ' + DATES + ' for 2'); ok('Golden Gate Bridge is not the town Golden Gate', r['bill'] is None)
+    s, r = chat('Delhi to Goa ' + DATES + ' for 2', 'go to bed early'); ok('going to bed is no trip', s['trip']['to'] == 'Goa' and 'Bed' not in r['text'])
+    s, r = chat('trip to New York Marathon ' + DATES); ok('the city at the beginning is asked too', r['bill'] is None and 'I know New York' in r['text'])
     ok('an agent can confirm by the full name', T.confirmed('Machu Picchu (15th-century Inca citadel in Peru)') and T.confirmed('Machu Picchu (a pizza place)') is None)
     ok('Goa has no famous place service', chat('Mumbai to Goa ' + DATES)[1]['bill']['trip']['place_by'] is None)
     KNOWN.setdefault('dinner|', [dict(name='Dinner Island', admin1='Florida', country_code='US', feature_code='ISL', latitude=29.7, longitude=-81.3)]); s, r = chat('Delhi to Goa ' + DATES + ' for 2', 'ok lets go to dinner'); ok('dinner is no island', 'Island' not in r['text'] and s['trip']['to'] == 'Goa')

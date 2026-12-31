@@ -59,7 +59,7 @@ COMMON = set('''a an the my our your his her their this that these those some an
 for from in on at with without and or by of to near around about before after during until till into over under than if so but because as not no yes ok okay please maybe instead
 is are was be been am do does did have has had can could would will should may might it its there here where when who what why how which we i me us you he she they them
 want wants wanted need needs like love wish hope let lets looking interested ready able say tell show give think thinking hello hi hey
-go going get getting make making take taking see seeing visit visiting stay staying spend spending save saving relax relaxing enjoy eat eating sleep book booking buy pay paying change changing keep try know find add remove drop come coming leave leaving fly flying travel traveling travelling start plan planning think explore exploring work working meet meeting attend celebrate rest swim surf trek trekking hike hiking ski party shop shopping dive
+go going get getting make making take taking see seeing visit visiting stay staying spend spending save saving relax relaxing enjoy eat eating sleep bed breakfast lunch dinner book booking buy pay paying change changing keep try know find add remove drop come coming leave leaving fly flying travel traveling travelling start plan planning think explore exploring work working meet meeting attend celebrate rest swim surf trek trekking hike hiking ski party shop shopping dive
 trip trips tour holiday holidays vacation honeymoon weekend week weeks day days night nights month months year today tomorrow tonight morning evening early late later earlier mid middle end start
 january february march april may june july august september october november december jan feb mar apr jun jul aug sep sept oct nov dec monday tuesday wednesday thursday friday saturday sunday christmas diwali holi
 one two three four five six seven eight nine ten people person persons adults adult children child kids kid baby friends friend family couple solo alone everyone group elder elders wife husband partner mother father mom mum dad parents grandmother grandfather grandma grandpa grandparents brother sister son daughter colleagues
@@ -98,7 +98,7 @@ def strangers(x):
         for m in re.finditer(slot, x):
             words, all_ = [], m[1].split()
             while all_ and all_[0] in COMMON - BEFORE and role == 'from': all_ = all_[1:]
-            whole = next((' '.join(all_[:k]) for k in (4, 3, 2) if len(all_) >= k and ' '.join(all_[:k]) in world.cities()[0]), None)  # Salt Lake City, although "lake" is an ordinary word
+            whole = next((' '.join(all_[:k]) for k in (4, 3, 2) if len(all_) >= k and ' '.join(all_[:k]) in world.cities()[0] and (len(all_) == k or all_[k] in COMMON - KINDS)), None)  # Salt Lake City, although "lake" is an ordinary word
             if whole and not any(r.search(whole) for n, r in CITY.items() if n in places.FIXED): yield role, whole.title(); continue
             if role == 'to' and re.match(r'nice(?: (?:for|from|in|on|with|and)\b|$)', m[1]) and not re.match(r'\s*[a-z]', x[m.end():] if len(all_) == 1 else ''): yield role, 'Nice'; continue  # "a trip to Nice", not "to nice places"
             for i, w in enumerate(all_):
@@ -191,12 +191,11 @@ def find(name, x='', country=None, sure=True):
     if r['kind'] == 'country':
         return None, f"{r['country']} is a whole country, and prices differ from city to city. Which city?" + (f" For example {r['capital']}." if r['capital'] else ''), r['code']
     if r['kind'] == 'failed': return None, f'I could not look up {name.title()} right now. Please try again.' if sure else '', []
-    if sure and ' ' in name:  # "Green Park Kanpur": the city stands at the end, after the sight. It is asked, never priced at once
+    if sure and ' ' in name and re.fullmatch(r'[a-z .\'-]+', name.lower()):  # "Green Park Kanpur": the city stands at the end, after the sight. It is asked, never priced at once
         parts = name.lower().split()
-        for k in (2, 1):
-            tail = ' '.join(parts[-k:])
-            if len(parts) <= k or tail in KINDS or tail in COMMON: continue
-            towns = [c for c in world.cities()[0].get(world.plain(tail), []) if c['population'] >= (20000 if c['country_code'] == 'IN' else 100000)]
+        for tail in (*(' '.join(parts[-k:]) for k in (2, 1) if len(parts) > k), *(' '.join(parts[:k]) for k in (3, 2, 1) if len(parts) > k)):  # the end first, then the beginning: "New York Marathon"
+            if tail in KINDS or tail in COMMON: continue
+            towns = [c for names in world.cities()[:2] for c in names.get(world.plain(tail), []) if c['population'] >= (20000 if c['country_code'] == 'IN' else 100000)]
             if not towns and tail.title() not in places.FIXED: continue
             got = world.look(tail)
             one = max(got.get('options', [got]), key=lambda o: (o.get('people', 0) >= 20000, o.get('code') == 'IN', o.get('people', 0))) if got['kind'] in ('place', 'which') else None

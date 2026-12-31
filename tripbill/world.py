@@ -18,7 +18,7 @@ PORT = {a['code']: a for a in PORTS}
 # Short names, islands, and famous places that the size of the town does not show. Old names come from GeoNames: name -> (shown as, looked up as, country, region)
 ALSO = {'coorg': ('Coorg', 'madikeri', 'IN'), 'manali': ('Manali', 'manali', 'IN', 'Himachal Pradesh'), 'washington': ('Washington', 'washington', 'US', 'District of Columbia'), 'washington dc': ('Washington', 'washington', 'US', 'District of Columbia'), 'barcelona': ('Barcelona', 'barcelona', 'ES'), 'macau': ('Macau', 'macau', 'MO'),
         'tawang': ('Tawang', 'tawang', 'IN'), 'queenstown': ('Queenstown', 'queenstown', 'NZ'), 'mauritius': ('Mauritius', 'port louis', 'MU'), **{k: ('Port Blair',) for k in ('andaman', 'andamans', 'andaman islands', 'andaman and nicobar')}}
-SMALL = {'IN': 2000}  # fewer people than this, 20,000 abroad: ask before pricing. Nowhere is a town in Oklahoma
+SMALL = 20000  # fewer people than this: ask before pricing. Nowhere is a town in Oklahoma, and Bed one in Gujarat
 CLEAR = 10  # a name belongs to the biggest place when that has ten times the people of the next one
 
 
@@ -167,6 +167,6 @@ def look(name, country=None, part=None):
     if old and apart == [old]: shown = old['name']
     home = [x for x in apart[1:] if x['country_code'] == 'IN'] if not country and apart[0]['country_code'] != 'IN' and size[0] < 20000 else []  # Kanha is a village in Mexico, but our travellers are from India: show both
     if home: return dict(kind='which', options=[dict(label=label(x), shared=True, **{k: v for k, v in _place(x, shown).items() if k != 'kind'}) for x in (home[0], apart[0])])
-    little = not also and not country and size[0] < SMALL.get(apart[0]['country_code'], 20000)
+    little = not also and not country and size[0] < SMALL
     if little: return dict(kind='which', small=True, options=[dict(label=label(apart[0]), **{k: v for k, v in _place(apart[0], shown).items() if k != 'kind'})])
     return dict(_place(apart[0], shown), label=label(apart[0]), others=[label(x) for x in apart[1:3] if x.get('population')])
