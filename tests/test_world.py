@@ -69,6 +69,8 @@ if __name__ == '__main__':
     s, r = chat('trip to nice places'); ok('nice places is no city', s['trip']['to'] is None)
     s, r = chat('Goa', 'what about Ooty'); ok('any town in India', s['trip']['to'] == 'Ooty' and 'Coimbatore' in r['text'] and line(r, 'room')['likely'])
     s, r = chat('Goa to Goa'); ok('the same place twice', r['bill'] is None and 'both Goa' in r['text'])
+    s, r = chat('Delhi', 'Dubai'); ok('a start outside India as an answer', s['trip']['from'] == 'Dubai' or s['trip']['to'] == 'Dubai')
+    s, r = chat('Delhi to Dubai ' + DATES + ' for 2', 'why is food assumed?'); ok('why works abroad', 'World Bank' in r['text'])
     s, r = chat('planning xyzzyq'); ok('an unknown place', 'Xyzzyq' in r['text'] and r['bill'] is None)
     s, r = chat('Dubai ' + DATES + ' for 2'); r = T.say(s, 'comfort'); ok('comfort abroad uses the price level', B.band('comfort', None, 'Dubai')[1] > 40000 and '20,600' in r['text'])  # the made-up rooms cost 9,000, so there is none
     # pages: another route on the same page is still refused
