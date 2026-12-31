@@ -8,7 +8,7 @@ import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from . import bill, services as S, talk
+from . import bill, loop, services as S, talk
 
 WEB = Path(__file__).parent.parent / 'web'
 CHATS, OFF, one_at_a_time = {}, set(), threading.Lock()
@@ -35,13 +35,13 @@ def answer(m):
             if len(CHATS) > 200:
                 CHATS.pop(next(iter(CHATS)))
             CHATS[chat] = talk.start()
-        S.CALLS.clear()
+        S.CALLS.clear(); loop.NOW.clear()
         try:
             choice = m.get('choice')
             r = talk.say(CHATS[chat], text, choice if isinstance(choice, dict) else None)
         except ValueError as e:
             r = dict(text=str(e), question=None, bill=CHATS[chat]['bill'], changed=[], calls=0)
-        r['services'] = tally()
+        r['services'], r['steps'] = tally(), list(loop.NOW)
         r['choice'], r['unsure'] = CHATS[chat]['choice'], CHATS[chat]['unsure']
         r['saved'] = S.mode() == 'saved'
         r['no_credits'] = S.no_credits()
@@ -75,7 +75,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(403, {'error': 'only on this computer'})
         path = self.path.split('?')[0]
         if path == '/progress':
-            return self.send(200, tally())
+            return self.send(200, dict(services=tally(), steps=list(loop.NOW)))
         file = (WEB / (path.lstrip('/') or 'index.html')).resolve()
         if WEB.resolve() not in file.parents or not file.is_file():
             return self.send(404, {'error': 'not found'})

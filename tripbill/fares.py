@@ -224,7 +224,7 @@ def searches(a, b, want):
 def choose(pages, a, b, want, usd):
     """Turn the pages into one fare: the exact day when there is one, else the nearest day up to 3 days away, else None."""
     found, flights = [], []
-    for u, t in dict(pages).items():
+    for u, t in dict.fromkeys(pages):  # two searches can return the same page with other text: keep both
         if 'exa.ai/library' in u:
             f, flights2 = exa_table(u, t, a, b, want, usd)
             flights = flights or flights2

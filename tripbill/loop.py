@@ -1,0 +1,45 @@
+"""Decides which search to ask next for a flight. Ask, let the code check the answer, stop or ask the next.
+
+The readers in fares.py do not change: this file only chooses the searches and hands over the pages.
+Rule: stop at a fare for the exact day from two sellers, or after three searches with an exact day. Without an exact day, ask all five."""
+from . import fares
+
+# number in fares.searches(), service, what we ask it for
+ASK = {2: ('Exa', 'the calendars of ixigo and MakeMyTrip'), 0: ('Exa', 'pages about that day'), 1: ('Exa', "the airline's own page"),
+       4: ('Tavily', 'the calendars of six sellers'), 3: ('Tavily', 'fares for that month')}
+ROUNDS = [(2, 0), (1,), (4, 3)]  # one search never gave two sellers in 14 flights, so the first two go together
+ENOUGH, MOST = 2, 3
+NOW = []  # the steps of the bill being made, for the page to show while it waits
+
+
+def _found(pages, leg, usd):
+    c = fares.choose(pages, *leg, usd) if pages else None
+    return c if c and 'likely' in c else None
+
+
+def flight(leg, usd, submit):
+    """leg = (from, to, day), submit = pool.submit. Returns (pages, did every search answer, steps)."""
+    asks, pages, steps, whole, sellers, best = fares.searches(*leg), [], [], True, 0, None
+    for turn in ROUNDS:
+        jobs = [(i, submit(asks[i])) for i in turn]
+        for i, job in jobs:
+            got = job.result()
+            alone = _found(got, leg, usd)
+            pages += got or []
+            best = _found(pages, leg, usd)
+            now = best['sellers'] if best and best['exact'] else 0
+            if got is None: said, whole = 'no answer', False
+            elif not alone: said = 'no fare near that day'
+            elif not alone['exact']: said = f"only a nearby day, {alone['day']}"
+            elif now > sellers: said = f"the exact day, {now} seller{'s' if now > 1 else ''} so far"
+            else: said = 'the exact day, but no new seller'
+            sellers = now
+            steps.append(dict(leg=f'{leg[0]} to {leg[1]}', service=ASK[i][0], asked=ASK[i][1], found=said, answered=got is not None)); NOW.append(steps[-1])
+        if sellers >= ENOUGH:
+            why = f'{sellers} sellers have this day'; break
+        if sellers and len(steps) >= MOST:
+            why = 'one seller has this day, and three searches are enough'; break
+    else:
+        why = 'one seller has this day' if sellers else 'all searches used, no fare for this day' if not best else 'all searches used, only a nearby day'
+    steps.append(dict(leg=f'{leg[0]} to {leg[1]}', stopped=why, searches=len(steps), of=len(asks))); NOW.append(steps[-1])
+    return pages, whole, steps

@@ -6,7 +6,7 @@ import datetime as D
 import math
 import threading
 from concurrent.futures import ThreadPoolExecutor
-from . import fares, places, rooms, services as S
+from . import loop, fares, places, rooms, services as S
 
 MEMO, _lock = {}, threading.Lock()
 KM_CAR = (18, 26, 43)  # rupees per km for an airport taxi: low, likely, high (Goa's notified sedan rate is 26 to 43 after 8 km)
@@ -47,15 +47,17 @@ def look_up(trip, pool):
     jobs = {}
     for k, leg in legs.items():
         if ('fare', *leg) not in MEMO:
-            jobs[k] = [pool.submit(f) for f in fares.searches(*leg)]
+            jobs[k] = pool.submit(lambda leg=leg: loop.flight(leg, usd.result(), pool.submit))
     room_key = ('room', stay, go, back)
     if room_key not in MEMO:
-        jobs['room'] = [pool.submit(f) for f in rooms.searches(stay, go)]
+        room = [pool.submit(f) for f in rooms.searches(stay, go)]
+        jobs['room'] = pool.submit(lambda: ([p for j in room for p in j.result() or []], all(j.result() is not None for j in room), []))
     spot = pool.submit(memo, ('spot', stay), lambda: S.locate(stay))
-    got = {k: [p for j in v for p in j.result() or []] for k, v in jobs.items()}
-    whole = {k: all(j.result() is not None for j in v) for k, v in jobs.items()}  # after a failed search, only an exact answer is remembered
+    done = {k: j.result() for k, j in jobs.items()}
+    got, whole = {k: v[0] for k, v in done.items()}, {k: v[1] for k, v in done.items()}  # after a failed search, only an exact answer is remembered
     r = {k: memo(('fare', *leg), lambda: _keep(fares.choose(got[k], *leg, usd.result())), lambda v: v['exact'] or whole[k]) for k, leg in legs.items()}
     r['room'] = memo(room_key, lambda: rooms.choose(got['room'], go, back, today, (stay,)), lambda v: v['exact'] == 0 or whole['room'])
+    r['steps'] = {k: v[2] for k, v in done.items() if v[2]}  # what was asked for each flight and why it stopped; empty when remembered
     return r, spot.result(), stay
 
 
@@ -162,4 +164,4 @@ def make(frm, to, go, back, people, budget=None, choice=None):
                 lines=L, total=None, missing=missing, complete=not missing, flights_and_room=sum(x['likely'] or 0 for x in L if x['id'] in ('flight_out', 'flight_back', 'room')),
                 budget=None if budget is None else dict(amount=budget),
                 not_checked=['Trains: not checked', 'Seats left on a flight: not checked'],
-                flight_times={k: (got[k] or {}).get('flights', [])[:5] for k in ('out', 'back')}, made=D.datetime.now().astimezone().isoformat(timespec='seconds')), choice)
+                flight_times={k: (got[k] or {}).get('flights', [])[:5] for k in ('out', 'back')}, steps=got['steps'], made=D.datetime.now().astimezone().isoformat(timespec='seconds')), choice)

@@ -248,6 +248,7 @@ def say(state, text, choice=None):
     if old:  # repeat what was understood, so that a wrong reading is seen at once
         heard = [w for k, w in (('from', f"from {t['from']}"), ('to', f"to {t['to']}"), ('go', when), ('back', when), ('people', f"{t['people']} {'person' if t['people'] == 1 else 'people'}")) if str(t[k]) != str(old['trip'][k])]
         if heard: parts.append('Now ' + ', '.join(dict.fromkeys(heard)) + '.')
+        if new['trip']['rooms'] != old['trip']['rooms']: parts.append(f"That needs {new['trip']['rooms']} room{'s' if new['trip']['rooms'] > 1 else ''}.")
     if re.search(rf'\b{KID}\b', x): parts.append('Children are priced as adults here.')
     if t['each'] and (each or people is not None): parts.append(f"{_rs(t['each'])} a person is {_rs(t['budget'])} for all.")
     if not old:

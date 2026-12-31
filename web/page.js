@@ -106,6 +106,15 @@ function tips(list) {
   $('tips').replaceChildren(...list.map(t => { const b = el('button', '', t); b.type = 'button'; b.onclick = () => send(t); return b; }));
 }
 function say(cls, text) { const p = el('p', cls, text); $('log').append(p); $('log').scrollTop = 1e9; return p; }
+// What was asked for the flights, and why it stopped. Open while it searches, folded afterwards.
+function steps(box, list, over) {
+  const n = list.filter(x => x.stopped).reduce((a, x) => [a[0] + x.searches, a[1] + x.of], [0, 0]);
+  const rows = [...new Set(list.map(x => x.leg))].map(leg => el('div', '', el('b', '', leg), ...list.filter(x => x.leg === leg).map(x =>
+    el('p', x.stopped ? 'stop' : '', x.stopped ? `Stopped: ${x.stopped}.` : `${x.service}, ${x.asked}: ${x.found}.`))));
+  box.replaceChildren(el('summary', '', over ? `Through Produck, ${n[0]} of ${n[1]} flight searches were enough` : 'Looking for flights through Produck'), ...rows);
+  box.open = !over;
+  box.hidden = !list.length;
+}
 function progress(list) {
   const n = list.reduce((a, x) => a + x.answered, 0);
   return n ? `Searching, ${n} ${n === 1 ? 'answer' : 'answers'} so far` : 'Searching';
@@ -120,15 +129,16 @@ async function send(text) {
   if (!text || busy) return;
   busy = true; $('form').querySelector('button').disabled = true; $('text').value = ''; tips([]);
   say('me', text);
+  const box = el('details', 'steps'); box.hidden = true; $('log').append(box);
   $('work').textContent = 'Searching';
   const look = setInterval(async () => {
-    try { const p = await (await fetch('/progress')).json(); if (busy && p.length) $('work').textContent = progress(p); } catch { /* the answer itself will say what is wrong */ }
+    try { const p = await (await fetch('/progress')).json(); if (busy && p.services.length) { $('work').textContent = progress(p.services); steps(box, p.steps, false); $('log').scrollTop = 1e9; } } catch { /* the answer itself will say what is wrong */ }
   }, 700);
   try {
     const res = await fetch('/say', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat, text, off: [...off], choice }) });
     if (!res.ok) throw new Error();
     const r = await res.json();
-    clearInterval(look);
+    clearInterval(look); steps(box, r.steps, true);
     changed = new Set(r.changed.map(c => c.id));
     choice = r.choice; unsure = r.unsure;
     if (r.bill) { bill = r.bill; draw(); $('text').placeholder = 'Answer, or ask "what if"'; }

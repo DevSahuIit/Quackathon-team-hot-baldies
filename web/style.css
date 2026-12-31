@@ -27,6 +27,11 @@ body:not(.start) .log { flex: 1; min-height: 0; }
 .log .it { align-self: flex-start; background: var(--grey); }
 .log .me { align-self: flex-end; background: var(--blue); color: #fff; }
 .log .bad { align-self: flex-start; background: var(--cream); color: var(--amber); }
+.steps { padding: 0 4px; font-size: 14px; color: var(--soft); }
+.steps summary { width: fit-content; }
+.log .steps p { max-width: none; padding: 0; }
+.steps b { display: block; margin-top: 6px; font-weight: 600; color: var(--text); }
+.steps .stop { color: var(--blue); }
 .ask { padding-top: 14px; }
 .work { font-size: 14px; color: var(--soft); }
 .work:not(:empty) { margin: 0 0 8px 4px; }
@@ -46,8 +51,8 @@ form button:disabled { background: #b9bcc5; cursor: wait; }
 .services { margin: 10px 4px 0; font-size: 15px; color: var(--soft); }
 .start .services { display: none; }
 .services summary { width: fit-content; }
-.services summary::after, .group > summary .name::after { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 0 3px 8px; border: solid var(--soft); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
-.services[open] summary::after, .group[open] > summary .name::after { transform: rotate(225deg); margin-bottom: 0; }
+.services summary::after, .steps summary::after, .group > summary .name::after { content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 0 3px 8px; border: solid var(--soft); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.services[open] summary::after, .steps[open] summary::after, .group[open] > summary .name::after { transform: rotate(225deg); margin-bottom: 0; }
 .services label, .services .row { display: flex; align-items: center; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); color: var(--text); }
 .services .row span:last-of-type, .services label span:last-of-type { flex: 1; color: var(--soft); }
 .services label span:first-child, .services .row span:first-child { width: 96px; }
