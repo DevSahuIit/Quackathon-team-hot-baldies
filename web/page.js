@@ -160,6 +160,24 @@ function rows(list) {
   }));
 }
 
+// Services the program did not know before: it told Produck what it needs and tried what came back. The newest answer of each service counts.
+const STATE = { chosen: 'Chosen', failed: 'Tried, not used', refused: 'Not tried', fallback: 'Our own fallback' };
+function found(list) {
+  const box = $('found'), needs = [...new Set(list.map(x => x.need))], heads = [];
+  const parts = needs.map(need => {
+    const last = [...new Map(list.filter(x => x.need === need).map(x => [x.service, x])).values()];
+    const newest = list.filter(x => x.need === need && (x.state === 'chosen' || x.state === 'fallback')).pop();
+    const won = newest && newest.state === 'chosen' ? newest.service : null;
+    heads.push(won ? `Found through Produck: ${won} for ${need}` : `Nothing usable found through Produck for ${need}` + (newest ? `, so our fallback ${newest.service} answered` : ''));
+    const order = Object.keys(STATE);
+    last.sort((a, b) => order.indexOf(a.state) - order.indexOf(b.state));
+    return el('div', '', el('b', '', `Needed: ${need}`), ...last.map(x => el('p', x.state,
+      el('span', '', x.service), el('span', '', STATE[x.state] || x.state), el('span', '', x.why + (x.seconds && x.state !== 'refused' ? ` (${x.seconds} s)` : '')))));
+  });
+  box.replaceChildren(el('summary', '', heads.join('. ')), ...parts);
+  box.hidden = !needs.length;
+}
+
 function tips(list) {
   $('tips').replaceChildren(...list.map(t => { const b = el('button', '', t); b.type = 'button'; b.onclick = () => send(t); return b; }));
 }
@@ -179,7 +197,7 @@ function progress(list) {
   return n ? `Searching, ${n} ${n === 1 ? 'answer' : 'answers'} so far` : 'Searching';
 }
 function done(r) {
-  const bad = r.services.filter(x => x.refused && x.why !== 'no saved answer').map(x => NAMES[x.service] + (x.why === 'switched off' ? ' is off' : ' did not always answer'));
+  const bad = r.services.filter(x => x.refused && x.why !== 'no saved answer').map(x => (NAMES[x.service] || x.service) + (x.why === 'switched off' ? ' is off' : ' did not always answer'));
   return [r.saved ? 'Saved answers, not live' : '', ...bad].filter(Boolean).join('. ');
 }
 
@@ -206,6 +224,7 @@ async function send(text) {
     if (r.no_credits) say('bad', 'Produck says the credits are used up, so some prices could not be searched.');
     $('work').textContent = done(r);
     if (r.services.length) rows(r.services);
+    found(r.found || []);
     const ASK = { dates: ['8 to 12 January', 'Next weekend'], people: ['Just me', 'A couple', 'Family of 4', '3 friends'], elder: ['Yes', 'No'], aim: ['Comfort', 'Low price', 'Both within a budget', 'Business trip'], budget: ['80000', 'No budget'], hotel: [...(r.pair || []), 'No preference'] };
     tips(!r.bill ? ["I'm planning Goa"] : ASK[r.question] || [`What if we are ${r.bill.trip.people + 1}?`, 'One more night', r.bill.trip.hotel ? 'Another hotel' : r.bill.trip.style === 'comfort' ? 'Usual trip' : 'Comfort trip']);
     $('log').scrollTop = 1e9;

@@ -33,5 +33,8 @@ r = say('Goa from 15 to 18 January'); ok('a bill', r['bill']['total']['likely'] 
 say('planning Goa for 5 people', 'b'); ok('two chats do not mix', say('hm', 'a')['bill']['trip']['people'] == 2); r = say('what if we are 3?'); ok('3 people', r['bill']['trip']['people'] == 3 and not r['services'])
 r = say('what if we are 3?', off=['exa']); x = {s['service']: s for s in r['services']}; ok('Exa off, Tavily answers', x['exa']['answered'] == 0 and x['exa']['why'] == 'switched off' and x['tavily']['answered'] > 0 and r['bill']['lines'][0]['likely'])
 r = say('what if we are 3?', off=[]); ok('service on again', r['unsure'] is False and ' more' not in r['text'] and ' less' not in r['text'])
+import types
+one = dict(need='road distance between two places', service='GraphHopper', state='chosen', why='160 km by road, the straight line is 135 km', seconds=2.6)
+serve.find = types.SimpleNamespace(LOG=[one]); ok('found services are sent', say('hm', 'a')['found'] == [one]); serve.find = None; ok('and it works without them', say('hm', 'a')['found'] == [])
 ok('nonsense is safe', say('<script>', 'c')['bill'] is None and ask('/say', [])[0] == 200)
 print('page tests:', 'all passed' if not bad else f'{len(bad)} failed'); sys.exit(bool(bad))

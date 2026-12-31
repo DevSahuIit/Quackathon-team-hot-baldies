@@ -57,6 +57,11 @@ form button:disabled { background: #b9bcc5; cursor: wait; }
 .services .row span:last-of-type, .services label span:last-of-type { flex: 1; color: var(--soft); }
 .services label span:first-child, .services .row span:first-child { width: 96px; }
 .services p { margin-top: 6px; font-size: 14px; }
+.found[hidden] { display: none; }
+.found div { padding: 8px 0; }
+.found b { color: var(--text); font-weight: 600; }
+.found p { display: grid; grid-template-columns: 118px 104px 1fr; gap: 10px; padding: 6px 0; margin: 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.found p span:first-child, .found .chosen span:nth-child(2) { color: var(--text); font-weight: 600; }
 .switch { appearance: none; flex: none; position: relative; width: 38px; height: 22px; margin: 0; border-radius: 99px; background: #8f929b; cursor: pointer; }
 .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: left .15s; }
 .switch:checked { background: var(--blue); }

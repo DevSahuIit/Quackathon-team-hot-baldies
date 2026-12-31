@@ -10,6 +10,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 from . import bill, loop, services as S, sights, talk
+try:
+    from . import find  # finds services through Produck at run time
+except ImportError:
+    find = None
 
 WEB = Path(__file__).parent.parent / 'web'
 CHATS, OFF, one_at_a_time = {}, set(), threading.Lock()
@@ -43,6 +47,7 @@ def answer(m):
         except ValueError as e:
             r = dict(text=str(e), question=None, bill=CHATS[chat]['bill'], changed=[], calls=0)
         r['services'], r['steps'] = tally(), list(loop.NOW)
+        r['found'] = list(find.LOG) if find else []  # which services were found for a need, tried or refused, and why
         r['choice'], r['unsure'] = CHATS[chat]['choice'], CHATS[chat]['unsure']
         r['saved'] = S.mode() == 'saved'
         r['no_credits'] = S.no_credits()
