@@ -46,7 +46,7 @@ Then ask your agent: "We are 2 people in Delhi with 90,000 rupees. Does Goa from
 
 ## Services found while the app runs
 For road distances and exchange rates the app asks Produck which services there are; our own choice is only the fallback. `tripbill/find.py` tells Produck's search what we need, leaves out services that need an account of their own or cannot take the question, tries the rest on the traveller's own route, and lets code check the answer: not shorter than the straight line, not more than four times as long, a possible speed, and a road near both ends. The one that passes is asked first next time, and is replaced when it goes wrong. On 31 December Produck listed five services for this need, one could answer with our key, GraphHopper, with ferries told apart from the road. In two live tests that day it answered 12 of 12 routes, then 10 of 12: once it gave an error and once, for Delhi to Goa, the reply came back cut, and our code refused it. In between, Produck itself was down for some minutes. In all these cases OSRM answers, and the page says so. So for roads this shows finding and checking, not a contest.
-The exchange rate is a contest: Produck listed Frankfurter and Twelve Data, which take different requests. The code fits the request to each, asks both at once, and uses the rate when they are at most 1% apart. When only one answers, we use it and say so. When they differ more, or no list is there yet, we ask Frankfurter directly. In our live test on 31 December both answered for USD, NPR, JPY and LKR and agreed; for AED and VND Twelve Data did not answer within 3 seconds. In a second test it answered for 6 of 7, not for NPR, and agreed each time.
+The exchange rate is a contest: Produck listed Frankfurter and Twelve Data, which take different requests. The code fits the request to each, asks both at once, and uses the rate when they are at most 1% apart. When only one answers, we use it and say so. When they differ more, or there is no list, not even an earlier one of the last 7 days, we ask Frankfurter directly. When nobody answers, we use our last good rate, at most 7 days old, and the page names its day. In our live test on 31 December both answered for USD, NPR, JPY and LKR and agreed; for AED and VND Twelve Data did not answer within 3 seconds. In a second test it answered for 6 of 7, not for NPR, and agreed each time.
 We did not do this for the page search: only Exa and Tavily were open to our key, and we use both. The place search is chosen by us too.
 
 ## Data we use
@@ -55,7 +55,7 @@ Airports: OurAirports (public domain). Cities, their other names, regions, curre
 ## Status
 Trips abroad, live on 31 December: on 4 routes chosen before the run, 6 of 8 flights were found, all 6 for the exact day, and each was checked by hand against its page. The other two, Paris to Rome and back, said "not found". The reader was changed after that run, to read more currencies. Madrid to Lisbon, tried after the change, still found no fare.
 
-**The gate passed live, 3 of 3 trips, on 31 December at 18:47 IST**, 10 to 15 seconds per trip and no failed call. The full answer, with a quote and a source for every fare, is in `gate_result.json`.
+**The gate passed live, 3 of 3 trips, on 31 December at 18:59 IST**, 11 to 14 seconds per trip and no failed call. The full answer, with a quote and a source for every fare, is in `gate_result.json`.
 
 Four other trips also passed, 4 of 4, at 12:19 (`gate_more.json`): Mumbai to Jaipur, Delhi to Srinagar, Mumbai to Kochi, Bengaluru to Jaipur.
 

@@ -14,13 +14,13 @@ At the end you choose between two real hotels, for example one 0.8 km from the b
 Below the bill are places and dishes with free pictures. They are prepared data, not a live search.
 
 ## For other agents
-The bill is also a tool that any AI agent can call (MCP). We gave it to a Claude agent that had no other tool from us, with our saved answers, and asked if Goa fits 90,000 rupees for two. It answered yes, only just: likely ₹86,570, of which ₹30,174 is only assumed.
+The bill is also a tool that any AI agent can call (MCP). We gave it to a Claude agent that had no other tool from us, with our saved answers, and asked if Goa fits 90,000 rupees for two. It answered yes, only just: likely ₹86,570, of which ₹30,174 is only assumed. The answer of the tool also names the services that were found for this bill, and why others were not used.
 
 ## It finds services while it runs
 For two needs the app has no fixed first choice. It tells Produck what it needs, for example "road distance between two places", and gets a list of services. It leaves out those that need an account of their own or cannot take the question, tries the rest on your own trip, and lets plain code check the answer. The page shows who was chosen, who was not, and why.
 - **Road distance.** GraphHopper was found this way. An answer is refused when it is shorter than the straight line, more than four times as long, at an impossible speed, or without the part that says what is ferry. So the sea to Santorini or Capri is not priced as a road.
 - **Exchange rate.** Frankfurter and Twelve Data take different requests. The app fits the request to each, asks both at once, and uses the rate only when they are at most 1% apart. When only one answers, the page says so.
-- **When Produck's search is down**, which happened while we tested, the app waits at most 4 seconds and then asks a fallback that we chose. The page calls it a fallback, not a discovery.
+- **When Produck's search is down**, which happened while we tested, the app waits at most 4 seconds and then uses its last list, if that is at most 7 days old. Every answer is still asked for and checked now. Only without a list or a good answer does it ask a fallback that we chose, and the page calls it a fallback, not a discovery.
 
 It is still small: for road distance only one of the listed services was open to our key, so that is finding and checking, not a contest. For web pages with prices only Exa and Tavily were open to us, and we use both.
 
@@ -36,7 +36,7 @@ Plain code reads the prices, not an AI. A second AI agent attacked it twice with
 It also showed that one check in our own gate could never fail. We fixed it, and the gate became harder to pass.
 
 ## Results
-- Gate, live: 3 of 3 trips passed on 31 December, 18:47 IST, 10 to 15 seconds each. Four other trips passed 4 of 4 at 12:19
+- Gate, live: 3 of 3 trips passed on 31 December, 18:59 IST, 11 to 14 seconds each. Four other trips passed 4 of 4 at 12:19
 - It failed at 12:13, 2 of 3: one fare was on a single page, and the search no longer returned it. The app said "not found", never a wrong number. We added one search on five ticket sites and tested it on new routes before keeping it
 - 12 new flights on less common routes, chosen before the test: the exact day for 11, the day after for one, with 36 of 72 possible searches
 - Searching step by step, with the five searches we had then, on 8 flights it had not seen before: the same fare on all 8 as with every search, with 21 searches instead of 40
