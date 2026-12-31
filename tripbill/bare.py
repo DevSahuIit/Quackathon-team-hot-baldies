@@ -34,6 +34,27 @@ def weekend(x, today):
     return re.sub(rf"\b(?:the |that |a )?weekend (?:of|on|around|near|from)(?: the)? (\d\d?)(?:st|nd|rd|th)?(?: (?:of )?({_M}))?\b(?! ?(?:to|-|till))", days, x)
 
 
+FEASTS = {'makar sankranti': (1, 14), 'pongal': (1, 14), 'lohri': (1, 14), 'republic day': (1, 26), 'new year': (12, 31), 'christmas': (12, 25), 'independence day': (8, 15), 'gandhi jayanti': (10, 2), 'valentine': (2, 14)}
+
+
+def near_day(s, today):
+    """The last try for the dates: one day or one holiday somewhere in the words, also with typing mistakes: "14 near weeknds", "this makar sakranti for weeknd".
+    The free days around it, or None. The page shows the days it took, and one press changes them."""
+    words = re.findall(r'[a-z]+', s)
+    runs = [''.join(words[i:i + n]) for n in (1, 2) for i in range(len(words) - n + 1)]
+    score, day = max(((difflib.SequenceMatcher(None, r, f.replace(' ', '')).ratio(), v) for r in runs if len(r) > 4 for f, v in FEASTS.items()), default=(0, None))
+    found = re.findall(r'(?<![\d:.])(\d\d?)(?:st|nd|rd|th)?\b(?! ?(?:nights?|days?|weeks?|months?|people|am|pm|k\b|:|\.\d))', s)
+    if score < .78: day = None
+    if not day and len(found) == 1 and 1 <= int(found[0]) <= 31:
+        month = next((i for w in words for i, m in enumerate(MONTHS, 1) if w == m[:3] or len(w) > 3 and difflib.SequenceMatcher(None, w, m).ratio() > .8), 0)
+        for i in range(1, 400):
+            d = today + D.timedelta(i)
+            if d.day == int(found[0]) and month in (0, d.month): return tuple(max(v, today) for v in around(d))
+    if not day: return None
+    d = next(D.date(y, *day) for y in (today.year, today.year + 1) if D.date(y, *day) > today)
+    return tuple(max(v, today) for v in around(d))
+
+
 def write(question, x, today, rate):
     """(the message, None), or (None, (what we ask back, the month)) when an answer leaves a choice open."""
     s = re.sub(r'\s+', ' ', x).strip(' .,!?')
@@ -76,7 +97,7 @@ def write(question, x, today, rate):
     if m := re.fullmatch(rf"(?:(?:(?:the )?(?:first|second|third|last|1st|2nd|3rd) (?:week|half)(?: of| in)?|(?:the )?(?:start|beginning|middle|mid|end|early|late)(?: of| in)?|some ?time|any ?time|\w+ (?:days?|nights?)|a week|a weekend|weekend|(?:any|some|one|a|the) weekend) )?(?:in |during )?(?:the month of )?({names})", s):
         k = next(i for i, n in enumerate(MONTHS, 1) if n.startswith(m[1]))
         return None, (f'Which days in {MONTHS[k - 1].title()}?', k)
-    return s, None
+    return s, None  # talk.py calls near_day() when it cannot read this either
 
 
 # How people write and speak: numbers in words (the microphone gives these), Hindi, chat words. Everything becomes the plain English that talk.py reads.

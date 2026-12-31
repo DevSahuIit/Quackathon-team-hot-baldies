@@ -341,7 +341,7 @@ def make(frm, to, go, back, people, budget=None, choice=None, style='usual', eld
     if hotel:
         yours_ = str(trip['go']) <= hotel['day'] < str(trip['back'])
         rn, v = n_rooms * nights, (hotel['rs'], hotel['rs'], hotel['rs'] if yours_ else round(hotel['rs'] * hotels.OTHER_DAY))
-        L.append(line('room', must, f"{hotel['name']}, {nights} nights", [x * rn for x in v], 'calculated', f"{hotel['rs']:,} a room and night before tax, {n_rooms} room(s). " + (f"{dict(saving='The cheapest', luxury='The best rated').get(style, 'The best value from price, rating and distance')} of the hotels here that we can name, rated 7 or better, from {how_['band'][0]:,} to {how_['band'][1]:,} a night. " if ours else '') + (f"Guests rate it {hotel['rating']:g} out of 10 on Expedia. " if hotel['rating'] else '')
+        L.append(line('room', must, f"{hotel['name']}, {nights} night{'s' * (nights > 1)}", [x * rn for x in v], 'calculated', f"{hotel['rs']:,} a room and night before tax, {n_rooms} room(s). " + (f"{dict(saving='The cheapest', luxury='The best rated').get(style, 'The best value from price, rating and distance')} of the hotels here that we can name, rated 7 or better, from {how_['band'][0]:,} to {how_['band'][1]:,} a night. " if ours else '') + (f"Guests rate it {hotel['rating']:g} out of 10 on Expedia. " if hotel['rating'] else '')
                       + ('' if yours_ else 'Your nights can cost more: the high end adds a quarter, our own allowance.'), dep, hotel['url'], hotel['day'], quote=hotel['quote'], nearby=None if yours_ else hotel['day']))
         L[-1].update(offers=[dict(seller='expedia.co.in', rs=hotel['rs'], url=hotel['url'], quote=hotel['quote'], day=hotel['day'])],
                      deal=room_deal(hotel, least, got['hotels'][0])
@@ -350,11 +350,11 @@ def make(frm, to, go, back, people, budget=None, choice=None, style='usual', eld
     elif r:
         rn = n_rooms * nights
         how = {0: 'dated prices on your nights', 7: 'NEARBY DATE prices, within a week', 21: 'NEARBY DATE prices, within three weeks', None: 'prices, most without a date, so this is an assumed range'}[r['exact']]
-        L.append(line('room', must, f"Room {'near' if near else 'in'} {stay}, {nights} nights", [r[x] * rn for x in ('low', 'likely', 'high')], 'assumed' if r['exact'] is None else 'calculated',
+        L.append(line('room', must, f"Room {'near' if near else 'in'} {stay}, {nights} night{'s' * (nights > 1)}", [r[x] * rn for x in ('low', 'likely', 'high')], 'assumed' if r['exact'] is None else 'calculated',
                       f"{r['likely']:,} a room and night before tax, {n_rooms} room(s). Middle of {r['n']} {how}. Rooms of {how_['band'][0]:,} to {how_['band'][1]:,} only." + (' A room for each person.' if how_['own_room'] and n > 1 else ''), dep, r['url'], r['day'], quote=r['quote'], nearby={7: 'within a week', 21: 'within three weeks'}.get(r['exact'])))
         L.append(tax_line([r[x] for x in ('low', 'likely', 'high')], rn, 'assumed' if r['exact'] is None else 'calculated', r.get('tax')))
     else:
-        L.append(line('room', must, f"Room {'near' if near else 'in'} {stay}, {nights} nights", None, None, 'No room price found.', dep))
+        L.append(line('room', must, f"Room {'near' if near else 'in'} {stay}, {nights} night{'s' * (nights > 1)}", None, None, 'No room price found.', dep))
         L.append(line('room_tax', must, 'Room taxes and fees' if abroad else 'Room tax (GST)', None, None, 'Needs the room price.', dep))
 
     L.append(line('food', daily, 'Food', much(lean([x * n * days for x in (500, 900, 2000)]), x_to), 'assumed', '500 to 2,000 a person and day.' + said + scaled(to), ['people', 'go', 'back'] + ['to'] * abroad, link))

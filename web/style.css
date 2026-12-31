@@ -200,9 +200,12 @@ form input { text-align: left; }
 .log { display: flex; flex-direction: column; gap: 8px; max-height: 34vh; overflow-y: auto; text-align: left; scrollbar-width: thin; }
 .log p { max-width: 90%; padding: 8px 14px 6px; border-radius: 16px; background: var(--grey); color: var(--text); white-space: pre-line; }
 .log .me { align-self: flex-end; background: var(--pale); }
-body:not(.low) .more-text, [data-view=wait] .more-text, [data-view=wait] form, [data-view=wait] .tips, [data-view=wait] .work, body:not([data-view=start]) .ideas { display: none; }
+body:not(.low) .more-text, [data-view=wait] .more-text, [data-view=wait] form, [data-view=wait] .tips, [data-view=wait] .work, body:not([data-view=start]) .ideas:not(.spots) { display: none; }
 .ideas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; width: 100%; margin-top: 32px; }
 .ideas .pic { height: 132px; }
+.spots { grid-template-columns: repeat(3, 1fr); margin-top: 6px; }
+.spots .pic { height: 190px; cursor: default; }
+.spots .pic small { position: absolute; right: 8px; top: 8px; padding: 2px 9px 1px; border-radius: 99px; background: #fff; font-size: 13px; }
 .ideas .credit { grid-column: 1 / -1; text-align: center; }
 
 h1, .lead, .small { text-wrap: balance; }

@@ -262,7 +262,7 @@ const ASKS = {
 };
 function ask(key, lead, r) {
   asking = key; const k = ASKS[key], t = $('tips'); show('ask');
-  $('ask').textContent = k.q; $('lead').textContent = lead || (key === 'aim' ? 'For flights, room and tax' : key === 'hotel' ? 'A night, before tax' : ''); $('text').placeholder = k.hint; t.className = 'tips';
+  $('ask').textContent = k.q; $('lead').textContent = lead || (key === 'aim' ? `For ${bill?.covers || 'flights, room and tax'}` : key === 'hotel' ? 'A night, before tax' : ''); $('text').placeholder = k.hint; t.className = 'tips';
   if (key === 'aim' && r?.choices?.length) { t.classList.add('wide'); t.replaceChildren(...r.choices.filter(x => !x.same_as).map(kind)); }
   else if (key === 'hotel') { t.classList.add('wide'); t.replaceChildren(...r.pair.map(stay), button('plain', 'No preference', () => send('No preference'))); }
   else if (key === 'aim') t.replaceChildren(...['Best value', 'Cheapest', 'Comfort', 'Luxury'].map(x => button('', x, () => send(x))));
@@ -319,6 +319,13 @@ function result() {
     el('p', 'small', `Food and rides are our estimate, about ${rs(plan.likely)}, and not in this price.${bag} Prices move, so open the page before you book.`),
     el('div', 'acts', saver && total.likely ? b && total.likely > b.amount ? button('main', 'Find a way', () => send(`Find a way for ${rs(b.amount)}`)) : button('main', 'Make it cheaper', () => send('Can we make it cheaper?')) : null, button('', 'See every price', () => show('full'))),
     b && total.likely > b.amount ? el('div', 'acts less-room', button('plain', 'Another place', () => ask('to')), button('plain', 'Change the budget', () => ask('budget'))) : bill.trip.road ? '' : button('plain', 'Any wish?', () => ask('wish')));
+}
+// The free hours: up to three places that lie close together, with their pictures.
+function guide(r) {
+  show('ask'); asking = null; const n = r.places.length;
+  $('ask').textContent = n ? `${['', 'One place', 'Two places', 'Three places'][n]} ${/half a day/.test(r.text) ? 'to see' : 'close together'}` : `In ${bill.trip.to}`; $('lead').textContent = n ? r.text.slice(r.text.indexOf('. ', r.text.indexOf(r.places.at(-1).name.split(' (')[0])) + 2) : r.text; $('text').placeholder = 'Name your area, or ask more';
+  const pics = el('div', 'ideas spots', ...r.places.map(c => el('div', 'pic', picture(c, c.img, () => {}), el('span', '', c.name.split(' (')[0]), c.fee ? el('small', '', c.fee) : '')), n ? el('p', 'credit', 'Pictures from Wikimedia Commons: ', ...r.places.flatMap(c => [link(c.author, c.file), ', ']).slice(0, -1)) : '');
+  $('tips').className = 'tips wide'; $('tips').replaceChildren(n ? pics : '', el('div', 'acts', n ? button('', 'Other places', () => send('other places to see')) : '', button('plain', 'Back to the price', () => answer(''))));
 }
 function answer(text) { show('result'); asking = null; $('ask').textContent = ''; $('lead').textContent = text || ''; $('tips').replaceChildren(); $('text').placeholder = 'Ask or change anything'; }
 
@@ -390,6 +397,7 @@ async function send(text) {
   const trip = JSON.stringify([known?.from, known?.to, known?.go, known?.back, known?.people, known?.budget]);
   if (r.bill?.budget && !r.bill.missing.length && r.bill.total.likely > r.bill.budget.amount && from !== 'ways' && from !== 'full' && q !== 'cheaper' && !tried.has(trip)) { tried.add(trip); return send(`Find a way for ${rs(r.bill.budget.amount)}`); }
   if (!r.bill) { ask(ASKS[q] ? q : 'to', r.month ? '' : q === key && key || !ASKS[q] ? short(r.text) : '', r); if (known?.to && !was) $('ask').textContent = `${known.to}, nice. ${$('ask').textContent}`; }
+  else if (r.guide) guide(r);
   else if (q === 'cheaper' && (r.cheaper[0]?.gives || !r.cheaper.length)) plan(r);
   else if (q === 'cheaper') ways(r);
   else if (r.month) ask('dates', '', r);

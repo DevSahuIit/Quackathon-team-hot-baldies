@@ -6,7 +6,7 @@ Try it: python3 -m tripbill.talk"""
 import copy
 import datetime as D
 import re
-from . import bare as bare_, ask, freeter, bill as B, hotels as H, places, rooms, services as S, world, sights
+from . import bare as bare_, ask, freeter, guide, bill as B, hotels as H, places, rooms, services as S, world, sights
 from . import cheaper, choices
 from .fares import CITY, M, _M
 
@@ -703,7 +703,7 @@ def _area(name, to):
     return near(B.MEMO.get(('spot', name)))
 
 
-def _kinds(rows, t):
+def _kinds(rows, t, covers='flights, room and tax'):
     """One sentence with the real price of each kind of trip. rows: from choices.py, in the order best value, cheapest, comfort, luxury."""
     out = []
     for r in rows:
@@ -712,7 +712,7 @@ def _kinds(rows, t):
         if r['total'] is None: out.append(f'{name}: I look it up if you want it' if r['style'] == 'luxury' else f"{name}: {r['why'] or 'a price is missing'}"); continue
         out.append(f"{name} {_rs(r['total'])}" + (f" (over your budget by {_rs(r['over'])} with food and rides)" if t['budget'] and r.get('over') else ''))
     if all(r.get('same_as') or r['total'] is None for r in rows[1:]): return QUESTIONS['aim']
-    return ('What kind of trip? With flights, room and tax: ' + '; '.join(out) + '. If you are not sure, I take best value.') if out else QUESTIONS['aim']
+    return ('What kind of trip? ' + f'With {covers}: ' + '; '.join(out) + '. If you are not sure, I take best value.') if out else QUESTIONS['aim']
 
 
 def suggest(bill, make):
@@ -840,6 +840,11 @@ def _small(state, text):
         back = next((d for i in range(1, 32) if (d := t['go'] + D.timedelta(i)).day == int(m[1])), None)
         if back: return _message(state, f"{t['go']:%-d %B %Y} to {back:%-d %B %Y}")
     if not b: return None
+    if state['waiting'] not in ('dates', 'people', 'budget', 'from', 'to') and (r := guide.reply(state, x, lambda name, to: B.MEMO.get(('spot', name)) if not any(w in COMMON for w in name.split()) and _area(name, to) else None)):
+        return dict(_ask(state, r[0]), places=r[1], guide=True)
+    if m := re.fullmatch(r"\W*(?:(?:and|but|so|ok|okay) )*(?:what|how) about (?:the |my )?(taxis?|cabs?|rides?|local travel|insurance|tax|gst|activities|tickets|seats?)\W*", x):
+        if words := explain(b, 'how much is ' + {'ride': 'taxi', 'rides': 'taxi', 'tax': 'gst'}.get(m[1], m[1])): return _ask(state, words)
+    if re.search(r'\b(?:recommend\w*|suggest\w*|good)\b.*\bhotels?\b', x) and not re.search(r'\bnear\b|\bbest (?:rated )?hotel', x) and state['waiting'] != 'hotel': return _message(state, 'sort hotels by rating')
     if r := _own(state, x): return r
     if m := re.search(rf'\b({NUM}|one|two|three) (?:of (?:them|us|my friends|the group)|friends?|people) (?:might |may |will |are |have )?(?:drop\w*|back\w* out|cancel\w*|not com\w+|can(?:\'?t|not| not) (?:come|join|make it)|leav\w+|bail\w*)', x):
         n = t['people'] - _n(m[1])
@@ -1284,6 +1289,8 @@ def _say(state, text, choice=None, given=None):
     x = re.sub(r'\s+', ' ', text.lower().replace('’', "'")).strip()
     if state['waiting'] in bare_.HINT and not state['bill'] and not given and not state.get('open'):
         x, left = bare_.write(state['waiting'], x, state['today'], S.rate)
+        if state['waiting'] == 'dates' and not left and x != 'not sure' and not read_dates(x, state['trip'], state['today']) and not read_event(x, state['today']) and (days := bare_.near_day(x, state['today'])):
+            x = f'{bare_.written(days[0])} to {bare_.written(days[1])}'; state['note'] = f"I take {days[0]:%-d %B} to {days[1]:%-d %B}, the free days around it."
         if left: return dict(_ask(state, ''), text=left[0], month=left[1])
     x = ask.words(x)
     if re.search(r"\b(?:my|our|with|and) (?:old |elderly )?(?:mother|father|mom|mum|mummy|dad|papa|parents|grand\w+|nani|dadi)\b", x): state['old'] = True
@@ -1662,7 +1669,7 @@ def _say(state, text, choice=None, given=None):
     open_ = [k for k in QUESTIONS if k not in state['told'] and k not in state['asked'] and not (k == 'elder' and state['who'] != 'family') and not (k == 'wish' and new['trip']['road'])]
     state['waiting'], state['pair'] = (open_[0] if open_ else None), []
     rows = choices.choices(make, t['budget']) if open_[:1] == ['aim'] and not new['missing'] and not fewer else None  # nothing is searched for these
-    if open_: state['q'] = _kinds(rows, t) if rows else QUESTIONS[open_[0]]
+    if open_: state['q'] = _kinds(rows, t, new['covers']) if rows else QUESTIONS[open_[0]]
     if fewer: state['waiting'], state['q'] = 'people', 'How many are you now?'
     elif not open_ and 'hotel' not in state['asked'] and not t['hotel'] and not refused and not new['missing']:
         state['asked'].append('hotel')
