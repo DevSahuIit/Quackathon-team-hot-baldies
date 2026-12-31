@@ -13,24 +13,24 @@ PORT = re.compile(r'\b(GOI|GOX)\b[^)]*\) (\d+) min drive')
 KNOWN = re.compile(r'Beach|Lake|Fort|Palace|Mahal|Ghat|Temple|Old Town|Mall Road|Chowk|Charminar|IT Park|Convention Centre')
 
 
-def search(place, go):
+def search(place, go, country=''):
     """One more search, only when the person is asked to choose a hotel: single hotel pages, not lists. The facts are in the first 4,100 characters, and Produck cuts replies at 50,000."""
-    return S.exa(f"{place} hotel {go:%B %Y} price per night, reviews, what's nearby", 8, 4300, ['expedia.co.in'])
+    return S.exa(f"{place}{country} hotel {go:%B %Y} price per night, reviews, what's nearby", 8, 4300, ['expedia.co.in'])
 
 
-def read(pages, today, go=None):
+def read(pages, today, go=None, most=20000, tax=1.25):
     """One dict for each hotel with a dated price of 1,000 to 20,000 a night. Pages without a price or a date are left out.
     go: the first night. Then only prices within three weeks count, the closest first, and a New Year price only for a New Year trip, as for the usual room."""
     out = {}
     for url, text in pages:
         name = NAME.search(text[:400])
-        price = [p for p in rooms.dated(url, text, today) if 1000 <= p['rs'] <= 20000] if 'Hotel-Information' in url and name else None
+        price = [p for p in rooms.dated(url, text, today, tax) if 1000 <= p['rs'] <= most] if 'Hotel-Information' in url and name else None
         if price and go: price = sorted((p for p in price if abs((p['day'] - go).days) <= 21 and rooms.peak(p['day']) == rooms.peak(go)), key=lambda p: abs((p['day'] - go).days))
         if not price: continue
         p, rate, near = price[0], RATE.search(text), {}
         for m in NEAR.finditer(text.partition("What's nearby")[2].partition('Getting around')[0]):
             near[m[1].strip(' -')] = dict(minutes=int(m[2]), by=m[3], km=float(m[4]))
-        out[url.split('?')[0].rsplit('/', 1)[-1]] = dict(name=name[1].strip(), rs=p['rs'], day=str(p['day']), url=url, quote=p['quote'],
+        out[url.split('?')[0].rsplit('/', 1)[-1]] = dict(name=name[1].strip(), rs=p['rs'], day=str(p['day']), url=url, quote=p['quote'], tax=p['tax'],
                                                        rating=float(rate[1]) if rate and float(rate[1]) else None, near=near)
     return sorted(out.values(), key=lambda h: h['rs'])
 
