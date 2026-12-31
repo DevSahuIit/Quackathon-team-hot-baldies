@@ -112,7 +112,7 @@ S.exa = S.tavily = half; tell('usual trip'); bill.MEMO.clear(); asked.clear(); r
 ok('falling back asks for the flights once', 'no room prices near Anjuna' in r['text'] and len(once) <= 12)
 S.exa = S.tavily = near_pages; bill.MEMO.clear(); tell('a hotel near Baga'); r = tell('Back to 2 people, any area'); ok('two things in one sentence', r['bill']['trip']['people'] == 2 and r['bill']['trip']['near'] is None)
 # many places share a name: exactly this name, closest to the trip
-import importlib.util; call, S.call = S.call, lambda route, args: {'results': [dict(name=n, country_code='IN', latitude=y, longitude=x) for n, y, x in (('Bagaha', 27.1, 84.1), ('Bāga', 24.8, 79.4), ('Baga', 15.565, 73.755))]}
+import importlib.util; call, S.call = S.call, lambda route, args, timeout=12: {'results': [dict(name=n, country_code='IN', latitude=y, longitude=x) for n, y, x in (('Bagaha', 27.1, 84.1), ('Bāga', 24.8, 79.4), ('Baga', 15.565, 73.755))]}
 real_locate = importlib.util.spec_from_file_location('fresh', S.__file__); fresh = importlib.util.module_from_spec(real_locate); real_locate.loader.exec_module(fresh); fresh.call = S.call; S.call = call
 ok('Baga in Goa, not in Bihar', fresh.locate('Baga', (15.54, 73.75)) == (15.565, 73.755) and fresh.locate('Xyz', (15.54, 73.75)) is None)
 # which flight for whom: a small timetable, no prices

@@ -41,6 +41,12 @@ def cities():
     return main, other, best
 
 
+def spot(name, country):
+    """Where the biggest city with this name is, from our own list: for when the map service does not answer."""
+    c = max((c for c in cities()[0].get(plain(name), []) if c['country_code'] == country), key=lambda c: c['population'], default=None)
+    return (c['latitude'], c['longitude']) if c else None
+
+
 def km(a, b):
     la, lo, lb, lp = map(math.radians, (*a, *b))
     h = math.sin((lb - la) / 2) ** 2 + math.cos(la) * math.cos(lb) * math.sin((lp - lo) / 2) ** 2
@@ -112,7 +118,7 @@ def look(name, country=None, part=None):
     else: shown, search = name, name
     if country and country.upper() not in LAND:
         country = next((c for c, v in LAND.items() if plain(v[0]) == plain(country)), None)
-    r = S.call('open-meteo-geocoding:get:/v1/search', {'query': {'name': search, 'count': '20', **({'countryCode': country.upper()} if country else {})}})
+    r = S.call('open-meteo-geocoding:get:/v1/search', {'query': {'name': search, 'count': '20', **({'countryCode': country.upper()} if country else {})}}, 5)
     for x in (r.get('results') or [] if isinstance(r, dict) else []): x.setdefault('latitude', 0.0); x.setdefault('longitude', 0.0)  # the service leaves out a zero: places on the equator
     main, other, regions = cities()
     fits = lambda x: (not country or x['country_code'] == country.upper()) and (not part or plain(x.get('admin1') or '') == plain(part))
