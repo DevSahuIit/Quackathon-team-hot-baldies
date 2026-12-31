@@ -118,6 +118,11 @@ ok('a honeymoon is two people', T.read_people('a honeymoon in goa', None) == 2)
 TR = dict(go=D.date(2027, 1, 13), back=D.date(2027, 1, 16))
 for x, go, back in (('what if i come back a day earlier?', 13, 15), ('return 2 days later', 13, 18), ('we leave a day later', 14, 16), ('what if we go a week later?', 20, 23), ('a day earlier', 12, 15)):
     ok(('dates', x), T.read_dates(x, TR, TODAY) == (D.date(2027, 1, go), D.date(2027, 1, back)))
+from tripbill import rooms
+for a, b, w in (('Dashashwamedh Ghat', 'Dasaswamedh ghat', True), ('Baga', 'Baga Beach', True), ('India Gate', 'India Gate', True), ('Jagdish Temple', 'Jagannath Temple', False), ('Assi Ghat', 'Hanuman Ghat', False), ('Lodhi Garden', 'Mughal Garden', False), ('Red Fort', 'Fort', False), ('', 'Fort', False)): ok(('same place', a, b), rooms.same(a, b) == w)
+P3 = [hotel(f'Ghat View {i}', 3000 + 100 * i, 8, 0.4 + i, 5, 'walk', sight='Dasaswamedh ghat') for i in range(3)]; far = [hotel('Far', 2000, 8, 9.0, 20, 'drive', day=10, sight='Dasaswamedh ghat')]
+room3 = lambda near, p=P3 + far: rooms.choose(p, D.date(2027, 1, 8), D.date(2027, 1, 12), TODAY, ('Dashashwamedh Ghat',), (1000, 20000), near)
+ok('hotels that give the distance count, a far one does not', room3(None) is None and room3('Dashashwamedh Ghat')['n'] == 3)
 D9, D8 = D.date(2027, 1, 9), D.date(2027, 1, 8)
 ok('a New Year price does not count for a later trip', H.read([hotel('Party', 9000, 8, 1, 9, 'walk', day=2)], TODAY, D8) == [] and len(H.read([hotel('Party', 9000, 8, 1, 9, 'walk', day=2)], TODAY, D.date(2027, 1, 2))) == 1)
 ok('nor a price a month away', H.read([hotel('Late', 9000, 8, 1, 9, 'walk', day=30)], TODAY, D8) == [])

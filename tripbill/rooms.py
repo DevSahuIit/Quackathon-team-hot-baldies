@@ -1,5 +1,6 @@
 """Room prices per room and night, before tax. "Found" needs a date beside the price; the rest can only feed an assumed range."""
 import datetime as D
+import difflib
 import re
 from . import services as S
 from .fares import DATE, PRICE, read_date, rupees
@@ -61,15 +62,31 @@ def about(url, names):
     return any('-' + '-'.join(re.findall(r'[a-z]+', n.lower())) + '-' in slug for n in names)
 
 
+AWAY = re.compile(r"(?:^|- )([^-][^\n]{2,60}?) \d+ min (?:walk|drive) - (\d+(?:\.\d+)?) km")
+
+
+def same(near, sight):
+    """Is this sight the place that was asked for? Small differences in spelling count: Dashashwamedh and Dasaswamedh."""
+    a, b = (re.sub(r'[^a-z]', '', s.lower()) for s in (near, sight))
+    return bool(a) and (a in b or len(a) > 7 and difflib.SequenceMatcher(None, a, b).ratio() >= .88)
+
+
+def beside(url, text, near, km=4):
+    """A page of one hotel that gives the distance to this place itself, at most 4 km. Its address names the city, not the place."""
+    if 'Hotel-Information' not in url: return False
+    list_ = text.partition("What's nearby")[2].partition('Getting around')[0]
+    return any(same(near, m[1]) and float(m[2]) <= km for m in AWAY.finditer(list_))
+
+
 def peak(d):
     """New Year prices: 20 December to 5 January."""
     return (d.month, d.day) >= (12, 20) or (d.month, d.day) <= (1, 5)
 
 
-def choose(pages, go, back, today, names, band=(1000, 7500)):
+def choose(pages, go, back, today, names, band=(1000, 7500), near=None):
     """An ordinary room is 1,000 to 7,500 a night; band sets another class. At least three dated prices, as close to the trip as possible, else an assumed range.
     Prices on the trip nights always count. A nearby New Year price (20 December to 5 January) only counts for a trip that starts in those days."""
-    pages = [p for p in pages if about(p[0], names)]
+    pages = [p for p in pages if about(p[0], names) or near and beside(*p, near)]
     all_ = {(x['rs'], x['day']): x for u, t in pages for x in dated(u, t, today) if band[0] <= x['rs'] <= band[1]}.values()
     all_ = [x for x in all_ if go <= x['day'] < back or peak(x['day']) == peak(go)]
     trip = [x for x in all_ if go <= x['day'] < back]
