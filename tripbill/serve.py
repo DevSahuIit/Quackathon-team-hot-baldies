@@ -43,7 +43,8 @@ def answer(m):
         except ValueError as e:
             r = dict(text=str(e), question=None, bill=CHATS[chat]['bill'], changed=[], calls=0)
         r['services'], r['steps'] = tally(), list(loop.NOW)
-        r['found'] = [x for x in find.LOG if x['need'] != find.NEEDS['road']['say'] or r['bill'] and r['bill']['trip'].get('way_by')]  # a road only when this bill has one; which services were found for a need, tried or refused, and why
+        open_ = CHATS[chat].get('open')
+        r['found'] = find.used(r['bill'] and r['bill']['trip'], bool(open_) and isinstance(open_[2], list) and any(o.get('by') for o in open_[2]))  # which services were found for a need, tried or refused, and why
         r['choice'], r['unsure'] = CHATS[chat]['choice'], CHATS[chat]['unsure']
         r['saved'] = S.mode() == 'saved'
         r['no_credits'] = S.no_credits()

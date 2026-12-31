@@ -71,7 +71,7 @@ somewhere anywhere someplace something everything nothing place places location 
 _NAME = r"([a-z][a-z'-]+(?: [a-z][a-z'-]+){0,3})"
 OLD = {'mysore', 'pondicherry', 'allahabad', 'baroda', 'calicut', 'tanjore', 'trichy', 'gurgaon', 'mangalore', 'belgaum', 'hubli', 'benares', 'poona', 'simla', 'ooty'}  # old names that Indian ticket and hotel sites still use
 ABROAD = re.compile('|'.join(re.escape(v[0].lower()) for c, v in world.LAND.items() if c not in ('IN', 'GE')))
-KINDS = {'national', 'park', 'island', 'islands', 'lake', 'lakes', 'valley', 'bay', 'falls', 'mountain'}  # they end a name: Zion National Park is not Zion
+KINDS = {'national', 'park', 'island', 'islands', 'lake', 'lakes', 'valley', 'bay', 'falls', 'mountain', 'temple', 'fort', 'palace', 'museum', 'garden', 'gardens', 'cave', 'caves', 'beach', 'hills', 'desert', 'glacier', 'pass', 'waterfall', 'waterfalls', 'peak', 'canyon', 'sanctuary', 'reserve', 'trek', 'flowers'}  # they end a name: Zion National Park is not Zion
 BEFORE = {'new', 'south', 'north', 'east', 'west', 'lake'}  # New York, South Korea, Lake Como
 SHORT = {'kl': 'kuala lumpur', 'nyc': 'new york', 'hk': 'hong kong', 'uk': 'united kingdom', 'usa': 'united states', 'uae': 'united arab emirates'}
 _KNOWN = '|'.join([*(v[1] for v in places.AIR.values()), *(n.lower() for n in places.GATE)])
@@ -104,7 +104,7 @@ def strangers(x):
             for i, w in enumerate(all_):
                 if w in BEFORE and i + 1 < len(all_) and all_[i + 1] not in COMMON: words.append(w); continue
                 if w in KINDS | {'city', 'town'} and words: words.append(w); continue  # Cape Town, Mexico City
-                if w == 'of' and words and words[-1] in ('isle', 'rann', 'valley', 'gulf') and i + 1 < len(all_): words.append(w); continue  # Isle of Skye
+                if w == 'of' and words and words[-1] in ('isle', 'rann', 'valley', 'gulf', 'statue', 'bay', 'cape', 'lake') and i + 1 < len(all_): words.append(w); continue  # Isle of Skye
                 if w in COMMON or w.startswith("i'"):
                     if words or role == 'to': break
                     continue
@@ -123,6 +123,27 @@ def bare(x):
     words = [w for w in m[1].split()] if m else []
     while words and words[-1] in COMMON and not (len(words) > 1 and words[-1] in KINDS | {'city', 'town'}): words.pop()
     return ' '.join(words) if words and not set(words) & (COMMON - BEFORE - KINDS - {'city', 'town'}) and len(' '.join(words)) > 2 else None
+
+
+def confirmed(text):
+    """For an agent, that cannot say yes: the full name from our question, sent back as the place."""
+    r = find(re.split(r'\s*[(,]', text)[0].lower())[2]
+    one = next((o for o in r if o['label'].lower() == text.strip().lower()), None) if isinstance(r, list) else None
+    return places.learn(one) if one else None
+
+
+def _famous(name, r):
+    """Our lists are not sure about this name. A famous place has an article with a position: that one is offered first, and always asked."""
+    article = B.memo(('famous', name.lower()), lambda: S.famous(re.sub(r' Of ', ' of ', name)) or (None if ' ' in name else S.famous(f'{name}, India')), lambda v: v)  # Auli alone is a list of meanings, "Auli, India" is the place
+    one = world.from_article(article) if article else None
+    if one:
+        if r.get('spelled') or r['kind'] == 'unknown': return dict(kind='which', small=True, options=[one])
+        close = [o for o in r['options'] if world.km(o['spot'], one['spot']) < 60]
+        if close: return dict(r, options=[close[0], *(o for o in r['options'] if o is not close[0])])
+        if r.get('small'): return dict(kind='which', small=True, options=[one])
+        return dict(r, options=[one, *r['options']][:4])
+    if r.get('small') and r['options'][0]['code'] != 'IN' and r['options'][0]['people'] < 1000 and world.plain(r['options'][0]['name']) != world.plain(name): return dict(kind='unknown')  # "lets go to dinner" is no trip to Dinner Island
+    return r
 
 
 def find(name, x='', country=None, sure=True):
@@ -145,7 +166,10 @@ def find(name, x='', country=None, sure=True):
     named = named or bool(part)
     key = ('place', name.lower(), country, part)
     r = B.memo(key, lambda: world.look(name.lower(), country, part), lambda v: v['kind'] != 'failed')
-    if r['kind'] == 'unknown' and re.search(r' (?:city|town|island|islands|lake|lakes|valley|bay|falls)$', name.lower()): return find(name.rsplit(' ', 1)[0], x, country, sure)  # "Dubai City"
+    if sure is not False and not country and not part and not re.search(r' (?:city|town)$', name.lower()) and (r['kind'] == 'unknown' or r['kind'] == 'which' and max(o['people'] for o in r['options']) < 20000 or r.get('spelled')):
+        r = _famous(name, r)
+    head = name.lower().rsplit(' ', 1)[0]  # "Dubai beach" is Dubai, but Golden Temple is not Golden in Colorado: only a big city counts without its last word
+    if r['kind'] == 'unknown' and (re.search(r' (?:city|town)$', name.lower()) or re.search(rf" (?:{'|'.join(KINDS)})$", name.lower()) and (head.title() in places.FIXED or max((c['population'] for c in world.cities()[0].get(world.plain(head), [])), default=0) >= 300000)): return find(name.rsplit(' ', 1)[0], x, country, sure)  # "Dubai City"
     if r['kind'] in ('place', 'which') and after:
         region = [p for p in [*r.get('options', []), *([r] if r['kind'] == 'place' else [])] if any(w and re.match(rf'{re.escape(w.lower())}\b', after[1]) for w in (p['region'], p['country']))]
         if len(region) == 1: r = dict(region[0], kind='place')

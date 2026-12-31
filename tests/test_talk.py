@@ -4,7 +4,7 @@ from pathlib import Path
 sys.path[:0] = [str(Path(__file__).parent.parent), str(Path(__file__).parent.parent / 'examples')]
 import make_layout  # puts made-up answers in place of the services
 from tripbill import bill, talk as T, services as S
-from tripbill import services as _s; _s.road = lambda a, b: None  # offline: no map service
+from tripbill import services as _s; _s.famous = lambda name: None; _s.road = lambda a, b: None  # offline: no map service
 from tripbill.fares import M
 import re
 TODAY, bad, n = D.date(2026, 12, 31), [], [0]

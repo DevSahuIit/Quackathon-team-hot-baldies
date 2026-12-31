@@ -4,7 +4,7 @@ from pathlib import Path
 sys.path[:0] = [str(Path(__file__).parent), str(Path(__file__).parent.parent)]
 import bad_inputs as B, gate
 from tripbill import bill, services as S
-from tripbill import services as _s; _s.road = lambda a, b: None  # offline: no map service
+from tripbill import services as _s; _s.famous = lambda name: None; _s.road = lambda a, b: None  # offline: no map service
 down, asked, bad = set(), [], []
 def pages(kind, q):
     asked.append(kind)

@@ -3,7 +3,7 @@ import datetime as D, sys
 from pathlib import Path
 sys.path[:0] = [str(Path(__file__).parent.parent)]
 from tripbill import bill, talk as T, services as S
-from tripbill import services as _s; _s.road = lambda a, b: None  # offline: no map service
+from tripbill import services as _s; _s.famous = lambda name: None; _s.road = lambda a, b: None  # offline: no map service
 C=[('i am a business person','business'),
      ("I'm a comfort first type person",'comfort'),
      ("it's a business trip",'business'),

@@ -55,6 +55,13 @@ def _earlier(need, new=None):
 def _day(when): return time.strftime('%d %B', time.localtime(when)).lstrip('0')
 
 
+def used(trip=None, asked=False):
+    """The part of LOG that belongs to this trip: a road or a famous place only when the trip has one. asked: we are asking about such a place now."""
+    trip = trip or {}
+    drop = {NEEDS['road']['say']} - ({NEEDS['road']['say']} if trip.get('way_by') else set()) | {NEEDS['place']['say']} - ({NEEDS['place']['say']} if trip.get('place_by') or asked else set())
+    return [x for x in LOG if x['need'] not in drop]
+
+
 def look(need, wait=WAIT):
     """The routes that could answer, best first. Asked once and kept, because the search takes some seconds."""
     old = FOUND.get(need)

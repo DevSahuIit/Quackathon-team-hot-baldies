@@ -93,6 +93,17 @@ def called(x, name):
     return own == plain(name) or KIND.sub('', own) == KIND.sub('', plain(name))
 
 
+def from_article(x):
+    """A place from its encyclopedia article {name, what, lat, lon, service}, in the shape of an option. The country stands in the description, else it is that of the nearest city."""
+    spot, what = (x['lat'], x['lon']), plain(x['what'])
+    said = [c for c, v in LAND.items() if re.search(rf'\b{re.escape(plain(v[0]))}\b', what)]
+    town = min((c for v in cities()[0].values() for c in v), key=lambda c: (c['latitude'] - spot[0]) ** 2 + ((c['longitude'] - spot[1]) * math.cos(math.radians(spot[0]))) ** 2)
+    land = town['country_code'] if town['country_code'] in said or len(said) != 1 else said[0]
+    if land not in LAND: return None
+    p = _place(dict(name=x['name'], latitude=spot[0], longitude=spot[1], country_code=land, population=0), x['name'])
+    return dict({k: v for k, v in p.items() if k != 'kind'}, label=x['name'] + (f" ({x['what']})" if x['what'] else f', {LAND[land][0]}'), by=x.get('service'))
+
+
 def look(name, country=None, part=None):
     """country: a two-letter code or a name, when the person gave one ("London, Canada"). part: a region ("Paris, Texas")."""
     also, region = (ALSO.get(plain(name)) if not country else None), None
@@ -150,9 +161,12 @@ def look(name, country=None, part=None):
     first = apart[0].get('feature_code') == 'PPLC'  # a capital that is also the biggest: Colombo
     if len(apart) > 1 and not first and size[0] < CLEAR * max(size[1], 1000):
         real = [x for x, n in zip(apart, size) if n * CLEAR >= size[0]][:4]
-        if len(real) == 1: return dict(kind='which', small=True, options=[dict(label=label(real[0]), **{k: v for k, v in _place(real[0], shown).items() if k != 'kind'})])
-        return dict(kind='which', options=[dict(label=label(x), shared=True, **{k: v for k, v in _place(x, shown).items() if k != 'kind'}) for x in real])
+        if len(real) == 1 and not any(x['country_code'] == 'IN' for x in apart): return dict(kind='which', small=True, options=[dict(label=label(real[0]), **{k: v for k, v in _place(real[0], shown).items() if k != 'kind'})])
+        real += [x for x in apart if x['country_code'] == 'IN' and x not in real and size[0] < 20000][:1]; real.sort(key=lambda x: x['country_code'] != 'IN' and size[0] < 20000)
+        if len(real) > 1: return dict(kind='which', options=[dict(label=label(x), shared=True, **{k: v for k, v in _place(x, shown).items() if k != 'kind'}) for x in real])
     if old and apart == [old]: shown = old['name']
+    home = [x for x in apart[1:] if x['country_code'] == 'IN'] if not country and apart[0]['country_code'] != 'IN' and size[0] < 20000 else []  # Kanha is a village in Mexico, but our travellers are from India: show both
+    if home: return dict(kind='which', options=[dict(label=label(x), shared=True, **{k: v for k, v in _place(x, shown).items() if k != 'kind'}) for x in (home[0], apart[0])])
     little = not also and not country and size[0] < SMALL.get(apart[0]['country_code'], 20000)
     if little: return dict(kind='which', small=True, options=[dict(label=label(apart[0]), **{k: v for k, v in _place(apart[0], shown).items() if k != 'kind'})])
     return dict(_place(apart[0], shown), label=label(apart[0]), others=[label(x) for x in apart[1:3] if x.get('population')])

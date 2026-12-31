@@ -284,7 +284,7 @@ def make(frm, to, go, back, people, budget=None, choice=None, style='usual', eld
     L.append(line('reserve', 'reserve', 'Reserve, 10%', (0, 0, 0), 'assumed', 'A tenth of everything above, for delays and surprises.', ['people', 'from', 'to', 'go', 'back']))
     unpriced = [x['id'] for x in L if x['likely'] is None and (border and x['id'] in ('bag', 'visa', 'insurance') or x['id'] == 'ferry')]  # known to be open, for every trip across a border
     missing = [x['id'] for x in L if x['likely'] is None and x['id'] not in unpriced]
-    return add_up(dict(trip=dict({'from': frm, 'to': to}, go=str(trip['go']), back=str(trip['back']), people=n, nights=nights, rooms=n_rooms, road=road, way_by=trip['way_by'], by=by, style=style, elder=elder, near=near, hotel=hotel and hotel['name']),
+    return add_up(dict(trip=dict({'from': frm, 'to': to}, go=str(trip['go']), back=str(trip['back']), people=n, nights=nights, rooms=n_rooms, road=road, way_by=trip['way_by'], place_by=places.BY.get(to) or places.BY.get(frm), by=by, style=style, elder=elder, near=near, hotel=hotel and hotel['name']),
                 lines=L, total=None, missing=missing, unpriced=unpriced, coin=got['coin'], complete=not missing and not unpriced, flights_and_room=sum(x['likely'] or 0 for x in L if x['id'] in ('flight_out', 'flight_back', 'road_out', 'road_back', 'room')),
                 budget=None if budget is None else dict(amount=budget),
                 not_checked=['Trains and buses: times and tickets not checked'] if road else ['Trains: not checked', 'Seats left on a flight: not checked'],

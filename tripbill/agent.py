@@ -21,9 +21,8 @@ TOOL = dict(
 
 
 def chosen(trip):
-    """Which services were found through Produck for this bill, which were tried or refused, and why. The road only when this trip uses one."""
-    road = find.NEEDS['road']['say']
-    return [{k: x[k] for k in ('need', 'service', 'state', 'why')} for x in find.LOG if x['need'] != road or trip.get('way_by')]
+    """Which services were found through Produck for this bill, which were tried or refused, and why. Only the needs of this trip."""
+    return [{k: x[k] for k in ('need', 'service', 'state', 'why')} for x in find.used(trip)]
 
 
 def trip_bill(a):
@@ -45,7 +44,9 @@ def trip_bill(a):
     for k in ('from', 'to'):
         if a[k] in CITIES: continue
         name = a[k].split(',')[0].strip()
-        got, words, _ = T.find(name, a[k].lower().strip())
+        got, words, more = T.find(name, a[k].lower().strip())
+        if not got: got = T.confirmed(a[k])
+        if not got and isinstance(more, list) and more and 'more than one' not in words: words += ' To choose one, send its full name exactly as written here.'
         if not got: raise ValueError(f"'{k}': {words}" + (' Send the name with its country or state.' if 'more than one' in words else ''))
         a[k] = got
     wrong = T._problem(dict(a, go=go, back=back, people=people), D.date.today())

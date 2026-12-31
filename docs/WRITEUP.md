@@ -17,12 +17,13 @@ Below the bill are places and dishes with free pictures. They are prepared data,
 The bill is also a tool that any AI agent can call (MCP). We gave it to a Claude agent that had no other tool from us, with our saved answers, and asked if Goa fits 90,000 rupees for two. It answered yes, only just: likely ₹86,570, of which ₹30,174 is only assumed. The answer of the tool also names the services that were found for this bill, and why others were not used.
 
 ## It finds services while it runs
-For two needs the app has no fixed first choice. It tells Produck what it needs, for example "road distance between two places", and gets a list of services. It leaves out those that need an account of their own or cannot take the question, tries the rest on your own trip, and lets plain code check the answer. The page shows who was chosen, who was not, and why.
+For three needs the app has no fixed first choice. It tells Produck what it needs, for example "road distance between two places", and gets a list of services. It leaves out those that need an account of their own or cannot take the question, tries the rest on your own trip, and lets plain code check the answer. The page shows who was chosen, who was not, and why.
 - **Road distance.** GraphHopper was found this way. An answer is refused when it is shorter than the straight line, more than four times as long, at an impossible speed, or without the part that says what is ferry. So the sea to Santorini or Capri is not priced as a road.
 - **Exchange rate.** Frankfurter and Twelve Data take different requests. The app fits the request to each, asks both at once, and uses the rate only when they are at most 1% apart. When only one answers, the page says so.
+- **Famous places.** Machu Picchu, the Golden Temple or Dal Lake are no cities, and a map lookup offered Antarctica and Colorado. When our own lists are not sure, the app asks an encyclopedia that it found through Produck, Wikipedia, for the position, and then always asks you: "I found Machu Picchu (15th-century Inca citadel in Peru). Do you mean that one?"
 - **When Produck's search is down**, which happened while we tested, the app waits at most 4 seconds and then uses its last list, if that is at most 7 days old. Every answer is still asked for and checked now. Only without a list or a good answer does it ask a fallback that we chose, and the page calls it a fallback, not a discovery.
 
-It is still small: for road distance only one of the listed services was open to our key, so that is finding and checking, not a contest. For web pages with prices only Exa and Tavily were open to us, and we use both.
+It is still small: for road distance and for famous places only one of the listed services could answer with our key, so that is finding and checking, not a contest. For web pages with prices only Exa and Tavily were open to us, and we use both.
 
 ## How it uses Produck
 - Exa and Tavily find pages with fares and room prices. Open-Meteo gives the position of the place.
