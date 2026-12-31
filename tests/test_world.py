@@ -137,7 +137,23 @@ if __name__ == '__main__':
         s, r = chat('Bengaluru to Goa ' + DATES + ' for 2', q); ok(f'{q}: both cities count', (s['trip']['from'], s['trip']['to']) == ('Delhi', 'Mathura'))
     for q in ('what about 3 people from delhi?', 'what about the flight from delhi?', 'what about leaving from delhi?', 'what about dinner from delhi', 'what about tomorrow from delhi'):
         s, r = chat('Bengaluru to Goa ' + DATES + ' for 2', q); ok(f'{q}: no other place', (s['trip']['from'], s['trip']['to']) == ('Delhi', 'Goa'))
+    for q in ('not Goa, Mathura', 'forget Goa, Mathura it is', 'is Mathura cheaper?', 'can we do Mathura instead of Goa', 'same trip but Mathura', 'switch to Mathura', 'we changed our mind, Mathura', 'my wife wants Mathura', 'what would Mathura cost'):
+        s, r = chat('Delhi to Goa ' + DATES + ' for 2', q); ok(f'{q}: the new place', s['trip']['to'] == 'Mathura' and s['trip']['people'] == 2)
+    for q in ('we want to stay in Jaipur ' + DATES, 'stay at Jaipur, from Delhi'): s, r = chat(q); ok(f'{q}: a destination', (s['trip']['from'], s['trip']['to']) == ('Delhi', 'Jaipur'))
+    ok('stay in Jaipur is no new start', chat('Mumbai to Goa ' + DATES, 'can we stay in Jaipur')[0]['trip']['to'] == 'Jaipur')
+    s, r = chat('Delhi to Goa ' + DATES + ' for 2', 'Mathura for 3 people'); ok('new place and more people', (s['trip']['to'], s['trip']['people']) == ('Mathura', 3))
+    for q in ('is it cheaper?', 'not goa', 'try baga', 'i want calangute', 'my wife wants a pool', 'so nice', 'show me hotels', 'no breakfast', 'ok saving then', 'try surprise'):
+        ok(f'{q}: still Goa', chat('Delhi to Goa ' + DATES + ' for 2', q)[0]['trip']['to'] == 'Goa')
     s, r = chat('Bengaluru to Goa ' + DATES + ' for 2', 'make it tawang from guwahati'); ok('no price is never called 0', s['trip']['to'] == 'Tawang' and '₹0' not in r['text'] and (r['bill']['total']['likely'] or 'no price' in r['text']))
+    for q, city in (('hmm goa is too costly, what does jaipur cost', 'Jaipur'), ('ok scrap that. singapore please', 'Singapore'), ('would mathura be cheaper than goa?', 'Mathura'),
+                    ('replace goa with mathura', 'Mathura'), ('kids want singapore', 'Singapore'), ('goa is boring, jaipur?', 'Jaipur'), ('my wife prefers jaipur', 'Jaipur')):
+        s, r = chat('Bengaluru to Goa ' + DATES + ' for 2', q); ok(f'{q}: the new place', s['trip']['to'] == city)
+    for q in ('i live near jaipur', 'goa is fine', 'goa is nice, any wifi?', 'my mother wants a quiet room', 'we want breakfast', 'is it safe?', 'goa is hot, right?'):
+        s, r = chat('Bengaluru to Goa ' + DATES + ' for 2', q); ok(f'{q}: still Goa', s['trip']['to'] == 'Goa')
+    for q, frm, to in (('not jaipur', 'Delhi', 'Goa'), ('not jaipur but udaipur', 'Delhi', 'Udaipur'), ('i changed my mind, mumbai is where we start', 'Mumbai', 'Goa'), ('my friend in mumbai likes goa', 'Delhi', 'Goa'),
+                       ('Goa is nice, but Jaipur?', 'Delhi', 'Jaipur'), ('goa or jaipur?', 'Delhi', 'Jaipur'), ('forget it, delhi is home', 'Delhi', 'Goa'), ('Manali for 3 people', 'Delhi', 'Manali'), ('switch to Manali', 'Delhi', 'Manali')):
+        s, r = chat('Delhi to Goa ' + DATES + ' for 2', q); ok(f'{q}: {frm} to {to}', (s['trip']['from'], s['trip']['to']) == (frm, to) and 'same' not in r['text'])
+    s, r = chat('Delhi to Goa ' + DATES + ' for 2', 'switch to Blorptown'); ok('an unknown place is named, and the trip stays', 'Blorptown' in r['text'] and 'I kept' in r['text'] and s['trip']['to'] == 'Goa')
     ok('an agent can confirm by the full name', T.confirmed('Machu Picchu (15th-century Inca citadel in Peru)') and T.confirmed('Machu Picchu (a pizza place)') is None)
     ok('Goa has no famous place service', chat('Mumbai to Goa ' + DATES)[1]['bill']['trip']['place_by'] is None)
     KNOWN.setdefault('dinner|', [dict(name='Dinner Island', admin1='Florida', country_code='US', feature_code='ISL', latitude=29.7, longitude=-81.3)]); s, r = chat('Delhi to Goa ' + DATES + ' for 2', 'ok lets go to dinner'); ok('dinner is no island', 'Island' not in r['text'] and s['trip']['to'] == 'Goa')
