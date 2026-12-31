@@ -9,7 +9,7 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
-from . import bill, find, loop, services as S, sights, talk
+from . import apps, bill, find, loop, services as S, sights, talk
 
 WEB = Path(__file__).parent.parent / 'web'
 CHATS, OFF, one_at_a_time = {}, set(), threading.Lock()
@@ -110,6 +110,6 @@ if __name__ == '__main__':
     port = int(os.environ.get('PORT') or (sys.argv[1] if len(sys.argv) > 1 else 8000))
     if S.mode() != 'saved':
         S.key()
-        threading.Thread(target=S.warm, daemon=True).start()
+        threading.Thread(target=S.warm, daemon=True).start(); threading.Thread(target=apps.start, daemon=True).start()
     print(f'Open http://127.0.0.1:{port}' + ('  (saved answers, not live)' if S.mode() == 'saved' else ''))
     ThreadingHTTPServer(('127.0.0.1', port), Handler).serve_forever()

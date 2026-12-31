@@ -169,7 +169,7 @@ def line(id, group, name, v, label, note, depends, url=None, day=None, on=True, 
 
 
 PRICED = ('found', 'calculated')  # read from a page, or worked out from such prices. Only these are in the total
-SELLER = {'ixigo.com': 'ixigo', 'makemytrip.com': 'MakeMyTrip', 'easemytrip.com': 'EaseMyTrip', 'cleartrip.com': 'Cleartrip', 'yatra.com': 'Yatra', 'goibibo.com': 'Goibibo', 'exa.ai': 'Exa flights', 'expedia.co.in': 'Expedia', 'skyscanner.co.in': 'Skyscanner', 'kayak.co.in': 'Kayak', 'goindigo.in': 'IndiGo'}
+SELLER = {'ixigo.com': 'ixigo', 'makemytrip.com': 'MakeMyTrip', 'easemytrip.com': 'EaseMyTrip', 'cleartrip.com': 'Cleartrip', 'yatra.com': 'Yatra', 'goibibo.com': 'Goibibo', 'exa.ai': 'Exa flights', 'expedia.co.in': 'Expedia', 'skyscanner.co.in': 'Skyscanner', 'kayak.co.in': 'Kayak', 'goindigo.in': 'IndiGo', 'ignav.com': 'Ignav'}
 
 
 def deal(f):
@@ -272,7 +272,7 @@ def make(frm, to, go, back, people, budget=None, choice=None, style='usual', eld
             L.append(line('flight_' + k, must, name, None, None, f'No dated one-way fare found for {day}.', dep))
             continue
         air = ' to '.join(places.NAME.get(c, c) for c in f['airport']) if f['airport'] else 'airport not stated with this fare'
-        note = f"{f['likely']:,} a person, {'one way' if 'way' in f['quote'].lower() else 'read as one way'}, " + ('exact day' if f['exact'] else f"NEARBY DATE {f['day']}") + f". {f['sellers']} seller(s). {air}. From a stored copy of the page read {today}" + (f", which says: {f['seen']}" if f['seen'] else ', which gives no date for its prices') + '. Prices move.'
+        note = f"{f['likely']:,} a person, {'one way' if 'way' in f['quote'].lower() else 'read as one way'}, " + ('exact day' if f['exact'] else f"NEARBY DATE {f['day']}") + f". {f['sellers']} seller(s). {air}. " + (f'Asked live on {today} at Ignav, a service for flight prices, which calls this price verified. Prices move.' if f.get('live') else f'From a stored copy of the page read {today}' + (f", which says: {f['seen']}" if f['seen'] else ', which gives no date for its prices') + '. Prices move.')
         note += f.get('picked', '')
         other = re.search(r'From\s*(?!INR)([A-Z]{3})\s?\d', f['quote'])
         if other: note += f' The page gives it in {other[1]}, changed to rupees with the rate of today.'

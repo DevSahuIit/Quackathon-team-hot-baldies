@@ -1,5 +1,5 @@
 """Calls to services through Produck. Standard library only. The key never leaves this file."""
-import hashlib, http.client, json, os, re, socket, threading, time, unicodedata, urllib.error, urllib.request
+import hashlib, http.client, json, os, re, socket, threading, time, unicodedata, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 
 BASE = 'https://agentic.tryproduck.com/api/v1/'
