@@ -177,11 +177,11 @@ def make(frm, to, go, back, people, budget=None, choice=None, style='usual', eld
     elif r:
         rn = n_rooms * nights
         how = {0: 'dated prices on your nights', 7: 'NEARBY DATE prices, within a week', 21: 'NEARBY DATE prices, within three weeks', None: 'prices, most without a date, so this is an assumed range'}[r['exact']]
-        L.append(line('room', must, f'Room in {stay}, {nights} nights', [r[x] * rn for x in ('low', 'likely', 'high')], 'assumed' if r['exact'] is None else 'calculated',
+        L.append(line('room', must, f"Room {'near' if near else 'in'} {stay}, {nights} nights", [r[x] * rn for x in ('low', 'likely', 'high')], 'assumed' if r['exact'] is None else 'calculated',
                       f"{r['likely']:,} a room and night before tax, {n_rooms} room(s). Middle of {r['n']} {how}. Rooms of {how_['band'][0]:,} to {how_['band'][1]:,} only." + (' A room for each person.' if how_['own_room'] and n > 1 else ''), dep, r['url'], r['day'], quote=r['quote'], nearby={7: 'within a week', 21: 'within three weeks'}.get(r['exact'])))
         L.append(line('room_tax', must, 'Room tax (GST)', [r[x] * rn * room_tax(r[x]) for x in ('low', 'likely', 'high')], 'assumed' if r['exact'] is None else 'calculated', 'None up to 1,000 a night, 5% up to 7,500, 18% above.', dep, GST, '2026-12-30'))
     else:
-        L.append(line('room', must, f'Room in {stay}, {nights} nights', None, None, 'No room price found.', dep))
+        L.append(line('room', must, f"Room {'near' if near else 'in'} {stay}, {nights} nights", None, None, 'No room price found.', dep))
         L.append(line('room_tax', must, 'Room tax (GST)', None, None, 'Needs the room price.', dep))
 
     L.append(line('food', daily, 'Food', lean([x * n * days for x in (500, 900, 2000)]), 'assumed', '500 to 2,000 a person and day.' + said, ['people', 'go', 'back']))

@@ -40,6 +40,7 @@ def measure(hotels, near=None):
     count = Counter(s for h in hotels for s in h['near'])
     if not count: return None, []
     wanted = [s for s in count if near and near.lower() in s.lower()]
+    if near and not wanted: return None, []  # no page gives a distance to this place, so none of them can be called near
     known = [s for s in count if KNOWN.search(s) and count[s] >= max(count.values()) / 2]  # a beach says more to a visitor than a road
     sight = max(wanted or known or count, key=lambda s: (count[s], -min(h['near'][s]['km'] for h in hotels if s in h['near'])))
     return sight, [dict(h, away=h['near'].get(sight)) for h in hotels]

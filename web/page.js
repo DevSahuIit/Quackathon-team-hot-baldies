@@ -5,7 +5,7 @@ const rs = v => '₹' + Math.round(v).toLocaleString('en-IN');
 const GROUPS = { 'must pay': 'Must pay', 'daily spending': 'Daily spending', 'your choice': 'Your choice', reserve: 'Reserve' };
 const NAMES = { exa: 'Exa', tavily: 'Tavily', frankfurter: 'Frankfurter', 'open-meteo-geocoding': 'Open-Meteo' };
 const KEYS = ['low', 'likely', 'high'];
-let bill = null, changed = new Set(), choice = {}, busy = false, unsure = false;
+let guess = [], bill = null, changed = new Set(), choice = {}, busy = false, unsure = false;
 const opened = new Set(['must pay']);
 
 function el(tag, cls, ...kids) {
@@ -80,15 +80,16 @@ function draw(open) {
   const s = $('bill'), t = bill.trip, { reserve, total } = totals();
   const day = (d, o) => new Date(d + 'T12:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', ...o });
   s.replaceChildren(
-    el('h2', '', `${t.from} to ${t.to}, ${day(t.go)} to ${day(t.back, { year: 'numeric' })}, ${t.people} ${t.people === 1 ? 'person' : 'people'}`),
-    el('p', 'sum', rs(total.likely)),
-    el('p', 'between', `Likely total. It could be ${rs(total.low)} to ${rs(total.high)}.`));
+    el('h2', '', guess.length ? el('b', '', 'First guess for ') : null, `${t.from} to ${t.to}, ${day(t.go)} to ${day(t.back, { year: 'numeric' })}, ${t.people} ${t.people === 1 ? 'person' : 'people'}`),
+    guess.length ? el('p', 'sum range', `${rs(Math.floor(total.low / 1000) * 1000)} to ${rs(Math.ceil(total.high / 1000) * 1000)}`) : el('p', 'sum', rs(total.likely)),
+    el('p', 'between', guess.length ? `Most likely ${rs(total.likely)}. Say your dates and who travels, and it gets closer.` : `Likely total. It could be ${rs(total.low)} to ${rs(total.high)}.`));
   if (bill.missing.length) s.append(el('p', 'gap', 'No price found, so not in this total: ' + bill.lines.filter(l => bill.missing.includes(l.id)).map(l => l.name).join(', ') + '.'));
   const part = bill.flights_and_room;
   if (!['flight_out', 'flight_back', 'room'].some(x => bill.missing.includes(x))) {
     const i = el('i'); i.style.width = 100 * part / total.likely + '%';
     const bar = el('div', 'split', i); bar.setAttribute('aria-hidden', 'true');
-    s.append(bar, el('p', 'halves', el('span', '', `Flights and room ${rs(part)}`), el('span', '', `Everything else ${rs(total.likely - part)}`)));
+    const read = bill.lines.every(l => !['flight_out', 'flight_back', 'room'].includes(l.id) || l.label !== 'assumed');  // with a service off, the room can be a guess
+    s.append(bar, el('p', 'halves', el('span', '', `Flights and room ${rs(part)}${read ? ', from web prices' : ''}`), el('span', '', `The rest ${rs(total.likely - part)}, mostly our estimates`)));
   }
   if (bill.budget) {
     const left = bill.budget.amount - total.likely;
@@ -104,7 +105,45 @@ function draw(open) {
     for (const l of ls) d.append(...line(l, v(l)).map((n, i) => { if (!i && l.id === open) n.open = true; return n; }));
     box.append(d);
   }
+  jump();
   s.append(box, el('p', 'foot', bill.not_checked.join('. ') + '. Prices move, so look again before you book.'));
+}
+
+// Places and dishes with free pictures. They come after the bill. A card appears when its picture has loaded, so there are no empty boxes.
+let shown = null;
+const link = (text, href) => { const a = el('a', '', text); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; };
+// The cards are below the bill, so one small link next to the total leads to them once there is something to see.
+function jump() {
+  if ($('jump') || !document.querySelector('#sights .card')) return;
+  const b = el('button', '', 'Places and food'); b.id = 'jump'; b.type = 'button';
+  b.onclick = () => $('sights').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  document.querySelector('.between').after(b);
+}
+async function sights(to) {
+  if (to === shown) return;
+  shown = to; $('sights').replaceChildren();
+  let r;
+  try { r = await (await fetch('/sights?to=' + encodeURIComponent(to))).json(); } catch { return; }
+  if (to !== shown) return;
+  const foot = el('p', 'foot', 'Places and texts from ', link('Wikivoyage', 'https://en.wikivoyage.org/wiki/' + encodeURIComponent(to)), ' and Wikidata, pictures from Wikimedia Commons, some cropped.');
+  foot.hidden = true;
+  for (const [title, list] of [[`See in ${to}`, r.see], [`Eat in ${to}`, r.eat]]) {
+    const row = el('div', 'cards'), part = el('section', '', el('h3', '', title), row);
+    part.hidden = true;
+    list.forEach((c, i) => {
+      const pic = el('img'), what = el('p', 'what', c.what);
+      pic.alt = c.name; pic.referrerPolicy = 'no-referrer'; what.title = c.what;
+      const card = el('figure', 'card', pic, el('figcaption', '', el('b', '', c.name), what, c.fee ? el('p', 'what', 'Entry: ' + c.fee) : null));
+      if (c.near) { const b = el('button', '', 'Stay near here'); b.type = 'button'; b.onclick = () => { send(c.near); $('form').scrollIntoView({ block: 'center' }); };  // on a phone the chat is far above the cards
+        card.lastChild.append(b); }
+      card.lastChild.append(el('p', 'credit', link(c.author, c.file), ', ', c.licence_url ? link(c.licence, c.licence_url) : c.licence));
+      card.style.order = i;
+      pic.onload = () => { row.append(card); part.hidden = foot.hidden = false; jump(); };
+      pic.src = c.img;
+    });
+    $('sights').append(part);
+  }
+  $('sights').append(foot);
 }
 
 // One row for each service: what it answered last time, and a switch for the two that search.
@@ -159,8 +198,8 @@ async function send(text) {
     const r = await res.json();
     clearInterval(look); steps(box, r.steps, true);
     changed = new Set(r.changed.map(c => c.id));
-    choice = r.choice; unsure = r.unsure;
-    if (r.bill) { bill = r.bill; draw(); $('text').placeholder = 'Answer, or ask "what if"'; }
+    choice = r.choice; unsure = r.unsure; guess = r.guess || [];
+    if (r.bill) { bill = r.bill; draw(); sights(bill.trip.to); $('text').placeholder = 'Answer, or ask "what if"'; }
     say('it', r.text);
     if (r.sort) { order = r.sort; draw('room'); }
     if (r.no_credits) say('bad', 'Produck says the credits are used up, so some prices could not be searched.');

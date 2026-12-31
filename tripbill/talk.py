@@ -3,9 +3,10 @@
     state = start()
     answer = say(state, "I'm planning Goa")   # dict: text, question, bill, changed, calls
 Try it: python3 -m tripbill.talk"""
+import copy
 import datetime as D
 import re
-from . import bill as B, hotels as H, places, services as S
+from . import freeter, bill as B, hotels as H, places, services as S, sights
 from .fares import CITY, M, _M
 
 MONTH = rf'({_M})'
@@ -20,7 +21,7 @@ HELP = 'You can tell me a place, the city you start from, dates, how many people
 def start(today=None):
     today = today or D.date.today()
     friday = today + D.timedelta((4 - today.weekday()) % 7 + 7)
-    return dict(trip={'from': 'Delhi', 'to': None, 'go': friday, 'back': friday + D.timedelta(4), 'people': 2, 'budget': None, 'each': None, 'style': 'usual', 'elder': False, 'near': None, 'aim': None, 'hotel': None}, area=False, q='', who=None, pair=[], looked=False, told=set(), asked=[], waiting=None, choice={}, unsure=False, bill=None, today=today)
+    return dict(trip={'from': 'Delhi', 'to': None, 'go': friday, 'back': friday + D.timedelta(4), 'people': 2, 'budget': None, 'each': None, 'style': 'usual', 'elder': False, 'near': None, 'aim': None, 'hotel': None}, area=False, q='', who=None, pair=[], looked=False, told=set(), asked=[], waiting=None, choice={}, unsure=False, bill=None, past=[], today=today)
 
 
 def _n(w):
@@ -262,7 +263,7 @@ def read_near(x):
     if not m or read_sort(x): return None
     name = STOP.sub('', m[1] or '').strip()
     name = re.sub(r' (?:beach|area)$', '', name)  # the place is found as Baga, not as Baga Beach
-    return '' if name in ('', 'location', 'office', 'me', 'us', 'venue', 'work', 'place', 'meeting', 'there', 'beach', 'airport', 'city', 'centre', 'center') else name.title()
+    return '' if name in ('', 'location', 'office', 'me', 'us', 'venue', 'work', 'place', 'meeting', 'there', 'beach', 'airport', 'city', 'centre', 'center') else name.title().replace(' Of ', ' of ')
 
 
 def _area(name, to):
@@ -270,7 +271,7 @@ def _area(name, to):
     b = B.memo(('spot', places.STAY.get(to, to)), lambda: S.locate(places.STAY.get(to, to)))
     near = lambda a: bool(a and b and B.road_km(a, b) <= 80)
     if b and not near(B.MEMO.get(('spot', name))):
-        a = S.locate(name, b)
+        a = sights.where(name, to) or S.locate(name, b)
         if near(a): B.MEMO[('spot', name)] = a
     return near(B.MEMO.get(('spot', name)))
 
@@ -298,6 +299,9 @@ def read_choice(x):
         return None
     hit = {k: not m[1] for k, w in OPTIONAL.items() if re.search(rf'\b(?:{w})\b', m[3])}
     return hit or (next((k for k, w in ALWAYS.items() if re.search(rf'\b(?:{w})\b', m[3])), None) if m[1] else None)
+
+
+def _and(words): return ' and '.join([', '.join(words[:-1]), words[-1]] if len(words) > 1 else words)
 
 
 def _names(bill, ids):
@@ -328,7 +332,30 @@ def _rs(v):
     return '₹' + (re.sub(r'(?<=\d)(?=(\d\d)+$)', ',', s[:-3]) + ',' + s[-3:] if len(s) > 3 else s)
 
 
+UNDO = r'\W*(?:undo(?: (?:that|it|this|the last (?:change|one)))?|go back|take (?:that|it) back|(?:change|put) (?:it|that) back)(?: please)?\W*'
+
+
 def say(state, text, choice=None):
+    """One message. Every change keeps a copy of the trip before it, so "undo" gives back exactly what was there."""
+    if re.fullmatch(UNDO, text.lower()) and state['bill']:
+        now, past = state['bill'], state['past']
+        if past: state.update(past.pop())
+        new, was = state['bill'], {l['id']: l['likely'] for l in now['lines']}
+        text = f"Undone. The total is about {_rs(new['total']['likely'])} again." if now is not new else 'There is nothing to undo.'
+        changed = [dict(id=l['id'], name=l['name'], before=was.get(l['id']), now=l['likely']) for l in new['lines'] if was.get(l['id']) != l['likely']]
+        return dict(text=text + (' ' + state['q'] if state['waiting'] else ''), question=state['waiting'], bill=new, changed=changed, calls=0, pair=[h['name'] for h in state['pair']], guess=_guess(state))
+    if state['bill'] and re.fullmatch(r'\W*(?:i am a |i\'m a )?freeters?(?: mode)?\W*', text.lower().replace('’', "'")):  # a small secret, see freeter.py
+        return dict(text=freeter.say(state['bill'], _rs) + (' ' + state['q'] if state['waiting'] else ''), question=state['waiting'], bill=state['bill'], changed=[], calls=0, pair=[h['name'] for h in state['pair']], guess=_guess(state))
+    before = copy.deepcopy({k: v for k, v in state.items() if k not in ('past', 'today')})
+    r = _say(state, text, choice)
+    if before['bill'] and (before['trip'], before['choice']) != (state['trip'], state['choice']): state['past'] = state['past'][-9:] + [before]
+    return dict(r, guess=_guess(state))
+
+
+def _guess(state): return [k for k in ("dates", "people") if k not in state["told"]]
+
+
+def _say(state, text, choice=None):
     """choice: what the person ticked on the page since the last message."""
     x = re.sub(r'\s+', ' ', text.lower().replace('’', "'")).strip()
     if choice:
@@ -472,16 +499,17 @@ def say(state, text, choice=None):
         for k, w in ((True, 'Added'), (False, 'Taken out')):
             if flip[k] and t['style'] != old['trip']['style']: add(4, f"{w}: {', '.join(flip[k])}.")
         if t['elder'] != old['trip']['elder']: add(1, 'With an elder I count taxis, a car and chosen seats.' if t['elder'] else 'No elder travels along.')
-        if t['near'] != old['trip']['near']: add(1, f"The room is now in {t['near'] or places.STAY.get(t['to'], t['to'])}" + (', up to 20,000 a night.' if t['near'] else '.'))
+        if t['near'] != old['trip']['near']: add(1, f"The room is now {'near' if t['near'] else 'in'} {t['near'] or places.STAY.get(t['to'], t['to'])}" + (', up to 20,000 a night.' if t['near'] else '.'))
         if new['trip']['rooms'] != old['trip']['rooms']: add(2, f"That needs {new['trip']['rooms']} room{'s' if new['trip']['rooms'] > 1 else ''}.")
     if re.search(rf'\b{KID}\b', x): add(1, 'Children are priced as adults here.')
     if t['each'] and (each or people is not None): add(1, f"{_rs(t['each'])} a person is {_rs(t['budget'])} for all.")
     if not old:
         if {'dates', 'people', 'budget'} <= told: state['asked'] = [*QUESTIONS, 'hotel']  # everything was said, so nothing is asked
         else: add(1, f"Cool, let's plan {t['to']}.")
-        add(1, f"{'Rough price' if len(state['told'] & {'dates', 'people'}) < 2 else 'Price'} for {t['to']}: about {_rs(s['likely'])}{without}, between {_rs(s['low'])} and {_rs(s['high'])}.")
-        guess = [w for k, w in (('from', f"you start in {t['from']}"), ('dates', when), ('people', crowd)) if k not in state['told']]
-        if guess: add(1, 'I assumed: ' + ', '.join(guess) + '.')
+        guess = [w for k, w in (('dates', 'the dates'), ('people', 'the number of people')) if k not in state['told']]  # who and what the number is for comes before the number
+        add(1, f"{'A first guess' if guess else 'The price'} for {crowd} from {t['from']}, {when}: about {_rs(s['likely'])}{without}, between {_rs(s['low'])} and {_rs(s['high'])}.")
+        if guess: add(1, f"I assumed {_and(guess)}, so your answers will change it.")
+        if 'from' not in state['told']: add(2, f"Not from {t['from']}? Tell me your city.")
     else:
         d = s['likely'] - old['total']['likely']
         sure = {l['id']: _sure(l) for l in old['lines']}

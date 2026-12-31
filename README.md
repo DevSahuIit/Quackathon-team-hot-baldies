@@ -27,9 +27,10 @@ Then ask your agent: "We are 2 people in Delhi with 90,000 rupees. Does Goa from
 2. Plain code reads the pages, not an AI. It needs the right direction, the exact day and a rupee sign or dollar sign beside the number. When it is unclear what a price means, it is refused.
 3. Every line has a low, likely and high number, a label, a source and a date. Missing is "not found", never 0.
 4. A line remembers its lookups. Going from 2 to 3 people asks nothing again.
-5. The conversation is read by plain code too. A rough bill comes at once, then one question at a time: dates, who travels, comfort or low price or both within a budget. What you already said is not asked again.
+5. The conversation is read by plain code too. A first guess comes at once, as a range, and says who and which dates it is for, then one question at a time: dates, who travels, comfort or low price or both within a budget. What you already said is not asked again.
    Then it offers two real hotels with distance, guest rating and what each one means for the whole trip. An elder, a business trip or "a hotel near Baga" change the bill and the suggested flights, with the reason.
-6. On the page, assumed numbers carry a tag and open to show why. Under "Services" you can turn one off and see what the others still find.
+6. Below the bill are places and dishes with pictures, for some destinations. This is prepared data, not a live search: `tools/make_cards.py` chose it from Wikivoyage, Wikidata and Wikimedia Commons, each picture with its author and free licence. Your browser loads the pictures from Wikimedia after the bill.
+7. "undo" gives back the trip before the last change. On the page, assumed numbers carry a tag and open to show why. Under "Services" you can turn one off and see what the others still find.
 
 ## What we do not promise
 - Prices are from stored copies of pages, up to 14 days old. The bill says how old when the page does. Look again before you book.

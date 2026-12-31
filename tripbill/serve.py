@@ -8,7 +8,8 @@ import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from . import bill, loop, services as S, talk
+from urllib.parse import parse_qs, urlsplit
+from . import bill, loop, services as S, sights, talk
 
 WEB = Path(__file__).parent.parent / 'web'
 CHATS, OFF, one_at_a_time = {}, set(), threading.Lock()
@@ -76,6 +77,9 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split('?')[0]
         if path == '/progress':
             return self.send(200, dict(services=tally(), steps=list(loop.NOW)))
+        if path == '/sights':
+            to = parse_qs(urlsplit(self.path).query).get('to', [''])[0][:60]
+            return self.send(200, sights.look(to))
         file = (WEB / (path.lstrip('/') or 'index.html')).resolve()
         if WEB.resolve() not in file.parents or not file.is_file():
             return self.send(404, {'error': 'not found'})
