@@ -1,4 +1,5 @@
 """Room prices per room and night, before tax. "Found" needs a date beside the price; the rest can only feed an assumed range."""
+import functools
 import datetime as D
 import difflib
 import re
@@ -11,6 +12,7 @@ PLAIN = re.compile(rf'({PRICE}|\d[\d,]+ INR)\s*(?:per room )?(?:per|a|/) ?night,
 NOT_A_ROOM = re.compile(r'per person|per head|sharing|dorm|\bbed in\b|\bsave\b|\boff\b|for \d+ (?:nights|rooms)|\bbunk\b', re.I)
 
 
+@functools.lru_cache(2000)
 def dated(url, text, today, tax=1.25):
     """Prices with a check-in date. The first Expedia number is one night before tax. tax: the most the total may be above it (India 1.25, abroad 1.4)."""
     out = []

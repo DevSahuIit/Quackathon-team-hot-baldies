@@ -864,7 +864,9 @@ def read_keep(x):
     out = {}
     for part, w in KEEP.items():
         w = rf'(?:my |the |our |all |these |those )*(?:{w})'
-        if re.fullmatch(rf"\W*(?:(?:i|we) )?(?:must |have to |need to |want to )?(?:keep|not change|(?:can't|cannot|can not|don't|do not) (?:change|move|give up)) {w}(?: as (?:they are|it is))?(?: please)?\W*|\W*{w} (?:is|are|must|can't|cannot|can not|should)(?: be)? (?:fixed|stay|not change|change|move|important|the same)\W*", x) and not re.fullmatch(rf'\W*{w} (?:must|should) (?:change|move)\W*', x): out[part] = True
+        if re.fullmatch(rf"\W*(?:(?:i|we) )?(?:must |have to |need to |want to )?(?:keep|not change|(?:can't|cannot|can not|don't|do not) (?:change|move|give up)) {w}(?: as (?:they are|it is))?(?: please)?\W*|\W*{w} (?:is|are|must|can't|cannot|can not|should)(?: be)? (?:a must|needed|fixed|stay|not change|change|move|important|the same)\W*", x) and not re.fullmatch(rf'\W*{w} (?:must|should) (?:change|move)\W*', x): out[part] = True
+        if re.fullmatch(rf"\W*(?:i|we) (?:really )?(?:need|want) (?:all )?(?:the |my |our |these |those )+(?:{KEEP[part]})\W*|\W*(?:i|we) (?:really )?(?:need|want) all (?:{KEEP[part]})\W*", x): out[part] = True
+        if part == 'way' and re.fullmatch(r"\W*(?:please )?(?:no|not|without|i (?:don't|do not) (?:want|like)) (?:an? |the |by )?(?:trains?|bus|buses)(?: (?:or|and) (?:trains?|bus|buses))*(?: please)?\W*|\W*only (?:by )?(?:plane|flights?|fly|flying)\W*", x): out[part] = True
         if re.fullmatch(rf"\W*{w} (?:can|may|could) (?:change|move|be different)\W*|\W*(?:i|we) (?:can|could) (?:change|move|give up) {w}\W*", x): out[part] = False
     return out
 
@@ -883,12 +885,13 @@ def _cheaper(state, make, find=False):
     t, now, before = state['trip'], state['bill'], len(S.CALLS)
     c = state['cheap'] if state.get('cheap') and state['cheap']['trip'] == t else dict(trip=dict(t), seen=[], step=0, months=0)
     state['cheap'], state['offers'], found, missed = c, [], [], []
+    calm = {**t, 'calm': bool(state['who'])}  # with a parent or a child no sleeper train without AC is offered; it is there when somebody asks for it
     short = t['budget'] and now['total']['likely'] > t['budget']
     if short and not c['step']: c['step'] = len(cheaper.REACH) - 1  # far from the budget, small steps only waste time: the best days of all come first
     head = f"Now it is {_rs(now['total']['likely'])}. "
     keep = tuple(sorted(state.get('keep') or ()))
     if t['budget'] and (now['total']['likely'] > t['budget'] or find and cheaper.whole(now) > t['budget']) and not now['missing'] and c.get('closest') != keep:  # over the budget: the whole way there at once, with what has to give
-        c['closest'] = keep; o = cheaper.closest(make, t, now, state['today'], t['budget'], keep, missed)
+        c['closest'] = keep; o = cheaper.closest(make, calm, now, state['today'], t['budget'], keep, missed)
         if o:
             c['seen'].append(cheaper.key(o['apply']))
             for g in o['gives']: g['less'] = f"{_rs(abs(g['saves']))} {'less' if g['saves'] > 0 else 'more'}" if g['saves'] else f"about {_rs(abs(g['guess']))} less in our estimate"
@@ -904,7 +907,7 @@ def _cheaper(state, make, find=False):
             return dict(text=f"With {_and([names[k] for k in keep])} kept, {_rs(now['total']['likely'])} is the lowest I find. What could change?", question='cheaper', bill=now, changed=[], calls=len([x for x in S.CALLS[before:] if x['why'] != 'switched off']), pair=[])
     while not found and c['step'] <= len(cheaper.REACH) and not c.get('all'):  # one round more at the widest reach: a round shows one way of each kind, so others can be left
         reach = cheaper.REACH[min(c['step'], len(cheaper.REACH) - 1)]
-        found = cheaper.look(make, t, now, state['today'], c['seen'], c['step'], missed, keep); c['step'] = min(c['step'] + 1, len(cheaper.REACH) - 1 if found else len(cheaper.REACH) + 1)
+        found = cheaper.look(make, calm, now, state['today'], c['seen'], c['step'], missed, keep); c['step'] = min(c['step'] + 1, len(cheaper.REACH) - 1 if found else len(cheaper.REACH) + 1)
     if not found: c['all'] = True
     state['gap'] = _gap(t, missed)
     if now['missing']: words = 'A price is missing in this bill, so I cannot say what would be cheaper.'
@@ -1128,7 +1131,7 @@ def _say(state, text, choice=None, given=None):
     if not state['bill'] and ask.seen(x): note.append('I did not take the price that you saw as your budget.')
     if waiting == 'budget' and people is None and 'people' not in state['told'] and re.fullmatch(r'\W*(?:[1-9]|1[0-2])\W*', x): people = int(re.search(r'\d+', x)[0])  # no budget is 2 rupees
     if waiting == 'people' and people is None and re.fullmatch(r'\W*(?:just |only )?(?:me|myself|i am alone)\W*', x): people = 1
-    if re.search(r'\b(?:family|parents|kids|children)\b', x): state['who'] = 'family'
+    if re.search(r'\b(?:family|parents?|kids?|child|children|baby|mother|father|mom|mum|dad|grand\w+)\b', x): state['who'] = 'family' if re.search(r'\b(?:family|parents|kids|children)\b', x) else state['who'] or 'relative'
     party = not hotel and read_party(re.sub(r'\bw/?(?=\s)', 'with', re.sub(r'\s(?:n|&)\s', ' and ', x)), t['people'])[1]
     grew = party and state['bill'] and 'people' not in state['told'] and re.search(rf"{JOINS}|{STAYS}|^\W*(?:and|plus|also|add|bring|include|remove|without|drop)\b", x) and not re.search(r'\b(?:me|i)\b', x)
     old_one_stays = party and state['trip']['elder'] and read_elder(x) is False and not re.search(rf'\bwe are\b|\b{NUM}\s+(?:people|persons?|adults?|of us)\b', x)

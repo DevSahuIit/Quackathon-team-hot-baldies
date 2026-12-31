@@ -91,7 +91,7 @@ def look(make, t, now, today, seen=(), step=0, missed=None, keep=()):
     span = range(-reach, reach + 1)
     days = [move(i, i) for i in span if i and t['go'] + D.timedelta(i) > today]
     if not now['trip'].get('road'): ways.append(best([k for k in days if key(k) not in seen]))  # by road every day costs the same
-    ride = [dict(by=x) for x in ('train', 'sleeper', 'bus') if t['by'] != x and places.country(t['from']) == places.country(t['to']) == 'IN' and not t['elder']]
+    ride = [dict(by=x) for x in ('train', 'sleeper', 'bus') if not (x == 'sleeper' and t.get('calm')) and t['by'] != x and places.country(t['from']) == places.country(t['to']) == 'IN' and not t['elder']]
     if t['by'] in ('sleeper', 'bus'): ride = [k for k in ride if k['by'] != 'train']
     for k in ride: ways.append(best([k]))
     if style != 'saving' and not t['near']: ways.append(best([dict(style='saving')]))
@@ -133,7 +133,7 @@ def closest(make, t, now, today, budget, keep=(), missed=None):
             bills[key(k)] = b if b and not b['missing'] and room(b)['label'] == 'calculated' else None
         return bills[key(k)]
     if now['missing']: return None
-    rides = [None] + [x for x in ('train', 'sleeper', 'bus') if 'way' not in keep and x != t['by'] and not t['elder'] and places.country(t['from']) == places.country(t['to']) == 'IN' and price(dict(by=x))]
+    rides = [None] + [x for x in ('train', 'sleeper', 'bus') if not (x == 'sleeper' and t.get('calm')) and 'way' not in keep and x != t['by'] and not t['elder'] and places.country(t['from']) == places.country(t['to']) == 'IN' and price(dict(by=x))]
     styles = [None] + (['saving'] if t['style'] != 'saving' and not t['near'] and 'room' not in keep else [])
     stay = sorted({nights, *(() if {'nights', 'dates'} & set(keep) else (max(1, nights - 1), max(1, nights // 2), 1))}, reverse=True)
     build = lambda by, style, n, move: {**({'by': by} if by else {}), **({'style': style} if style else {}), **({'go': t['go'] + D.timedelta(move), 'back': t['go'] + D.timedelta(move + n)} if n != nights or move else {})}

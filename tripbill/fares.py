@@ -158,6 +158,20 @@ def read_once(url, text, a, b, want):
     return page_fares(url, text, a, b, want)
 
 
+@functools.lru_cache(400)
+def _marks(text, version):
+    """Where the page names a route. The same for every day, so it is read once for a page. version: the list of places can grow."""
+    return sorted([(m.start(), city_of(m[1]), city_of(m[2])) for m in PAIR.finditer(text)] +
+                  other_routes(text) +
+                  [(m.start(), CODE[m[1]], CODE[m[2]]) for m in CPAIR.finditer(text) if m[1] in CODE and m[2] in CODE])
+
+
+@functools.lru_cache(400)
+def _toks(text):
+    """All dates and prices on the page, in their order."""
+    return sorted([(m.start(), m.end(), 'd') for m in re.finditer(DATE, text, re.I)] + [(m.start(), m.end(), 'p') for m in re.finditer(PRICE, text)])
+
+
 def page_fares(url, text, a, b, want, today=None):
     """Every fare on a seller's page that clearly runs from a to b."""
     today = today or D.date.today()
@@ -167,9 +181,7 @@ def page_fares(url, text, a, b, want, today=None):
         return []
     text = MENU.sub(lambda m: ' ' * len(m[0]), text)
     out, used, leg = [], [], url_leg(url)
-    marks = sorted([(m.start(), city_of(m[1]), city_of(m[2])) for m in PAIR.finditer(text)] +
-                   other_routes(text) +
-                   [(m.start(), CODE[m[1]], CODE[m[2]]) for m in CPAIR.finditer(text) if m[1] in CODE and m[2] in CODE])
+    marks = _marks(text, places.VERSION[0])
 
     def way(pos):
         last = [x for x in marks if x[0] <= pos]
@@ -213,7 +225,7 @@ def page_fares(url, text, a, b, want, today=None):
     for m in re.finditer(rf'({PRICE})\s+({_any})\s*(?:\([^)]*\))?\s+to\s+({_any})\s*(?:\([^)]*\))?\s*,\s*({DATE})', text, re.I):
         add(m, m[4], m[1], (city_of(m[2]), city_of(m[3])))
     # 3. calendars: runs of date, price, date, price. A run that starts with a price is refused: the order is unclear.
-    toks = sorted([(m.start(), m.end(), 'd') for m in re.finditer(DATE, text, re.I)] + [(m.start(), m.end(), 'p') for m in re.finditer(PRICE, text)])
+    toks = _toks(text)
     toks = [t for t in toks if not any(s < t[1] and t[0] < e for s, e in used)]
     run = []
     for t in toks + [(10 ** 9, 10 ** 9, 'x')]:

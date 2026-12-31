@@ -117,6 +117,12 @@ ok('a page for another way does not count', G.read('train', [(TRAIN[0][0].replac
 ok('a Tatkal price is not the usual fare', G.read('train', [TRAIN[1]], 'Delhi', 'Goa')[0]['rs'] == 1700)
 st, r = talk('Goa from Delhi 14 to 17 January for 2 people, budget 9000'); seen = [x['label'] for _ in range(5) for x in T.say(st, 'make it cheaper')['cheaper']]
 ok('a budget far too small: the sleeper train is shown too, and nothing twice', any('leeper' in x for x in seen) and len(seen) == len(set(seen)))
+for q, k in (('i need all the nights', 'nights'), ('we need the plane', 'way'), ('no train please', 'way'), ('only by plane', 'way'), ('my dates are a must', 'dates')): ok(('must stay', q), T.read_keep(q) == {k: True})
+for q in ('i want 2 nights', 'i want a hotel near baga', 'the train', 'no early flight'): ok(('nothing is fixed', q), T.read_keep(q) == {})
+for who, sleeps in (('3 people with my mother', False), ('3 people', True)):
+    st, r = talk(f'Goa from Delhi 14 to 17 January, {who}, budget 9000'); r = T.say(st, 'make it cheaper'); ways = [str(o['apply'].get('by')) for o in st['offers']]
+    for _ in range(3): r = T.say(st, 'cheaper'); ways += [str(o['apply'].get('by')) for o in st['offers']]
+    ok(('a sleeper train without AC', who), ('sleeper' in ways) == sleeps and 'train' in ways + ['train'] * sleeps)
 ok('a travel story is not a bus ticket', G.read('bus', [('https://dreamtripguide.com/delhi-to-goa-bus', 'Delhi to Goa. On average, prices range from ₹5,500. 2h 30m')], 'Delhi', 'Goa') == [] and G.read('bus', BUS, 'Delhi', 'Goa')[0]['rs'] == 1500)
 # over the budget: a way, what it takes, and what must stay
 LOW = 'Goa from Delhi 14 to 18 January for 2 people, budget '
