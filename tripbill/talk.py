@@ -340,6 +340,8 @@ def say(state, text, choice=None):
             return dict(back, text=text + again, changed=[], sort=order)
         if state['waiting'] == 'hotel' and len(state['pair']) > 1 and re.fullmatch(r'\W*(?:yes|yeah|ok|okay|sure|fine|take it)\W*', x):
             return dict(back, text='Which one, the first or the second?', changed=[], pair=[h['name'] for h in state['pair']])
+        if state['waiting'] == 'hotel' and len(state['pair']) == 1 and re.fullmatch(r'\W*(?:the )?(?:second|other|2)(?: one| hotel)?\W*', x):
+            return dict(back, text='I have only this one hotel to show. Shall I take it?', changed=[], pair=[h['name'] for h in state['pair']])
         want = None if state['trip']['hotel'] and re.search(CANCEL, x) or read_aim(x, state['waiting']) or read_hotel(x, state['bill'], state['pair'], state['waiting']) or read_style(x) or read_elder(x) is not None or read_near(x) is not None else read_choice(x)
         if isinstance(want, str):
             return dict(back, text=f"{_names(state['bill'], [want])} is part of every trip here. You can take out activities, insurance and seats." + again, changed=[])
@@ -391,7 +393,7 @@ def say(state, text, choice=None):
     if fly and not (dates or people or budget or to or style or elder is not None or near):
         return dict(text=said[-1] + (' ' + state['q'] if waiting else ''), question=waiting, bill=state['bill'], changed=[], calls=0)
     each = bool(budget and re.search(r'\b(?:per person|per head|each|a head|a person|pp)\b', x))
-    if waiting in ('people', 'aim') and budget is None and people is None and re.fullmatch(r'\W*\d[\d,]{3,}\W*', x): budget = read_budget(x, 'budget')
+    if waiting in ('people', 'aim') and budget is None and people is None and re.fullmatch(r'\W*(?:for )?\d[\d,]{3,}\W*', x): budget = read_budget(x.replace('for ', ''), 'budget')
     if budget is not None: t['each'], t['budget'] = (budget if each else None), budget or None
     if t['each']: t['budget'] = t['each'] * t['people']  # a budget per person grows with the people
     ask_again = ' ' + state['q'] if waiting else ''
@@ -417,6 +419,12 @@ def say(state, text, choice=None):
         for t['style'] in ('comfort', 'usual', 'saving'):
             new = make(t['style'], same_flights=True)
             if new['budget']['fits']: break
+    if t['aim'] == 'both' and t['budget'] and t['hotel'] and not hotel and (budget is not None or aim) and not new['missing'] and not new['budget']['fits']:
+        for style_ in ('comfort', 'usual', 'saving'):  # the hotel taken earlier is too dear now, so try without it
+            b = make(style_, hotel=None, same_flights=True)
+            if b['budget']['fits'] and not b['missing']:
+                said.append(f"{t['hotel']['name']} does not fit, so I dropped it. The room is a middle price again.")
+                new, t['style'], t['hotel'] = b, style_, None; break
     if t['near'] and 'room' in new['missing']:
         said.append(f"I found no room prices near {t['near']}, so the room is priced in {places.STAY.get(t['to'], t['to'])}.")
         t['near'] = None; new = make(t['style'], same_flights=True)
