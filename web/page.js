@@ -257,7 +257,7 @@ const ASKS = {
 };
 function ask(key, lead, r) {
   asking = key; const k = ASKS[key], t = $('tips'); show('ask');
-  $('ask').textContent = k.q; $('lead').textContent = lead || ''; $('text').placeholder = k.hint; t.className = 'tips';
+  $('ask').textContent = k.q; $('lead').textContent = lead || (key === 'aim' ? 'For flights, room and tax' : key === 'hotel' ? 'A night, before tax' : ''); $('text').placeholder = k.hint; t.className = 'tips';
   if (key === 'aim' && r?.choices?.length) { t.classList.add('wide'); t.replaceChildren(...r.choices.filter(x => !x.same_as).map(kind)); }
   else if (key === 'hotel') { t.classList.add('wide'); t.replaceChildren(...r.pair.map(stay), button('plain', 'No preference', () => send('No preference'))); }
   else if (key === 'aim') t.replaceChildren(...['Best value', 'Cheapest', 'Comfort', 'Luxury'].map(x => button('', x, () => send(x))));
@@ -265,12 +265,12 @@ function ask(key, lead, r) {
 }
 function kind(x) {
   return button('card', '', () => send(x.name), el('b', '', x.name[0].toUpperCase() + x.name.slice(1)), el('span', 'price', x.total === null ? '' : rs(x.total)),
-    el('span', 'note' + (x.over ? ' over' : ''), x.total === null ? x.why || 'no price yet' : x.fits === null ? 'flights, room and tax' : x.fits ? 'fits your budget, with our estimate for food and rides' : `${rs(x.over)} over your budget, with our estimate for food and rides`));
+    el('span', 'note' + (x.over ? ' over' : ''), x.total === null ? x.why || 'no price yet' : x.fits === null ? '' : x.fits ? 'Fits your budget' : `${rs(x.over)} over your budget, with food and rides`));
 }
 function stay(name) {
   const h = bill.hotels.all.find(h => h.name === name) || {};
   const facts = [h.rating ? `${h.rating} out of 10` : 'no rating', h.away ? `${h.away.km} km from ${bill.hotels.sight}` : h.area ? `in ${h.area}` : '', h.day ? `price of ${day(h.day)}` : ''].filter(Boolean).join(', ');
-  return button('card', '', () => send('Take ' + name), el('b', '', name), el('span', 'price', h.rs ? rs(h.rs) : ''), el('span', 'note', facts + '. A night, before tax'));
+  return button('card', '', () => send('Take ' + name), el('b', '', name), el('span', 'price', h.rs ? rs(h.rs) : ''), el('span', 'note', facts));
 }
 
 // What is known, in one small row. A press on one of them asks that question again.
@@ -306,10 +306,10 @@ function result() {
   };
   const room = at(/^room$/)[0], ground = at(/^ride_(out|back)_/), date = room && /^\d{4}-/.test(room.nearby || '') ? `, price of ${day(room.nearby)}` : room?.nearby ? ', prices of other nights' : '';
   const fit = bill.missing.length ? 'A price is missing, so this is not the whole trip' : !b ? '' : left < 0 ? `${rs(-left)} over your budget of ${rs(b.amount)}` : `${unsure ? 'Would fit' : 'Fits'} your budget, ${rs(left)} left`;
-  const bag = bill.unpriced?.length ? ' No price is known for ' + bill.lines.filter(l => bill.unpriced.includes(l.id)).map(l => l.name[0].toLowerCase() + l.name.slice(1)).join(' and ') + '.' : '';
+  const bag = bill.unpriced?.length ? ' No price is known for ' + bill.lines.filter(l => bill.unpriced.includes(l.id)).map(l => l.name[0].toLowerCase() + l.name.slice(1)).join(', ') + '.' : '';
   $('result').replaceChildren(
-    el('p', 'sum', total.likely ? rs(total.likely) : 'No price found'), fit ? el('p', 'fits' + (left < 0 || bill.missing.length ? ' over' : ''), fit) : '',
-    el('div', 'parts', part('Flights', at(/^flight_/)), ground.length ? part(ground[0].name.split(',')[0], ground, 'lowest fares, without a date') : null, room ? part('Room', [room], room.name + date) : null, part('Tax', at(/^room_tax$/))),
+    el('p', total.likely ? 'sum' : 'sum none', total.likely ? rs(total.likely) : 'No price found'), fit ? el('p', 'fits' + (left < 0 || bill.missing.length ? ' over' : ''), fit) : '',
+    el('div', 'parts', part('Flights', at(/^flight_/)), ground.length ? part(ground[0].name.split(',')[0], ground, 'lowest fares, without a date') : null, room ? part('Room', [room], room.name + date) : null, room && bill.hotels?.all.length > 1 ? button('plain others', `See ${bill.hotels.all.length} hotels`, () => { draw('room'); show('full'); $('bill').querySelector('.hotels')?.scrollIntoView({ block: 'center' }); }) : null, part('Tax', at(/^room_tax$/))),
     el('p', 'small', `Food and rides are our estimate, about ${rs(plan.likely)}, and not in this price.${bag}`),
     el('div', 'acts', saver && total.likely ? button('main', 'Make it cheaper', () => send('Can we make it cheaper?')) : null, button('', 'See every price', () => show('full'))),
     bill.trip.road ? '' : button('plain', 'Any wish?', () => ask('wish')));
@@ -320,10 +320,12 @@ function answer(text) { show('result'); asking = null; $('ask').textContent = ''
 function ways(r) {
   asking = null; show('ways'); const now = totals().total.likely, n = r.cheaper.length, t = $('tips');
   $('ask').textContent = n ? (n === 1 ? 'One way to spend less' : `${n} ways to spend less`) : 'Nothing cheaper yet'; $('lead').textContent = n ? `Now it is ${rs(now)}.` : short(r.text); $('text').placeholder = 'or say what you want'; t.className = 'tips wide';
-  t.replaceChildren(...r.cheaper.map(x => {
+  const cards = r.cheaper.map(x => {
     const b = button('card', '', () => send(x.say), el('b', '', x.label[0].toUpperCase() + x.label.slice(1)), el('span', 'price', rs(x.total)), el('span', 'note', x.note ? x.note[0].toUpperCase() + x.note.slice(1) : ''), el('span', 'less', `${rs(x.saves)} less${x.total < now ? '' : ', no car to pay'}`));
     b.title = x.note || ''; return b;
-  }), el('div', 'acts', button('', 'Look further', () => send('cheaper')), button('plain', 'Keep it as it is', () => answer(''))));
+  });
+  const rest = cards.slice(3);  // three at once are enough
+  t.replaceChildren(...cards.slice(0, 3), el('div', 'acts', rest.length ? button('', `${rest.length} more ${rest.length === 1 ? 'way' : 'ways'}`, e => { t.lastChild.before(...rest); e.target.replaceWith(button('', 'Look further', () => send('cheaper'))); }) : button('', 'Look further', () => send('cheaper')), button('plain', 'Keep it as it is', () => answer(''))));
 }
 
 function log(cls, text) { const p = el('p', cls, text); $('log').append(p); $('more').hidden = false; return p; }
@@ -358,13 +360,13 @@ async function send(text) {
   if (r.services.length) rows(r.services);
   found(r.found || []); row();
   $('work').textContent = r.no_credits ? 'Produck says the credits are used up, so some prices could not be searched.' : done(r) || 'Prices found through Produck';
-  const q = r.question;
-  if (!r.bill) ask(ASKS[q] ? q : 'to', q === key && key || !ASKS[q] ? short(r.text) : known?.to && !was ? `${known.to}, nice.` : '', r);
+  const q = r.question; document.body.classList.toggle('low', !!r.bill);
+  if (!r.bill) { ask(ASKS[q] ? q : 'to', q === key && key || !ASKS[q] ? short(r.text) : '', r); if (known?.to && !was) $('ask').textContent = `${known.to}, nice. ${$('ask').textContent}`; }
   else if (q === 'cheaper' && r.cheaper) ways(r);
   else if (q === 'aim' || q === 'elder' || q === 'people' && !told.includes('people')) ask(q, '', r);
   else if (q === 'hotel' && r.pair?.length && key === 'wish') ask('hotel', '', r);
   else if (from === 'full') show('full');
-  else answer(key || !was ? '' : short(r.text));
+  else answer(bill.missing.length || !was || key && key !== 'wish' ? '' : short(r.text));
   $('text').focus({ preventScroll: true });
 }
 

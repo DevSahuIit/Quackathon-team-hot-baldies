@@ -33,6 +33,11 @@ r = say('Goa from 15 to 18 January'); ok('a bill', r['bill']['total']['likely'] 
 say('planning Goa for 5 people', 'b'); ok('two chats do not mix', say('hm', 'a')['bill']['trip']['people'] == 2); r = say('what if we are 3?'); ok('3 people', r['bill']['trip']['people'] == 3 and not r['services'])
 r = say('what if we are 3?', off=['exa']); x = {s['service']: s for s in r['services']}; ok('Exa off, Tavily answers', x['exa']['answered'] == 0 and x['exa']['why'] == 'switched off' and x['tavily']['answered'] > 0 and r['bill']['lines'][0]['likely'])
 r = say('what if we are 3?', off=[]); ok('service on again', r['unsure'] is False and ' more' not in r['text'] and ' less' not in r['text'])
+def first(text): return json.loads(ask('/say', dict(text=text, chat='first', off=[], first=True))[1])
+S.CALLS.clear(); q = [first(x) for x in ('I want to go to Goa', 'from Mumbai', '15 to 18 January', 'A couple')]
+ok('the page asks four things before it searches', [r['question'] for r in q] == ['from', 'dates', 'people', 'budget'] and not any(r['bill'] or r['services'] for r in q))
+r = first('80000'); ok('then one search with all of it', r['bill'] and r['services'] and (r['known']['from'], r['known']['to'], r['known']['go'][5:], r['known']['people'], r['known']['budget']) == ('Mumbai', 'Goa', '01-15', 2, 80000))
+r = json.loads(ask('/say', dict(text='Goa from Mumbai 15 to 18 January, 2 people, budget 80000', chat='all', off=[], first=True))[1]); ok('all in one sentence: nothing is asked first', bool(r['bill']))
 from tripbill import find
 one = dict(need=find.NEEDS['road']['say'], service='GraphHopper', state='chosen', why='146 km by road', seconds=2.6); other = dict(one, need='another need'); find.LOG[:] = [one, other]
 ok('no road in the bill, no road service shown', say('hm', 'a')['found'] == [other])
