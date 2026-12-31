@@ -3,8 +3,9 @@
 No service is named here. A need says what we have, what we want back and how code can tell a wrong answer:
     best('road', ((28.65, 77.23), (27.50, 77.67)))   # {'km': 160, 'ferry': 0, 'hours': 2.5, 'service': 'GraphHopper'} or None
 LOG holds what happened to every candidate, also why one was refused. The page can show it."""
-import json, math, threading, time, urllib.error, urllib.request
+import json, math, os, threading, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from . import services as S
 
 LOG = []            # dict(need, service, state: 'refused' | 'failed' | 'chosen' | 'fallback', why, seconds)
@@ -13,6 +14,8 @@ SECONDS = 7         # for one question, all candidates together, counted when th
 KEEP = 3600         # after this the services are looked up again
 WAIT = 4            # for the list of services, when it is not there yet
 PAUSE = 60          # after a search without an answer, the next one waits this long
+LISTS = Path.home() / '.cache' / 'tripbill' / 'services.json'  # the last list for each need, for when Produck's search is slow or down
+OLD = 7 * 86400      # an older list is not used
 _lock, _busy, _down = threading.Lock(), {}, {}
 
 
@@ -35,6 +38,23 @@ def _takes(route):
     return {x['name']: x.get('type') for x in (route.get('card') or {}).get('requiredParams') or []}
 
 
+def _earlier(need, new=None):
+    """Keep a list, or give back (when, the last one). Only the names are kept: every answer is still asked for and checked now."""
+    with _lock:
+        try: old = json.loads(LISTS.read_text())
+        except (OSError, ValueError): old = {}
+        try:
+            if new:
+                LISTS.parent.mkdir(parents=True, exist_ok=True); part = LISTS.with_suffix(f'.{os.getpid()}')
+                part.write_text(json.dumps({**old, need: [time.time(), new]})); part.replace(LISTS); return None
+            when, routes = old[need]
+            if 0 <= time.time() - when < OLD and all(isinstance(r['id'], str) and isinstance(r['name'], str) and isinstance(r['takes'], dict) for r in routes): return when, routes
+        except (OSError, KeyError, TypeError, ValueError): return None
+
+
+def _day(when): return time.strftime('%d %B', time.localtime(when)).lstrip('0')
+
+
 def look(need, wait=WAIT):
     """The routes that could answer, best first. Asked once and kept, because the search takes some seconds."""
     old = FOUND.get(need)
@@ -42,16 +62,21 @@ def look(need, wait=WAIT):
     with _lock:  # one search at a time: whoever comes meanwhile waits for the same one, but not for long
         job = _busy.get(need)
         if not job or not job.is_alive():
-            if time.time() - _down.get(need, 0) < PAUSE: return []
-            job = _busy[need] = threading.Thread(target=_safe, args=(need,), daemon=True); job.start()
-    job.join(wait)
-    return FOUND[need][1] if need in FOUND else []
+            if time.time() - _down.get(need, 0) < PAUSE: job = None
+            else: job = _busy[need] = threading.Thread(target=_safe, args=(need,), daemon=True); job.start()
+    if job: job.join(wait)
+    return FOUND[need][1] if need in FOUND else (_earlier(need) or (0, []))[1]
+
+
+def _instead(need):
+    old = _earlier(need)
+    return f', so we use its list from {_day(old[0])}' if old else ''
 
 
 def _safe(need):
     try: _look(need)
     except (AttributeError, KeyError, TypeError, RuntimeError):  # a reply in a shape we do not know, or the program ends during the search
-        _down[need] = time.time(); _log(need, "Produck's search", 'failed', 'the reply could not be read')
+        _down[need] = time.time(); _log(need, "Produck's search", 'failed', 'the reply could not be read' + _instead(need))
 
 
 def _look(need):
@@ -69,9 +94,9 @@ def _look(need):
         fit = [r for r in ready if n['fit'](r)]
         if fit: usable += [dict(id=r['routeId'], name=name, takes=_takes(r)) for r in fit[:2]]
         else: _log(need, name, 'refused', 'did not answer' if reply is None else 'needs an account of its own' if routes and not ready else 'cannot take this question')
-    if usable: FOUND[need] = (time.time(), usable)
+    if usable: FOUND[need] = (time.time(), usable); _earlier(need, usable)
     else: _down[need] = time.time()  # not kept as an answer: after the pause we ask again
-    if not listed: _log(need, "Produck's search", 'failed', 'did not answer or listed nothing')
+    if not listed: _log(need, "Produck's search", 'failed', 'did not answer or listed nothing' + _instead(need))
     else:
         with _lock: LOG[:] = [x for x in LOG if (x['need'], x['service']) != (n['say'], "Produck's search")]
 
@@ -117,7 +142,7 @@ def best(need, value, name=''):
         if why: _log(need, r['name'], 'failed', about + why, took); continue
         _log(need, r['name'], 'chosen', about + n['proof'](answer, value), took)
         with _lock:
-            when, now = FOUND[need]; FOUND[need] = (when, [r, *(x for x in now if x is not r)])
+            if need in FOUND: when, now = FOUND[need]; FOUND[need] = (when, [r, *(x for x in now if x['id'] != r['id'])])
         return dict(answer, service=r['name'])
     return None
 

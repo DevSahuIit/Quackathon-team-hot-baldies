@@ -29,8 +29,9 @@ way = lambda km, hours, points=LINE, details={'road_environment': [[0, 1, 'road'
 SAYS = {'liar': way(20, .3), 'down': None, 'good': way(160, 2.5), 'later': way(161, 2.6)}
 def once(id, args, timeout): called.append(id.split(':')[0]); return SAYS[id.split(':')[0]]
 F._ask, S.once = ask, once
+import tempfile; F.LISTS = Path(tempfile.mkdtemp()) / 'x' / 'services.json'  # not the real one
 AB = ((28.65, 77.23), (27.50, 77.67))
-def fresh(): F._down.clear(); F.FOUND.clear(); F.LOG.clear(); asked.clear(); called.clear()
+def fresh(): F.LISTS.unlink(missing_ok=True); F._down.clear(); F.FOUND.clear(); F.LOG.clear(); asked.clear(); called.clear()
 r = F.best('road', AB); log = {x['service']: x for x in F.LOG}
 ok('the first right answer', (r['km'], r['ferry'], r['service']), (160, 0, 'Good')); ok('order', called, ['liar', 'down', 'good'])
 ok('every candidate says why', {k: v['state'] for k, v in log.items()}, dict(Locked='refused', Music='refused', Liar='failed', Down='failed', Good='chosen'))
@@ -77,6 +78,14 @@ def down(r, timeout=0): raise OSError
 urllib.request.urlopen = down; ok('nobody answers: None', S.road(*AB), None); urllib.request.urlopen = real
 SAYS['good'] = way(160, 2.5); os.environ['TRIPBILL'] = 'saved'; S.SAVED = Path(tempfile.mkdtemp()); called.clear(); asked.clear(); ok('saved answers call nobody', (S.road(*AB), called, asked), (None, [], [])); os.environ['TRIPBILL'] = 'live'
 fresh(); F._ask = lambda *a, **k: {'providers': [{'title': 'no id'}]}; ok('a reply in another shape', (F.best('road', AB), [x['why'] for x in F.LOG]), (None, ['the reply could not be read'])); F._ask = ask
+# the last list, when the search is down
+fresh(); SAYS['good'] = way(160, 2.5); F.look('road', 5); F.FOUND.clear(); F.LOG.clear(); called.clear(); F._ask = lambda *a, **k: None
+r = F.best('road', AB, 'Delhi to Mathura'); log = {x['service']: x for x in F.LOG}
+ok('search down: the earlier list, still tried and checked now', (r['service'], 'liar' in called, log['Good']['state']), ('Good', True, 'chosen')); ok('the log says that the list is an earlier one', 'its list from' in log["Produck's search"]['why'])
+F.LOG.clear(); ok('also during the pause', F.best('road', AB)['service'], 'Good')
+for name, text in (('too old', json.dumps({'road': [time.time() - 8 * 86400, [dict(id='good:get:/route', name='Good', takes={})]]})), ('broken', '{x'), ('another shape', json.dumps({'road': [time.time(), ['good']]}))):
+    fresh(); F.LISTS.write_text(text); ok(f'a list that is {name} is not used', F.best('road', AB), None)
+F._ask = ask
 # the exchange rate: two services with different request shapes must agree
 B, Q, Y = (dict(name=x, type='string') for x in ('base', 'quote', 'symbol'))
 WORLD = {'euro': [dict(route('euro:get:/rates', []), auth_policy='public'), route('euro:get:/rate/{base}/{quote}', [B, Q])], 'desk': [route('desk:get:/exchange_rate', [Y])], 'shares': [route('shares:get:/price', [Y])]}
