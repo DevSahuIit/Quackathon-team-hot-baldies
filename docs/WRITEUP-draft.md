@@ -8,6 +8,8 @@ For Delhi to Goa, 2 people, 8 to 12 January, flights and room were ₹55,342 and
 
 Tell us where you want to go. You get the whole price at once, and every number says whether it was **found**, **calculated** or **assumed**. Then ask "What if we are 3?" and see what changes.
 
+Say who travels, and the bill follows. With an elder it suggests daytime flights and the airport with the shorter drive. On business it counts a room each and suggests flights that keep the working day. "A hotel near Baga" searches rooms there. It always says why, and names a cheaper trip when you are over budget.
+
 ## How it uses Produck
 - Exa and Tavily find pages with fares and room prices. Frankfurter gives the dollar rate. Open-Meteo gives the position of the place.
 - For flights it decides step by step: ask a service, let code check the answer, stop when two sellers have the exact day, else ask the next. The page shows each step and why it stopped.
@@ -20,7 +22,7 @@ Plain code reads the prices, not an AI. A second AI agent attacked it twice with
 It also showed that one check in our own gate could never fail. We fixed it, and the gate became harder to pass.
 
 ## Results
-- Gate, live: 3 of 3 trips passed on 31 December, 10:36 IST, commit 3787685, 10 to 14 seconds each
+- Gate, live: 3 of 3 trips passed on 31 December, 10:52 IST, commit 0a88da9, 9 to 17 seconds each. The run before it failed, 2 of 3: a search had dropped the only page with one fare. The app said "not found", and we widened that search
 - Searching step by step, on 8 flights it had not seen before: the same fare on all 8 as with every search, with 21 searches instead of 40
 - From 2 to 3 people: 0 new searches, 11 of 14 lines changed
 - Produck replay against a run from zero, 3 and 3 on the same trips: [pass rate, turns, time for all six. If the plugin gets no credits, cut this line and say why]

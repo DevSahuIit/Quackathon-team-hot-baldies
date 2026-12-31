@@ -7,7 +7,8 @@ Recorded live in an automated browser, with captions. Numbers in the captions ar
 | "I'm planning Goa", the search steps appear | Ask one service, check the answer with code, stop when it is enough |
 | The bill, then the steps again | Flights and room against the likely total |
 | Labels, one line opened | Found, calculated or assumed, with the source and its exact words |
-| 8 to 12 January, 2 people, 80000 | Three questions at most, then whether it fits the budget |
+| 8 to 12 January, 2 people, 120000 | A few short questions, then whether it fits the budget |
+| "An elder travels with us", then "a hotel near Baga" | Flights with a reason, rooms from a new search |
 | "What if we are 3?" | A third person needs a second room, nothing is searched again |
 | Exa switched off | Tavily still answers, and the bill says what is less sure |
 | Limits, then the services | What it does not do |

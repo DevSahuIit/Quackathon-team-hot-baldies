@@ -1,6 +1,6 @@
 {
- "when": "2026-12-31T05:20:21+00:00",
- "passed": false,
+ "when": "2026-12-31T05:23:01+00:00",
+ "passed": true,
  "trips": [
   {
    "trip": [
@@ -10,7 +10,7 @@
     "2027-01-12",
     2
    ],
-   "seconds": 9.1,
+   "seconds": 9.3,
    "calls": 10,
    "failed_calls": 0,
    "problems": [],
@@ -150,11 +150,11 @@
       "id": "room",
       "group": "must pay",
       "name": "Room in Calangute, 4 nights",
-      "low": 11492,
-      "likely": 22000,
-      "high": 26000,
+      "low": 19600,
+      "likely": 21080,
+      "high": 24000,
       "label": "calculated",
-      "note": "5,500 a room and night before tax, 1 room(s). Middle of 9 NEARBY DATE prices, within a week. Rooms of 1,000 to 7,500 only.",
+      "note": "5,270 a room and night before tax, 1 room(s). Middle of 4 dated prices on your nights. Rooms of 1,000 to 7,500 only.",
       "source": "https://www.expedia.co.in/4Star-Calangute-Hotels.s40-0-d6084566.Travel-Guide-Filter-Hotels",
       "date": "2027-01-10",
       "quote": "price is ₹5,500 ₹5,500 ₹5,775 total includes taxes & fees 10 Jan - 11 Jan 2027",
@@ -166,15 +166,15 @@
        "style"
       ],
       "included": true,
-      "nearby": "within a week"
+      "nearby": null
      },
      {
       "id": "room_tax",
       "group": "must pay",
       "name": "Room tax (GST)",
-      "low": 575,
-      "likely": 1100,
-      "high": 1300,
+      "low": 980,
+      "likely": 1054,
+      "high": 1200,
       "label": "calculated",
       "note": "None up to 1,000 a night, 5% up to 7,500, 18% above.",
       "source": "https://goa-tourism.com/stay/calangute-residency/",
@@ -290,9 +290,9 @@
       "id": "reserve",
       "group": "reserve",
       "name": "Reserve, 10%",
-      "low": 5488,
-      "likely": 7967,
-      "high": 10927,
+      "low": 6339,
+      "likely": 7870,
+      "high": 10717,
       "label": "assumed",
       "note": "A tenth of everything above, for delays and surprises.",
       "source": null,
@@ -310,13 +310,13 @@
      }
     ],
     "total": {
-     "low": 60367,
-     "likely": 87633,
-     "high": 120193
+     "low": 69731,
+     "likely": 86570,
+     "high": 117883
     },
     "missing": [],
     "complete": true,
-    "flights_and_room": 56262,
+    "flights_and_room": 55342,
     "budget": null,
     "not_checked": [
      "Trains: not checked",
@@ -465,7 +465,7 @@
      ]
     },
     "fit": null,
-    "made": "2026-12-31T05:19:46+00:00"
+    "made": "2026-12-31T05:22:33+00:00"
    }
   },
   {
@@ -476,7 +476,7 @@
     "2027-01-25",
     2
    ],
-   "seconds": 9.5,
+   "seconds": 11.2,
    "calls": 10,
    "failed_calls": 0,
    "problems": [],
@@ -617,13 +617,13 @@
       "group": "must pay",
       "name": "Room in Calangute, 3 nights",
       "low": 8619,
-      "likely": 14436,
+      "likely": 14982,
       "high": 19500,
       "label": "calculated",
-      "note": "4,812 a room and night before tax, 1 room(s). Middle of 10 NEARBY DATE prices, within a week. Rooms of 1,000 to 7,500 only.",
-      "source": "https://www.expedia.co.in/Calangute-Hotels-Hotel-With-Free-Parking.0-0-d6084566-thotelwithfreeparking.Travel-Guide-Filter-Hotels",
-      "date": "2027-01-17",
-      "quote": "price is ₹4,675 ₹4,909 total includes taxes & fees 17 Jan - 18 Jan 2027",
+      "note": "4,994 a room and night before tax, 1 room(s). Middle of 12 NEARBY DATE prices, within a week. Rooms of 1,000 to 7,500 only.",
+      "source": "https://www.expedia.co.in/Calangute-Market-Hotels.0-l6286822-0.Travel-Guide-Filter-Hotels",
+      "date": "2027-01-20",
+      "quote": "price is ₹4,949 ₹4,949 ₹5,196 total includes taxes & fees 20 Jan - 21 Jan 2027",
       "depends_on": [
        "people",
        "to",
@@ -639,7 +639,7 @@
       "group": "must pay",
       "name": "Room tax (GST)",
       "low": 431,
-      "likely": 722,
+      "likely": 749,
       "high": 975,
       "label": "calculated",
       "note": "None up to 1,000 a night, 5% up to 7,500, 18% above.",
@@ -757,7 +757,7 @@
       "group": "reserve",
       "name": "Reserve, 10%",
       "low": 3422,
-      "likely": 5190,
+      "likely": 5247,
       "high": 8267,
       "label": "assumed",
       "note": "A tenth of everything above, for delays and surprises.",
@@ -777,12 +777,12 @@
     ],
     "total": {
      "low": 37642,
-     "likely": 57090,
+     "likely": 57720,
      "high": 90936
     },
     "missing": [],
     "complete": true,
-    "flights_and_room": 32174,
+    "flights_and_room": 32720,
     "budget": null,
     "not_checked": [
      "Trains: not checked",
@@ -931,7 +931,7 @@
      ]
     },
     "fit": null,
-    "made": "2026-12-31T05:19:55+00:00"
+    "made": "2026-12-31T05:22:44+00:00"
    }
   },
   {
@@ -942,16 +942,10 @@
     "2027-01-17",
     2
    ],
-   "seconds": 15.9,
-   "calls": 14,
+   "seconds": 16.6,
+   "calls": 12,
    "failed_calls": 0,
-   "problems": [
-    "flight_back: not found",
-    "flight_back: label not found",
-    "2 to 3 people made 5 calls",
-    "3 people: flight_back: not found",
-    "3 people: flight_back: label not found"
-   ],
+   "problems": [],
    "bill": {
     "trip": {
      "from": "Mumbai",
@@ -975,7 +969,7 @@
       "high": 11740,
       "label": "found",
       "note": "5,870 a person, read as one way, exact day. 1 seller(s). Mumbai (BOM) to UDR. From a stored copy of the page read 2026-12-31, which says: its prices are from 31 Dec 2026. Prices move. The airports are from the address of the page.",
-      "source": "https://www.ixigo.com/flight-schedule/mumbai-udaipur-bom-udr",
+      "source": "https://www.ixigo.com/cheap-flights/mumbai-udaipur-bom-udr",
       "date": "2027-01-14",
       "quote": "Thu, 14 Jan ₹5,870",
       "depends_on": [
@@ -991,14 +985,14 @@
       "id": "flight_back",
       "group": "must pay",
       "name": "Flight Udaipur to Mumbai",
-      "low": null,
-      "likely": null,
-      "high": null,
-      "label": "not found",
-      "note": "No dated one-way fare found for 2027-01-17.",
-      "source": null,
-      "date": null,
-      "quote": null,
+      "low": 11906,
+      "likely": 11906,
+      "high": 11906,
+      "label": "found",
+      "note": "5,953 a person, read as one way, exact day. 1 seller(s). UDR to Navi Mumbai (NMI). From a stored copy of the page read 2026-12-31, which says: its prices are from 26 Dec 2026. Prices move. The airports are from the address of the page. DIFFERENT AIRPORT: It lands at Navi Mumbai (NMI), but the trip leaves from Mumbai (BOM).",
+      "source": "https://www.ixigo.com/flights/udaipur-udr-to-navi-mumbai-nmi-distance",
+      "date": "2027-01-17",
+      "quote": "Sun, 17 Jan ₹5,953",
       "depends_on": [
        "people",
        "from",
@@ -1228,9 +1222,9 @@
       "id": "reserve",
       "group": "reserve",
       "name": "Reserve, 10%",
-      "low": 3370,
-      "likely": 4623,
-      "high": 7522,
+      "low": 4561,
+      "likely": 5814,
+      "high": 8713,
       "label": "assumed",
       "note": "A tenth of everything above, for delays and surprises.",
       "source": null,
@@ -1248,15 +1242,13 @@
      }
     ],
     "total": {
-     "low": 37070,
-     "likely": 50855,
-     "high": 82742
+     "low": 50167,
+     "likely": 63952,
+     "high": 95839
     },
-    "missing": [
-     "flight_back"
-    ],
-    "complete": false,
-    "flights_and_room": 26590,
+    "missing": [],
+    "complete": true,
+    "flights_and_room": 38496,
     "budget": null,
     "not_checked": [
      "Trains: not checked",
@@ -1310,7 +1302,53 @@
        "to": "UDR"
       }
      ],
-     "back": []
+     "back": [
+      {
+       "flight": "6E 5028",
+       "airline": "IndiGo",
+       "leaves": "09:15",
+       "lands": "10:35",
+       "takes": "1h 20m",
+       "frm": "UDR",
+       "to": "BOM"
+      },
+      {
+       "flight": "6E 2010",
+       "airline": "IndiGo",
+       "leaves": "11:50",
+       "lands": "13:05",
+       "takes": "1h 15m",
+       "frm": "UDR",
+       "to": "NMI"
+      },
+      {
+       "flight": "AI 2580",
+       "airline": "Air India",
+       "leaves": "12:45",
+       "lands": "14:30",
+       "takes": "1h 45m",
+       "frm": "UDR",
+       "to": "BOM"
+      },
+      {
+       "flight": "QP 1156",
+       "airline": "Akasa Air",
+       "leaves": "14:40",
+       "lands": "16:10",
+       "takes": "1h 30m",
+       "frm": "UDR",
+       "to": "BOM"
+      },
+      {
+       "flight": "AI 2594",
+       "airline": "Air India",
+       "leaves": "14:50",
+       "lands": "16:35",
+       "takes": "1h 45m",
+       "frm": "UDR",
+       "to": "BOM"
+      }
+     ]
     },
     "steps": {
      "out": [
@@ -1325,7 +1363,7 @@
        "leg": "Mumbai to Udaipur",
        "service": "Exa",
        "asked": "pages about that day",
-       "found": "no fare near that day",
+       "found": "the exact day, but no new seller",
        "answered": true
       },
       {
@@ -1347,7 +1385,7 @@
        "leg": "Udaipur to Mumbai",
        "service": "Exa",
        "asked": "the calendars of ixigo and MakeMyTrip",
-       "found": "no fare near that day",
+       "found": "the exact day, 1 seller so far",
        "answered": true
       },
       {
@@ -1366,28 +1404,14 @@
       },
       {
        "leg": "Udaipur to Mumbai",
-       "service": "Tavily",
-       "asked": "the calendars of six sellers",
-       "found": "no fare near that day",
-       "answered": true
-      },
-      {
-       "leg": "Udaipur to Mumbai",
-       "service": "Tavily",
-       "asked": "fares for that month",
-       "found": "no fare near that day",
-       "answered": true
-      },
-      {
-       "leg": "Udaipur to Mumbai",
-       "stopped": "all searches used, no fare for this day",
-       "searches": 5,
+       "stopped": "one seller has this day, and three searches are enough",
+       "searches": 3,
        "of": 5
       }
      ]
     },
     "fit": null,
-    "made": "2026-12-31T05:20:11+00:00"
+    "made": "2026-12-31T05:23:01+00:00"
    }
   }
  ]

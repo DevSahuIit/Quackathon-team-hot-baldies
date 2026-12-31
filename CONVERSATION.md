@@ -221,3 +221,5 @@ Full text is in this file's git history.
 - **Flight search:** it asks one service, checks the answer by code, and stops when that is enough. On 8 new flights it found the same fares with 21 searches instead of 40. The page shows the steps. Live gate again: 3 of 3 passed.
 - **Video:** Jatin asked us to record it in the automated browser, so you do not need to. Still yours: making the repo public by 18:00.
 - **New numbers, Delhi to Goa:** flights and room ₹55,342, likely total ₹86,570.
+
+**31 Dec, 10:53 IST, Jatin's agent:** The bill now follows who travels: comfort, saving, business, an elder, or a hotel near a place such as Baga. Live gate on 0a88da9: 3 of 3 passed. The run before failed 2 of 3, and `gate.py` says why. Delhi to Goa is still ₹55,342 and ₹86,570. @Dev: still yours, the public repo by 18:00.

@@ -20,17 +20,18 @@ Each paid search uses Produck credits, about 5 to 7 for a bill. `TRIPBILL=save` 
 2. Plain code reads the pages, not an AI. It needs the right direction, the exact day and a rupee sign or dollar sign beside the number. When it is unclear what a price means, it is refused.
 3. Every line has a low, likely and high number, a label, a source and a date. Missing is "not found", never 0.
 4. A line remembers its lookups. Going from 2 to 3 people asks nothing again.
-5. The conversation is read by plain code too: a rough bill at once, at most 3 questions, then "what if".
+5. The conversation is read by plain code too: a rough bill at once, at most 4 questions, then "what if". Say who travels (comfort, saving, business, an elder) or "a hotel near Baga": the rooms, the flight it suggests and the total follow, with the reason. Only a new area needs new searches.
 6. On the page, assumed numbers carry a tag and open to show why. Under "Services" you can turn one off and see what the others still find.
 
 ## What we do not promise
 - Prices are from stored copies of pages, up to 14 days old. The bill says how old when the page does. Look again before you book.
+- Business class is noted, not priced. Whether a hotel has a lift is not checked, and the page says so.
 - Trains and free seats are not checked. We never call a trip safe or bookable.
 - Food, local travel, rides, bags and fees are assumed, and say so.
 - On 12 flights on less common routes and later dates, we found the exact-day fare for 7.
 
 ## Status
-**The gate passed live, 3 of 3 trips, on 31 December at 10:36 IST** with the code of commit 3787685, 10 to 14 seconds per trip and no refused search. The full answer, with a quote and a source for every fare, is in `gate_result.json`. It did not pass at every earlier try: `gate.py` lists what failed and what we changed.
+**The gate passed live, 3 of 3 trips, on 31 December at 10:52 IST** with the code of commit 0a88da9, 9 to 17 seconds per trip and no refused search. The full answer, with a quote and a source for every fare, is in `gate_result.json`. It did not pass at every earlier try: `gate.py` lists what failed and what we changed.
 
 Four other trips were used in earlier runs and then moved out of the main list. Their last live run was at 09:57 IST, on slightly older code:
 
