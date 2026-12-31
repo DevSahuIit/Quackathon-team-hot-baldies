@@ -6,7 +6,7 @@ Try it: python3 -m tripbill.talk"""
 import copy
 import datetime as D
 import re
-from . import ask, freeter, bill as B, hotels as H, places, services as S, world, sights
+from . import ask, freeter, bill as B, hotels as H, places, rooms, services as S, world, sights
 from . import choices
 from .fares import CITY, M, _M
 
@@ -535,7 +535,7 @@ def read_hotel(x, bill, pair, waiting):
         if h['name'].lower() in x: return h
     if waiting != 'hotel' or not pair: return None
     if re.search(rf'\b(?:people|persons?|friends?|adults?|{KID}|nights?|days?|weeks?|budget|lakhs?|trip|flights?|we are|if we)\b', x): return None  # "2 friends drop out" is not the second hotel
-    for words, key in ((r'cheap\w*|saves?|low\w*|less', lambda h: h['rs']), (r'clos\w+|near\w*|central|less far', lambda h: h['away']['km']), (r'better|best|rat\w+|review\w*', lambda h: -h['rating']), (r'farther|further', lambda h: -h['away']['km'])):
+    for words, key in ((r'cheap\w*|saves?|low\w*|less', lambda h: h['rs']), (r'clos\w+|near\w*|central|less far', lambda h: h['away']['km'] if h['away'] else 999), (r'better|best|rat\w+|review\w*', lambda h: -h['rating']), (r'farther|further', lambda h: -h['away']['km'] if h['away'] else 0)):
         if re.search(rf'\b(?:{words})\b', x): return min(pair, key=key)
     if re.search(r'\bfirst\b', x) or re.fullmatch(r'\W*(?:number |no\.? |hotel |option )?1\W*', x): return pair[0]
     if len(pair) > 1 and (re.search(r'\b(?:second|other)\b', x) or re.fullmatch(r'\W*(?:number |no\.? |hotel |option )?2\W*', x)): return pair[1]
@@ -554,28 +554,30 @@ def read_sort(x):
 
 
 def _far(h, sight):
-    return f"{format(h['away']['km'], 'g') + ' km' if h['away']['km'] else 'less than 0.1 km'} from {sight} ({h['away']['minutes']} min {h['away']['by']})" if h['away'] else 'distance not given'
+    return f"{format(h['away']['km'], 'g') + ' km' if h['away']['km'] else 'less than 0.1 km'} from {sight} ({h['away']['minutes']} min {h['away']['by']})" if h['away'] else (f"in {h['area']}, " if h.get('area') else '') + 'distance not given'
 
 
 def ask_hotel(state, new, make):
     """Two real hotels and what each one means for the whole trip, or one, or nothing to ask."""
     t = state['trip']
-    band = B.band(t['style'], t['near'], t['to'])
+    band, stay = B.band(t['style'], t['near'], t['to']), places.STAY.get(t['to'], t['to'])
+    in_bill = lambda b: next((l['name'].rsplit(',', 1)[0] for l in b['lines'] if l['id'] == 'room'), None)
     def options(band):
         b = make(t['style'], same_flights=True)
-        ok = [h for h in b['hotels']['all'] if h['away'] and (h['rating'] or 0) >= 7 and band[0] <= h['rs'] <= band[1]] \
+        here = lambda h: h['away'] or not t['near'] and rooms.about(h['url'], places.NAMES.get(stay, (stay,)))  # near a place somebody asked for: only with a distance
+        ok = [h for h in b['hotels']['all'] if here(h) and (h['rating'] or 0) >= 7 and band[0] <= h['rs'] <= band[1]] \
             or [h for h in b['hotels']['all'] if h['away'] and not h['rating'] and band[0] <= h['rs'] <= band[1]]  # no rated one: show one without a rating and say so
         if t['budget']: ok = [h for h in ok if make(t['style'], same_flights=True, hotel=h)['budget']['fits']] or ok
         return b, ok
     b, ok = options(band)
-    if not H.two(ok, band) and not state['looked']:
+    if not H.two([h for h in ok if h['away']], band) and not state['looked']:
         state['looked'] = True
         B.more_hotels(t['to'], t['near'], t['go']); b, ok = options(band)
-    two, sight = H.two(ok, band), b['hotels']['sight']
+    two, sight = H.two(ok, band, in_bill(b)), b['hotels']['sight']
     state['bill'] = b
     if not two:
         if not ok: return None
-        h = min(ok, key=lambda h: h['away']['km']); state['pair'] = [h]
+        h = min(ok, key=lambda h: h['away']['km'] if h['away'] else 999); state['pair'] = [h]
         return f"One hotel I can show you: {h['name']}, {_far(h, sight)}, {format(h['rating'], 'g') + ' out of 10 on Expedia' if h['rating'] else 'no guest rating on its page'}. The trip would be about {_rs(make(t['style'], same_flights=True, hotel=h)['total']['likely'])}. Shall I take it?"
     a, z, why = two; state['pair'] = [a, z]
     d = make(t['style'], same_flights=True, hotel=a)['total']['likely'] - make(t['style'], same_flights=True, hotel=z)['total']['likely']

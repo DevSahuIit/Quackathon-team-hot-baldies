@@ -68,6 +68,9 @@ ok('a hotel in another town is not in the list, a district and a near town are',
 ok('Vrindavan is near Mathura', kept('Mathura', W.spot('Mathura', 'IN'), card('Temple Inn', 3000, 8.2, 40, 9, 'Vrindavan')) == ['Temple Inn'])
 ok('Dwarka is a part of Delhi, not the town in Gujarat', kept('Delhi', (28.65, 77.22), card('Metro Inn', 3000, 8.2, 40, 9, 'Dwarka'), card('Circle Inn', 3100, 8.2, 40, 9, 'Connaught Place')) == ['Metro Inn', 'Circle Inn'])
 ok('a page that mixes two far places: unknown names go too', kept('Srinagar', (34.08, 74.80), card('Lake Inn', 3000, 8.2, 40, 9, 'Srinagar'), card('Ganga Inn', 3100, 8.2, 40, 9, 'Rishikesh'), card('Bridge Inn', 3200, 8.2, 40, 9, 'Lakshman Jhula')) == ['Lake Inn'])
+far = lambda n, rs, r: dict(name=n, rs=rs, rating=r, away=None, day='2027-01-09', url=LIST, area='Candolim')
+ok('no distances: the hotel in the bill, and one that saves', [h['name'] for h in H.two([far('A', 5000, 8.0), far('B', 3000, 7.5), far('C', 4000, 9.0)], (1000, 7500), 'A')[:2]] == ['A', 'B'] and H.two([far('A', 5000, 8.0), far('B', 3000, None)], (1000, 7500), 'A') is None)
+ok('"the closer one" without distances does not crash', T.read_hotel('the closer one', None, [far('A', 5000, 8.0), dict(far('B', 3000, 7.5), away=dict(km=2, minutes=5, by='walk'))], 'hotel')['name'] == 'B' and T._far(far('A', 1, 8), 'x') == 'in Candolim, distance not given')
 own = hotel('Palm Inn', 3600, 8.4, 0.5, 6, 'walk', day=14)
 both = on_list(card('Palm Inn', 3000, 8.2, 40, 9), more=[own])['Palm Inn']
 ok('same hotel on both: the closer price with its own link, the distance of its page', (both['rs'], both['url'], both['rating']) == (3000, LIST, 8.4) and both['near']['Calangute Beach']['km'] == 0.5)

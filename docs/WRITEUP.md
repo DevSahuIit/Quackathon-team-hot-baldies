@@ -3,13 +3,13 @@ Team Hot Baldies, IIT Jammu
 
 Search sites show the lowest price. But the lowest price can be a flight that lands at midnight, or a room far from everything, and food and rides come on top.
 
-So we ask what you can spend and what you want, and look for the best value. For Delhi to Goa, 2 people, 8 to 12 January, from the live test of 31 December for best value, and the same answers for the others:
+So we ask what you can spend and what you want, and look for the best value. For Delhi to Goa, 2 people, 8 to 12 January, from the live test of 31 December, 23:55 IST, for best value, and the same answers for the others:
 
 | Kind of trip | Flights, room and tax |
 |---|---|
-| Best value | ₹51,278 |
-| Cheapest | ₹50,590 |
-| Comfort | ₹97,988 |
+| Best value | ₹59,468 |
+| Cheapest | ₹42,336 |
+| Comfort | ₹75,516 |
 
 Our estimate for food, rides and extras, about ₹19,800 for the best value trip, stands beside it. It is never mixed into the price.
 
@@ -17,12 +17,12 @@ Every price in the total has a page, and the words on it. If we found no price, 
 
 The app asks for your budget first, while it already searches. Then it asks what kind of trip you want, the dates, who travels, and your wishes. Say "no early flight" or "what if we are 3?" at any time, and the plan follows. If you say everything in one sentence, it does not ask again.
 
-At the end you choose between two real hotels, for example one 0.8 km from the beach, or one 2.4 km away with a better rating. It tells you what each one means for the whole trip, not only for the room.
+At the end you choose between two real hotels, for example one 0.1 km from the lake, or one 0.2 km away with a better rating. When the pages give no distance, it says so. It tells you what each one means for the whole trip, not only for the room.
 
 Below the bill are places and dishes with free pictures. They are prepared data, not a live search.
 
 ## For other agents
-The bill is also a tool that any AI agent can call (MCP). We gave it to a Claude agent that had no other tool from us, live, in one run: "We are 2 people in Bengaluru with 80,000 rupees. Does Goa from 22 to 25 January 2027 fit? No early morning flight." It called the tool once, with the wish, and had the bill after about 24 seconds. It answered yes: about ₹42,600, of which ₹26,098 comes from web pages and ₹16,504 is our estimate. It named the flights that avoid the early morning, and said that they can cost more than the fare in the bill and that a bag is not included. One of the 16 searches failed, so only one service gave the exchange rate.
+The bill is also a tool that any AI agent can call (MCP). We gave it to a Claude agent that had no other tool from us, live, in one run: "We are 2 people in Bengaluru with 80,000 rupees. Does Goa from 22 to 25 January 2027 fit? No early morning flight." It called the tool once, with the wish, and had the bill after about 24 seconds. With the version of that evening it answered yes: about ₹42,600, of which ₹26,098 comes from web pages and ₹16,504 is our estimate. It named the flights that avoid the early morning, and said that they can cost more than the fare in the bill and that a bag is not included. One of the 16 searches failed, so only one service gave the exchange rate.
 
 ## It finds services while it runs
 For three needs the app has no fixed first choice. It tells Produck what it needs, for example "road distance between two places", and gets a list of services. It leaves out those that need an account of their own or cannot take the question, tries the rest on your own trip, and lets plain code check the answer. The page shows who was chosen, who was not, and why.
@@ -47,7 +47,7 @@ Plain code reads the prices, not an AI. A second AI agent attacked it twice with
 It also showed that one check in our own gate could never fail. We fixed it, and the gate became harder to pass.
 
 ## Results
-- Gate, live: 3 of 3 trips passed on 31 December, 21:33 IST, 9 to 21 seconds each, two failed calls of 48. At 21:13 and 21:20 it passed in 6 to 11 seconds, and all 28 quotes of the 21:13 run were in the saved copy of the page they name. Four other trips passed 4 of 4 at 12:19, with an earlier version
+- Gate, live: 3 of 3 trips passed on 31 December, 23:55 IST, 7 to 9 seconds each, one failed call of 48. An earlier run at 21:33 IST also passed, 9 to 21 seconds each, two failed calls of 48. At 21:13 and 21:20 it passed in 6 to 11 seconds, and all 28 quotes of the 21:13 run were in the saved copy of the page they name. Four other trips passed 4 of 4 at 12:19, with an earlier version
 - It failed at 21:11, 2 of 3: seven calls got no answer, and one bill took 69 seconds. We shortened the waits and added our own list of cities as a backup
 - It failed at 12:13, 2 of 3: one fare was on a single page, and the search no longer returned it. The app said "not found", never a wrong number. We added one search on five ticket sites and tested it on new routes before keeping it
 - 12 new flights on less common routes, chosen before the test: the exact day for 11, the day after for one, with 36 of 72 possible searches
@@ -58,8 +58,12 @@ It also showed that one check in our own gate could never fail. We fixed it, and
 - "okay i want to travel to mathura", typed once, live: a full bill in 10 seconds, with the room price found word for word on its page. Before, the app refused this trip, because Mathura has no big airport
 - From 2 to 3 people, or from best value to comfort: 0 new searches
 - Luxury, tried live for Mumbai to Udaipur: one more search, 3.8 seconds, a hotel rated 9.2 at ₹26,300 a night, with its page
-- "Best value" is a rule we chose, not a measured truth. On 3 of 3 saved trips it takes the same room as "cheapest", because few hotels rated 7 or better have a price near the nights. A price for each single flight was on 5 of 37 saved pages with flight times
+- "Best value" is a rule we chose, not a measured truth. A price on your nights always goes before a cheaper one from another day. For Bengaluru to Goa that makes the trip ₹33,966 and not ₹26,098, and the bill names the cheaper hotel with its day. A price for each single flight was on 5 of 37 saved pages with flight times
 - Not measured: a Produck replay against a run from zero. The plugin had no credits on our account when we wanted to run it, so we give no reuse numbers
+
+- Hotels: we threw away the lists that we had already downloaded. Now each card with a rating and a dated price counts. On 13 saved stays, hotels rated 7 or better with a price within three weeks went from 17 to 52, with no new search. Where a card and the page of the hotel name the same day, 52 of 59 prices are equal
+- A test on six routes that the author of the change had not seen found two faults in it, and one that was older: a list for Srinagar in Kashmir also showed Rishikesh, 551 km away, and our bill had used a room there. All three are fixed. The change missed two of the marks set before that test, 3 or more such hotels within a week on four of six routes (it has 2), and a named hotel in the total on five of six (it has 3). It was no worse on any of the six
+- A rating counts only from ten reviews. Before, one hotel had "10 out of 10" from two guests
 
 ## Limits
 - It takes any city with regular flights nearby, prices near places by road with our own rate a kilometre, and asks when a name is shared or is a whole country. It works best from, to and inside India: when neither end is in India, a fare is often not found.
