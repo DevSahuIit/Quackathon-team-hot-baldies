@@ -9,9 +9,9 @@ from . import services as S
 
 LOG = []            # dict(need, service, state: 'refused' | 'failed' | 'chosen' | 'fallback', why, seconds)
 FOUND = {}          # need: (when, routes that our key can call, in the order they are tried)
-SECONDS = 7         # for one question, all candidates together
+SECONDS = 7         # for one question, all candidates together, counted when the list of services is there
 KEEP = 3600         # after this the services are looked up again
-WAIT = 4            # of these for the list of services, when it is not there yet
+WAIT = 4            # for the list of services, when it is not there yet
 PAUSE = 60          # after a search without an answer, the next one waits this long
 _lock, _busy, _down = threading.Lock(), {}, {}
 
@@ -68,8 +68,9 @@ def _look(need):
 def best(need, value, name=''):
     """The first checked answer, with the name of its service, or None. The winner is asked first next time; when it goes wrong, the others get their turn.
     name: what this question is about, for the log."""
-    n, t0, about = NEEDS[need], time.time(), name + ': ' if name else ''
-    for r in list(look(need)):
+    n, about, routes = NEEDS[need], name + ': ' if name else '', list(look(need))
+    t0 = time.time()
+    for r in routes:
         left = SECONDS - (time.time() - t0)
         if left < 1: break
         t1 = time.time(); body = S.once(r['id'], n['args'](value), left); took = time.time() - t1
@@ -78,7 +79,7 @@ def best(need, value, name=''):
         if why: _log(need, r['name'], 'failed', about + why, took); continue
         _log(need, r['name'], 'chosen', about + n['proof'](answer, value), took)
         with _lock:
-            when, routes = FOUND[need]; FOUND[need] = (when, [r, *(x for x in routes if x is not r)])
+            when, now = FOUND[need]; FOUND[need] = (when, [r, *(x for x in now if x is not r)])
         return dict(answer, service=r['name'])
     return None
 

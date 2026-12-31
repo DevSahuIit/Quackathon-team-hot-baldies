@@ -62,6 +62,8 @@ F.WAIT, t0 = .1, time.time(); ok('the bill does not wait for a slow lookup', (F.
 ok('and gets the services when they are there', (F.best('road', AB, 'Delhi to Mathura') or {}).get('service') if F.look('road', 5) else 'none', 'Good')
 ok('all of them together searched once', len([x for x in asked if x[1] is None]), len(F.NEEDS['road']['goals'])); F._ask = ask
 ok('the log names the way', [x['why'] for x in F.LOG if x['state'] == 'chosen'][0].startswith('Delhi to Mathura: 160 km by road'))
+fresh(); F._busy.clear(); F._ask = slow; F.WAIT, F.SECONDS = 4, 1.3  # the lookup takes .6 seconds
+ok('a slow lookup does not use up the time for the question', (F.best('road', AB) or {}).get('service'), 'Good'); F.SECONDS, F._ask = 7, ask
 # in the bill: the found service, then our own choice, then nothing
 import io, json, os, tempfile, urllib.request
 os.environ['TRIPBILL'] = 'live'; real = urllib.request.urlopen; net = []
