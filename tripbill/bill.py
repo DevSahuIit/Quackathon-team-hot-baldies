@@ -302,7 +302,9 @@ def make(frm, to, go, back, people, budget=None, choice=None, style='usual', eld
     pick = lambda *reach: hotels.room(got['hotels'][1], how_['band'], trip['go'], trip['back'], places.NAMES.get(stay, (stay,)), near, style, *reach)
     taken, least = pick((0, 21))
     away = max((trip['go'] - D.date.fromisoformat(taken['day'])).days, (D.date.fromisoformat(taken['day']) - trip['back']).days + 1) if taken else 0
-    if away > 7 and r and (r['exact'] == 0 or taken['rs'] > r['likely']): taken, least = pick((0, 7))  # a price from so far away only when the usual rooms cost no less
+    if away > 7 and r and (r['exact'] == 0 or taken['rs'] > r['likely']):  # a price from so far away only when the usual rooms cost no less
+        close = pick((0, 7))
+        if not close[0] or close[0]['rs'] <= taken['rs']: taken, least = close  # but never a dearer room instead
     hotel = hotel or taken
     _, other = pick((21,))
     if not hotel or not other or hotels.OTHER_DAY * other['rs'] > hotel['rs'] or least and other['name'] == least['name']: other = None  # a quarter: what we allow for a price of another day

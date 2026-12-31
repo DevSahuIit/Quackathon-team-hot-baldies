@@ -168,5 +168,14 @@ ok('hotels that give the distance count, a far one does not', room3(None) is Non
 D9, D8 = D.date(2027, 1, 9), D.date(2027, 1, 8)
 ok('a New Year price does not count for a later trip', H.read([hotel('Party', 9000, 8, 1, 9, 'walk', day=2)], TODAY, D8) == [] and len(H.read([hotel('Party', 9000, 8, 1, 9, 'walk', day=2)], TODAY, D.date(2027, 1, 2))) == 1)
 ok('nor a price a month away', H.read([hotel('Late', 9000, 8, 1, 9, 'walk', day=30)], TODAY, D8) == [])
+usual = (LIST, ' '.join(f'The price is ₹{p:,} ₹{round(p * 1.05):,} total includes taxes & fees {d} Jan - {d + 1} Jan 2027' for p in (2500, 3000, 3200, 3500, 4000, 4500) for d in (14, 15)))
+def bill_room(*h):
+    global FIRST, MORE
+    keep, FIRST, MORE = (FIRST, MORE), [*h, usual], []; bill.MEMO.clear()
+    try: return room(dict(bill=bill.make('Delhi', 'Goa', D.date(2027, 1, 14), D.date(2027, 1, 17), 2)))['name']
+    finally: FIRST, MORE = keep; bill.MEMO.clear()
+good, dear, cheap = hotel('Good Value', 5200, 9.4, 1, 9, 'walk', day=27), hotel('Dear Close', 7380, 8.4, 1, 9, 'walk', day=11), hotel('Cheap Close', 4000, 8.4, 1, 9, 'walk', day=11)
+ok('a closer day is no reason for a dearer room', bill_room(good, dear).startswith('Good Value'))  # Mathura, 31 December: 7,380 instead of 5,200
+ok('a cheaper room of a closer day still wins over a dear one from far away', bill_room(good, cheap).startswith('Cheap Close'))
 print('hotel tests: ' + ('all passed' if not bad else f'{len(bad)} failed'))
 sys.exit(bool(bad))
