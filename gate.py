@@ -25,7 +25,10 @@ What happened, 31 Dec:
    sites for the cheapest days of the month. Alone it found the exact day on 6 of 6 routes, and with it 11 of 12 new flights. Then 3 of 3, twice,
    and 4 of 4 of the other trips. The last live run is in gate_result.json.
 13. The total now holds only prices with a source: the cheapest seller of each flight, a room and its tax. Our own estimates stand beside it.
-   The gate checks that each fare is the first of the offers. The reserve is gone."""
+   The gate checks that each fare is the first of the offers. The reserve is gone.
+14. 8 calls at once and not 3, two rounds of flight searches and not three: 6 to 9 seconds a trip. In note 4 more calls at once were refused, because
+   Produck held the credits of open calls. That did not happen now, and a refused call waits and tries again. At 21:11 IST the gate failed 2 of 3:
+   seven calls got no answer, 69 seconds. A try now waits 12 seconds at most, a position 4. Two minutes later 3 of 3."""
 import datetime as D, json, os, sys, time
 from tripbill import bill, services as S
 from tripbill.__main__ import show

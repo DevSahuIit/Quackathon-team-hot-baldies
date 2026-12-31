@@ -16,7 +16,7 @@ CHATS, OFF, one_at_a_time = {}, set(), threading.Lock()
 real_call = S.call
 
 
-def call(route, args, timeout=20):
+def call(route, args, timeout=12):
     name = route.split(':')[0]
     if name in OFF:
         S.CALLS.append(dict(service=name, seconds=0, ok=False, status=0, why='switched off'))
