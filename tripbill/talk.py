@@ -137,7 +137,7 @@ def read_people(x, waiting, now=2):
     m = re.search(r'\bfor (\d\d?|one|two|three|four|five|six)(?=\s*(?:$|[.?!;]|,(?!\d)|(?:from|in|on|with|and|please|we|at|next|this|flying|leaving|starting)\b))', x)  # "Goa for 3 from Delhi", not "for 3 nights"
     if m:
         return _n(m[1])
-    if re.search(r'\bcouple\b(?! of)', x):
+    if re.search(r'\bcouple\b(?! of)|\bhoneymoon\b', x):
         return 2 + kids
     if re.search(rf'\b(?:me|i|with|and),? (?:and )?(?:my|a) {ONE_MORE}\b', x):
         return 2 + kids
@@ -152,7 +152,8 @@ def read_budget(x, waiting):
     if waiting == 'budget' and re.fullmatch(r'\W*(?:no|none|nope|not really|no budget|skip)\W*', x):
         return False
     m = re.search(r'(₹|\brs\.?|\binr|budget|under|below|within|at most|max(?:imum)?)\D{0,12}(\d[\d,]*(?:\.\d+)?)\s*(k\b|thousand|lakhs?|lacs?|l\b)?(?!\s*(?:people|night|day|person|adult))', x) \
-        or (re.search(r'()(\d[\d,]*(?:\.\d+)?)\s*(k\b|thousand|lakhs?|lacs?|rupees|rs\b)', x)) or (waiting == 'budget' and re.fullmatch(r'()\W*(\d[\d,]*(?:\.\d+)?)()\W*', x))
+        or (re.search(r'()(\d[\d,]*(?:\.\d+)?)\s*(k\b|thousand|lakhs?|lacs?|rupees|rs\b)', x)) or re.search(r'()(\d[\d,]{3,})()\s*(?:each|per person|per head|a head|a person|pp)\b', x) \
+        or (waiting == 'budget' and (re.fullmatch(r'()\W*(\d[\d,]*(?:\.\d+)?)()\W*', x) or re.search(r'()\b(?!20\d\d\b)(\d[\d,]{3,})()\b', x)))
     if not m:
         return None
     v = float(m[2].replace(',', '')) * {'k': 1000, 't': 1000, 'l': 100000}.get((m[3] or ' ')[0], 1)
@@ -197,10 +198,11 @@ def read_hotel(x, bill, pair, waiting):
     for h in every:
         if h['name'].lower() in x: return h
     if waiting != 'hotel' or not pair: return None
+    if re.search(rf'\b(?:people|persons?|friends?|adults?|{KID}|nights?|days?|weeks?|budget|lakhs?|trip|flights?|we are|if we)\b', x): return None  # "2 friends drop out" is not the second hotel
     for words, key in ((r'cheap\w*|saves?|low\w*|less', lambda h: h['rs']), (r'clos\w+|near\w*|central|less far', lambda h: h['away']['km']), (r'better|best|rat\w+|review\w*', lambda h: -h['rating']), (r'farther|further', lambda h: -h['away']['km'])):
         if re.search(rf'\b(?:{words})\b', x): return min(pair, key=key)
-    if re.search(r'\b(?:first|1)\b', x): return pair[0]
-    if len(pair) > 1 and re.search(r'\b(?:second|other|2)\b', x): return pair[1]
+    if re.search(r'\bfirst\b', x) or re.fullmatch(r'\W*(?:number |no\.? |hotel |option )?1\W*', x): return pair[0]
+    if len(pair) > 1 and (re.search(r'\b(?:second|other)\b', x) or re.fullmatch(r'\W*(?:number |no\.? |hotel |option )?2\W*', x)): return pair[1]
     if len(pair) == 1 and re.fullmatch(r'\W*(?:yes|ok|okay|sure|fine|take it)\W*', x): return pair[0]
     words = lambda h: set(re.findall(r'[a-z]{4,}', h['name'].lower())) - {'hotel', 'resort', 'with', 'by'}
     hit = [h for h in pair if (words(h) - set().union(*[words(o) for o in pair if o is not h])) & set(re.findall(r'[a-z]{4,}', x))]
@@ -216,7 +218,7 @@ def read_sort(x):
 
 
 def _far(h, sight):
-    return f"{h['away']['km']:g} km from {sight} ({h['away']['minutes']} min {h['away']['by']})" if h['away'] else 'distance not given'
+    return f"{format(h['away']['km'], 'g') + ' km' if h['away']['km'] else 'less than 0.1 km'} from {sight} ({h['away']['minutes']} min {h['away']['by']})" if h['away'] else 'distance not given'
 
 
 def ask_hotel(state, new, make):
@@ -225,7 +227,8 @@ def ask_hotel(state, new, make):
     band = (1000, 20000) if t['near'] else B.STYLES[t['style']]['band']
     def options(band):
         b = make(t['style'], same_flights=True)
-        ok = [h for h in b['hotels']['all'] if h['away'] and (h['rating'] or 0) >= 7 and band[0] <= h['rs'] <= band[1]]
+        ok = [h for h in b['hotels']['all'] if h['away'] and (h['rating'] or 0) >= 7 and band[0] <= h['rs'] <= band[1]] \
+            or [h for h in b['hotels']['all'] if h['away'] and not h['rating'] and band[0] <= h['rs'] <= band[1]]  # no rated one: show one without a rating and say so
         if t['budget']: ok = [h for h in ok if make(t['style'], same_flights=True, hotel=h)['budget']['fits']] or ok
         return b, ok
     b, ok = options(band)
@@ -237,7 +240,7 @@ def ask_hotel(state, new, make):
     if not two:
         if not ok: return None
         h = min(ok, key=lambda h: h['away']['km']); state['pair'] = [h]
-        return f"One hotel I can show you: {h['name']}, {_far(h, sight)}, {h['rating']:g} out of 10 on Expedia. The trip would be about {_rs(make(t['style'], same_flights=True, hotel=h)['total']['likely'])}. Shall I take it?"
+        return f"One hotel I can show you: {h['name']}, {_far(h, sight)}, {format(h['rating'], 'g') + ' out of 10 on Expedia' if h['rating'] else 'no guest rating on its page'}. The trip would be about {_rs(make(t['style'], same_flights=True, hotel=h)['total']['likely'])}. Shall I take it?"
     a, z, why = two; state['pair'] = [a, z]
     d = make(t['style'], same_flights=True, hotel=a)['total']['likely'] - make(t['style'], same_flights=True, hotel=z)['total']['likely']
     other = any(not str(t['go']) <= h['day'] < str(t['back']) for h in two[:2])
@@ -342,6 +345,8 @@ def say(state, text, choice=None):
             return dict(back, text='Which one, the first or the second?', changed=[], pair=[h['name'] for h in state['pair']])
         if state['waiting'] == 'hotel' and len(state['pair']) == 1 and re.fullmatch(r'\W*(?:the )?(?:second|other|2)(?: one| hotel)?\W*', x):
             return dict(back, text='I have only this one hotel to show. Shall I take it?', changed=[], pair=[h['name'] for h in state['pair']])
+        if state['waiting'] == 'budget' and re.fullmatch(r'\W*(?:yes|yeah|yep|sure|ok|okay|i do|yes i do)\W*', x):
+            return dict(back, text='How much for the whole trip? For example 80000.', changed=[])
         want = None if state['trip']['hotel'] and re.search(CANCEL, x) or read_aim(x, state['waiting']) or read_hotel(x, state['bill'], state['pair'], state['waiting']) or read_style(x) or read_elder(x) is not None or read_near(x) is not None else read_choice(x)
         if isinstance(want, str):
             return dict(back, text=f"{_names(state['bill'], [want])} is part of every trip here. You can take out activities, insurance and seats." + again, changed=[])
@@ -373,12 +378,15 @@ def say(state, text, choice=None):
     style = None if aim == 'both' or hotel else aim or read_style(x)
     if style: t['style'], t['aim'] = style, None
     if aim == 'both': t['aim'] = 'both'
+    if style == 'business' and people is None and 'people' not in state['told']: t['people'] = 1  # most business travellers go alone; it is said as an assumption
     elder, said = read_elder(x), []
     if waiting == 'elder' and elder is None: elder = True if re.match(r'\W*(?:yes|yeah|yep|one|two|my)\b', x) else False if re.match(r'\W*(?:no|none|nope)\b', x) else None
     fewer = elder is False and t['elder'] and people is None  # the elder stays at home, so the number changes too
     if elder is not None: t['elder'] = elder
     if to and to != state['trip']['to']: t['near'] = None
     other = bool(re.search(CANCEL, x)) and not hotel
+    keep = t['hotel'] if dates and not (to or near or style or other or hotel) else None  # other nights: the same hotel, when it has a price for them
+    if keep: t['hotel'] = None
     if t['hotel'] and (to or dates or near or style or other) and not hotel: t['hotel'] = None; said.append('The room is a middle price again, not one hotel.')
     if other: state['asked'] = [q for q in state['asked'] if q != 'hotel']
     if hotel: t['hotel'] = hotel
@@ -415,6 +423,18 @@ def say(state, text, choice=None):
     state['trip'], state['told'] = t, state['told'] | told | ({'from'} if frm else set())
     make = lambda style, **k: B.make(t['from'], t['to'], t['go'], t['back'], t['people'], t['budget'], state['choice'], style, t['elder'], t['near'], **{'hotel': t['hotel'], **k})
     new = make(t['style'])
+    if t['style'] in ('comfort', 'saving') and not t['near'] and 'room' in new['missing']:  # a small place: no room of this class, so the usual room and not a hole in the bill
+        b = make('usual', hotel=None, same_flights=True)
+        if 'room' not in b['missing']:
+            low, high = B.STYLES[t['style']]['band']
+            said.append(f"I found no room from {round(low, -2):,} to {high:,} a night in {places.STAY.get(t['to'], t['to'])}, so this is the usual trip.")
+            new, t['style'], t['aim'] = b, 'usual', None; style = None
+    if keep:
+        t['hotel'] = next((h for h in new['hotels']['all'] if h['name'] == keep['name']), None)
+        if t['hotel']:
+            new = make(t['style'], same_flights=True)
+            said.append(f"You keep {keep['name']}" + ('.' if str(t['go']) <= t['hotel']['day'] < str(t['back']) else f"; its price is from {D.date.fromisoformat(t['hotel']['day']):%-d %B}."))
+        else: said.append(f"I found no price for {keep['name']} near these nights, so the room is a middle price again.")
     if t['aim'] == 'both' and t['budget'] and not t['hotel'] and not new['missing']:  # the most comfort that still fits
         for t['style'] in ('comfort', 'usual', 'saving'):
             new = make(t['style'], same_flights=True)
@@ -458,7 +478,7 @@ def say(state, text, choice=None):
         if {'dates', 'people', 'budget'} <= told: state['asked'] = [*QUESTIONS, 'hotel']  # everything was said, so nothing is asked
         else: add(1, f"Cool, let's plan {t['to']}.")
         add(1, f"{'Rough price' if len(state['told'] & {'dates', 'people'}) < 2 else 'Price'} for {t['to']}: about {_rs(s['likely'])}{without}, between {_rs(s['low'])} and {_rs(s['high'])}.")
-        guess = [w for k, w in (('from', f"you start in {t['from']}"), ('dates', when), ('people', f"{t['people']} people")) if k not in state['told']]
+        guess = [w for k, w in (('from', f"you start in {t['from']}"), ('dates', when), ('people', crowd)) if k not in state['told']]
         if guess: add(1, 'I assumed: ' + ', '.join(guess) + '.')
     else:
         d = s['likely'] - old['total']['likely']
@@ -494,6 +514,7 @@ def say(state, text, choice=None):
         q = ask_hotel(state, new, make)
         new, calls = state['bill'], len([c for c in S.CALLS[before:] if c['why'] != 'switched off'])
         if q: state['waiting'], state['q'] = 'hotel', q
+        elif waiting: add(1, 'I found no single hotel of this class with a price near your nights, so the room stays a middle price.')
     if state['waiting'] and state['waiting'] != 'hotel': state['asked'].append(state['waiting'])
     if not P: add(1, 'Fine, I keep the middle room price.' if waiting == 'hotel' else 'Fine.')
     most = 3 if state['waiting'] == 'hotel' else 4 if state['waiting'] else 5

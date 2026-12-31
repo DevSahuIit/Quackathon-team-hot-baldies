@@ -10,7 +10,7 @@ RATE = re.compile(r'\b(10|\d(?:\.\d)?) out of 10')
 NEAR = re.compile(r"(?:^|- )([^-][^\n]{2,60}?) (\d+) min (walk|drive) - (\d+(?:\.\d+)?) km")
 PORT = re.compile(r'\b(GOI|GOX)\b[^)]*\) (\d+) min drive')
 
-KNOWN = re.compile(r'Beach|Lake|Fort|Palace|Mahal|Ghat|Temple|Old Town|Mall Road|Chowk')
+KNOWN = re.compile(r'Beach|Lake|Fort|Palace|Mahal|Ghat|Temple|Old Town|Mall Road|Chowk|Charminar|IT Park|Convention Centre')
 
 
 def search(place, go):
