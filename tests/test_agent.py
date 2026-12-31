@@ -40,6 +40,10 @@ ok('a line that is not counted says so', any(l.get('counted') is False for l in 
 ok('the lines that count add up', sum(l.get('likely', 0) for l in b['lines'] if l.get('counted', True)) == b['total']['likely'])
 ok('with an unknown price the budget is not judged', json.loads(call(**TRIP, budget=500000)['content'][0]['text'])['budget']['fits'] is None)
 
+from tripbill import find
+find.LOG[:] = [dict(need=find.NEEDS[k]['say'], service=s, state='chosen', why='w', seconds=1) for k, s in (('road', 'R'), ('rate', 'M'))]
+ok('the agent learns who gave the rate, and nothing about a road that this trip does not use', [x['service'] for x in A.trip_bill(TRIP)['services_found']] == ['M'])
+ok('and about the road when it does', [x['service'] for x in A.chosen({'way_by': 'R'})] == ['R', 'M'])
 n = len(asked)
 for name, a, word in (('no dates', {k: TRIP[k] for k in ('from', 'to', 'people')}, 'go, back'), ('unknown place', dict(TRIP, to='Zyxwville'), 'do not know a place'), ('a list as place', dict(TRIP, to=['Goa']), 'must be the name of a city'), ('a shared name', dict(TRIP, to='Birmingham'), 'more than one'), ('a country', dict(TRIP, to='Vietnam'), 'whole country'), ('past', dict(TRIP, go='2020-01-01'), 'past'),
                       ('back before go', dict(TRIP, back=str(GO)), 'way back'), ('not a date', dict(TRIP, go='soon'), 'dates like'), ('a number as date', dict(TRIP, go=5), 'dates like'), ('0 people', dict(TRIP, people=0), '1 to 12'), ('true people', dict(TRIP, people=True), 'whole number'),

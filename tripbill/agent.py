@@ -1,13 +1,13 @@
 """python3 -m tripbill.agent : the trip bill as a tool for other agents (MCP over standard input and output, one JSON message a line)."""
-import datetime as D, json, sys
-from . import bill as B, places, services as S, talk as T
+import datetime as D, json, os, sys, threading
+from . import bill as B, find, places, services as S, talk as T
 
 VERSIONS = ('2025-06-18', '2025-03-26', '2024-11-05')
 CITIES = [c for c in [*places.AIR, *places.GATE] if places.gateway(c)]
 STYLES = list(B.STYLES)
 TOOL = dict(
     name='trip_bill',
-    description='The whole price of a trip by plane, in rupees, for any city with an airport near it. It works best for trips from or to India: flights, room, tax, bags, rides, food, local travel and a reserve. Every line has a low, likely and high number and a label: found on a page, calculated from found prices, or assumed. '
+    description='The whole price of a trip by plane, or by road to a near place, in rupees, for any city with an airport near it. It works best for trips from or to India: flights, room, tax, bags, rides, food, local travel and a reserve. Every line has a low, likely and high number and a label: found on a page, calculated from found prices, or assumed. '
                 'A line without a price says "not found", never 0. It searches live, so it takes about 10 to 20 seconds. It books nothing. Tell the user which lines are assumed and what is missing.',
     inputSchema=dict(type='object', additionalProperties=False, required=['from', 'to', 'go', 'back', 'people'], properties={
         'from': dict(type='string', maxLength=80, description='City where the trip starts, not a country. Add the country or state when the name is shared: "London, Canada"'),
@@ -18,6 +18,12 @@ TOOL = dict(
         'budget': dict(type='integer', minimum=1000, description='Rupees for the whole trip and all people'),
         'style': dict(type='string', enum=STYLES, default='usual', description='The class of the room and the daily spending'),
         'elder': dict(type='boolean', default=False, description='An elder travels along: taxis, chosen seats, no early flights')}))
+
+
+def chosen(trip):
+    """Which services were found through Produck for this bill, which were tried or refused, and why. The road only when this trip uses one."""
+    road = find.NEEDS['road']['say']
+    return [{k: x[k] for k in ('need', 'service', 'state', 'why')} for x in find.LOG if x['need'] != road or trip.get('way_by')]
 
 
 def trip_bill(a):
@@ -51,6 +57,7 @@ def trip_bill(a):
         trip=b['trip'], total=b['total'], currency='INR', flights_and_room=b['flights_and_room'],
         complete=b['complete'], not_found=[names[i] for i in b['missing']], not_in_total=[names[i] for i in b['unpriced']],
         budget=b['budget'], searches=len(calls), searches_failed=sum(not c['ok'] for c in calls),
+        services_found=chosen(b['trip']),
         lines=[{k: l[k] for k in ('group', 'name', 'low', 'likely', 'high', 'label', 'note', 'source', 'quote', 'nearby') if l[k] is not None} | ({} if l['included'] else {'counted': False}) for l in b['lines']],
         suggested_flights=b['fit'],
         hotels=[dict(name=h['name'], a_night=h['rs'], price_is_for=h['day'], rating=h['rating'], distance_km=h['away'] and h['away']['km'], from_sight=b['hotels']['sight'], source=h['url']) for h in b['hotels']['all'][:6]],
@@ -83,6 +90,7 @@ def answer(m):
 
 
 def main():
+    if os.environ.get('PRODUCK_API_KEY') and S.mode() != 'saved': threading.Thread(target=S.warm, daemon=True).start()  # look for services before the first question
     for raw in sys.stdin:
         if not raw.strip(): continue
         try: r = answer(json.loads(raw))
