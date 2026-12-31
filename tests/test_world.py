@@ -26,6 +26,7 @@ def call(route, a, timeout=20):
     return {'results': [{'url': f'https://www.ixigo.com/{u}-{v}-flights', 'text': t, 'content': t}]}
 S.call, S.rate = call, lambda c: 25.0
 ARTICLES = {'machu picchu': ('Machu Picchu', '15th-century Inca citadel in Peru', -13.163, -72.546), 'auli': ('Auli, India', 'Place in Uttarakhand, India', 30.529, 79.570), 'cappadocia': ('Cappadocia', 'Historical region in Central Anatolia, Turkey', 38.658, 34.854), 'wayanad': ('Wayanad district', 'District in Kerala, India', 11.605, 76.083)}  # real answers
+ARTICLES['nalanda district'] = ('Nalanda district', 'District of Bihar, India', 25.13, 85.45); ARTICLES['gateway of india'] = ('Gateway of India', 'Monument in Mumbai, India', 18.922, 72.835); ARTICLES['great barrier reef'] = ('Great Barrier Reef', 'Coral reef system off the coast of Queensland, Australia', -18.286, 147.7)
 S.famous = lambda name: dict(zip(('name', 'what', 'lat', 'lon'), ARTICLES[name.lower()]), service='Wikipedia') if name.lower() in ARTICLES else None
 ROADS = {(27.5, 77.7): (147, 0), (12.0, 93.0): (6, 52), (40.6, 14.2): (6, 33), (36.4, 25.4): (73, 219), (27.6, 91.9): (425, 0), (18.5, 73.9): (148, 0), (30.7, 76.8): (243, 0)}  # real answers of OSRM: km by road, km by ferry
 S.road = lambda a, b, name='': next((dict(km=k, ferry=f, hours=3) for p, (k, f) in ROADS.items() if any(W.km(p, x) < 25 for x in (a, b))), None)
@@ -128,6 +129,10 @@ if __name__ == '__main__':
     s, r = chat('Delhi to Golden Gate Bridge ' + DATES + ' for 2'); ok('Golden Gate Bridge is not the town Golden Gate', r['bill'] is None)
     s, r = chat('Delhi to Goa ' + DATES + ' for 2', 'go to bed early'); ok('going to bed is no trip', s['trip']['to'] == 'Goa' and 'Bed' not in r['text'])
     s, r = chat('trip to New York Marathon ' + DATES); ok('the city at the beginning is asked too', r['bill'] is None and 'I know New York' in r['text'])
+    for q, w in (('Nalanda', 'Bihar'), ('Gateway of India', 'Mumbai'), ('Great Barrier Reef', 'Queensland')):
+        s, r = chat(f'Delhi to {q} ' + DATES); ok(f'{q} is offered first', r['bill'] is None and w in r['text'].split('2. ')[0])
+    ok('LA is Los Angeles', chat('Delhi to LA ' + DATES)[0]['trip']['to'] == 'Los Angeles'); ok('but La Paz is not', 'Los Angeles' not in str(chat('Delhi to La Paz ' + DATES)[0]['trip']['to']))
+    s, r = chat('Delhi to Goa ' + DATES + ' for 2', 'go to school'); ok('school is no trip', s['trip']['to'] == 'Goa' and 'Missouri' not in r['text'])
     ok('an agent can confirm by the full name', T.confirmed('Machu Picchu (15th-century Inca citadel in Peru)') and T.confirmed('Machu Picchu (a pizza place)') is None)
     ok('Goa has no famous place service', chat('Mumbai to Goa ' + DATES)[1]['bill']['trip']['place_by'] is None)
     KNOWN.setdefault('dinner|', [dict(name='Dinner Island', admin1='Florida', country_code='US', feature_code='ISL', latitude=29.7, longitude=-81.3)]); s, r = chat('Delhi to Goa ' + DATES + ' for 2', 'ok lets go to dinner'); ok('dinner is no island', 'Island' not in r['text'] and s['trip']['to'] == 'Goa')

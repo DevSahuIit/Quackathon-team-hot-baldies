@@ -17,7 +17,7 @@ PORTS = [dict(zip(('code', 'name', 'city', 'country', 'lat', 'lon', 'size', 'wor
 PORT = {a['code']: a for a in PORTS}
 # Short names, islands, and famous places that the size of the town does not show. Old names come from GeoNames: name -> (shown as, looked up as, country, region)
 ALSO = {'coorg': ('Coorg', 'madikeri', 'IN'), 'manali': ('Manali', 'manali', 'IN', 'Himachal Pradesh'), 'washington': ('Washington', 'washington', 'US', 'District of Columbia'), 'washington dc': ('Washington', 'washington', 'US', 'District of Columbia'), 'barcelona': ('Barcelona', 'barcelona', 'ES'), 'macau': ('Macau', 'macau', 'MO'),
-        'tawang': ('Tawang', 'tawang', 'IN'), 'queenstown': ('Queenstown', 'queenstown', 'NZ'), 'mauritius': ('Mauritius', 'port louis', 'MU'), **{k: ('Port Blair',) for k in ('andaman', 'andamans', 'andaman islands', 'andaman and nicobar')}}
+        'tawang': ('Tawang', 'tawang', 'IN'), 'halong': ('Ha Long', 'ha long', 'VN'), 'ha long': ('Ha Long', 'ha long', 'VN'), 'queenstown': ('Queenstown', 'queenstown', 'NZ'), 'mauritius': ('Mauritius', 'port louis', 'MU'), **{k: ('Port Blair',) for k in ('andaman', 'andamans', 'andaman islands', 'andaman and nicobar')}}
 SMALL = 20000  # fewer people than this: ask before pricing. Nowhere is a town in Oklahoma, and Bed one in Gujarat
 CLEAR = 10  # a name belongs to the biggest place when that has ten times the people of the next one
 

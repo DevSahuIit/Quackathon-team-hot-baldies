@@ -102,9 +102,11 @@ def strangers(x):
             if whole and not any(r.search(whole) for n, r in CITY.items() if n in places.FIXED): yield role, whole.title(); continue
             if role == 'to' and re.match(r'nice(?: (?:for|from|in|on|with|and)\b|$)', m[1]) and not re.match(r'\s*[a-z]', x[m.end():] if len(all_) == 1 else ''): yield role, 'Nice'; continue  # "a trip to Nice", not "to nice places"
             for i, w in enumerate(all_):
+                if not words and w in ('school', 'office', 'gym', 'bathroom', 'toilet', 'doctor'): break  # "go to school"; London School keeps its name
+                if w == 'great' and i + 1 < len(all_) and all_[i + 1] in ('barrier', 'wall', 'ocean', 'smoky', 'himalayan', 'pyramid', 'rann'): words.append(w); continue  # not "a great place"
                 if w in BEFORE and i + 1 < len(all_) and all_[i + 1] not in COMMON: words.append(w); continue
                 if w in KINDS | {'city', 'town'} and words: words.append(w); continue  # Cape Town, Mexico City
-                if w == 'of' and words and words[-1] in ('isle', 'rann', 'valley', 'gulf', 'statue', 'bay', 'cape', 'lake') and i + 1 < len(all_): words.append(w); continue  # Isle of Skye
+                if w == 'of' and words and words[-1] in ('isle', 'rann', 'valley', 'gulf', 'statue', 'bay', 'cape', 'lake', 'gateway', 'gate', 'temple', 'tomb', 'tower', 'wall', 'caves', 'hall') and i + 1 < len(all_): words.append(w); continue  # Isle of Skye
                 if w in COMMON or w.startswith("i'"):
                     if words or role == 'to': break
                     continue
@@ -134,7 +136,7 @@ def confirmed(text):
 
 def _famous(name, r):
     """Our lists are not sure about this name. A famous place has an article with a position: that one is offered first, and always asked."""
-    article = B.memo(('famous', name.lower()), lambda: S.famous(re.sub(r' Of ', ' of ', name)) or (None if ' ' in name else S.famous(f'{name}, India')), lambda v: v)  # Auli alone is a list of meanings, "Auli, India" is the place
+    article = B.memo(('famous', name.lower()), lambda: S.famous(re.sub(r' Of ', ' of ', name)) or (None if ' ' in name else S.famous(f'{name}, India') or S.famous(f'{name} district')), lambda v: v)  # Auli alone is a list of meanings, "Auli, India" is the place
     one = world.from_article(article) if article else None
     if one:
         if r.get('spelled') or r['kind'] == 'unknown': return dict(kind='which', small=True, options=[one])
@@ -622,6 +624,7 @@ def _say(state, text, choice=None, given=None):
     """choice: what the person ticked on the page since the last message. given: places already found, {'to': 'Dubai'}."""
     x = re.sub(r'\s+', ' ', text.lower().replace('’', "'")).strip()
     x = re.sub(rf"\b(?:{'|'.join(SHORT)})\b", lambda m: SHORT[m[0]], x)
+    x = re.sub(r'\b(to|from|in|visit) la(?=\W*$|[,.!?]| (?:for|from|in|on|with|next|to)\b| \d)', r'\1 los angeles', x)  # not La Paz
     open_place, state['open'] = state.get('open'), None
     if open_place and not given:  # the answer to "which one?" or "which city?": then the first message is read again, with this place
         role, first, options = open_place
