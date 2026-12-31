@@ -15,6 +15,13 @@ Needs Python 3.10 or newer and a Produck API key. No other packages.
 
 Each paid search uses Produck credits, about 5 to 7 for a bill. `TRIPBILL=save` keeps the answers on your computer, and `TRIPBILL=saved` works from those without calling anyone.
 
+## Give it to your agent
+The same bill is a tool for other AI agents (MCP, still no other packages). In Claude Code, from this folder:
+
+    claude mcp add trip-bill -e PRODUCK_API_KEY=$PRODUCK_API_KEY -e PYTHONPATH=$PWD -- python3 -m tripbill.agent
+
+Then ask your agent: "We are 2 people in Delhi with 90,000 rupees. Does Goa from 8 to 12 January fit?" It gets one tool, `trip_bill`. Every line keeps its label, source and quote, so your agent can say which numbers are only assumed. Wrong input gets a sentence it can act on, and nothing is searched for it.
+
 ## How it works
 1. Everything is searched through Produck (Exa and Tavily). For a flight, code checks each answer and stops when two sellers have the exact day, or after three searches when one has it. Otherwise it goes on, up to five searches. The page shows these steps. The room always gets four searches, because room prices differ more. Frankfurter gives the dollar rate, Open-Meteo the position of the place.
 2. Plain code reads the pages, not an AI. It needs the right direction, the exact day and a rupee sign or dollar sign beside the number. When it is unclear what a price means, it is refused.

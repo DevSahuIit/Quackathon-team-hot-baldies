@@ -12,6 +12,9 @@ Then it talks with you, one question at a time: who travels, is an elder with yo
 
 At the end you choose between two real hotels, for example one 0.8 km from the beach, or one 2.4 km away with a better rating. It tells you what each one means for the whole trip, not only for the room.
 
+## For other agents
+The bill is also a tool that any AI agent can call (MCP). We gave it to a Claude agent that had no other tool from us, with our saved answers, and asked if Goa fits 90,000 rupees for two. It answered yes, only just: likely ₹86,570, of which ₹30,174 is only assumed.
+
 ## How it uses Produck
 - Exa and Tavily find pages with fares and room prices. Frankfurter gives the dollar rate. Open-Meteo gives the position of the place.
 - For flights it decides step by step: ask a service, let code check the answer, stop when two sellers have the exact day, else ask the next. The page shows each step and why it stopped.

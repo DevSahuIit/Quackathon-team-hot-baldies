@@ -127,3 +127,4 @@ ok('no timetable, no pick', fit.pick(dict(out=[], back=TT['back']), 'comfort', F
 only = fit.pick(dict(out=TT['out'][3:], back=TT['back'][:1]), 'comfort', False, KM); ok('a bad flight is not praised', any('lands late' in w for w in only['out']['why']) and any('leaves early' in w for w in only['back']['why']))
 r = tell('comfort trip'); ok('no timetable: it says so', 'no timetable' in r['text'])
 print('style tests: ' + ('all passed' if not bad else f'failed: {bad}'))
+sys.exit(bool(bad))
