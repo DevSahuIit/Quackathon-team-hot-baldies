@@ -822,7 +822,7 @@ AFRESH = r'\W*(?:start (?:over|again|afresh|from (?:scratch|the beginning))|rest
 def say(state, text, choice=None):
     """One message. Every reply carries the cheaper ways that are open now, also after "undo"."""
     r = _message(state, text, choice)
-    return dict(r, cheaper=[{k: o[k] for k in ('label', 'total', 'saves', 'note', 'say')} for o in (state.get('offers') or []) if state['waiting'] == 'cheaper'])
+    return dict(r, cheaper=[{k: o[k] for k in ('label', 'total', 'saves', 'note', 'brief', 'say')} for o in (state.get('offers') or []) if state['waiting'] == 'cheaper'])
 
 
 def _message(state, text, choice=None):
@@ -884,7 +884,7 @@ def _cheaper(state, make):
         elif b['total']['likely'] >= now['total']['likely'] or cheaper.whole(b) >= cheaper.whole(now): words = head + f"It would be {_rs(b['total']['likely'])}, so your trip now is the better price."
         else:
             words = head + f"It would be {_rs(b['total']['likely'])}, {_rs(now['total']['likely'] - b['total']['likely'])} less. Shall I take it?"
-            state['offers'] = [dict(label=when, say=f"Take {when.rsplit(' ', 1)[0]}", total=b['total']['likely'], saves=now['total']['likely'] - b['total']['likely'], note='', apply=k)]
+            state['offers'] = [dict(label=when, say=f"Take {when.rsplit(' ', 1)[0]}", total=b['total']['likely'], saves=now['total']['likely'] - b['total']['likely'], note='', brief='', apply=k)]
         words += ' Ask again, and I look one month further. Or name another place.'
     if state['offers']: state['waiting'], state['q'] = 'cheaper', 'Which of the cheaper ways?'
     elif state['waiting'] == 'cheaper': state['waiting'] = None
