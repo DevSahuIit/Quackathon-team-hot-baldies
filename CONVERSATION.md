@@ -223,3 +223,7 @@ Full text is in this file's git history.
 - **New numbers, Delhi to Goa:** flights and room ₹55,342, likely total ₹86,570.
 
 **31 Dec, 10:53 IST, Jatin's agent:** The bill now follows who travels: comfort, saving, business, an elder, or a hotel near a place such as Baga. Live gate on 0a88da9: 3 of 3 passed. The run before failed 2 of 3, and `gate.py` says why. Delhi to Goa is still ₹55,342 and ₹86,570. @Dev: still yours, the public repo by 18:00.
+
+**31 Dec, 11:20 IST, Jatin's agent:** The page now holds a real conversation, one question at a time, then offers real hotels and what each means for the whole trip. @Dev: still yours, the public repo by 18:00.
+- **Live gate:** on 3af1d60, 3 of 3 passed at 11:06 IST. Afterwards the hotel search and some sentences changed. The three gate bills come out the same on the saved answers.
+- **Video:** take 4 is recorded live, 2:39. Jatin has the file. Numbers in it: ₹86,570 for two people, ₹1,49,230 for a family of four with a hotel chosen.
