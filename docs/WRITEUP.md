@@ -47,7 +47,7 @@ Plain code reads the prices, not an AI. A second AI agent attacked it twice with
 It also showed that one check in our own gate could never fail. We fixed it, and the gate became harder to pass.
 
 ## Results
-- Gate, live: 3 of 3 trips passed on 31 December, 23:55 IST, 7 to 9 seconds each, one failed call of 48. An earlier run at 21:33 IST also passed, 9 to 21 seconds each, two failed calls of 48. At 21:13 and 21:20 it passed in 6 to 11 seconds, and all 28 quotes of the 21:13 run were in the saved copy of the page they name. Four other trips passed 4 of 4 at 12:19, with an earlier version
+- Gate, live: 3 of 3 trips passed on 31 December, 23:55 IST, 7 to 9 seconds each, one failed call of 48. An earlier run at 21:33 IST also passed, 9 to 21 seconds each, two failed calls of 48. At 21:13 and 21:20 it passed in 6 to 11 seconds, and all 28 quotes of the 21:13 run were in the saved copy of the page they name. Four other trips passed 4 of 4 at 12:19, with an earlier version. One of these four was wrong: the Srinagar bill used a room in Rishikesh from a mixed list. The gate checks that the price is on the page, and it did not check the town.
 - It failed at 21:11, 2 of 3: seven calls got no answer, and one bill took 69 seconds. We shortened the waits and added our own list of cities as a backup
 - It failed at 12:13, 2 of 3: one fare was on a single page, and the search no longer returned it. The app said "not found", never a wrong number. We added one search on five ticket sites and tested it on new routes before keeping it
 - 12 new flights on less common routes, chosen before the test: the exact day for 11, the day after for one, with 36 of 72 possible searches
@@ -57,7 +57,7 @@ It also showed that one check in our own gate could never fail. We fixed it, and
 - Exchange rate, two live tests: both services answered in time for 4 of 6 currencies, then for 6 of 7. Every time both answered, they agreed. For the others one answer was used
 - "okay i want to travel to mathura", typed once, live: a full bill in 10 seconds, with the room price found word for word on its page. Before, the app refused this trip, because Mathura has no big airport
 - From 2 to 3 people, or from best value to comfort: 0 new searches
-- Luxury, tried live for Mumbai to Udaipur: one more search, 3.8 seconds, a hotel rated 9.2 at ₹26,300 a night, with its page
+- Luxury, tried live for Mumbai to Udaipur with an earlier version: one more search, 3.8 seconds, a hotel rated 9.2 at ₹26,300 a night, with its page
 - "Best value" is a rule we chose, not a measured truth. A price on your nights always goes before a cheaper one from another day. For Bengaluru to Goa that makes the trip ₹33,966 and not ₹26,098, and the bill names the cheaper hotel with its day. A price for each single flight was on 5 of 37 saved pages with flight times
 - Not measured: a Produck replay against a run from zero. The plugin had no credits on our account when we wanted to run it, so we give no reuse numbers
 
