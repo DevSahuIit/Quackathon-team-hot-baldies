@@ -21,8 +21,9 @@ def flight(leg, usd, submit):
     """leg = (from, to, day), submit = pool.submit. Returns (pages, did every search answer, steps)."""
     asks, pages, steps, whole, sellers, best = fares.searches(*leg), [], [], True, 0, None
     for turn in ROUNDS:
-        jobs = [(i, submit(asks[i])) for i in turn]
-        for i, job in jobs:
+        jobs = [(dict(leg=f'{leg[0]} to {leg[1]}', service=ASK[i][0], asked=ASK[i][1], found=None, answered=None), submit(asks[i])) for i in turn]
+        steps += [step for step, _ in jobs]; NOW.extend(step for step, _ in jobs)  # shown as asked, filled in when the answer is read
+        for step, job in jobs:
             got = job.result()
             alone = _found(got, leg, usd)
             pages += got or []
@@ -34,7 +35,7 @@ def flight(leg, usd, submit):
             elif now > sellers: said = f"the exact day, {now} seller{'s' if now > 1 else ''} so far"
             else: said = 'the exact day, but no new seller'
             sellers = now
-            steps.append(dict(leg=f'{leg[0]} to {leg[1]}', service=ASK[i][0], asked=ASK[i][1], found=said, answered=got is not None)); NOW.append(steps[-1])
+            step.update(found=said, answered=got is not None)
         if sellers >= ENOUGH:
             why = f'{sellers} sellers have this day'; break
         if sellers and len(steps) >= MOST:
