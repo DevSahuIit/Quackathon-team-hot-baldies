@@ -133,6 +133,11 @@ if __name__ == '__main__':
         s, r = chat(f'Delhi to {q} ' + DATES); ok(f'{q} is offered first', r['bill'] is None and w in r['text'].split('2. ')[0])
     ok('LA is Los Angeles', chat('Delhi to LA ' + DATES)[0]['trip']['to'] == 'Los Angeles'); ok('but La Paz is not', 'Los Angeles' not in str(chat('Delhi to La Paz ' + DATES)[0]['trip']['to']))
     s, r = chat('Delhi to Goa ' + DATES + ' for 2', 'go to school'); ok('school is no trip', s['trip']['to'] == 'Goa' and 'Missouri' not in r['text'])
+    for q in ('what about mathura from delhi?', 'how about mathura from delhi', 'and mathura from delhi?', 'lets do mathura, from delhi', 'what about mathura from delhi for 2', 'actually, mathura from delhi'):
+        s, r = chat('Bengaluru to Goa ' + DATES + ' for 2', q); ok(f'{q}: both cities count', (s['trip']['from'], s['trip']['to']) == ('Delhi', 'Mathura'))
+    for q in ('what about 3 people from delhi?', 'what about the flight from delhi?', 'what about leaving from delhi?', 'what about dinner from delhi', 'what about tomorrow from delhi'):
+        s, r = chat('Bengaluru to Goa ' + DATES + ' for 2', q); ok(f'{q}: no other place', (s['trip']['from'], s['trip']['to']) == ('Delhi', 'Goa'))
+    s, r = chat('Bengaluru to Goa ' + DATES + ' for 2', 'make it tawang from guwahati'); ok('no price is never called 0', s['trip']['to'] == 'Tawang' and '₹0' not in r['text'] and (r['bill']['total']['likely'] or 'no price' in r['text']))
     ok('an agent can confirm by the full name', T.confirmed('Machu Picchu (15th-century Inca citadel in Peru)') and T.confirmed('Machu Picchu (a pizza place)') is None)
     ok('Goa has no famous place service', chat('Mumbai to Goa ' + DATES)[1]['bill']['trip']['place_by'] is None)
     KNOWN.setdefault('dinner|', [dict(name='Dinner Island', admin1='Florida', country_code='US', feature_code='ISL', latitude=29.7, longitude=-81.3)]); s, r = chat('Delhi to Goa ' + DATES + ' for 2', 'ok lets go to dinner'); ok('dinner is no island', 'Island' not in r['text'] and s['trip']['to'] == 'Goa')

@@ -85,7 +85,7 @@ SLOTS = [('to', rf"\b(?:trips?|tour|travel\w*|go|going|fly|flying|flights?|head|
          ('to', rf"\b(?:trip|holiday|vacation|honeymoon|weekend|week|days|nights)\s+in\s+{_NAME}"),
          ('to', rf"\bfrom\s+[a-z]+(?: [a-z]+)?\s+to\s+{_NAME}"), ('to?', rf"\b(?:want|like|love|wish|hope) to see\s+{_NAME}"), ('to', rf"\b(?:{_KNOWN})\s+(?:to|se|-|–|→)\s+{_NAME}"),
          ('from', rf"\b(?:from|start in|starting in|live in|leaving)\s+{_NAME}"), ('from', rf"(?:^\W*|\b(?:flights?|tickets?|trip) ){_NAME}\s+(?:to|-|–|→)\s+(?:{_KNOWN})\b"),
-         ('to', rf"^\W*{_NAME}\s+from\s+(?:{_KNOWN})\b"), ('to?', rf"^\W*{_NAME}\s+(?:trip|tour|holiday|vacation|honeymoon)\b")]  # to? : only when no known destination is named, "planning a bachelor party in Goa"
+         ('to', rf"^\W*(?:(?:and|or|so|ok|okay|then|no|actually|hmm|well)\W+)*(?:(?:what|how) about |make it |maybe |rather |let'?s (?:do|try|visit) |try |to )?(?:going to |a trip to )?{_NAME},?\s+from\s+(?:{_KNOWN})\b"), ('to?', rf"^\W*{_NAME}\s+(?:trip|tour|holiday|vacation|honeymoon)\b")]  # to? : only when no known destination is named, "planning a bachelor party in Goa"
 
 
 def read_stranger(x):
@@ -992,7 +992,7 @@ def _say(state, text, choice=None, given=None):
         same = set(new['missing']) == set(old['missing']) and not (weak and refused) and not again  # a missing source is not a cheaper trip
         if again: add(1, 'All services answered again.')
         moved = new['plan']['likely'] != old['plan']['likely']
-        if changed or d or not waiting: add(1, f"{'New total' if changed or d else 'The total stays'}: about {_rs(s['likely'])}{without}" + (f", {_rs(abs(d))} {'more' if d > 0 else 'less'}" if d and same else '') + '.' + (' ' + _plan(new) if moved else ''))
+        if changed or d or not waiting: add(1, (f"I found no price yet{without}" if not s['likely'] else f"{'New total' if changed or d else 'The total stays'}: about {_rs(s['likely'])}{without}") + (f", {_rs(abs(d))} {'more' if d > 0 else 'less'}" if d and same and s['likely'] else '') + '.' + (' ' + _plan(new) if moved else ''))
         elif moved: add(1, _plan(new))
         if refused and new['missing'] and not weak: add(1, 'Some services did not answer.')
         if weak and (refused or not hotel): add(1 if refused else 2, ('Fewer services answered, so this is less sure: ' if refused else 'Less sure than before: ') + _names(new, weak) + '.')
