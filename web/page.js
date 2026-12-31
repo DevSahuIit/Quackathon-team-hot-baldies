@@ -6,7 +6,8 @@ const GROUPS = { 'must pay': 'Prices we found', 'on the way': 'On the way', 'dai
 const NAMES = { exa: 'Exa', tavily: 'Tavily', frankfurter: 'Frankfurter', 'open-meteo-geocoding': 'Open-Meteo', osrm: 'OpenStreetMap roads' };
 const KEYS = ['low', 'likely', 'high'];
 let guess = [], bill = null, changed = new Set(), choice = {}, busy = false, unsure = false;
-const opened = new Set(['must pay']);
+const opened = new Set(['must pay']), phone = matchMedia('(max-width: 820px)');
+phone.onchange = () => { if (bill) draw(); };
 
 function el(tag, cls, ...kids) {
   const e = document.createElement(tag);
@@ -83,13 +84,14 @@ function hotels() {
 
 function draw(open) {
   document.body.classList.remove('start');
-  const s = $('bill'), t = bill.trip, { total, plan } = totals();
+  const s = $('bill'), pics = $('sights'), t = bill.trip, { total, plan } = totals();
   const day = (d, o) => new Date(d + 'T12:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', ...o });
   s.replaceChildren(
     el('h2', '', guess.length ? el('b', '', 'First guess for ') : null, `${t.from} to ${t.to}, ${day(t.go)} to ${day(t.back, { year: 'numeric' })}`),
     el('p', 'sum', total.likely ? rs(total.likely) : 'No price found'),
-    el('p', 'between', (total.likely ? `For ${bill.covers}. Every price here has its page.` : 'No page gave a price.') + (guess.length ? ' Say your dates and who travels, and it gets closer.' : '')),
+    el('p', 'between', (total.likely ? `For ${bill.covers}. Every price here has its page, found through Produck.` : 'No page gave a price.') + (guess.length ? ` Say ${guess.map(g => ({ dates: 'your dates', people: 'who travels' })[g]).filter(Boolean).join(' and ')}, and it gets closer.` : '')),
     dials(t), budget(total, plan));
+  if (phone.matches) s.append(pics); else s.before(pics);  // on a phone the price comes first
   const none = [...bill.missing, ...(bill.unpriced || [])];
   if (none.length) s.append(el('p', 'gap', 'No price for: ' + bill.lines.filter(l => none.includes(l.id)).map(l => l.name).join(', ') + '. Open the line to see why.'));
   const box = el('div', 'lines');
@@ -135,7 +137,7 @@ function budget(total, plan) {
   real.style.width = part(total.likely); ours.style.width = part(plan.likely);
   const write = v => {
     const left = v - all; text.className = 'budget' + (v && left < 0 && !bill.missing.length ? ' over' : '');
-    text.textContent = !v ? 'Move the mark to your budget.' : bill.missing.length ? `Budget ${rs(v)}: a price is missing, so I cannot say` : left < 0 ? `${rs(-left)} over your budget of ${rs(v)}` : `${unsure ? 'Would fit' : 'Fits'} your budget of ${rs(v)}, ${rs(left)} left${unsure ? ', if these prices hold' : ''}`;
+    mark.classList.toggle('unset', !v); text.textContent = !v ? 'What can you spend? Move the mark.' : bill.missing.length ? `Budget ${rs(v)}: a price is missing, so I cannot say` : left < 0 ? `${rs(-left)} over your budget of ${rs(v)}` : `${unsure ? 'Would fit' : 'Fits'} your budget of ${rs(v)}, ${rs(left)} left${unsure ? ', if these prices hold' : ''}`;
   };
   Object.assign(mark, { type: 'range', min: 0, max: top, step: 1000, value: has || top });
   mark.setAttribute('aria-label', 'Your budget');
@@ -143,14 +145,14 @@ function budget(total, plan) {
   mark.onchange = () => { if (+mark.value >= 1000) send(`My budget is ${mark.value}`); };
   write(has);
   return el('div', 'money', text, el('div', 'bar', real, ours, mark),
-    el('p', 'key', el('span', 'real', `Prices with a page ${rs(total.likely)}`), el('span', 'ours', `Our own estimate ${rs(plan.likely)} (${rs(plan.low)} to ${rs(plan.high)}), not in the price`)));
+    el('p', 'key', el('span', 'real', `Prices found on web pages ${rs(total.likely)}`), el('span', 'ours', `Our own estimate ${rs(plan.likely)} (${rs(plan.low)} to ${rs(plan.high)}), not in the price`)));
 }
 
 // Places and dishes with free pictures, first on the page. One appears when it has loaded, so there are no empty boxes. Pressing one opens it large, with its author and licence.
 let shown = null;
 const link = (text, href) => { const a = el('a', '', text); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; };
 const large = src => src.replace(/\/\d+px-/, '/960px-');
-async function look(to) { try { return await (await fetch('/sights?to=' + encodeURIComponent(to))).json(); } catch { return { see: [], eat: [] }; } }
+async function look(to) { try { const r = await (await fetch('/sights?to=' + encodeURIComponent(to))).json(), first = r.see.findIndex(c => / beach$/i.test(c.name)); if (first > 0) r.see.unshift(...r.see.splice(first, 1)); return r; } catch { return { see: [], eat: [] }; } }
 function picture(c, src, ready) {
   const i = el('img'); i.alt = ''; i.referrerPolicy = 'no-referrer'; i.onload = ready;
   i.onerror = () => { if (i.src !== c.img) i.src = c.img; };
@@ -222,7 +224,7 @@ function found(list) {
 }
 
 function tips(list) {
-  $('tips').replaceChildren(...list.map(t => { const b = el('button', '', t); b.type = 'button'; b.onclick = () => send(t); return b; }));
+  $('tips').replaceChildren(...list.map(t => { const b = el('button', '', /^\d{4,}$/.test(t) ? rs(+t) : t); b.type = 'button'; b.onclick = () => send(t); return b; }));
 }
 // The kinds of trip with their real prices, as buttons. The names are what the person would type.
 function kinds(list) {
