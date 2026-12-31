@@ -22,22 +22,21 @@ Each paid search uses Produck credits, about 7 for a bill. `TRIPBILL=save` keeps
 5. The conversation is read by plain code too: a rough bill at once, at most 3 questions, then "what if".
 
 ## What we do not promise
-- Prices are from search results, so they can be hours or days old. Look again before you book.
+- Prices are from stored copies of pages, up to 14 days old. The bill says how old when the page does. Look again before you book.
 - Trains and free seats are not checked. We never call a trip safe or bookable.
 - Food, local travel, rides, bags and fees are assumed, and say so.
 - On 12 flights on less common routes and later dates, we found the exact-day fare for 7.
 
 ## Status
-**The gate has not passed yet with the final rules.** Best full run: 2 of 3 trips. `gate.py` says what happened in each run.
+**The gate passed live, 3 of 3 trips, on 31 December at 09:58 IST**, 14 to 15 seconds per trip and no refused search. The full answer, with a quote and a source for every fare, is in `gate_result.json`. It did not pass at every earlier try: `gate.py` lists what failed and what we changed.
 
-Four other trips were used in earlier runs and then moved out of the main list. Their last results, from a run where Produck refused 2 to 5 searches per trip for credits:
+Four other trips were used in earlier runs and then moved out of the main list. Their last live run was at 09:57 IST, on slightly older code:
 
-| Trip | Last result |
+| Trip | Result |
 |---|---|
 | Mumbai to Jaipur, 15 to 18 Jan | passed |
-| Delhi to Srinagar, 19 to 23 Jan | failed: the room had to be searched again for 3 people |
-| Mumbai to Kochi, 22 to 26 Jan | failed: return fare only for a nearby day |
-| Bengaluru to Jaipur, 29 Jan to 1 Feb | failed: outward fare only for a nearby day |
+| Delhi to Srinagar, 19 to 23 Jan | passed |
+| Bengaluru to Jaipur, 29 Jan to 1 Feb | passed |
+| Mumbai to Kochi, 22 to 26 Jan | failed: six calls got no answer, so there was no room price |
 
-Run them again with `python3 gate.py more`.
- The code began as a lab prototype on 31 December, after kickoff, and was moved here the same night. AI coding agents wrote it with us.
+The code began as a lab prototype on 31 December, after kickoff, and was moved here the same night. AI coding agents wrote it with us.

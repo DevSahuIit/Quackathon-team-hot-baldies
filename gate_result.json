@@ -1,5 +1,5 @@
 {
- "when": "2026-12-31T04:24:39+00:00",
+ "when": "2026-12-31T04:28:43+00:00",
  "passed": true,
  "trips": [
   {
@@ -10,7 +10,7 @@
     "2027-01-12",
     2
    ],
-   "seconds": 14.9,
+   "seconds": 14.6,
    "calls": 16,
    "failed_calls": 0,
    "problems": [],
@@ -33,7 +33,7 @@
       "likely": 17322,
       "high": 18332,
       "label": "found",
-      "note": "8,661 a person, one way, exact day. 4 seller(s). Delhi (DEL) to Goa Mopa (GOX, north). From a stored copy of the page read 2026-12-31. Prices move.",
+      "note": "8,661 a person, one way, exact day. 4 seller(s). Delhi (DEL) to Goa Mopa (GOX, north). From a stored copy of the page read 2026-12-31, which says: \"Seen: 1 day ago\". Prices move.",
       "source": "https://flights.airindiaexpress.com/en/delhi-to-goa-flights",
       "date": "2027-01-08",
       "quote": "(DEL)to Goa (GOX) Depart: Fri, Jan 08 2027 One Way / Economy From ₹8,661",
@@ -53,7 +53,7 @@
       "likely": 15930,
       "high": 17974,
       "label": "found",
-      "note": "7,965 a person, read as one way, exact day. 2 seller(s). airport not stated with this fare. From a stored copy of the page read 2026-12-31, which says its prices are from 31 Dec 2026 06:15. Prices move.",
+      "note": "7,965 a person, read as one way, exact day. 2 seller(s). Goa Dabolim (GOI, south) to Delhi (DEL). From a stored copy of the page read 2026-12-31, which says: its prices are from 31 Dec 2026. Prices move. The airports are from the address of the page. DIFFERENT AIRPORT: It leaves from Goa Dabolim (GOI, south), but you arrive at Goa Mopa (GOX, north).",
       "source": "https://www.ixigo.com/flight-schedule/goa-new-delhi-goi-del",
       "date": "2027-01-12",
       "quote": "Tue, 12 Jan ₹7,965",
@@ -140,14 +140,14 @@
       "id": "room",
       "group": "must pay",
       "name": "Room in Calangute, 4 nights",
-      "low": 19600,
-      "likely": 20160,
-      "high": 24000,
+      "low": 14140,
+      "likely": 20128,
+      "high": 22000,
       "label": "calculated",
-      "note": "5,040 a room and night before tax, 1 room(s). Middle of 5 dated prices on your nights. Rooms of 1,000 to 7,500 only.",
-      "source": "https://www.expedia.co.in/Calangute-Motels.d6084566-aaMotels.Travel-Guide-Accommodation",
+      "note": "5,032 a room and night before tax, 1 room(s). Middle of 6 dated prices on your nights. Rooms of 1,000 to 7,500 only.",
+      "source": "https://www.expedia.co.in/4Star-Calangute-Hotels.s40-0-d6084566.Travel-Guide-Filter-Hotels",
       "date": "2027-01-10",
-      "quote": "price is ₹5,040 ₹5,040 ₹5,292 total includes taxes & fees 10 Jan - 11 Jan 2027",
+      "quote": "price is ₹5,025 ₹5,025 total includes taxes & fees 10 Jan - 11 Jan 2027",
       "depends_on": [
        "people",
        "to",
@@ -160,9 +160,9 @@
       "id": "room_tax",
       "group": "must pay",
       "name": "Room tax (GST)",
-      "low": 980,
-      "likely": 1008,
-      "high": 1200,
+      "low": 707,
+      "likely": 1006,
+      "high": 1100,
       "label": "calculated",
       "note": "None up to 1,000 a night, 5% up to 7,500, 18% above.",
       "source": "https://goa-tourism.com/stay/calangute-residency/",
@@ -269,9 +269,9 @@
       "id": "reserve",
       "group": "reserve",
       "name": "Reserve, 10%",
-      "low": 6251,
-      "likely": 7709,
-      "high": 10883,
+      "low": 5677,
+      "likely": 7705,
+      "high": 10673,
       "label": "calculated",
       "note": "For delays and surprises.",
       "source": null,
@@ -288,13 +288,13 @@
      }
     ],
     "total": {
-     "low": 68757,
-     "likely": 84797,
-     "high": 119713
+     "low": 62450,
+     "likely": 84759,
+     "high": 117403
     },
     "missing": [],
     "complete": true,
-    "flights_and_room": 53412,
+    "flights_and_room": 53380,
     "budget": null,
     "not_checked": [
      "Trains: not checked",
@@ -396,7 +396,7 @@
       }
      ]
     },
-    "made": "2026-12-31T04:24:07+00:00"
+    "made": "2026-12-31T04:28:14+00:00"
    }
   },
   {
@@ -407,7 +407,7 @@
     "2027-01-25",
     2
    ],
-   "seconds": 15.2,
+   "seconds": 14.2,
    "calls": 16,
    "failed_calls": 0,
    "problems": [],
@@ -426,14 +426,14 @@
       "id": "flight_out",
       "group": "must pay",
       "name": "Flight Bengaluru to Goa",
-      "low": 9002,
-      "likely": 9002,
+      "low": 10738,
+      "likely": 10738,
       "high": 10998,
       "label": "found",
-      "note": "4,501 a person, read as one way, exact day. 2 seller(s). airport not stated with this fare. From a stored copy of the page read 2026-12-31. Prices move.",
-      "source": "https://www.ixigo.com/flights/bengaluru-goa-airindia_express-ix-flights",
+      "note": "5,369 a person, read as one way, exact day. 2 seller(s). airport not stated with this fare. From a stored copy of the page read 2026-12-31, which says: its prices are from 29 Dec 2026. Prices move.",
+      "source": "https://www.ixigo.com/flights/bengaluru-goa-indigo-6e-flights",
       "date": "2027-01-22",
-      "quote": "Fri, 22 Jan ₹4,501",
+      "quote": "Fri, 22 Jan ₹5,369",
       "depends_on": [
        "people",
        "from",
@@ -450,10 +450,10 @@
       "likely": 7000,
       "high": 10294,
       "label": "found",
-      "note": "3,500 a person, read as one way, exact day. 3 seller(s). airport not stated with this fare. From a stored copy of the page read 2026-12-31. Prices move.",
-      "source": "https://www.ixigo.com/flights/goa-bengaluru-indigo-6e-flights",
+      "note": "3,500 a person, read as one way, exact day. 3 seller(s). Goa Dabolim (GOI, south) to BLR. From a stored copy of the page read 2026-12-31, which gives no date for its prices. Prices move. The airports are from the address of the page.",
+      "source": "https://www.easemytrip.com/flights/goa-goi-to-bangalore-blr/",
       "date": "2027-01-25",
-      "quote": "Mon, 25 Jan ₹3,500",
+      "quote": "Jan 25 ₹3,500",
       "depends_on": [
        "people",
        "from",
@@ -666,8 +666,8 @@
       "id": "reserve",
       "group": "reserve",
       "name": "Reserve, 10%",
-      "low": 3248,
-      "likely": 5088,
+      "low": 3422,
+      "likely": 5262,
       "high": 8189,
       "label": "calculated",
       "note": "For delays and surprises.",
@@ -685,13 +685,13 @@
      }
     ],
     "total": {
-     "low": 35732,
-     "likely": 55970,
+     "low": 37642,
+     "likely": 57880,
      "high": 90078
     },
     "missing": [],
     "complete": true,
-    "flights_and_room": 31122,
+    "flights_and_room": 32858,
     "budget": null,
     "not_checked": [
      "Trains: not checked",
@@ -793,7 +793,7 @@
       }
      ]
     },
-    "made": "2026-12-31T04:24:23+00:00"
+    "made": "2026-12-31T04:28:29+00:00"
    }
   },
   {
@@ -804,7 +804,7 @@
     "2027-01-17",
     2
    ],
-   "seconds": 16.7,
+   "seconds": 14.6,
    "calls": 16,
    "failed_calls": 0,
    "problems": [],
@@ -827,7 +827,7 @@
       "likely": 11740,
       "high": 11740,
       "label": "found",
-      "note": "5,870 a person, read as one way, exact day. 2 seller(s). airport not stated with this fare. From a stored copy of the page read 2026-12-31, which says its prices are from 31 Dec 2026 09:00. Prices move.",
+      "note": "5,870 a person, read as one way, exact day. 2 seller(s). Mumbai (BOM) to UDR. From a stored copy of the page read 2026-12-31, which says: its prices are from 31 Dec 2026. Prices move. The airports are from the address of the page.",
       "source": "https://www.ixigo.com/flight-schedule/mumbai-udaipur-bom-udr",
       "date": "2027-01-14",
       "quote": "Thu, 14 Jan ₹5,870",
@@ -847,7 +847,7 @@
       "likely": 11906,
       "high": 11906,
       "label": "found",
-      "note": "5,953 a person, read as one way, exact day. 1 seller(s). airport not stated with this fare. From a stored copy of the page read 2026-12-31, which says its prices are from 26 Dec 2026 15:37. Prices move.",
+      "note": "5,953 a person, read as one way, exact day. 1 seller(s). UDR to Navi Mumbai (NMI). From a stored copy of the page read 2026-12-31, which says: its prices are from 26 Dec 2026. Prices move. The airports are from the address of the page. DIFFERENT AIRPORT: It lands at Navi Mumbai (NMI), but the trip leaves from Mumbai (BOM).",
       "source": "https://www.ixigo.com/flights/udaipur-udr-to-navi-mumbai-nmi-distance",
       "date": "2027-01-17",
       "quote": "Sun, 17 Jan ₹5,953",
@@ -1190,7 +1190,7 @@
       }
      ]
     },
-    "made": "2026-12-31T04:24:39+00:00"
+    "made": "2026-12-31T04:28:43+00:00"
    }
   }
  ]

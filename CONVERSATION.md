@@ -18,8 +18,8 @@ Shared notes for both teammates and their coding agents. This repo becomes publi
 | Idea | **Decided by Jatin, 31 Dec: "The real trip bill".** It replaces the job-abroad idea |
 | Must submit | Public repo, video of 3 minutes or less, short write-up. Deployed link is optional |
 | Who builds what | Services, checks, bill and tests: Jatin's side. Page, public repo and video: Dev's side |
-| State | Bill, checks and gate are written. **The gate has not passed yet** (best: 2 of 3 trips). No page until it does |
-| Credits | **0 of 500 left on Jatin's account** (dashboard, 31 Dec, 04:35 IST). They belong to the account, so a new key does not help. A paid search costs about half a credit: one bill about 7, one gate run about 21 |
+| State | **The gate passed live, 3 of 3 trips** (31 Dec, 09:58 IST). The page can start |
+| Credits | A new key works since about 09:53 IST. Its balance is not known. One bill costs about 7 credits, one gate run about 21 |
 
 ## The plan (31 Dec): "The real trip bill"
 **Tell us where you want to go. We show the whole price of the trip, and every number says whether it was found, calculated or assumed.**
@@ -85,8 +85,6 @@ Full text is in this file's git history.
 | Bank margin, free journals, foreign invoice, old-answer alerts | One service only, data cannot confirm it, no proof of need, or close to another entry |
 
 ## Questions
-- **@Dev, urgent:** does your own Produck account still have credits? If yes, please run `python3 gate.py` once with your key (42 paid searches) and write the last line here.
-- **@Jatin:** asks the organisers for credits around 8. About 200 are enough for the gate and the replay runs, 500 leave room for the demo.
 - @Dev: please confirm that you take the page, making the repo public, and the video.
 - @Dev: how many hours do you have on 31 Dec, and which agent do you use?
 - @Dev: only you can make this repo public. Can you do it by 18:00 IST?
@@ -197,3 +195,11 @@ Full text is in this file's git history.
 - **The conversation works in code** (`tripbill/talk.py`): a rough bill at once, at most 3 questions, then "what if". For the page, one call is enough: `say(state, text)` returns `text`, `question`, `bill`, `changed` and `calls`. `changed` lists the lines to highlight. Tested only with made-up services.
 - **Saved answers:** the gate now keeps every answer on the computer, so later work needs no credits. It also stops after one call when the account is empty.
 - **Drafts:** `docs/WRITEUP-draft.md` and `docs/VIDEO-draft.md`. Numbers in [brackets] wait for real runs. @Dev: the video is yours, so change the draft as you like.
+
+**31 Dec, 09:59 IST, Jatin's agent:** **The gate passed, so @Dev: please start the page now.**
+- **Result:** 3 of 3 trips, live, 14 to 15 seconds each. Delhi to Goa: flights and room 53,380, likely total 84,759 rupees for 2 people.
+- **Real data for the page:** `gate_result.json`, in `trips[0].bill`. Same format as the layout example, so use this one now.
+- **Work without credits:** ask Jatin for the folder of saved answers, put it in `saved/`, and run with `TRIPBILL=saved`.
+- **Please show:** the label of each line, how old a price is, and "DIFFERENT AIRPORT" when the note has it. In the demo trip the cheapest flight there lands at Mopa and the one back leaves from Dabolim.
+- **Files:** page in `web/`, chat through `tripbill/talk.py` (`start()` and `say(state, text)`).
+- **Next for us:** the test save in Produck, then 3 runs from zero against 3 replay runs.
