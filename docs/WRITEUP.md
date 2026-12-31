@@ -45,7 +45,7 @@ Plain code reads the prices, not an AI. A second AI agent attacked it twice with
 It also showed that one check in our own gate could never fail. We fixed it, and the gate became harder to pass.
 
 ## Results
-- Gate, live: 3 of 3 trips passed on 31 December, 21:20 IST, 7 to 11 seconds each, one failed call of 48. At 21:13 it also passed, and all 28 quotes of that run were in the saved copy of the page they name. Four other trips passed 4 of 4 at 12:19, with an earlier version
+- Gate, live: 3 of 3 trips passed on 31 December, 21:33 IST, 9 to 21 seconds each, two failed calls of 48. At 21:13 and 21:20 it passed in 6 to 11 seconds, and all 28 quotes of the 21:13 run were in the saved copy of the page they name. Four other trips passed 4 of 4 at 12:19, with an earlier version
 - It failed at 21:11, 2 of 3: seven calls got no answer, and one bill took 69 seconds. We shortened the waits and added our own list of cities as a backup
 - It failed at 12:13, 2 of 3: one fare was on a single page, and the search no longer returned it. The app said "not found", never a wrong number. We added one search on five ticket sites and tested it on new routes before keeping it
 - 12 new flights on less common routes, chosen before the test: the exact day for 11, the day after for one, with 36 of 72 possible searches

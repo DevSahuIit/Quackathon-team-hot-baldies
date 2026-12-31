@@ -11,6 +11,11 @@ def luxury_known(trip):
     return B.luxury_key(trip['near'] or places.STAY.get(trip['to'], trip['to']), trip['go']) in B.MEMO
 
 
+def guessed(b):
+    """The room is only our estimate (no dated price), so it is not in the total: never set such a total beside one with a room."""
+    return any(l['id'] == 'room' and l.get('label') == 'assumed' for l in b['lines'])
+
+
 def choices(make, budget=None):
     """make(style) gives a bill. One row for each kind: style, name, total, plan, fits, over, room, rating, km, same_as, why.
     fits: None without a budget or when a price is missing. The estimates count for it too. same_as: the style of an earlier row that is the same trip."""
@@ -22,6 +27,7 @@ def choices(make, budget=None):
         b = bills[style] = make(style)
         line = next(l for l in b['lines'] if l['id'] == 'room')
         if b['missing']: row['why'] = 'a price is missing'; continue
+        if guessed(b): row['why'] = 'no dated room price found'; continue
         h = next((h for h in b['hotels']['all'] if h['url'] == line['source']), None)
         row.update(total=b['total']['likely'], plan=b['plan']['likely'], room=line['name'].rsplit(',', 1)[0], rating=h and h['rating'], km=h and h['away'] and h['away']['km'])
         if budget: row['over'] = max(0, row['total'] + row['plan'] - budget); row['fits'] = not row['over']
