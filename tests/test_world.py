@@ -147,6 +147,16 @@ if __name__ == '__main__':
         s, r = chat('Delhi to Goa ' + DATES + ' for 2', q); ok(f'{q}: nothing moves', (s['trip']['from'], s['trip']['to']) == ('Delhi', 'Goa'))
     for q, to in (('why not jaipur?', 'Jaipur'), ('i have been to jaipur, show me kochi', 'Kochi')): ok(q, chat('Delhi to Goa ' + DATES + ' for 2', q)[0]['trip']['to'] == to)
     ok('too expensive still explains the bill', 'largest lines' in chat('Delhi to Goa ' + DATES + ' for 2', 'goa is too expensive')[1]['text'])
+    G2 = 'Delhi to Goa ' + DATES + ' for 2'
+    for q, people, nights in (('not 4 nights, 5', 2, 5), ('not 4 nights but 5 nights', 2, 5), ('5 nights, not 4', 2, 5), ('not 2 people, 3', 3, 4), ('3 people, not 2', 3, 4), ('not 2, 3 people', 3, 4)):
+        t = chat(G2, q)[0]['trip']; ok(q, (t['people'], (t['back'] - t['go']).days) == (people, nights))
+    ok('not 90000, 70000', chat(G2 + ', budget 90000', 'not 90000, 70000')[0]['trip']['budget'] == 70000)
+    for q, k in (('my friend from mumbai joins', 3), ('two friends from mumbai join', 4)):
+        s, r = chat(G2, q); ok(f'{q}: the start stays, and it is said', (s['trip']['from'], s['trip']['people']) == ('Delhi', k) and 'way from Mumbai is not in it' in r['text'])
+    for q in ('goa and then jaipur', 'both goa and jaipur'): s, r = chat(G2, q); ok(f'{q}: one place at a time', s['trip']['to'] == 'Goa' and 'Jaipur is not in this' in r['text'])
+    s, r = chat(G2, 'add jaipur'); ok('add jaipur: Goa is out, and it is said', s['trip']['to'] == 'Jaipur' and 'Goa is not in this' in r['text'])
+    s, r = chat('Goa, Kochi and Jaipur from Delhi ' + DATES); ok('three places at the start', s['trip']['to'] == 'Goa' and 'Kochi and Jaipur are not in this' in r['text'])
+    ok('one place says nothing about it', not any('one place' in chat(q)[1]['text'] for q in (G2, 'what about Kochi from Mumbai ' + DATES, 'Goa from Delhi ' + DATES + ', hotel near Calangute')))
     # a building with the name of a city
     ARTICLES.update({n.lower(): (n, 'building in New Delhi', 28.614, 77.228) for n in ('Jaipur House', 'Hyderabad House', 'Patiala House', 'Delhi Gate')})
     for q, a, to in (('Jaipur House', 'Delhi', 'Delhi'), ('Jaipur House', '2', 'Jaipur'), ('Hyderabad House', 'the first', 'Delhi'), ('Patiala House', 'delhi', 'Delhi'), ('Jaipur House', 'no, Goa', 'Goa'), ('Jodhpur Mess', 'yes', 'Jodhpur')):
