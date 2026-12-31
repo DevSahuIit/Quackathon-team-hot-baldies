@@ -18,6 +18,7 @@ TOOL = dict(
         'people': dict(type='integer', minimum=1, maximum=12),
         'budget': dict(type='integer', minimum=1000, description='Rupees for the whole trip and all people'),
         'style': dict(type='string', enum=STYLES, default='usual', description='The class of the room and the daily spending'),
+        'wishes': dict(type='string', maxLength=200, description='What the person wants of the flights, in plain words: "no early morning flight", "only IndiGo", "back after 6 pm"'),
         'elder': dict(type='boolean', default=False, description='An elder travels along: taxis, chosen seats, no early flights')}))
 
 
@@ -41,6 +42,12 @@ def trip_bill(a):
     if budget is not None and (type(budget) is not int or budget < 1000): raise ValueError("'budget' must be a whole number of rupees, 1000 or more.")
     if style not in STYLES: raise ValueError(f"'style' must be one of: {', '.join(STYLES)}.")
     if type(elder) is not bool: raise ValueError("'elder' must be true or false.")
+    wish = None
+    if a.get('wishes') is not None:
+        if not isinstance(a['wishes'], str) or len(a['wishes']) > 200: raise ValueError("'wishes' must be a sentence of at most 200 characters.")
+        wish = T.read_wish(a['wishes'].lower())[0]
+        if not wish and a['wishes'].strip(): raise ValueError("'wishes': I did not understand this. I know times, airlines and direct flights, for example: no early morning flight, only IndiGo, back after 6 pm.")
+        if wish and wish.get('clear'): wish = None
     a = dict(a)
     for k in ('from', 'to'):
         if a[k] in CITIES: continue
@@ -53,7 +60,7 @@ def trip_bill(a):
     wrong = T._problem(dict(a, go=go, back=back, people=people), D.date.today())
     if wrong: raise ValueError(wrong)
     before = len(S.CALLS)
-    b = B.make(a['from'], a['to'], go, back, people, budget, None, style, elder)
+    b = B.make(a['from'], a['to'], go, back, people, budget, None, style, elder, wish=wish)
     calls, names = S.CALLS[before:], {l['id']: l['name'] for l in b['lines']}
     return dict(
         trip=b['trip'], total=b['total'], total_is_for=b['covers'], plan=b['plan'], currency='INR',

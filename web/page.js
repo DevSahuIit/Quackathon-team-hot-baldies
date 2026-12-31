@@ -53,6 +53,11 @@ function line(l, v) {
   d.append(more);
   const out = [d];
   if (l.deal) out.push(el('p', 'deal', l.deal));
+  const early = l.id === 'flight_out' && bill.fit?.sooner;
+  if (early) {
+    const b = el('button', '', 'Take the morning flight'); b.type = 'button'; b.onclick = () => send('morning flight there');
+    out.push(el('p', 'deal', `${early.airline} at ${early.leaves} lands ${early.hours} hours earlier, for ${rs(Math.abs(early.extra))} a person ${early.extra < 0 ? 'less' : 'more'}. `, +early.leaves.slice(0, 2) < 12 ? b : null));
+  }
   if (l.nearby) {
     const date = /^\d{4}-/.test(l.nearby) ? new Date(l.nearby + 'T12:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'long' }) : null;
     out.push(el('p', date ? 'warn' : 'warn near', date ? `Not your day: this price is for ${date}.` : `Prices from other nights, ${l.nearby}.`));
@@ -177,6 +182,17 @@ function found(list) {
 function tips(list) {
   $('tips').replaceChildren(...list.map(t => { const b = el('button', '', t); b.type = 'button'; b.onclick = () => send(t); return b; }));
 }
+// The kinds of trip with their real prices, as buttons. The names are what the person would type.
+function kinds(list) {
+  const box = el('div', 'kinds');
+  for (const x of list) {
+    const same = x.same_as && list.find(y => y.style === x.same_as);
+    const b = el('button', '', el('b', '', x.name[0].toUpperCase() + x.name.slice(1)), el('span', '', same ? `same as ${same.name}` : x.total === null ? x.why || 'no price yet' : rs(x.total)),
+      el('span', x.over ? 'over' : '', same || x.fits === null ? '' : x.fits ? 'fits, with our estimate' : `${rs(x.over)} over, with our estimate`));
+    b.type = 'button'; b.title = x.why; b.onclick = () => send(x.name); box.append(b);
+  }
+  $('tips').replaceChildren(box);
+}
 function say(cls, text) { const p = el('p', cls, text); $('log').append(p); $('log').scrollTop = 1e9; return p; }
 // What was asked for the flights, and why it stopped. Open while it searches, folded afterwards.
 function steps(box, list, over) {
@@ -221,8 +237,9 @@ async function send(text) {
     $('work').textContent = done(r);
     if (r.services.length) rows(r.services);
     found(r.found || []);
-    const ASK = { dates: ['8 to 12 January', 'Next weekend'], people: ['Just me', 'A couple', 'Family of 4', '3 friends'], elder: ['Yes', 'No'], aim: ['Comfort', 'Low price', 'Both within a budget', 'Business trip'], budget: ['80000', 'No budget'], hotel: [...(r.pair || []), 'No preference'] };
+    const ASK = { dates: ['8 to 12 January', 'Next weekend'], people: ['Just me', 'A couple', 'Family of 4', '3 friends'], elder: ['Yes', 'No'], aim: ['Comfort', 'Low price', 'Both within a budget', 'Business trip'], budget: ['50000', '80000', '150000', 'Not sure'], hotel: [...(r.pair || []), 'No preference'] };
     tips(!r.bill ? ["I'm planning Goa"] : ASK[r.question] || [`What if we are ${r.bill.trip.people + 1}?`, 'One more night', r.bill.trip.hotel ? 'Another hotel' : r.bill.trip.style === 'comfort' ? 'Usual trip' : 'Comfort trip']);
+    if (r.choices?.length) kinds(r.choices);
     $('log').scrollTop = 1e9;
   } catch {
     clearInterval(look);

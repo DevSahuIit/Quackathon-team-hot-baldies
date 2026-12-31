@@ -64,8 +64,10 @@ ok('business: a room each', b['business']['trip']['rooms'] == 2 and b['usual']['
 ok('low <= likely <= high', all(l['low'] <= l['likely'] <= l['high'] for x in b.values() for l in x['lines'] if l['likely'] is not None))
 ok('every room is in its class', all(bill.STYLES[s]['band'][0] <= next(l for l in x['lines'] if l['id'] == 'room')['likely'] / 4 / x['trip']['rooms'] <= bill.STYLES[s]['band'][1] for s, x in b.items()))
 bill.MEMO.clear(); asked.clear(); bill.make('Delhi', 'Goa', '2027-01-08', '2027-01-12', 2); n = len(asked)
-[bill.make('Delhi', 'Goa', '2027-01-08', '2027-01-12', 2, style=s) for s in bill.STYLES]
+[bill.make('Delhi', 'Goa', '2027-01-08', '2027-01-12', 2, style=s) for s in bill.STYLES if s != 'luxury']
 ok('changing the style asks nothing', len(asked) == n)
+bill.make('Delhi', 'Goa', '2027-01-08', '2027-01-12', 2, style='luxury'); ok('luxury asks once more', len(asked) == n + 1)
+bill.make('Delhi', 'Goa', '2027-01-08', '2027-01-12', 2, style='luxury'); ok('and then remembers', len(asked) == n + 1)
 ok('the person decides over the style', next(l for l in bill.make('Delhi', 'Goa', '2027-01-08', '2027-01-12', 2, choice={'activities': True}, style='business')['lines'] if l['id'] == 'activities')['included'])
 N = [('hotel near baga', 'Baga'), ('i am okay with a hotel close to anjuna even if it is expensive', 'Anjuna'), ('a hotel close by my location even if they are expensive', ''),
      ('stay near panjim and an elder with us', 'Panjim'), ('hotel near the beach', ''), ('what if we are 3?', None), ('i live near delhi', None), ('hotel near my office', ''), ('cheap hotel', None)]
