@@ -52,7 +52,7 @@ function line(l, v) {
   if (l.id === 'room' && bill.hotels && bill.hotels.all.length) more.append(hotels());
   d.append(more);
   const out = [d];
-  if (l.deal) out.push(el('p', 'deal', l.deal));
+  if (l.deal) more.prepend(el('p', '', l.deal));
   const early = l.id === 'flight_out' && bill.fit?.sooner;
   if (early) {
     const b = el('button', '', 'Take the morning flight'); b.type = 'button'; b.onclick = () => send('morning flight there');
@@ -86,16 +86,12 @@ function draw(open) {
   const s = $('bill'), t = bill.trip, { total, plan } = totals();
   const day = (d, o) => new Date(d + 'T12:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', ...o });
   s.replaceChildren(
-    el('h2', '', guess.length ? el('b', '', 'First guess for ') : null, `${t.from} to ${t.to}, ${day(t.go)} to ${day(t.back, { year: 'numeric' })}, ${t.people} ${t.people === 1 ? 'person' : 'people'}`),
+    el('h2', '', guess.length ? el('b', '', 'First guess for ') : null, `${t.from} to ${t.to}, ${day(t.go)} to ${day(t.back, { year: 'numeric' })}`),
     el('p', 'sum', total.likely ? rs(total.likely) : 'No price found'),
     el('p', 'between', (total.likely ? `For ${bill.covers}. Every price here has its page.` : 'No page gave a price.') + (guess.length ? ' Say your dates and who travels, and it gets closer.' : '')),
-    el('p', 'also', `Also plan for about ${rs(plan.likely)}. This is our own estimate, ${rs(plan.low)} to ${rs(plan.high)}, and not in the price above.`));
-  if (bill.missing.length) s.append(el('p', 'gap', 'No price found for: ' + bill.lines.filter(l => bill.missing.includes(l.id)).map(l => l.name).join(', ') + '.'));
-  if (bill.unpriced?.length) s.append(el('p', 'gap', 'No price known for: ' + bill.lines.filter(l => bill.unpriced.includes(l.id)).map(l => l.name).join(', ') + '. Open the line to see why.'));
-  if (bill.budget) {
-    const left = bill.budget.amount - total.likely - plan.likely;
-    s.append(el('p', 'budget' + (left < 0 ? ' over' : ''), bill.missing.length ? `Budget ${rs(bill.budget.amount)}: a price is missing, so I cannot say` : left < 0 ? `With our estimate, ${rs(-left)} over your budget of ${rs(bill.budget.amount)}` : `${unsure ? 'Would fit' : 'Fits'} your budget of ${rs(bill.budget.amount)}, ${rs(left)} left with our estimate counted${unsure ? ', if these prices hold' : ''}`));
-  }
+    dials(t), budget(total, plan));
+  const none = [...bill.missing, ...(bill.unpriced || [])];
+  if (none.length) s.append(el('p', 'gap', 'No price for: ' + bill.lines.filter(l => none.includes(l.id)).map(l => l.name).join(', ') + '. Open the line to see why.'));
   const box = el('div', 'lines');
   for (const [g, name] of Object.entries(GROUPS)) {
     const ls = bill.lines.filter(l => l.group === g);
@@ -106,45 +102,91 @@ function draw(open) {
     for (const l of ls) d.append(...line(l, l).map((n, i) => { if (!i && l.id === open) n.open = true; return n; }));
     box.append(d);
   }
-  jump();
   s.append(box, el('p', 'foot', bill.not_checked.join('. ') + '. Prices move, so look again before you book.'));
+  const left = bill.budget && !bill.missing.length ? bill.budget.amount - total.likely - plan.likely : null;
+  if (!busy) Bot.set(left === null ? 'idle' : left < 0 ? 'worry' : 'happy');
+  Bot.facts(() => facts(total, plan, left));
 }
 
-// Places and dishes with free pictures. They come after the bill. A card appears when its picture has loaded, so there are no empty boxes.
+// What Bill says when he is pressed: only things that stand in the bill.
+function facts(total, plan, left) {
+  const t = bill.trip, nights = Math.round((new Date(t.back) - new Date(t.go)) / 864e5), top = bill.lines.filter(l => taken(l) && l.likely && l.label !== 'assumed').sort((a, b) => b.likely - a.likely)[0];
+  return [
+    left === null ? '' : left < 0 ? `${rs(-left)} over your budget, with our estimate. One night less or another hotel can help.` : `${rs(left)} of your budget is left, with our estimate counted.`,
+    total.likely ? `That is ${rs((total.likely + plan.likely) / t.people)} a person, with our estimate for ${nights} ${nights === 1 ? 'night' : 'nights'}.` : '',
+    top ? `The biggest part is ${top.name}: ${rs(top.likely)}.` : '',
+  ].filter(Boolean);
+}
+
+// People and nights: each press sends the same words that a person would type.
+function dials(t) {
+  const nights = Math.round((new Date(t.back) - new Date(t.go)) / 864e5);
+  const dial = (n, one, many, less, more, least) => {
+    const b = (sign, label, text, off) => { const x = el('button', '', sign); x.type = 'button'; x.disabled = off; x.setAttribute('aria-label', label); x.onclick = () => send(text); return x; };
+    return el('div', 'dial', b('\u2212', `One ${one} less`, less, n <= least), el('span', '', el('b', '', String(n)), ' ' + (n === 1 ? one : many)), b('+', `One ${one} more`, more, false));
+  };
+  return el('div', 'dials', dial(t.people, 'person', 'people', `What if we are ${t.people - 1}?`, `What if we are ${t.people + 1}?`, 1), dial(nights, 'night', 'nights', 'One night less', 'One more night', 1));
+}
+
+// The budget as a bar: prices with a page, our estimate beside them, and the mark that the person can move.
+function budget(total, plan) {
+  const all = total.likely + plan.likely, has = bill.budget?.amount, top = Math.ceil(Math.max(all, has || 0) * 1.35 / 5000) * 5000, part = v => (v / top * 100).toFixed(2) + '%';
+  const real = el('i', 'real'), ours = el('i', 'ours'), text = el('p', 'budget'), mark = el('input', 'mark');
+  real.style.width = part(total.likely); ours.style.width = part(plan.likely);
+  const write = v => {
+    const left = v - all; text.className = 'budget' + (v && left < 0 && !bill.missing.length ? ' over' : '');
+    text.textContent = !v ? 'Move the mark to your budget.' : bill.missing.length ? `Budget ${rs(v)}: a price is missing, so I cannot say` : left < 0 ? `${rs(-left)} over your budget of ${rs(v)}` : `${unsure ? 'Would fit' : 'Fits'} your budget of ${rs(v)}, ${rs(left)} left${unsure ? ', if these prices hold' : ''}`;
+  };
+  Object.assign(mark, { type: 'range', min: 0, max: top, step: 1000, value: has || top });
+  mark.setAttribute('aria-label', 'Your budget');
+  mark.oninput = () => { write(+mark.value); mark.setAttribute('aria-valuetext', rs(+mark.value)); };
+  mark.onchange = () => { if (+mark.value >= 1000) send(`My budget is ${mark.value}`); };
+  write(has);
+  return el('div', 'money', text, el('div', 'bar', real, ours, mark),
+    el('p', 'key', el('span', 'real', `Prices with a page ${rs(total.likely)}`), el('span', 'ours', `Our own estimate ${rs(plan.likely)} (${rs(plan.low)} to ${rs(plan.high)}), not in the price`)));
+}
+
+// Places and dishes with free pictures, first on the page. One appears when it has loaded, so there are no empty boxes. Pressing one opens it large, with its author and licence.
 let shown = null;
 const link = (text, href) => { const a = el('a', '', text); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; };
-// The cards are below the bill, so one small link next to the total leads to them once there is something to see.
-function jump() {
-  if ($('jump') || !document.querySelector('#sights .card')) return;
-  const b = el('button', '', 'Places and food'); b.id = 'jump'; b.type = 'button';
-  b.onclick = () => $('sights').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-  document.querySelector('.between').after(b);
+const large = src => src.replace(/\/\d+px-/, '/960px-');
+async function look(to) { try { return await (await fetch('/sights?to=' + encodeURIComponent(to))).json(); } catch { return { see: [], eat: [] }; } }
+function picture(c, src, ready) {
+  const i = el('img'); i.alt = ''; i.referrerPolicy = 'no-referrer'; i.onload = ready;
+  i.onerror = () => { if (i.src !== c.img) i.src = c.img; };
+  i.src = src; return i;
+}
+function open(list, k) {
+  const v = $('view'), c = list[k = (k + list.length) % list.length], b = (cls, label, text, f) => { const x = el('button', cls, text); x.type = 'button'; x.setAttribute('aria-label', label); x.onclick = f; return x; };
+  const near = c.near ? b('near', c.near, 'Find a hotel near here', () => { v.close(); send(c.near); }) : null;
+  v.replaceChildren(el('div', 'frame', picture(c, large(c.img)), b('prev', 'Picture before', '\u2039', () => open(list, k - 1)), b('next', 'Next picture', '\u203a', () => open(list, k + 1)), b('shut', 'Close', '\u00d7', () => v.close())),
+    el('div', 'about', el('b', '', c.name), el('p', '', c.what), c.fee ? el('p', '', 'Entry: ' + c.fee) : null, near,
+      el('p', 'credit', 'Picture: ', link(c.author, c.file), ', ', c.licence_url ? link(c.licence, c.licence_url) : c.licence, '. Texts from ', link('Wikivoyage', 'https://en.wikivoyage.org/wiki/' + encodeURIComponent(shown || c.to)), ' and Wikidata.')));
+  v.onkeydown = e => { if (e.key === 'ArrowRight') open(list, k + 1); if (e.key === 'ArrowLeft') open(list, k - 1); };
+  v.onclick = e => { if (e.target === v) v.close(); };
+  if (!v.open) v.showModal();
 }
 async function sights(to) {
   if (to === shown) return;
   shown = to; $('sights').replaceChildren();
-  let r;
-  try { r = await (await fetch('/sights?to=' + encodeURIComponent(to))).json(); } catch { return; }
+  const r = await look(to), list = [];
   if (to !== shown) return;
-  const foot = el('p', 'foot', 'Places and texts from ', link('Wikivoyage', 'https://en.wikivoyage.org/wiki/' + encodeURIComponent(to)), ' and Wikidata, pictures from Wikimedia Commons, some cropped.');
-  foot.hidden = true;
-  for (const [title, list] of [[`See in ${to}`, r.see], [`Eat in ${to}`, r.eat]]) {
-    const row = el('div', 'cards'), part = el('section', '', el('h3', '', title), row);
-    part.hidden = true;
-    list.forEach((c, i) => {
-      const pic = el('img'), what = el('p', 'what', c.what);
-      pic.alt = c.name; pic.referrerPolicy = 'no-referrer'; what.title = c.what;
-      const card = el('figure', 'card', pic, el('figcaption', '', el('b', '', c.name), what, c.fee ? el('p', 'what', 'Entry: ' + c.fee) : null));
-      if (c.near) { const b = el('button', '', 'Stay near here'); b.type = 'button'; b.onclick = () => { send(c.near); $('form').scrollIntoView({ block: 'center' }); };  // on a phone the chat is far above the cards
-        card.lastChild.append(b); }
-      card.lastChild.append(el('p', 'credit', link(c.author, c.file), ', ', c.licence_url ? link(c.licence, c.licence_url) : c.licence));
-      card.style.order = i;
-      pic.onload = () => { row.append(card); part.hidden = foot.hidden = false; jump(); };
-      pic.src = c.img;
-    });
-    $('sights').append(part);
+  for (let i = 0; i < Math.max(r.see.length, r.eat.length); i++) { if (r.see[i]) list.push(r.see[i]); if (r.eat[i] && i < 4) list.push({ ...r.eat[i], dish: true }); }  // places and dishes by turns
+  const row = el('div', 'strip'); $('sights').append(row);
+  list.forEach((c, k) => {
+    const b = el('button', 'pic', picture(c, c.img, e => { b.hidden = false; const small = e.target; if (!k && small.src === c.img) { const big = picture(c, large(c.img), () => { if (big.src !== c.img) small.replaceWith(big); }); } }), el('span', '', c.name)); b.type = 'button'; b.hidden = true; b.onclick = () => open(list, k);
+    row.append(b);
+  });
+}
+// Four places to begin with, each with its own picture.
+async function ideas() {
+  const all = await Promise.all(['Goa', 'Jaipur', 'Srinagar', 'Kochi'].map(async to => [to, (await look(to)).see[0]]));
+  for (const [to, c] of all) if (c) {
+    const b = el('button', 'pic', picture(c, c.img, () => { b.hidden = false; }), el('span', '', to)); b.type = 'button'; b.hidden = true; b.title = `${c.name}. Picture: ${c.author}, ${c.licence}`; b.onclick = () => send(`I'm planning ${to}`);
+    $('ideas').append(b);
   }
-  $('sights').append(foot);
+  const by = all.filter(x => x[1]).map(([, c]) => [link(c.author, c.file), ', ']).flat().slice(0, -1);
+  if (by.length) $('ideas').append(el('p', 'credit', 'Pictures from Wikimedia Commons: ', ...by));
 }
 
 // One row for each service: what it answered last time, and a switch for the two that search.
@@ -215,12 +257,13 @@ function done(r) {
 
 const ASK = { dates: ['8 to 12 January', 'Next weekend'], people: ['Just me', 'A couple', 'Family of 4', '3 friends'], elder: ['Yes', 'No'], budget: ['50000', '80000', '150000', 'Not sure'],
   wish: ['No early flight', 'Evening flight back', 'No wishes'] };
+let opening = null;
 let early = null, next = null;  // the first question, shown while the search still runs, and an answer typed before the search is over
 async function send(text) {
   text = text.trim();
   if (text && busy && early && !next) { next = { text, bubble: say('me', text) }; $('text').value = ''; tips([]); $('form').querySelector('button').disabled = true; return; }
   if (!text || busy) return;
-  busy = true; $('form').querySelector('button').disabled = true; tips([]);
+  busy = true; $('form').querySelector('button').disabled = true; tips([]); document.body.classList.add('busy'); Bot.set('look');
   if ($('text').value.trim() === text || !next) $('text').value = '';  // keep what was typed after an early answer
   if (next) { $('log').append(next.bubble); next = null; } else say('me', text);  // typed early: its bubble is already there
   early = null;
@@ -228,7 +271,7 @@ async function send(text) {
   $('work').textContent = 'Searching';
   const look = setInterval(async () => {
     try { const p = await (await fetch('/progress?chat=' + chat)).json(); if (busy && p.early && !early) { early = say('it', p.early); tips(ASK.budget); $('form').querySelector('button').disabled = false; }
-      if (busy && p.services.length) { $('work').textContent = progress(p.services); steps(box, p.steps, false); $('log').scrollTop = 1e9; } } catch { /* the answer itself will say what is wrong */ }
+      if (busy && p.services.length) { $('work').textContent = progress(p.services); Bot.write(p.services.reduce((a, x) => a + x.answered, 0) / 3); steps(box, p.steps, false); $('log').scrollTop = 1e9; } } catch { /* the answer itself will say what is wrong */ }
   }, 700);
   try {
     const res = await fetch('/say', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat, text, off: [...off], choice }) });
@@ -240,12 +283,12 @@ async function send(text) {
     if (r.bill) { bill = r.bill; draw(); sights(bill.trip.to); $('text').placeholder = 'Answer, or ask "what if"'; }
     if (r.afresh) { bill = null; choice = {}; $('bill').replaceChildren(); }
     if (early) early.textContent = r.text; else early = say('it', r.text);  // the full reply takes the place of the early question
-    if (r.sort) { order = r.sort; draw('room'); }
+    if (r.sort) { order = r.sort; opening = 'room'; }
     if (r.no_credits) say('bad', 'Produck says the credits are used up, so some prices could not be searched.');
     $('work').textContent = done(r);
     if (r.services.length) rows(r.services);
     found(r.found || []);
-    tips(!r.bill ? ["I'm planning Goa"] : (r.question === 'hotel' ? [...(r.pair || []), 'No preference'] : ASK[r.question]) || [`What if we are ${r.bill.trip.people + 1}?`, 'One more night', r.bill.trip.hotel ? 'Another hotel' : r.bill.trip.style === 'comfort' ? 'Usual trip' : 'Comfort trip']);
+    tips(!r.bill ? [] : (r.question === 'hotel' ? [...(r.pair || []), 'No preference'] : ASK[r.question]) || [`What if we are ${r.bill.trip.people + 1}?`, 'One more night', r.bill.trip.hotel ? 'Another hotel' : r.bill.trip.style === 'comfort' ? 'Usual trip' : 'Comfort trip']);
     if (r.choices?.length) kinds(r.choices);
     $('log').scrollTop = 1e9;
   } catch {
@@ -255,10 +298,10 @@ async function send(text) {
     if (next) { next.bubble.remove(); next = null; }  // an early answer makes no sense without the trip
     $('text').value = text; $('work').textContent = '';
   }
-  busy = false; early = null; $('form').querySelector('button').disabled = false; $('text').focus({ preventScroll: true });
+  busy = false; early = null; document.body.classList.remove('busy'); if (bill) draw(opening); else Bot.set('idle'); opening = null; $('form').querySelector('button').disabled = false; $('text').focus({ preventScroll: true });
   if (next) send(next.text);
 }
 
 $('form').onsubmit = e => { e.preventDefault(); send($('text').value); };
-tips(["I'm planning Goa"]);
+ideas();
 rows([]);
