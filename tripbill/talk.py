@@ -1025,6 +1025,9 @@ def _say(state, text, choice=None, given=None):
         why = {k: [w.removeprefix('but ') for w in f[k]['why'] if k == 'out' or w not in f['out']['why']] for k in ('out', 'back')}  # each reason stands with its own flight
         leg = lambda k: f"{f[k]['leaves']}" + (' there' if k == 'out' else ' back') + (f" ({', '.join(why[k][:2])})" if why[k] else '')
         add(2, f"For {f['who']} I would take the {leg('out')} and the {leg('back')}.")
+        for l in new['lines']:  # a cheaper fare of the same day, from a page that does not say which flight it is for
+            o, c = (l.get('offers') or [None])[0], l.get('chosen')
+            if o and c and o['rs'] <= c['rs'] - 200: add(2, f"{o['seller']} has {_rs(o['rs'])} a person that day for the way {'there' if l['id'] == 'flight_out' else 'back'}, {_rs(c['rs'] - o['rs'])} less, but does not say for which flight. Check it before you book.")
         if m := f['sooner']: add(2, f"Or leave at {m['leaves']} and land at {m['lands']}, {m['hours']} hours earlier, for {_rs(abs(m['extra']))} a person {'more' if m['extra'] >= 0 else 'less'}: say \"morning flight there\"." if m['leaves'] < '12:00' else f"Or leave at {m['leaves']} and land {m['hours']} hours earlier, for {_rs(abs(m['extra']))} a person {'more' if m['extra'] >= 0 else 'less'}: say \"fly there before {int(m['leaves'][:2]) + 1}:00\".")
     if f and asked_for and (wish or dates) and [f[k]['flight'] for k in ('out', 'back')] != state.get('warned') and (free := [k for k in ('out', 'back') if not f[k].get('rs')]): add(1, f"No page gives the price of {'these flights' if len(free) == 2 else 'the flight ' + ('there' if free[0] == 'out' else 'back')}, so the bill has the cheapest fare of the day. It can cost more."); state['warned'] = [f[k]['flight'] for k in ('out', 'back')]
     if not f and not new['trip']['road'] and (style in ('comfort', 'business') or elder or wish and (wish.get('out') or wish.get('back'))):
