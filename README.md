@@ -34,7 +34,7 @@ Then ask your agent: "We are 2 people in Delhi with 90,000 rupees. Does Goa from
 
 ## What we do not promise
 - By plane, any city works that has an airport with regular flights near it, and the bill says which airport. A name that several cities share is asked, and so is a country, a region or a very small place.
-- Near places, such as Mathura from Delhi, are priced by road: up to 400 km when one of them has no big airport, up to 300 km between two big cities. You can say "by car" or "by plane". The distance comes from OpenStreetMap through the free OSRM service, called directly and not through Produck. When it does not answer, we use the straight line times 1.35 and say so. The rate a kilometre is our own. A ferry is named, but has no price. Trains, buses and their tickets are not checked.
+- Near places, such as Mathura from Delhi, are priced by road: up to 400 km when one of them has no big airport, up to 300 km between two big cities. You can say "by car" or "by plane". The distance comes from a service that the app finds through Produck while it runs (see below). When that gives nothing, we ask the free OSRM service directly, not through Produck, and after that we use the straight line times 1.35 and say so. The rate a kilometre is our own. A ferry is named, but has no price. Trains, buses and their tickets are not checked.
 - It works best from, to and inside India. When neither end is in India, a fare is often "not found".
 - Abroad, food, rides and local travel are our Indian amounts times the World Bank price level of the country. They are assumed, and real prices can differ a lot. Bags, travel insurance and a visa are not in the total, and the bill says so.
 - Prices are from stored copies of pages, up to 14 days old. The bill says how old when the page does. Look again before you book.
@@ -44,8 +44,12 @@ Then ask your agent: "We are 2 people in Delhi with 90,000 rupees. Does Goa from
 - Food, local travel, rides, bags and fees are assumed, and say so.
 - Exact-day fares are not always there. On 12 new flights on less common routes and dates up to 20 February we found 11, and for one only the day after. An earlier version found 7 of 12 on another set.
 
+## Services found while the app runs
+For road distances no service is named in our code. `tripbill/find.py` tells Produck's search what we need, leaves out services that need an account of their own or cannot take the question, tries the rest on the traveller's own route, and lets code check the answer: not shorter than the straight line, not more than four times as long, a possible speed, and a road near both ends. The one that passes is asked first next time, and is replaced when it goes wrong. On 31 December Produck listed five services for this need, one could answer with our key, GraphHopper, and it answered 12 of 12 routes in our live test, with the ferry to Capri told apart from the road. So this shows finding and checking, not yet a contest between several that work.
+The page search, the dollar rate and the place search are still chosen by us.
+
 ## Data we use
-Airports: OurAirports (public domain). Cities, their other names, regions, currencies: [GeoNames](https://www.geonames.org/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), shortened by `tools/make_world.py` and `tools/make_cities.py`. Price levels: World Bank (CC BY 4.0). Road distances: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL), through [OSRM](https://project-osrm.org/).
+Airports: OurAirports (public domain). Cities, their other names, regions, currencies: [GeoNames](https://www.geonames.org/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)), shortened by `tools/make_world.py` and `tools/make_cities.py`. Price levels: World Bank (CC BY 4.0). Road distances: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL), through the service found, or [OSRM](https://project-osrm.org/).
 
 ## Status
 Trips abroad, live on 31 December: on 4 routes chosen before the run, 6 of 8 flights were found, all 6 for the exact day, and each was checked by hand against its page. The other two, Paris to Rome and back, said "not found". The reader was changed after that run, to read more currencies. Madrid to Lisbon, tried after the change, still found no fare.

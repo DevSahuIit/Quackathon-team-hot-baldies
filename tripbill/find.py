@@ -7,9 +7,9 @@ import json, math, re, threading, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from . import services as S
 
-LOG = []            # dict(need, service, state: 'refused' | 'failed' | 'chosen', why, seconds)
+LOG = []            # dict(need, service, state: 'refused' | 'failed' | 'chosen' | 'fallback', why, seconds)
 FOUND = {}          # need: (when, routes that our key can call, in the order they are tried)
-SECONDS = 9         # for one question, all candidates together
+SECONDS = 7         # for one question, all candidates together
 KEEP = 3600         # after this the services are looked up again
 _lock, _looking = threading.Lock(), threading.Lock()
 
