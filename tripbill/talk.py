@@ -226,6 +226,24 @@ MOVES = re.compile(r"\b(?:(?:switch|change|move)(?: it| that| the trip)? to|repl
 _THEIR = r"(?:friends?|brother|sister|cousin|uncle|aunt|son|daughter|parents?|mother|father|mom|dad|family|office|boss|relatives?)"
 
 
+def corrected(x):
+    """"not 4 nights, 5" means 5 nights, "not 2 people but 3" means 3 people, "not 90000, 70000" is a budget."""
+    n = rf"\d[\d,]*|{'|'.join(WORDS)}"
+    def new(m):
+        unit = m[1] or m[3]
+        return f"{m[2]} {unit}" if unit else f"budget {m[2]}" if m[2].replace(',', '').isdigit() and int(m[2].replace(',', '')) >= 1000 else m[0]
+    return re.sub(rf"\bnot (?:{n})(?<!,)(?: (nights?|days?|people|persons?))?(?:,? but|,)\s*({n})\b(?: (nights?|days?|people|persons?)\b)?", new, x)
+
+
+JOINING = re.compile(rf"\b((?:my|our|his|her|a|\d|{'|'.join(WORDS)}) (?:\w+ )?{_THEIR}) from ({_KNOWN})\b(?=[^,.;]*\b(?:joins?|joining|comes?|coming)\b)")
+
+
+def elsewhere(x, *trip):
+    """The cities on our own list that a message names besides those of this trip: "Goa and Jaipur"."""
+    names = {n: r for n, r in CITY.items() if n in places.FIXED} | {n: re.compile(rf'\b{n}\b', re.I) for n in places.GATE if n in places.FIXED}
+    return [n for _, n in sorted((m.start(), n) for n, r in names.items() if n not in trip for m in [r.search(x)] if m)]
+
+
 def asides(x, trip):
     """Take out the places that are no destination: "not Jaipur", "my friend in Mumbai likes Goa". "Mumbai is where we start" becomes "from Mumbai"."""
     x = re.sub(r"^\W*(?:forget|scrap|leave|cancel|drop) (?:it|that|this)\b[,.;]\s*", '', x)
@@ -825,6 +843,9 @@ def _say(state, text, choice=None, given=None):
     x = re.sub(rf"\b(?:{'|'.join(SHORT)})\b", lambda m: SHORT[m[0]], x)
     x = re.sub(r'\b(to|from|in|visit) la(?=\W*$|[,.!?]| (?:for|from|in|on|with|next|to)\b| \d)', r'\1 los angeles', x)  # not La Paz
     x = re.sub(r'\b(?:maybe|may be|perhaps|probably|i think|i guess)\b', ' ', x)  # "maybe 1 lakh" is not the 1st of May
+    x, note = corrected(x), []
+    for who in JOINING.finditer(x): note.append(f"I price everyone from the same city, so the way from {who[2].title()} is not in it.")
+    x = JOINING.sub(r'\1', x)
     wish, x = read_wish(x)
     if wish and not re.sub(FILLER, '', x).strip(' .,!?'): x = ''  # nothing else was said
     open_place, state['open'] = state.get('open'), None
@@ -926,6 +947,12 @@ def _say(state, text, choice=None, given=None):
     if given: frm, to = given.get('from', frm), given.get('to', None if 'to' in given else to)
     if waiting == 'from' and to and not frm: frm, to = to, None  # the answer to "Which city do you start from?"
     if frm and frm == to: return _ask(state, f'The start and the destination are both {to}. Where do you start?')
+    more = elsewhere(x, frm, to, t['from'], t['to']) if to and not hotel and near is None else []
+    if more:
+        one = f"I plan one place at a time, so {' and '.join(more)} {'is' if len(more) == 1 else 'are'} not in this. To see {'it' if len(more) == 1 else 'one of them'}, say: change to {more[0]}."
+        if state['bill'] and to == t['to'] and not frm and not re.search(r'\d', x): return _ask(state, one)
+        note.append(one)
+    elif to and state['bill'] and to != t['to'] and re.search(r"\b(?:add|also|after|both)\b", text.lower()): note.append(f"I plan one place at a time, so {t['to']} is not in this.")
     if frm: t['from'] = frm
     if to: t['to'] = to
     dates, people, budget = (None, None, None) if hotel else (read_dates(x, t, state['today']), read_people(x, waiting, t['people']), read_budget(x, waiting))
@@ -951,7 +978,7 @@ def _say(state, text, choice=None, given=None):
     if wish: t['wish'] = merge_wish(t['wish'], wish) if wish.get('clear') or wish['out'] or wish['back'] or wish.get('direct') or wish.get('fine') else t['wish']
     if aim == 'both': t['aim'] = 'both'
     if style == 'business' and people is None and 'people' not in state['told']: t['people'] = 1  # most business travellers go alone; it is said as an assumption
-    elder, said = read_elder(x), []
+    elder, said = read_elder(x), note
     if waiting == 'elder' and elder is None: elder = True if re.match(r'\W*(?:yes|yeah|yep|one|two|my)\b', x) else False if re.match(r'\W*(?:no|none|nope)\b', x) else None
     if elder is None and t['elder'] and people is not None and people < state['trip']['people'] and re.search(r'\b(?:mother|father|mom|mum|dad|parents)\b', x): elder = False  # "remove my mother": her taxis and seats go too
     fewer = elder is False and t['elder'] and people is None  # the elder stays at home, so the number changes too

@@ -7,7 +7,15 @@
   "back": "2027-01-12",
   "people": 2,
   "nights": 4,
-  "rooms": 1
+  "rooms": 1,
+  "road": null,
+  "way_by": null,
+  "place_by": null,
+  "by": null,
+  "style": "usual",
+  "elder": false,
+  "near": null,
+  "hotel": null
  },
  "lines": [
   {
@@ -18,7 +26,7 @@
    "likely": 17000,
    "high": 17000,
    "label": "found",
-   "note": "8,500 a person, read as one way, exact day. 1 seller(s). airport not stated with this fare. From a stored copy of the page read 2026-12-30. Prices move.",
+   "note": "8,500 a person, read as one way, exact day. 1 seller(s). airport not stated with this fare. From a stored copy of the page read 2026-12-31, which gives no date for its prices. Prices move.",
    "source": "https://www.ixigo.com/new-delhi-goa-flights",
    "date": "2027-01-08",
    "quote": "Fri, 08 Jan ₹8,500",
@@ -28,7 +36,19 @@
     "to",
     "go"
    ],
-   "included": true
+   "included": true,
+   "nearby": null,
+   "deal": "Cheapest we found: ₹8,500 a person at ixigo.",
+   "offers": [
+    {
+     "seller": "ixigo.com",
+     "rs": 8500,
+     "url": "https://www.ixigo.com/new-delhi-goa-flights",
+     "quote": "Fri, 08 Jan ₹8,500",
+     "day": "2027-01-08"
+    }
+   ],
+   "chosen": null
   },
   {
    "id": "flight_back",
@@ -38,7 +58,7 @@
    "likely": 16000,
    "high": 16000,
    "label": "found",
-   "note": "8,000 a person, read as one way, exact day. 1 seller(s). airport not stated with this fare. From a stored copy of the page read 2026-12-30. Prices move.",
+   "note": "8,000 a person, read as one way, exact day. 1 seller(s). airport not stated with this fare. From a stored copy of the page read 2026-12-31, which gives no date for its prices. Prices move.",
    "source": "https://www.ixigo.com/goa-new-delhi-flights",
    "date": "2027-01-12",
    "quote": "Tue, 12 Jan ₹8,000",
@@ -48,28 +68,41 @@
     "to",
     "back"
    ],
-   "included": true
+   "included": true,
+   "nearby": null,
+   "deal": "Cheapest we found: ₹8,000 a person at ixigo.",
+   "offers": [
+    {
+     "seller": "ixigo.com",
+     "rs": 8000,
+     "url": "https://www.ixigo.com/goa-new-delhi-flights",
+     "quote": "Tue, 12 Jan ₹8,000",
+     "day": "2027-01-12"
+    }
+   ],
+   "chosen": null
   },
   {
    "id": "bag",
-   "group": "must pay",
-   "name": "One 15 kg bag for two, both ways",
-   "low": 0,
-   "likely": 2500,
-   "high": 6000,
-   "label": "assumed",
-   "note": "Low: the fare includes a bag. High: a bag each. The cheapest fares are often cabin bag only.",
+   "group": "on the way",
+   "name": "A 15 kg bag",
+   "low": null,
+   "likely": null,
+   "high": null,
+   "label": "not found",
+   "note": "Not in the total. Some of the cheapest fares are cabin bag only, others include 15 kg, and the pages with the prices do not say which. Look at the fare before you book.",
    "source": null,
    "date": null,
    "quote": null,
    "depends_on": [
     "people"
    ],
-   "included": true
+   "included": true,
+   "nearby": null
   },
   {
    "id": "booking",
-   "group": "must pay",
+   "group": "on the way",
    "name": "Booking fee",
    "low": 0,
    "likely": 700,
@@ -82,11 +115,12 @@
    "depends_on": [
     "people"
    ],
-   "included": true
+   "included": true,
+   "nearby": null
   },
   {
    "id": "ride_there",
-   "group": "must pay",
+   "group": "on the way",
    "name": "Airport rides at the destination",
    "low": 1572,
    "likely": 2004,
@@ -102,24 +136,27 @@
     "to",
     "go"
    ],
-   "included": true
+   "included": true,
+   "nearby": null
   },
   {
    "id": "ride_home",
-   "group": "must pay",
+   "group": "on the way",
    "name": "Airport rides at home",
    "low": 260,
    "likely": 1000,
    "high": 2000,
    "label": "assumed",
-   "note": "Low: metro or bus. Likely: a prepaid taxi, both ways.",
+   "note": "Low: metro or bus. Middle: a prepaid taxi, both ways.",
    "source": null,
    "date": null,
    "quote": null,
    "depends_on": [
-    "people"
+    "people",
+    "style"
    ],
-   "included": true
+   "included": true,
+   "nearby": null
   },
   {
    "id": "room",
@@ -137,9 +174,11 @@
     "people",
     "to",
     "go",
-    "back"
+    "back",
+    "style"
    ],
-   "included": true
+   "included": true,
+   "nearby": null
   },
   {
    "id": "room_tax",
@@ -149,17 +188,19 @@
    "likely": 900,
    "high": 1000,
    "label": "calculated",
-   "note": "None up to 1,000 a night, 5% up to 7,500, 18% above.",
-   "source": "https://goa-tourism.com/stay/calangute-residency/",
-   "date": "2026-12-30",
-   "quote": null,
+   "note": "5% for a room up to 7,500 a night, 18% above.",
+   "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2163555",
+   "date": "2025-09-03",
+   "quote": "Reduction of GST from 12% to 5% on “Hotel Accommodation” services having value less than or equal to Rs. 7,500 per unit per day or equivalent",
    "depends_on": [
     "people",
     "to",
     "go",
-    "back"
+    "back",
+    "style"
    ],
-   "included": true
+   "included": true,
+   "nearby": null
   },
   {
    "id": "food",
@@ -176,9 +217,11 @@
    "depends_on": [
     "people",
     "go",
-    "back"
+    "back",
+    "style"
    ],
-   "included": true
+   "included": true,
+   "nearby": null
   },
   {
    "id": "local",
@@ -195,9 +238,11 @@
    "depends_on": [
     "people",
     "go",
-    "back"
+    "back",
+    "style"
    ],
-   "included": true
+   "included": true,
+   "nearby": null
   },
   {
    "id": "activities",
@@ -214,7 +259,8 @@
    "depends_on": [
     "people"
    ],
-   "included": true
+   "included": true,
+   "nearby": null
   },
   {
    "id": "insurance",
@@ -231,7 +277,8 @@
    "depends_on": [
     "people"
    ],
-   "included": true
+   "included": true,
+   "nearby": null
   },
   {
    "id": "seats",
@@ -241,49 +288,34 @@
    "likely": 1200,
    "high": 6800,
    "label": "assumed",
-   "note": "Off by default. 200 to 1,700 a seat.",
+   "note": "Counted for comfort and business trips only. 200 to 1,700 a seat.",
    "source": null,
    "date": null,
    "quote": null,
    "depends_on": [
     "people"
    ],
-   "included": false
-  },
-  {
-   "id": "reserve",
-   "group": "reserve",
-   "name": "Reserve, 10%",
-   "low": 5903,
-   "likely": 7420,
-   "high": 10072,
-   "label": "calculated",
-   "note": "For delays and surprises.",
-   "source": null,
-   "date": null,
-   "quote": null,
-   "depends_on": [
-    "people",
-    "from",
-    "to",
-    "go",
-    "back"
-   ],
-   "included": true
+   "included": false,
+   "nearby": null
   }
  ],
  "total": {
-  "low": 64935,
-  "likely": 81624,
-  "high": 110794
+  "low": 49800,
+  "likely": 51900,
+  "high": 54000
  },
  "missing": [],
- "complete": true,
+ "unpriced": [
+  "bag"
+ ],
+ "coin": null,
+ "complete": false,
  "flights_and_room": 51000,
  "budget": {
   "amount": 80000,
-  "fits": false,
-  "left": -1624
+  "fits": true,
+  "left": 8296,
+  "rest": 28100
  },
  "not_checked": [
   "Trains: not checked",
@@ -293,5 +325,118 @@
   "out": [],
   "back": []
  },
- "made": "2026-12-30T23:18:03+00:00"
+ "steps": {
+  "out": [
+   {
+    "leg": "Delhi to Goa",
+    "service": "Exa",
+    "asked": "the calendars of ixigo and MakeMyTrip",
+    "found": "the exact day, 1 seller so far",
+    "answered": true
+   },
+   {
+    "leg": "Delhi to Goa",
+    "service": "Exa",
+    "asked": "pages about that day",
+    "found": "the exact day, but no new seller",
+    "answered": true
+   },
+   {
+    "leg": "Delhi to Goa",
+    "service": "Exa",
+    "asked": "the cheapest days on five ticket sites",
+    "found": "the exact day, but no new seller",
+    "answered": true
+   },
+   {
+    "leg": "Delhi to Goa",
+    "service": "Exa",
+    "asked": "the airline's own page",
+    "found": "the exact day, but no new seller",
+    "answered": true
+   },
+   {
+    "leg": "Delhi to Goa",
+    "service": "Tavily",
+    "asked": "the calendars of six sellers",
+    "found": "the exact day, but no new seller",
+    "answered": true
+   },
+   {
+    "leg": "Delhi to Goa",
+    "service": "Tavily",
+    "asked": "fares for that month",
+    "found": "the exact day, but no new seller",
+    "answered": true
+   },
+   {
+    "leg": "Delhi to Goa",
+    "stopped": "all searches used, cheapest of 1 seller",
+    "searches": 6,
+    "of": 6
+   }
+  ],
+  "back": [
+   {
+    "leg": "Goa to Delhi",
+    "service": "Exa",
+    "asked": "the calendars of ixigo and MakeMyTrip",
+    "found": "the exact day, 1 seller so far",
+    "answered": true
+   },
+   {
+    "leg": "Goa to Delhi",
+    "service": "Exa",
+    "asked": "pages about that day",
+    "found": "the exact day, but no new seller",
+    "answered": true
+   },
+   {
+    "leg": "Goa to Delhi",
+    "service": "Exa",
+    "asked": "the cheapest days on five ticket sites",
+    "found": "no fare near that day",
+    "answered": true
+   },
+   {
+    "leg": "Goa to Delhi",
+    "service": "Exa",
+    "asked": "the airline's own page",
+    "found": "the exact day, but no new seller",
+    "answered": true
+   },
+   {
+    "leg": "Goa to Delhi",
+    "service": "Tavily",
+    "asked": "the calendars of six sellers",
+    "found": "the exact day, but no new seller",
+    "answered": true
+   },
+   {
+    "leg": "Goa to Delhi",
+    "service": "Tavily",
+    "asked": "fares for that month",
+    "found": "the exact day, but no new seller",
+    "answered": true
+   },
+   {
+    "leg": "Goa to Delhi",
+    "stopped": "all searches used, cheapest of 1 seller",
+    "searches": 6,
+    "of": 6
+   }
+  ]
+ },
+ "hotels": {
+  "sight": null,
+  "all": []
+ },
+ "fit": null,
+ "made": "2026-12-31T15:50:29+00:00",
+ "plan": {
+  "low": 9232,
+  "likely": 19804,
+  "high": 40722
+ },
+ "covers": "flights, room and tax"
 }

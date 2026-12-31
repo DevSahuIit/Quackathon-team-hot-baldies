@@ -1,5 +1,5 @@
 {
- "when": "2026-12-31T15:43:11+00:00",
+ "when": "2026-12-31T15:50:14+00:00",
  "passed": true,
  "trips": [
   {
@@ -10,7 +10,7 @@
     "2027-01-12",
     2
    ],
-   "seconds": 9.4,
+   "seconds": 10.4,
    "calls": 19,
    "failed_calls": 0,
    "problems": [],
@@ -253,10 +253,10 @@
       "likely": 810,
       "high": 1012,
       "label": "calculated",
-      "note": "None up to 1,000 a night, 5% up to 7,500, 18% above.",
-      "source": "https://goa-tourism.com/stay/calangute-residency/",
-      "date": "2026-12-30",
-      "quote": null,
+      "note": "5% for a room up to 7,500 a night, 18% above.",
+      "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2163555",
+      "date": "2025-09-03",
+      "quote": "Reduction of GST from 12% to 5% on “Hotel Accommodation” services having value less than or equal to Rs. 7,500 per unit per day or equivalent",
       "depends_on": [
        "people",
        "to",
@@ -811,7 +811,7 @@
       "The bill has the fare of the flight there. For the way back it has the cheapest fare of the day, and the flight named here can cost more."
      ]
     },
-    "made": "2026-12-31T15:42:55+00:00",
+    "made": "2026-12-31T15:49:56+00:00",
     "plan": {
      "low": 9232,
      "likely": 19804,
@@ -828,9 +828,9 @@
     "2027-01-25",
     2
    ],
-   "seconds": 9.2,
+   "seconds": 11.1,
    "calls": 16,
-   "failed_calls": 0,
+   "failed_calls": 1,
    "problems": [],
    "bill": {
     "trip": {
@@ -871,7 +871,7 @@
       ],
       "included": true,
       "nearby": null,
-      "deal": "Cheapest we found: ₹4,367 a person at ixigo, the dearest of 3 sellers is ₹5,889. The usual fare on this route in these weeks is ₹3,000, so this is a dear day. On 19 January: ₹2,500.",
+      "deal": "Cheapest we found: ₹4,367 a person at ixigo, the dearest of 3 sellers is ₹5,889. The usual fare on this route in these weeks is ₹3,369, so this is a dear day. On 19 January: ₹2,500.",
       "offers": [
        {
         "seller": "ixigo.com",
@@ -882,9 +882,9 @@
        },
        {
         "seller": "easemytrip.com",
-        "rs": 5369,
-        "url": "https://www.easemytrip.com/flights/bangalore-blr-to-goa-goi/",
-        "quote": "Jan 22 ₹5,369",
+        "rs": 5499,
+        "url": "https://www.easemytrip.com/flights/bangalore-blr-to-goa-gox/",
+        "quote": "Jan 22 ₹5,499",
         "day": "2027-01-22"
        },
        {
@@ -1059,10 +1059,10 @@
       "likely": 494,
       "high": 617,
       "label": "calculated",
-      "note": "None up to 1,000 a night, 5% up to 7,500, 18% above.",
-      "source": "https://goa-tourism.com/stay/calangute-residency/",
-      "date": "2026-12-30",
-      "quote": null,
+      "note": "5% for a room up to 7,500 a night, 18% above.",
+      "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2163555",
+      "date": "2025-09-03",
+      "quote": "Reduction of GST from 12% to 5% on “Hotel Accommodation” services having value less than or equal to Rs. 7,500 per unit per day or equivalent",
       "depends_on": [
        "people",
        "to",
@@ -1575,7 +1575,7 @@
      ]
     },
     "fit": null,
-    "made": "2026-12-31T15:43:05+00:00",
+    "made": "2026-12-31T15:50:07+00:00",
     "plan": {
      "low": 7432,
      "likely": 16504,
@@ -1592,7 +1592,7 @@
     "2027-01-17",
     2
    ],
-   "seconds": 6.2,
+   "seconds": 7.0,
    "calls": 13,
    "failed_calls": 0,
    "problems": [],
@@ -1635,7 +1635,7 @@
       ],
       "included": true,
       "nearby": null,
-      "deal": "Cheapest we found: ₹5,870 a person at ixigo. The usual fare on this route in these weeks is ₹5,870, so this is an ordinary day.",
+      "deal": "Cheapest we found: ₹5,870 a person at ixigo. The usual fare on this route in these weeks is ₹5,684, so this is an ordinary day.",
       "offers": [
        {
         "seller": "ixigo.com",
@@ -1662,10 +1662,10 @@
       "likely": 11906,
       "high": 11906,
       "label": "found",
-      "note": "5,953 a person, read as one way, exact day. 2 seller(s). UDR to Navi Mumbai (NMI). From a stored copy of the page read 2026-12-31, which says: its prices are from 26 Dec 2026. Prices move. The airports are from the address of the page. DIFFERENT AIRPORT: It lands at Navi Mumbai (NMI), but the trip leaves from Mumbai (BOM).",
-      "source": "https://www.ixigo.com/flights/udaipur-udr-to-navi-mumbai-nmi-distance",
+      "note": "5,953 a person, read as one way, exact day. 2 seller(s). UDR to Mumbai (BOM). From a stored copy of the page read 2026-12-31, which says: its calendar starts on 24 Dec 2026. Prices move. The airports are from the address of the page.",
+      "source": "https://www.easemytrip.com/flights/udaipur-udr-to-mumbai-bom/",
       "date": "2027-01-17",
-      "quote": "Sun, 17 Jan ₹5,953",
+      "quote": "Jan 17 ₹5,953",
       "depends_on": [
        "people",
        "from",
@@ -1674,20 +1674,20 @@
       ],
       "included": true,
       "nearby": null,
-      "deal": "Cheapest we found: ₹5,953 a person at ixigo. The usual fare on this route in these weeks is ₹5,953, so this is an ordinary day.",
+      "deal": "Cheapest we found: ₹5,953 a person at EaseMyTrip. The usual fare on this route in these weeks is ₹5,953, so this is an ordinary day.",
       "offers": [
-       {
-        "seller": "ixigo.com",
-        "rs": 5953,
-        "url": "https://www.ixigo.com/flights/udaipur-udr-to-navi-mumbai-nmi-distance",
-        "quote": "Sun, 17 Jan ₹5,953",
-        "day": "2027-01-17"
-       },
        {
         "seller": "easemytrip.com",
         "rs": 5953,
         "url": "https://www.easemytrip.com/flights/udaipur-udr-to-mumbai-bom/",
         "quote": "Jan 17 ₹5,953",
+        "day": "2027-01-17"
+       },
+       {
+        "seller": "ixigo.com",
+        "rs": 5953,
+        "url": "https://www.ixigo.com/flights/udaipur-udr-to-navi-mumbai-nmi-distance",
+        "quote": "Sun, 17 Jan ₹5,953",
         "day": "2027-01-17"
        }
       ],
@@ -1772,15 +1772,15 @@
      {
       "id": "room",
       "group": "must pay",
-      "name": "Room in Udaipur, 3 nights",
-      "low": 11070,
-      "likely": 14250,
-      "high": 19920,
+      "name": "Mewar Haveli, 3 nights",
+      "low": 12600,
+      "likely": 12600,
+      "high": 15750,
       "label": "calculated",
-      "note": "4,750 a room and night before tax, 1 room(s). Middle of 21 NEARBY DATE prices, within a week. Rooms of 1,000 to 7,500 only.",
-      "source": "https://www.expedia.co.in/Udaipur-City-Centre-Udaipur-Hotels-Spa-Hotels.0-n6052927-0-tSpaHotels.Travel-Guide-Filter-Hotels",
-      "date": "2027-01-17",
-      "quote": "price is ₹4,750 ₹4,988 total includes taxes & fees 17 Jan - 18 Jan 2027",
+      "note": "4,200 a room and night before tax, 1 room(s). The best value from price, rating and distance of the hotels here that we can name, rated 7 or better, from 1,000 to 7,500 a night. Guests rate it 8.4 out of 10 on Expedia. Your nights can cost more: the high end adds a quarter, our own allowance.",
+      "source": "https://www.expedia.co.in/Udaipur-District-Hotels-Mewar-Haveli.h9396837.Hotel-Information",
+      "date": "2027-01-11",
+      "quote": "price is ₹4,200 ₹4,410 total includes taxes & fees 11 Jan - 12 Jan 2027",
       "depends_on": [
        "people",
        "to",
@@ -1789,20 +1789,30 @@
        "style"
       ],
       "included": true,
-      "nearby": "within a week"
+      "nearby": "2027-01-11",
+      "offers": [
+       {
+        "seller": "expedia.co.in",
+        "rs": 4200,
+        "url": "https://www.expedia.co.in/Udaipur-District-Hotels-Mewar-Haveli.h9396837.Hotel-Information",
+        "quote": "price is ₹4,200 ₹4,410 total includes taxes & fees 11 Jan - 12 Jan 2027",
+        "day": "2027-01-11"
+       }
+      ],
+      "deal": "Rated 8.4 out of 10, 0.1 km from Lake Pichola."
      },
      {
       "id": "room_tax",
       "group": "must pay",
       "name": "Room tax (GST)",
-      "low": 554,
-      "likely": 712,
-      "high": 996,
+      "low": 630,
+      "likely": 630,
+      "high": 788,
       "label": "calculated",
-      "note": "None up to 1,000 a night, 5% up to 7,500, 18% above.",
-      "source": "https://goa-tourism.com/stay/calangute-residency/",
-      "date": "2026-12-30",
-      "quote": null,
+      "note": "5% for a room up to 7,500 a night, 18% above.",
+      "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2163555",
+      "date": "2025-09-03",
+      "quote": "Reduction of GST from 12% to 5% on “Hotel Accommodation” services having value less than or equal to Rs. 7,500 per unit per day or equivalent",
       "depends_on": [
        "people",
        "to",
@@ -1911,9 +1921,9 @@
      }
     ],
     "total": {
-     "low": 35270,
-     "likely": 38608,
-     "high": 44562
+     "low": 36876,
+     "likely": 36876,
+     "high": 40184
     },
     "missing": [],
     "unpriced": [
@@ -1921,7 +1931,7 @@
     ],
     "coin": null,
     "complete": false,
-    "flights_and_room": 37896,
+    "flights_and_room": 36246,
     "budget": null,
     "not_checked": [
      "Trains: not checked",
@@ -2058,7 +2068,7 @@
        "leg": "Udaipur to Mumbai",
        "service": "Exa",
        "asked": "the calendars of ixigo and MakeMyTrip",
-       "found": "the exact day, 1 seller so far",
+       "found": "no fare near that day",
        "answered": true
       },
       {
@@ -2087,44 +2097,44 @@
      "sight": "Lake Pichola",
      "all": [
       {
-       "name": "The Lake View Hotel – On Lake Pichola",
-       "rs": 2182,
-       "day": "2027-01-06",
-       "url": "https://www.expedia.co.in/Udaipur-District-Hotels-Lake-View-Hotel.h44815956.Hotel-Information",
-       "quote": "price is ₹2,182 ₹2,291 total includes taxes & fees 6 Jan - 7 Jan 2027",
-       "tax": 0.04995417048579287,
-       "rating": 5.0,
+       "name": "Mewar Haveli",
+       "rs": 4200,
+       "day": "2027-01-11",
+       "url": "https://www.expedia.co.in/Udaipur-District-Hotels-Mewar-Haveli.h9396837.Hotel-Information",
+       "quote": "price is ₹4,200 ₹4,410 total includes taxes & fees 11 Jan - 12 Jan 2027",
+       "tax": 0.050000000000000044,
+       "rating": 8.4,
        "near": {
-        "Jagdish Temple": {
+        "Gangaur Ghat": {
          "minutes": 1,
          "by": "walk",
          "km": 0.1
         },
         "Lake Pichola": {
-         "minutes": 2,
+         "minutes": 1,
          "by": "walk",
-         "km": 0.2
+         "km": 0.1
         },
-        "Gangaur Ghat": {
+        "Jagdish Temple": {
          "minutes": 2,
          "by": "walk",
          "km": 0.2
         },
         "City Palace": {
-         "minutes": 9,
+         "minutes": 11,
          "by": "walk",
-         "km": 0.8
+         "km": 0.9
         },
-        "Lake Fateh Sagar": {
-         "minutes": 4,
-         "by": "drive",
-         "km": 2.1
+        "Bagore-ki-Haveli Museum": {
+         "minutes": 1,
+         "by": "walk",
+         "km": 0.0
         }
        },
        "away": {
-        "minutes": 2,
+        "minutes": 1,
         "by": "walk",
-        "km": 0.2
+        "km": 0.1
        }
       },
       {
@@ -2171,7 +2181,7 @@
      ]
     },
     "fit": null,
-    "made": "2026-12-31T15:43:11+00:00",
+    "made": "2026-12-31T15:50:14+00:00",
     "plan": {
      "low": 7360,
      "likely": 16400,

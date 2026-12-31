@@ -28,7 +28,7 @@ def dated(url, text, today, tax=1.25):
                 if re.search(r'dorm|hostel|\bbunk', text[max(0, m.start() - 60):m.start()], re.I):
                     continue
                 total = rupees(re.findall(PRICE, m[0])[-1])  # the first number must be one night: times nights plus tax gives the total
-                least = 1.03 if rupees(m[1]) > 1000 else .99  # price equal to the total: tax is already in it, so we would add it twice
+                least = 1.03  # price equal to the total: tax is already in it, so we would add it twice
                 if not least <= total / (rupees(m[1]) * (last - first).days) <= tax:
                     continue
             extra = total / (rupees(m[1]) * (last - first).days) - 1 if rx is EXPEDIA else None

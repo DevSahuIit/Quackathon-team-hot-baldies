@@ -53,4 +53,7 @@ ok('the same trip is said to be the same', [r['same_as'] for r in rows], [None, 
 ok('what fits, with our estimate counted', [(r['fits'], r['over']) for r in rows], [(True, 0), (True, 0), (False, 4500), (None, None)])
 ok('luxury has no price and starts no search', (rows[3]['total'], rows[3]['why']), (None, 'needs one more search'))
 ok('without a budget nothing is judged', [r['fits'] for r in C.choices(fake)], [None] * 4)
+from tripbill import bill as B_
+ok('room tax: 5% up to 7,500, also for a cheap room, then 18%', [B_.room_tax(x) for x in (900, 7500, 7501)] == [.05, .05, .18])
+ok('its page is one of the government, with the words', all('pib.gov.in' in u and q for u, d, q in B_.GST.values()))
 print(f'price tests: {n[0] - len(bad)} of {n[0]} passed'); sys.exit(bool(bad))
