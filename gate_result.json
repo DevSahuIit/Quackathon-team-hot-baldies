@@ -1,5 +1,5 @@
 {
- "when": "2026-12-31T12:28:08+00:00",
+ "when": "2026-12-31T13:17:31+00:00",
  "passed": true,
  "trips": [
   {
@@ -10,7 +10,7 @@
     "2027-01-12",
     2
    ],
-   "seconds": 14.8,
+   "seconds": 10.8,
    "calls": 10,
    "failed_calls": 0,
    "problems": [],
@@ -23,6 +23,9 @@
      "people": 2,
      "nights": 4,
      "rooms": 1,
+     "road": null,
+     "way_by": null,
+     "by": null,
      "style": "usual",
      "elder": false,
      "near": null,
@@ -56,7 +59,7 @@
       "name": "Flight Goa to Delhi",
       "low": 15930,
       "likely": 15930,
-      "high": 17974,
+      "high": 16368,
       "label": "found",
       "note": "7,965 a person, read as one way, exact day. 2 seller(s). Goa Dabolim (GOI, south) to Delhi (DEL). From a stored copy of the page read 2026-12-31, which says: its prices are from 31 Dec 2026. Prices move. The airports are from the address of the page.",
       "source": "https://www.ixigo.com/flight-schedule/goa-new-delhi-goi-del",
@@ -293,7 +296,7 @@
       "name": "Reserve, 10%",
       "low": 6339,
       "likely": 7871,
-      "high": 10877,
+      "high": 10717,
       "label": "assumed",
       "note": "A tenth of everything above, for delays and surprises.",
       "source": null,
@@ -313,7 +316,7 @@
     "total": {
      "low": 69731,
      "likely": 86579,
-     "high": 119649
+     "high": 117883
     },
     "missing": [],
     "unpriced": [],
@@ -678,7 +681,7 @@
      ]
     },
     "fit": null,
-    "made": "2026-12-31T12:27:24+00:00"
+    "made": "2026-12-31T13:17:06+00:00"
    }
   },
   {
@@ -689,8 +692,8 @@
     "2027-01-25",
     2
    ],
-   "seconds": 13.5,
-   "calls": 10,
+   "seconds": 10.3,
+   "calls": 11,
    "failed_calls": 0,
    "problems": [],
    "bill": {
@@ -702,6 +705,9 @@
      "people": 2,
      "nights": 3,
      "rooms": 1,
+     "road": null,
+     "way_by": null,
+     "by": null,
      "style": "usual",
      "elder": false,
      "near": null,
@@ -712,14 +718,14 @@
       "id": "flight_out",
       "group": "must pay",
       "name": "Flight Bengaluru to Goa",
-      "low": 9768,
-      "likely": 9768,
+      "low": 8734,
+      "likely": 8734,
       "high": 11778,
       "label": "found",
-      "note": "4,884 a person, read as one way, exact day. 2 seller(s). BLR to Goa Dabolim (GOI, south). From a stored copy of the page read 2026-12-31, which says: its prices are from 31 Dec 2026. Prices move. The airports are from the address of the page.",
-      "source": "https://www.ixigo.com/cheap-flights/bengaluru-goa-blr-goi",
+      "note": "4,367 a person, read as one way, exact day. 2 seller(s). BLR to Goa Dabolim (GOI, south). From a stored copy of the page read 2026-12-31, which says: its prices are from 31 Dec 2026. Prices move. The airports are from the address of the page.",
+      "source": "https://www.ixigo.com/flights/bengaluru-blr-to-goa-goi-distance",
       "date": "2027-01-22",
-      "quote": "Fri, 22 Jan ₹4,884",
+      "quote": "Fri, 22 Jan ₹4,367",
       "depends_on": [
        "people",
        "from",
@@ -970,8 +976,8 @@
       "id": "reserve",
       "group": "reserve",
       "name": "Reserve, 10%",
-      "low": 3311,
-      "likely": 5136,
+      "low": 3207,
+      "likely": 5033,
       "high": 8267,
       "label": "assumed",
       "note": "A tenth of everything above, for delays and surprises.",
@@ -990,15 +996,15 @@
      }
     ],
     "total": {
-     "low": 36419,
-     "likely": 56497,
+     "low": 35281,
+     "likely": 55360,
      "high": 90936
     },
     "missing": [],
     "unpriced": [],
     "coin": null,
     "complete": true,
-    "flights_and_room": 31615,
+    "flights_and_room": 30581,
     "budget": null,
     "not_checked": [
      "Trains: not checked",
@@ -1357,7 +1363,7 @@
      ]
     },
     "fit": null,
-    "made": "2026-12-31T12:27:37+00:00"
+    "made": "2026-12-31T13:17:16+00:00"
    }
   },
   {
@@ -1368,8 +1374,8 @@
     "2027-01-17",
     2
    ],
-   "seconds": 30.8,
-   "calls": 12,
+   "seconds": 14.5,
+   "calls": 13,
    "failed_calls": 0,
    "problems": [],
    "bill": {
@@ -1381,6 +1387,9 @@
      "people": 2,
      "nights": 3,
      "rooms": 1,
+     "road": null,
+     "way_by": null,
+     "by": null,
      "style": "usual",
      "elder": false,
      "near": null,
@@ -1510,13 +1519,13 @@
       "group": "must pay",
       "name": "Room in Udaipur, 3 nights",
       "low": 11070,
-      "likely": 14040,
-      "high": 19488,
+      "likely": 14250,
+      "high": 19920,
       "label": "calculated",
-      "note": "4,680 a room and night before tax, 1 room(s). Middle of 19 NEARBY DATE prices, within a week. Rooms of 1,000 to 7,500 only.",
-      "source": "https://www.expedia.co.in/Udaipur-City-Centre-Udaipur-Hotels-Hotels-With-WiFi.0-n6052927-0-tHotelswithWiFi.Travel-Guide-Filter-Hotels",
-      "date": "2027-01-18",
-      "quote": "price is ₹4,680 ₹4,914 total includes taxes & fees 18 Jan - 19 Jan 2027",
+      "note": "4,750 a room and night before tax, 1 room(s). Middle of 21 NEARBY DATE prices, within a week. Rooms of 1,000 to 7,500 only.",
+      "source": "https://www.expedia.co.in/Udaipur-City-Centre-Udaipur-Hotels-Spa-Hotels.0-n6052927-0-tSpaHotels.Travel-Guide-Filter-Hotels",
+      "date": "2027-01-17",
+      "quote": "price is ₹4,750 ₹4,988 total includes taxes & fees 17 Jan - 18 Jan 2027",
       "depends_on": [
        "people",
        "to",
@@ -1532,8 +1541,8 @@
       "group": "must pay",
       "name": "Room tax (GST)",
       "low": 554,
-      "likely": 702,
-      "high": 974,
+      "likely": 712,
+      "high": 996,
       "label": "calculated",
       "note": "None up to 1,000 a night, 5% up to 7,500, 18% above.",
       "source": "https://goa-tourism.com/stay/calangute-residency/",
@@ -1650,8 +1659,8 @@
       "group": "reserve",
       "name": "Reserve, 10%",
       "low": 4263,
-      "likely": 5729,
-      "high": 8406,
+      "likely": 5751,
+      "high": 8451,
       "label": "assumed",
       "note": "A tenth of everything above, for delays and surprises.",
       "source": null,
@@ -1670,14 +1679,14 @@
     ],
     "total": {
      "low": 46893,
-     "likely": 63017,
-     "high": 92464
+     "likely": 63259,
+     "high": 92963
     },
     "missing": [],
     "unpriced": [],
     "coin": null,
     "complete": true,
-    "flights_and_room": 37686,
+    "flights_and_room": 37896,
     "budget": null,
     "not_checked": [
      "Trains: not checked",
@@ -1843,6 +1852,47 @@
      "sight": "Lake Pichola",
      "all": [
       {
+       "name": "Mewar Haveli",
+       "rs": 4200,
+       "day": "2027-01-11",
+       "url": "https://www.expedia.co.in/Udaipur-District-Hotels-Mewar-Haveli.h9396837.Hotel-Information",
+       "quote": "price is ₹4,200 ₹4,410 total includes taxes & fees 11 Jan - 12 Jan 2027",
+       "tax": 0.050000000000000044,
+       "rating": 8.4,
+       "near": {
+        "Gangaur Ghat": {
+         "minutes": 1,
+         "by": "walk",
+         "km": 0.1
+        },
+        "Lake Pichola": {
+         "minutes": 1,
+         "by": "walk",
+         "km": 0.1
+        },
+        "Jagdish Temple": {
+         "minutes": 2,
+         "by": "walk",
+         "km": 0.2
+        },
+        "City Palace": {
+         "minutes": 11,
+         "by": "walk",
+         "km": 0.9
+        },
+        "Bagore-ki-Haveli Museum": {
+         "minutes": 1,
+         "by": "walk",
+         "km": 0.0
+        }
+       },
+       "away": {
+        "minutes": 1,
+        "by": "walk",
+        "km": 0.1
+       }
+      },
+      {
        "name": "Trident, Udaipur",
        "rs": 13050,
        "day": "2027-01-20",
@@ -1886,7 +1936,7 @@
      ]
     },
     "fit": null,
-    "made": "2026-12-31T12:28:08+00:00"
+    "made": "2026-12-31T13:17:31+00:00"
    }
   }
  ]
