@@ -326,8 +326,8 @@ function guide(r) {
   $('ask').textContent = web || !n ? `In ${bill.trip.to}` : `${['', 'One place', 'Two places', 'Three places'][n]} ${/half a day/.test(r.text) ? 'to see' : 'close together'}`;
   $('lead').textContent = web || !n ? r.text : r.text.slice(r.text.indexOf('. ', r.text.indexOf(first(r.places.at(-1).name))) + 2); $('text').placeholder = 'Ask more about ' + bill.trip.to;
   const pics = el('div', 'ideas spots', ...r.places.map(c => el('div', 'pic', picture(c, c.img, () => {}), el('span', '', first(c.name)), c.fee ? el('small', '', c.fee) : '')), n ? el('p', 'credit', 'Pictures from Wikimedia Commons: ', ...r.places.flatMap(c => [link(c.author, c.file), ', ']).slice(0, -1)) : '');
-  if (web) $('work').textContent = 'Read from web pages just now';
-  $('tips').className = 'tips wide'; $('tips').replaceChildren(web ? el('p', 'small read', 'Read on ', ...r.pages.flatMap(p => [link(p.name, p.url), ', ']).slice(0, -1), '. Hours can change, so check before you go.') : '', n ? pics : '', el('div', 'acts', button('', 'Other places', () => send('other places to see')), button('plain', 'Back to the price', () => answer(''))));
+  if (web) $('work').textContent = r.by ? `From ${r.by}, just now` : 'Read from web pages just now';
+  $('tips').className = 'tips wide'; $('tips').replaceChildren(web ? el('p', 'small read', r.by ? `On ${r.by}: ` : 'Read on ', ...r.pages.flatMap(p => [link(p.name, p.url), ', ']).slice(0, -1), '. Hours can change, so check before you go.') : '', n ? pics : '', el('div', 'acts', button('', 'Other places', () => send('other places to see')), button('plain', 'Back to the price', () => answer(''))));
 }
 function answer(text) { show('result'); asking = null; $('ask').textContent = ''; $('lead').textContent = text || ''; $('tips').replaceChildren(); $('text').placeholder = 'Ask or change anything'; }
 

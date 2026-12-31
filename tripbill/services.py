@@ -142,10 +142,15 @@ def exa(query, n=5, chars=6000, domains=None):
     return _pages(call('exa:post:/search', {'body': body}), 'text')
 
 
+def asks():
+    """May questions about the place go out? Yes when live; on saved prices only with TRIPBILL_ASK=live."""
+    return mode() == 'live' or os.environ.get('TRIPBILL_ASK') == 'live'
+
+
 def answer(question):
     """A short answer with the pages behind it, or None. TRIPBILL_ASK=live asks also when the rest runs on saved answers."""
     args = {'body': {'query': question}}
-    if mode() != 'live' and os.environ.get('TRIPBILL_ASK') != 'live': return call('exa:post:/answer', args, 9)
+    if not asks(): return call('exa:post:/answer', args, 9)
     for wait in (0, 1, 2):  # a 504 comes back at once and is gone a second later. Without credits we do not wait: the person gets our own list
         time.sleep(wait)
         if out := once('exa:post:/answer', args, 9): return out

@@ -2,7 +2,7 @@
 Without an answer, spots() takes three places that lie close together from our own cards.json. Nothing here ever changes the bill.
 
 It says what we do not know: opening hours, taxi prices at night, and where the person is, until they name it."""
-import itertools, re
+import datetime as D, itertools, re
 from . import bill as B, places, services as S, sights
 
 NOT = r"\b(?:cheap\w*|price[sd]?|costs?|how much|hotels?|rooms?|options?|flights?|budget|bill|undo|tickets?)\b"
@@ -72,6 +72,65 @@ def reply(state, x, find):
     if g['asks']: words += ' Where will you be? Name the area, and I start from there.'
     state['guide'] = g
     return words, [dict({k: c[k] for k in ('name', 'img', 'file', 'author', 'licence', 'licence_url')}, fee=fee(c).strip(' ()')) for c in way]
+
+
+MAPS = 'GOOGLE_MAPS_TEXT_SEARCH'
+FIELDS = 'places.displayName,places.rating,places.userRatingCount,places.regularOpeningHours,places.location,places.googleMapsUri,places.businessStatus'
+
+
+def _hour(s):
+    """'2pm' is 14.0, 'noon' 12.0, 'lunch' 14.0; None when there is no hour."""
+    if s in ('noon', 'lunch'): return dict(noon=12.0, lunch=14.0)[s]
+    m = re.fullmatch(r'(\d\d?)(?::(\d\d))? ?(am|pm)', s or '')
+    return int(m[1]) % 12 + 12 * (m[3] == 'pm') + int(m[2] or 0) / 60 if m else None
+
+
+def _clock(h):
+    h %= 24; return f"{int(h) % 12 or 12}{f':{round(h % 1 * 60):02d}' if h % 1 else ''} {'pm' if h >= 12 else 'am'}"
+
+
+def _open(p, day):
+    """(opens, closes) on this day, in hours; closing after midnight is above 24. None when it is closed or not known."""
+    hours = (p.get('regularOpeningHours') or {}).get('periods') or []
+    if len(hours) == 1 and not hours[0].get('close'): return 0.0, 24.0  # always open
+    of = lambda x: x.get('hour', 0) + x.get('minute', 0) / 60
+    mine = [(of(h['open']), of(h['close']) + 24 * (h['close'].get('day') != h['open'].get('day'))) for h in hours if h.get('open') and h.get('close') and h['open'].get('day', 0) == (day.weekday() + 1) % 7]
+    return (min(a for a, _ in mine), max(b for _, b in mine)) if mine else None
+
+
+def maps(state, x, run):
+    """(words, pages, places) from Google Maps, or None: places that are open when the person is free, near each other, the one that closes first comes first.
+    run(tool, arguments, seconds) is apps.run, which needs the Produck program on this computer."""
+    eat = bool(re.search(FOOD, x) or re.search(r'\b(?:restaurants?|cafes?|dhabas?)\b', x))
+    if not (eat or re.search(SEE, x) or re.search(FREE, x)) or re.search(NOT, x): return None
+    t, g = state['trip'], dict(state.get('guide') or {}); name = area(x, False)
+    if name: g['name'] = name.title()
+    if free := re.search(FREE, x):
+        if at := free['at'] or free['at2']: g['free'] = f"{free['side'] or free['side2']} {at}"
+    side, _, at = (g.get('free') or '').partition(' '); hour = _hour(at)
+    after, before = (hour, 24.0) if hour is not None and side in ('after', 'from', 'by', 'at') else (9.0, hour) if hour is not None else (None, None)
+    day = next((d for i in range((t['back'] - t['go']).days + 1) if (d := t['go'] + D.timedelta(i)).day == int((re.search(r'\bon (?:the )?(\d\d?)\b(?! ?(?:am|pm|:))', x) or [0, 0])[1])), t['go'])
+    r = run(MAPS, dict(textQuery=f"{'restaurants for local food' if eat else 'tourist attractions'} {'near ' + g['name'] + ', ' if g.get('name') else 'in '}{t['to']}", maxResultCount=12, fieldMask=FIELDS), 5)
+    seen = g.get('seen', []) if re.search(r'\b(?:more|other|else|another|different)\b', x) else []
+    rows = []
+    for p in (r or {}).get('places') or []:
+        n, w, o = (p.get('displayName') or {}).get('text'), p.get('location') or {}, _open(p, day)
+        if not n or n in seen or p.get('businessStatus') != 'OPERATIONAL' or not o or 'latitude' not in w or not str(p.get('googleMapsUri', '')).startswith('https://maps.google.com/') or p.get('rating', 0) < 4 or p.get('userRatingCount', 0) < 100: continue
+        if after is not None and (o[0] > min(before, max(after, 18.0)) or o[1] < after + 1.5): continue  # shut, or shut too soon
+        rows.append(dict(name=n, at=(w['latitude'], w['longitude']), closes=o[1], url=p['googleMapsUri'], rating=p['rating']))
+    if len(rows) < 2: return None
+    span = lambda way: max(B.road_km(a['at'], b['at']) for a in way for b in way)
+    way = rows[:3] if eat else min(itertools.combinations(rows[:7], min(3, len(rows))), key=span)
+    if not eat: way = sorted(way, key=lambda p: p['closes'])
+    until = lambda p: 'always open' if p['closes'] == 24 else f"open until {_clock(p['closes'])}"
+    said = [f"{p['name']} ({until(p)})" for p in way]
+    words = ('For local food: ' if eat else f"Free {g['free']}: " if g.get('free') else '') + f"{', '.join(said[:-1])} and {said[-1]}."
+    if not eat: words += f" About {max(1, round(span(way) / 1.35))} km apart on the map; the road can be longer."  # road_km is 1.35 times the straight line, and a fort on a hill is much further by road
+    if not eat and re.search(r'\b(?:taxi|cab|night|late|auto)\b', x): words += ' Go back before it is late: I have no night prices for taxis.'
+    g['seen'] = seen + [p['name'] for p in way]; state['guide'] = g
+    same = lambda c: next((p for p in way if c['name'].split(' (')[0].lower().removeprefix('the ') in p['name'].lower() or p['name'].lower().removeprefix('the ') in c['name'].lower()), None)
+    pics = [dict({k: c[k] for k in ('name', 'img', 'file', 'author', 'licence', 'licence_url')}, fee=fee(c).strip(' ()')) for c in sights.look(t['to'])['see'] if same(c)]
+    return words, [dict(name=p['name'], url=p['url']) for p in way], pics
 
 
 TOPIC = r"\b(?:weather|rain\w*|cold|hot|warm|snow\w*|temperature|fog\w*|clothes|wear|pack|festivals?|events?|holidays?|crowd\w*|safe\w*|markets?|shopping|souvenirs?|temples?|night ?life|party|parties|clubs?|cafes?|restaurants?|dhabas?|street food|auto|rickshaws?|metro|local bus\w*|taxis?|cabs?|uber|ola|opening hours?|timings?|closed|open|hospital|atm|scams?|language|treks?|hik\w+|beaches|itinerary|plan my day)\b"

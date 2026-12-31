@@ -1057,8 +1057,14 @@ def _message_with(state, note, words):
 
 def _web(state, text):
     """A question about the place, answered from web pages. The bill stays as it is."""
-    before = len(S.CALLS); r = guide.web(state, text)
-    return r and dict(_ask(dict(state, waiting=None), r[0]), question=state['waiting'], pages=r[1], places=r[2], guide=True, calls=len(S.CALLS) - before)
+    before, r, x = len(S.CALLS), None, re.sub(r'\s+', ' ', text.lower().replace('’', "'")).strip()
+    if S.asks():
+        try: from . import apps
+        except ImportError: apps = None  # without the Produck program the web answer is enough
+        r = apps and guide.maps(state, x, apps.run)
+    by = 'Google Maps' if r else ''
+    r = r or guide.web(state, text)
+    return r and dict(_ask(dict(state, waiting=None), r[0]), question=state['waiting'], pages=r[1], places=r[2], by=by, guide=True, calls=len(S.CALLS) - before)
 
 
 def _nearest(state, text):

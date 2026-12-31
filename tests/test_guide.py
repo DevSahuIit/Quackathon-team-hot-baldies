@@ -37,4 +37,18 @@ ok('the budget is not sent', '98' not in sent[0] and 'Jaipur' in sent[0])
 ANSWER = 'OTHER.'; ok('no answer about something else', guide.web(dict(trip=trip), 'who won the match') is None)
 for q in ('is it cold there?', 'what about food', 'is taxi safe at night', 'any festival then?', 'which market is good for shopping'): ok(('about the place', q), guide.about(q))
 for q in ('make it cheaper', 'another hotel', 'we are a party of 5', 'open the bill', 'by bus', 'is the hotel safe?', 'my budget is 20k', 'when is the flight'): ok(('about the bill', q), not guide.about(q))
+def spot(name, lat, lon, opens, closes, **k):
+    return dict(dict(displayName=dict(text=name), location=dict(latitude=lat, longitude=lon), rating=4.5, userRatingCount=5000, businessStatus='OPERATIONAL', googleMapsUri='https://maps.google.com/?cid=1',
+                     regularOpeningHours=dict(periods=[dict(open=dict(day=d, hour=opens, minute=0), close=dict(day=d, hour=int(closes), minute=int(closes % 1 * 60))) for d in range(7) if d not in k.get('shut', ())])), **{a: b for a, b in k.items() if a != 'shut'})
+MAP = [spot('Hawa Mahal', 26.924, 75.8267, 9, 18.5), spot('The City Palace', 26.9258, 75.8237, 9, 19.5), spot('Albert Hall', 26.9118, 75.8195, 9, 17), spot('Shut Thursday', 26.925, 75.825, 9, 20, shut=(4,)),
+       spot('Morning Only', 26.925, 75.825, 6, 12), spot('Far Fort', 27.3, 75.1, 9, 23), spot('Closed For Good', 26.925, 75.825, 9, 20, businessStatus='CLOSED_PERMANENTLY'), spot('Poor Place', 26.925, 75.825, 9, 20, rating=3.1)]
+calls = []
+def run(tool, args, seconds): calls.append(args['textQuery']); return dict(places=MAP)
+st = dict(trip=trip); r = guide.maps(st, 'i am free after 2pm on 14 can i enjoy the city?', run)
+ok('open when the person is free, the first to close comes first', r and [p['name'] for p in r[1]] == ['Albert Hall', 'Hawa Mahal', 'The City Palace'] and 'open until 5 pm' in r[0] and 'open until 6:30 pm' in r[0] and [p['name'] for p in r[2]][:1] == ['Hawa Mahal'])
+ok('near the college', guide.maps(st, 'my college is near sitapura, what can i see', run) and calls[-1] == 'tourist attractions near Sitapura, Jaipur')
+ok('others are others on the map too', guide.maps(st, 'other places to see', run) is None)
+ok('food', 'For local food' in guide.maps(dict(trip=trip), 'what about food?', run)[0] and calls[-1] == 'restaurants for local food in Jaipur')
+ok('no map, no answer', guide.maps(dict(trip=trip), 'places to see', lambda *a: None) is None and guide.maps(dict(trip=trip), 'is it cold?', run) is None)
+ok('hours', [guide._hour(q) for q in ('2pm', '12 am', '2:30 pm', 'noon')] == [14, 0, 14.5, 12] and guide._clock(24.5) == '12:30 am')
 print('guide tests:', 'all passed' if not bad else f'{len(bad)} wrong'); sys.exit(bool(bad))
