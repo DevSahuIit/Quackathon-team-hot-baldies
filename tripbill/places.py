@@ -76,6 +76,13 @@ def learn(p):
     return name
 
 
+def where(place):
+    """(latitude, longitude) of a place in the tables, or None."""
+    if place in WHERE: return WHERE[place]
+    town = max((c for c in world.cities()[0].get(world.plain(place), []) if c['country_code'] == country(place)), key=lambda c: c['population'], default=None)
+    return (town['latitude'], town['longitude']) if town else SPOT[codes(place)[0]] if place in AIR else None
+
+
 def codes(city):
     return AIR[city][0].split()
 

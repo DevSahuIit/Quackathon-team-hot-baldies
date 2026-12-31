@@ -89,8 +89,8 @@ function draw(open) {
   if (!['flight_out', 'flight_back', 'room'].some(x => bill.missing.includes(x))) {
     const i = el('i'); i.style.width = 100 * part / total.likely + '%';
     const bar = el('div', 'split', i); bar.setAttribute('aria-hidden', 'true');
-    const read = bill.lines.every(l => !['flight_out', 'flight_back', 'room'].includes(l.id) || l.label !== 'assumed');  // with a service off, the room can be a guess
-    s.append(bar, el('p', 'halves', el('span', '', `Flights and room ${rs(part)}${read ? ', from web prices' : ''}`), el('span', '', `The rest ${rs(total.likely - part)}, mostly our estimates`)));
+    const read = bill.lines.every(l => !['flight_out', 'flight_back', 'road_out', 'road_back', 'room'].includes(l.id) || l.label !== 'assumed');  // with a service off, the room can be a guess
+    s.append(bar, el('p', 'halves', el('span', '', `${bill.trip.road ? 'Road and room' : 'Flights and room'} ${rs(part)}${read ? ', from web prices' : ''}`), el('span', '', `The rest ${rs(total.likely - part)}, mostly our estimates`)));
   }
   if (bill.budget) {
     const left = bill.budget.amount - total.likely;

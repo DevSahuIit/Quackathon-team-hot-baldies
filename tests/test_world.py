@@ -16,7 +16,7 @@ def call(route, a, timeout=20):
     if 'frankfurter' in route: return {'rate': 25.0}
     q = a['body']['query']; days = [TODAY + D.timedelta(i) for i in range(1, 60)]
     if 'hotel' in q.lower():
-        tax = 1.05 if re.search('Ooty|Calangute|Agra|Delhi', q) else 1.276; base = 4000 if tax < 1.1 else 9000
+        tax = 1.05 if re.search('Ooty|Calangute|Agra|Delhi|Mathura|Vrindavan|Pushkar|Nainital|Rishikesh|Ayodhya|Lonavla|Kochi|Jaipur', q) else 1.276; base = 4000 if tax < 1.1 else 9000
         city = re.sub(r'^(?:3 star hotels in|best hotels in) ', '', q).split(' hotel')[0].split(',')[0].split()[0]
         t = ' '.join(f'The price is ₹{base + i:,} ₹{round((base + i) * tax):,} total includes taxes & fees {d:%-d %b} - {d + D.timedelta(1):%-d %b %Y}' for i, d in enumerate(days))
         return {'results': [{'url': f'https://www.expedia.co.in/{city}-Hotels', 'text': t, 'content': t}]}
@@ -95,7 +95,7 @@ if __name__ == '__main__':
         trip(['Delhi to ' + said + ' ' + DATES], 'Delhi', to)
     s, r = trip(['Delhi to Paris, Texas ' + DATES], 'Delhi', 'Paris, Texas'); s, r = chat('Delhi to Paris'); ok('Paris alone is in France', P.country(s['trip']['to']) == 'FR')
     s, r = chat('Delhi to Kiev'); ok('no flights to Kyiv, and no airport in another country', r['bill'] is None and 'no airport' in r['text'])
-    for said, city in (('trip to Kerala', 'K'), ('trip to Kashmir', 'Srinagar'), ('trip to Ladakh', 'Leh'), ('trip to Tuscany', 'Florence')):
+    for said, city in (('trip to Kerala', 'K'), ('trip to Kashmir', 'Srinagar'), ('trip to Ladakh', 'Leh'), ('trip to Tuscany', 'Florence'), ('trip to Himachal', 'Shimla')):
         s, r = chat(said); ok(f'{said}: which city', r['bill'] is None and 'is a region of' in r['text'] and city in r['text'])
     s, r = trip(['Delhi to Mysuru ' + DATES], 'Delhi', 'Mysuru'); ok('hotel pages under the old name count', rooms.about('https://www.expedia.co.in/Mysore-Hotels.d1', P.NAMES['Mysuru']))
     trip(['trip to Kerala', 'Kochi'], 'Delhi', 'Kochi'); s, r = chat('trip to Georgia'); ok('Georgia is a country here', 'whole country' in r['text'])
@@ -108,7 +108,24 @@ if __name__ == '__main__':
     for name in ('birmingham', 'san jose', 'valencia'): ok(f'{name} is still asked', one(name)['kind'] == 'which')
     P.learn(dict(kind='place', name='Noida', asked='noida', region='Uttar Pradesh', code='IN', country='India', currency='INR', spot=(28.58, 77.33), airports=['DEL', 'DXN'], own=True))
     day = dict(go=GO, back=BACK, people=2)
-    ok('no flight between two towns with one airport', 'same airport' in (T._problem({'from': 'Delhi', 'to': 'Noida', **day}, TODAY) or '') and T._problem({'from': 'Delhi', 'to': 'Dubai', **day}, TODAY) is None)
+    ok('two towns with one airport go by road', T._problem({'from': 'Delhi', 'to': 'Noida', **day}, TODAY) is None and 15 < B.by_road('Delhi', 'Noida') < 40 and T._problem({'from': 'Delhi', 'to': 'Dubai', **day}, TODAY) is None)
+    ok('a city with the name of its region is a city', one('phuket')['kind'] == 'place' and one('kyoto')['kind'] == 'place')
+    # by road: near places without a big airport
+    ids = lambda r: {l['id'] for l in r['bill']['lines']}
+    s, r = chat('okay i want to travel to mathura'); ok('Mathura gets a bill at once', s['trip']['to'] == 'Mathura' and r['bill'] and 'by road' in r['text'] and 120 < r['bill']['trip']['road'] < 220)
+    ok('by road there is no flight, bag, seat or airport', 'road_out' in ids(r) and not ids(r) & {'flight_out', 'flight_back', 'bag', 'booking', 'ride_there', 'ride_home', 'seats'} and r['bill']['fit'] is None)
+    ok('the road price is ours, and says so', line(r, 'road_out')['label'] == 'assumed' and 'No timetable' in line(r, 'road_out')['note'] and line(r, 'road_out')['low'] < line(r, 'road_out')['likely'])
+    ok('no missing flight is said', not {'flight_out', 'flight_back'} & set(r['bill']['missing']))
+    r = T.say(s, 'from Mumbai'); ok('from far away it is a flight again', 'flight_out' in ids(r) and r['bill']['trip']['road'] is None and 'Delhi' in r['text']); r = T.say(s, 'undo'); ok('and undo goes back to the road', 'road_out' in ids(r))
+    r = T.say(s, 'add seats'); ok('no seats by road', 'by road' in r['text']); r = T.say(s, 'we are 3 with my grandmother'); ok('an elder by road', 'seats' not in r['text'] and line(r, 'road_out')['low'] == line(r, 'road_out')['likely'])
+    for a, b in (('Delhi', 'Vrindavan'), ('Jaipur', 'Pushkar'), ('Delhi', 'Nainital'), ('Delhi', 'Agra'), ('Delhi', 'Rishikesh'), ('Dubai', 'Abu Dhabi')):
+        s, r = chat(f'{a} to {b} {DATES}')
+        if r['question'] is None and r['bill'] is None or s.get('open'): r = T.say(s, 'yes')
+        ok(f'{a} to {b} by road', s['trip']['to'] == b and r['bill'] and r['bill']['trip']['road'])
+    ok('known cities still fly', not chat('Delhi to Jaipur ' + DATES)[1]['bill']['trip']['road'] and not chat('Mumbai to Goa ' + DATES)[1]['bill']['trip']['road'])
+    s, r = chat('i want to visit ayodhya'); ok('an airport with another name', P.codes(P.gateway('Ayodhya')) == ['AYJ'])
+    s, r = chat('Delhi'); ok('our own start as the destination', r['bill'] is None and 'start from' in r['text'])
+    s, r = chat('Mumbai to Lonavala'); ok('a spelling mistake is asked', 'Did you mean Lonavla' in r['text']); r = T.say(s, 'yes'); ok('and yes plans it', s['trip']['to'] == 'Lonavla' and s['trip']['from'] == 'Mumbai' and r['bill']['trip']['road'])
     # pages: another route on the same page is still refused
     page = lambda t, u='https://www.ixigo.com/x': [f['rs'] for f in fares.page_fares(u, t, 'Delhi', 'Dubai', GO)]
     g = f'{GO:%-d %b}'

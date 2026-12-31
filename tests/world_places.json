@@ -6667,5 +6667,920 @@
 "latitude": 48.17065,
 "longitude": -122.3646
 }
-]
+],
+"mathura|": [
+{
+"name": "Mathura",
+"admin1": "Uttar Pradesh",
+"country_code": "IN",
+"population": 330511,
+"feature_code": "PPL",
+"latitude": 27.5035,
+"longitude": 77.67215
+},
+{
+"name": "Madurai",
+"admin1": "Tamil Nadu",
+"country_code": "IN",
+"population": 1465625,
+"feature_code": "PPLA2",
+"latitude": 9.919,
+"longitude": 78.11953
+},
+{
+"name": "Mathura",
+"admin1": "Rajshahi Division",
+"country_code": "BD",
+"feature_code": "PPL",
+"latitude": 24.95179,
+"longitude": 89.33359
+},
+{
+"name": "Mathura",
+"admin1": "Rajshahi Division",
+"country_code": "BD",
+"feature_code": "PPL",
+"latitude": 24.45,
+"longitude": 88.61667
+},
+{
+"name": "Mathura",
+"admin1": "Uttar Pradesh",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 27.57957,
+"longitude": 82.059
+},
+{
+"name": "Mathura",
+"admin1": "Andaman and Nicobar",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 11.71667,
+"longitude": 92.68333
+},
+{
+"name": "Māthura",
+"admin1": "Dhaka Division",
+"country_code": "BD",
+"feature_code": "PPL",
+"latitude": 23.92773,
+"longitude": 89.70576
+},
+{
+"name": "Mathura",
+"admin1": "Rajshahi Division",
+"country_code": "BD",
+"feature_code": "PPL",
+"latitude": 25.06687,
+"longitude": 89.43482
+},
+{
+"name": "Mathura",
+"admin1": "West Bengal",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 21.99795,
+"longitude": 87.63596
+},
+{
+"name": "Mathura",
+"admin1": "West Bengal",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 22.78256,
+"longitude": 88.4864
+},
+{
+"name": "Mathura",
+"admin1": "Uttar Pradesh",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 25.78019,
+"longitude": 82.00112
+},
+{
+"name": "Mathura",
+"admin1": "Uttar Pradesh",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 25.71096,
+"longitude": 82.37048
+},
+{
+"name": "Mathura",
+"admin1": "Uttar Pradesh",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 27.27069,
+"longitude": 81.68931
+},
+{
+"name": "Mathura",
+"admin1": "Uttar Pradesh",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 27.2548,
+"longitude": 81.70556
+},
+{
+"name": "Mathura",
+"admin1": "Uttar Pradesh",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 27.39036,
+"longitude": 82.4272
+},
+{
+"name": "Mathura",
+"admin1": "Uttar Pradesh",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 26.18035,
+"longitude": 82.14208
+},
+{
+"name": "Mathura",
+"admin1": "Uttar Pradesh",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 26.54111,
+"longitude": 83.57553
+},
+{
+"name": "Mathura",
+"admin1": "Uttar Pradesh",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 26.43674,
+"longitude": 83.64256
+},
+{
+"name": "Mathura",
+"admin1": "Uttar Pradesh",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 25.52415,
+"longitude": 81.97818
+},
+{
+"name": "Mathura",
+"admin1": "Uttar Pradesh",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 27.79482,
+"longitude": 81.44681
+}
+],
+"vrindavan|": [
+{
+"name": "Vrindāvan",
+"admin1": "Uttar Pradesh",
+"country_code": "IN",
+"population": 60195,
+"feature_code": "PPL",
+"latitude": 27.58105,
+"longitude": 77.69662
+}
+],
+"pushkar|": [
+{
+"name": "Pushkar",
+"admin1": "Rajasthan",
+"country_code": "IN",
+"population": 21626,
+"feature_code": "PPL",
+"latitude": 26.49022,
+"longitude": 74.55211
+},
+{
+"name": "Pushkar",
+"admin1": "Jammu and Kashmir",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 33.79949,
+"longitude": 75.18663
+},
+{
+"name": "Pushkari",
+"admin1": "Khyber Pakhtunkhwa",
+"country_code": "PK",
+"feature_code": "MT",
+"latitude": 35.7807,
+"longitude": 72.1224
+},
+{
+"name": "Pushkari",
+"admin1": "Chernihiv Oblast",
+"country_code": "UA",
+"population": 376,
+"feature_code": "PPL",
+"latitude": 52.19849,
+"longitude": 33.2947
+},
+{
+"name": "Pushkari",
+"admin1": "Kirov Oblast",
+"country_code": "RU",
+"feature_code": "PPL",
+"latitude": 58.81667,
+"longitude": 50.45
+},
+{
+"name": "Pushkari",
+"admin1": "Udmurtiya Republic",
+"country_code": "RU",
+"feature_code": "PPL",
+"latitude": 57.2086,
+"longitude": 53.24888
+},
+{
+"name": "Pushkari",
+"admin1": "Tver Oblast",
+"country_code": "RU",
+"feature_code": "PPL",
+"latitude": 55.89294,
+"longitude": 32.98363
+},
+{
+"name": "Pushkari",
+"admin1": "Ryazan Oblast",
+"country_code": "RU",
+"feature_code": "PPL",
+"latitude": 54.2753,
+"longitude": 39.0907
+},
+{
+"name": "Pushkari",
+"admin1": "Tula Oblast",
+"country_code": "RU",
+"feature_code": "PPL",
+"latitude": 54.15152,
+"longitude": 38.67737
+},
+{
+"name": "Pushkari",
+"admin1": "Lipetsk Oblast",
+"country_code": "RU",
+"feature_code": "PPL",
+"latitude": 53.25,
+"longitude": 39.16667
+},
+{
+"name": "Pushkari",
+"admin1": "Tula Oblast",
+"country_code": "RU",
+"feature_code": "PPL",
+"latitude": 53.1134,
+"longitude": 38.16963
+},
+{
+"name": "Pushkari",
+"admin1": "Bryansk Oblast",
+"country_code": "RU",
+"feature_code": "PPL",
+"latitude": 52.84958,
+"longitude": 33.23703
+},
+{
+"name": "Pushkari",
+"admin1": "Tambov Oblast",
+"country_code": "RU",
+"feature_code": "PPL",
+"latitude": 52.74721,
+"longitude": 41.33163
+},
+{
+"name": "Pushkari",
+"admin1": "Lipetsk Oblast",
+"country_code": "RU",
+"feature_code": "PPL",
+"latitude": 52.17878,
+"longitude": 39.81404
+},
+{
+"name": "Pushkari",
+"admin1": "Vitebsk",
+"country_code": "BY",
+"feature_code": "PPL",
+"latitude": 55.20623,
+"longitude": 30.38952
+},
+{
+"name": "Pushkari",
+"admin1": "Vitebsk",
+"country_code": "BY",
+"feature_code": "PPL",
+"latitude": 55.16692,
+"longitude": 29.88225
+},
+{
+"name": "Pushkari",
+"admin1": "Chernihiv Oblast",
+"country_code": "UA",
+"feature_code": "PPL",
+"latitude": 51.69619,
+"longitude": 30.93978
+},
+{
+"name": "Pushkari",
+"admin1": "Poltava Oblast",
+"country_code": "UA",
+"feature_code": "PPL",
+"latitude": 49.56667,
+"longitude": 34.3
+},
+{
+"name": "Pushkari",
+"admin1": "Tver Oblast",
+"country_code": "RU",
+"feature_code": "PPL",
+"latitude": 55.89972,
+"longitude": 32.00194
+},
+{
+"name": "Pushkari",
+"admin1": "Khyber Pakhtunkhwa",
+"country_code": "PK",
+"feature_code": "PPL",
+"latitude": 35.24372,
+"longitude": 73.46046
+}
+],
+"nainital|": [
+{
+"name": "Nainital",
+"admin1": "Uttarakhand",
+"country_code": "IN",
+"population": 42309,
+"feature_code": "PPL",
+"latitude": 29.39743,
+"longitude": 79.44686
+}
+],
+"ayodhya|": [
+{
+"name": "Ayodhya",
+"admin1": "Uttar Pradesh",
+"country_code": "IN",
+"population": 53293,
+"feature_code": "PPL",
+"latitude": 26.79909,
+"longitude": 82.2047
+},
+{
+"name": "Ayodhya",
+"admin1": "Odisha",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 21.63333,
+"longitude": 86.6
+},
+{
+"name": "Ayodhya",
+"admin1": "Telangana",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 17.6021,
+"longitude": 79.95564
+},
+{
+"name": "Ayodhya",
+"admin1": "Karnataka",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 15.34609,
+"longitude": 76.40492
+},
+{
+"name": "Ayodhyāpur",
+"admin1": "Telangana",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 17.05493,
+"longitude": 78.08631
+},
+{
+"name": "Ayodhyāpur",
+"admin1": "Telangana",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 17.79679,
+"longitude": 79.9494
+},
+{
+"name": "Ayodhyapuri",
+"admin1": "Bagmati Province",
+"country_code": "NP",
+"feature_code": "PPLL",
+"latitude": 27.43048,
+"longitude": 84.40296
+},
+{
+"name": "Ayodhyāpattanam",
+"admin1": "Tamil Nadu",
+"country_code": "IN",
+"population": 11517,
+"feature_code": "PPL",
+"latitude": 11.67546,
+"longitude": 78.24091
+},
+{
+"name": "Ayodhya ka Purwa",
+"admin1": "Uttar Pradesh",
+"country_code": "IN",
+"feature_code": "PPL",
+"latitude": 25.49696,
+"longitude": 81.5832
+},
+{
+"name": "Ayodhya Airport",
+"admin1": "Uttar Pradesh",
+"country_code": "IN",
+"feature_code": "AIRP",
+"latitude": 26.75144,
+"longitude": 82.15482
+}
+],
+"abu dhabi|": [
+{
+"name": "Abu Dhabi",
+"admin1": "Abu Dhabi Emirate",
+"country_code": "AE",
+"population": 1807000,
+"feature_code": "PPLC",
+"latitude": 24.45118,
+"longitude": 54.39696
+},
+{
+"name": "Jazīrat Abū Z̧aby",
+"admin1": "Abu Dhabi Emirate",
+"country_code": "AE",
+"feature_code": "ISL",
+"latitude": 24.4378,
+"longitude": 54.40779
+},
+{
+"name": "Abu Dhabi Adcom",
+"admin1": "Abu Dhabi Emirate",
+"country_code": "AE",
+"feature_code": "AIRF",
+"latitude": 23.98628,
+"longitude": 54.58586
+},
+{
+"name": "Abu Dhabi Northeast",
+"admin1": "Abu Dhabi Emirate",
+"country_code": "AE",
+"feature_code": "AIRB",
+"latitude": 24.5273,
+"longitude": 54.97415
+},
+{
+"name": "Abu Dhabi Colony number 1",
+"admin1": "Punjab",
+"country_code": "PK",
+"feature_code": "PPL",
+"latitude": 28.36179,
+"longitude": 70.43582
+},
+{
+"name": "Abu Dhabi Colony number 2",
+"admin1": "Punjab",
+"country_code": "PK",
+"feature_code": "PPL",
+"latitude": 28.38101,
+"longitude": 70.42118
+},
+{
+"name": "Abu Dhabi Colony Number 3",
+"admin1": "Punjab",
+"country_code": "PK",
+"feature_code": "PPL",
+"latitude": 28.33393,
+"longitude": 70.43255
+},
+{
+"name": "Al Bateen Executive Airport",
+"admin1": "Abu Dhabi Emirate",
+"country_code": "AE",
+"feature_code": "AIRP",
+"latitude": 24.42833,
+"longitude": 54.45808
+},
+{
+"name": "Abu Dhabi International Airport",
+"admin1": "Abu Dhabi Emirate",
+"country_code": "AE",
+"feature_code": "AIRP",
+"latitude": 24.43297,
+"longitude": 54.65114
+},
+{
+"name": "Abu Dhabi International Airport",
+"admin1": "Abu Dhabi Emirate",
+"country_code": "AE",
+"feature_code": "PPLX",
+"latitude": 24.43776,
+"longitude": 54.65092
+}
+],
+"rishikesh|": [
+{
+"name": "Rishikesh",
+"admin1": "Uttarakhand",
+"country_code": "IN",
+"population": 66390,
+"feature_code": "PPL",
+"latitude": 30.10778,
+"longitude": 78.29255
+}
+],
+"vienna|": [
+{
+"name": "Vienna",
+"admin1": "State of Vienna",
+"country_code": "AT",
+"population": 1691468,
+"feature_code": "PPLC",
+"latitude": 48.20849,
+"longitude": 16.37208
+},
+{
+"name": "Vienna",
+"admin1": "Georgia",
+"country_code": "US",
+"population": 3777,
+"feature_code": "PPLA2",
+"latitude": 32.09156,
+"longitude": -83.79545
+},
+{
+"name": "Vienna",
+"admin1": "Illinois",
+"country_code": "US",
+"population": 1647,
+"feature_code": "PPLA2",
+"latitude": 37.41533,
+"longitude": -88.89784
+},
+{
+"name": "Vienna",
+"admin1": "Missouri",
+"country_code": "US",
+"population": 597,
+"feature_code": "PPLA2",
+"latitude": 38.18671,
+"longitude": -91.94711
+},
+{
+"name": "Vienna",
+"admin1": "Virginia",
+"country_code": "US",
+"population": 16522,
+"feature_code": "PPL",
+"latitude": 38.90122,
+"longitude": -77.26526
+},
+{
+"name": "Vienna",
+"admin1": "West Virginia",
+"country_code": "US",
+"population": 10573,
+"feature_code": "PPL",
+"latitude": 39.32702,
+"longitude": -81.54846
+},
+{
+"name": "Vienna",
+"admin1": "New Jersey",
+"country_code": "US",
+"population": 981,
+"feature_code": "PPL",
+"latitude": 40.86871,
+"longitude": -74.88906
+},
+{
+"name": "Vienna",
+"admin1": "Maine",
+"country_code": "US",
+"population": 548,
+"feature_code": "PPL",
+"latitude": 44.5334,
+"longitude": -69.98478
+},
+{
+"name": "Vienna",
+"admin1": "Maryland",
+"country_code": "US",
+"population": 276,
+"feature_code": "PPL",
+"latitude": 38.48484,
+"longitude": -75.82466
+},
+{
+"name": "Vienna",
+"admin1": "South Dakota",
+"country_code": "US",
+"population": 44,
+"feature_code": "PPL",
+"latitude": 44.70302,
+"longitude": -97.50147
+},
+{
+"name": "Vienna",
+"admin1": "Ohio",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 41.23783,
+"longitude": -80.66424
+},
+{
+"name": "Vienna",
+"admin1": "Louisiana",
+"country_code": "US",
+"population": 389,
+"feature_code": "PPL",
+"latitude": 32.59098,
+"longitude": -92.64793
+},
+{
+"name": "New Vienna",
+"admin1": "Ohio",
+"country_code": "US",
+"population": 1202,
+"feature_code": "PPL",
+"latitude": 39.32367,
+"longitude": -83.69103
+},
+{
+"name": "South Vienna",
+"admin1": "Ohio",
+"country_code": "US",
+"population": 379,
+"feature_code": "PPL",
+"latitude": 39.927,
+"longitude": -83.61242
+},
+{
+"name": "Verona",
+"admin1": "Illinois",
+"country_code": "US",
+"population": 212,
+"feature_code": "PPL",
+"latitude": 41.21781,
+"longitude": -88.50146
+},
+{
+"name": "Viennay",
+"admin1": "New Aquitaine",
+"country_code": "FR",
+"population": 1067,
+"feature_code": "PPL",
+"latitude": 46.69048,
+"longitude": -0.24412
+},
+{
+"name": "Vienna",
+"admin1": "Alabama",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 33.01953,
+"longitude": -88.19322
+},
+{
+"name": "Vienna",
+"admin1": "Indiana",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 38.64895,
+"longitude": -85.76886
+},
+{
+"name": "Vienna",
+"admin1": "North Carolina",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 36.13764,
+"longitude": -80.402
+},
+{
+"name": "Vienna",
+"admin1": "Texas",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 29.3783,
+"longitude": -96.79248
+}
+],
+"tuscany|": [
+{
+"name": "Tuscany",
+"admin1": "Alberta",
+"country_code": "CA",
+"population": 19700,
+"feature_code": "PPLX",
+"latitude": 51.12432,
+"longitude": -114.24494
+},
+{
+"name": "Tuscany Bay",
+"admin1": "Florida",
+"country_code": "US",
+"feature_code": "PPL",
+"latitude": 27.7937,
+"longitude": -82.3697
+},
+{
+"name": "Tuscany-Canterbury",
+"admin1": "Maryland",
+"country_code": "US",
+"population": 4304,
+"feature_code": "PPLX",
+"latitude": 39.33784,
+"longitude": -76.6215
+},
+{
+"name": "Tuscany Hills Community Park",
+"admin1": "California",
+"country_code": "US",
+"feature_code": "PRK",
+"latitude": 33.68197,
+"longitude": -117.28365
+}
+],
+"tawang|": [
+{
+"name": "Tawang",
+"admin1": "East Java",
+"country_code": "ID",
+"feature_code": "PPLA4",
+"latitude": -8.1149,
+"longitude": 111.6032
+},
+{
+"name": "Tawang",
+"admin1": "Central Java",
+"country_code": "ID",
+"feature_code": "PPL",
+"latitude": -7.75917,
+"longitude": 110.76361
+},
+{
+"name": "Tawang",
+"admin1": "West Java",
+"country_code": "ID",
+"feature_code": "PPL",
+"latitude": -6.07611,
+"longitude": 106.69667
+},
+{
+"name": "Tawang",
+"admin1": "Cordillera",
+"country_code": "PH",
+"feature_code": "PPL",
+"latitude": 17.6007,
+"longitude": 121.2266
+},
+{
+"name": "Tawang",
+"admin1": "Mimaropa",
+"country_code": "PH",
+"feature_code": "PPL",
+"latitude": 13.3752,
+"longitude": 122.0465
+},
+{
+"name": "Tawang",
+"admin1": "Kelantan",
+"country_code": "MY",
+"feature_code": "PPL",
+"latitude": 6.11667,
+"longitude": 102.35
+},
+{
+"name": "Tawang",
+"admin1": "Central Java",
+"country_code": "ID",
+"feature_code": "PPL",
+"latitude": -7.73389,
+"longitude": 110.88944
+},
+{
+"name": "Tawang",
+"admin1": "Central Java",
+"country_code": "ID",
+"feature_code": "PPL",
+"latitude": -7.54333,
+"longitude": 110.92222
+},
+{
+"name": "Tawang",
+"admin1": "Central Java",
+"country_code": "ID",
+"feature_code": "PPL",
+"latitude": -7.62889,
+"longitude": 110.86889
+},
+{
+"name": "Tawang",
+"admin1": "Central Java",
+"country_code": "ID",
+"feature_code": "PPL",
+"latitude": -7.70028,
+"longitude": 110.75306
+},
+{
+"name": "Tawang",
+"admin1": "Central Java",
+"country_code": "ID",
+"feature_code": "PPL",
+"latitude": -7.40778,
+"longitude": 110.43556
+},
+{
+"name": "Tawang",
+"admin1": "Central Java",
+"country_code": "ID",
+"feature_code": "PPL",
+"latitude": -7.26028,
+"longitude": 110.57472
+},
+{
+"name": "Tawang",
+"admin1": "Central Java",
+"country_code": "ID",
+"feature_code": "PPL",
+"latitude": -7.37528,
+"longitude": 110.74361
+},
+{
+"name": "Tawang",
+"admin1": "Special Region of Yogyakarta",
+"country_code": "ID",
+"feature_code": "PPL",
+"latitude": -7.75444,
+"longitude": 110.47694
+},
+{
+"name": "Tawang",
+"admin1": "Central Java",
+"country_code": "ID",
+"feature_code": "PPL",
+"latitude": -7.77278,
+"longitude": 110.72528
+},
+{
+"name": "Tawang",
+"admin1": "Central Java",
+"country_code": "ID",
+"feature_code": "PPL",
+"latitude": -7.64111,
+"longitude": 110.60583
+},
+{
+"name": "Tawang",
+"admin1": "Special Region of Yogyakarta",
+"country_code": "ID",
+"feature_code": "PPL",
+"latitude": -7.79833,
+"longitude": 110.18083
+},
+{
+"name": "Tawang",
+"admin1": "Central Java",
+"country_code": "ID",
+"feature_code": "PPL",
+"latitude": -7.92778,
+"longitude": 110.77833
+},
+{
+"name": "Tawang",
+"admin1": "Central Java",
+"country_code": "ID",
+"feature_code": "PPL",
+"latitude": -7.3775,
+"longitude": 110.25417
+},
+{
+"name": "Tawang",
+"admin1": "Central Java",
+"country_code": "ID",
+"feature_code": "PPL",
+"latitude": -7.38389,
+"longitude": 110.475
+}
+],
+"tawang|IN": [
+{
+"name": "Tawang Town",
+"admin1": "Arunachal Pradesh",
+"country_code": "IN",
+"population": 11202,
+"feature_code": "PPL",
+"latitude": 27.57417,
+"longitude": 91.795
+}
+],
+"himachal|": []
 }

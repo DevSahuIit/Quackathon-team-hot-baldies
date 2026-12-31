@@ -42,7 +42,7 @@ ok('with an unknown price the budget is not judged', json.loads(call(**TRIP, bud
 n = len(asked)
 for name, a, word in (('no dates', {k: TRIP[k] for k in ('from', 'to', 'people')}, 'go, back'), ('unknown place', dict(TRIP, to='Zyxwville'), 'do not know a place'), ('a list as place', dict(TRIP, to=['Goa']), 'must be the name of a city'), ('a shared name', dict(TRIP, to='Birmingham'), 'more than one'), ('a country', dict(TRIP, to='Vietnam'), 'whole country'), ('past', dict(TRIP, go='2020-01-01'), 'past'),
                       ('back before go', dict(TRIP, back=str(GO)), 'way back'), ('not a date', dict(TRIP, go='soon'), 'dates like'), ('a number as date', dict(TRIP, go=5), 'dates like'), ('0 people', dict(TRIP, people=0), '1 to 12'), ('true people', dict(TRIP, people=True), 'whole number'),
-                      ('text people', dict(TRIP, people='2'), 'whole number'), ('low budget', dict(TRIP, budget=5), '1000 or more'), ('style', dict(TRIP, style='royal'), 'one of'), ('elder', dict(TRIP, elder='yes'), 'true or false'), ('same city', dict(TRIP, to='Delhi'), 'same airport'), ('extra', dict(TRIP, card='x'), 'do not know card')):
+                      ('text people', dict(TRIP, people='2'), 'whole number'), ('low budget', dict(TRIP, budget=5), '1000 or more'), ('style', dict(TRIP, style='royal'), 'one of'), ('elder', dict(TRIP, elder='yes'), 'true or false'), ('same city', dict(TRIP, to='Delhi'), 'same place'), ('extra', dict(TRIP, card='x'), 'do not know card')):
     r = call(**a); ok((name, r['content'][0]['text']), r['isError'] and word in r['content'][0]['text'])
 ok('a wrong request searches nothing', len(asked) == n)
 B_make, B.make = B.make, lambda *a: 1 / 0

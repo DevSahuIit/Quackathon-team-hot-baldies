@@ -154,6 +154,9 @@ def find(name, x='', country=None, sure=True):
     if r['kind'] == 'place' and (sure or r['people'] >= 15000):
         got = places.learn(r)
         return (got, None, []) if got else (None, f"I found {r.get('label', name.title())}, but no airport with regular flights near it.", [])
+    if r.get('spelled'):
+        names = '; '.join(f"{i}. {o['label']}" for i, o in enumerate(r['options'], 1)) if len(r['options']) > 1 else r['options'][0]['label']
+        return None, f'I do not know {name.title()}. Did you mean {names}?' if sure else '', r['options'] if sure else []
     if r.get('small'): return None, f"I found only a small place with this name: {r['options'][0]['label']}. Do you mean that one?" if sure else '', r['options'] if sure else []
     if r['kind'] == 'region': return None, f"{r['name']} is a region of {r['country']}, and prices differ from city to city. Which city? For example {max(((c['population'], c['name']) for n in places.FIXED for c in world.cities()[0].get(n.lower(), []) if r['code'] == 'IN' and c['country_code'] == 'IN' and c['admin1'] == r['name'] and c['population'] > 25000), default=(0, r['city']))[1]}.", r['code']
     if r['kind'] == 'which' and (sure or r['options'][0]['people'] >= 15000):
@@ -483,7 +486,7 @@ def read_choice(x):
     return hit or (next((k for k, w in ALWAYS.items() if re.search(rf'\b(?:{w})\b', m[3])), None) if m[1] else None)
 
 
-LINES = [(('flight_out',), r'(?:flight|fare|ticket)s? (?:there|out)|outbound'), (('flight_back',), r'(?:flight|fare|ticket)s? (?:back|home)|return (?:flight|fare)|way back'), (('flight_out', 'flight_back'), r'flights?|fares?|air ?tickets?'),
+LINES = [(('road_out', 'road_back'), r'cars?|road|driv\w+|trains?|bus(?:es)?|travel there'), (('flight_out',), r'(?:flight|fare|ticket)s? (?:there|out)|outbound'), (('flight_back',), r'(?:flight|fare|ticket)s? (?:back|home)|return (?:flight|fare)|way back'), (('flight_out', 'flight_back'), r'flights?|fares?|air ?tickets?'),
          (('room_tax',), r'gst|(?:room |hotel )?tax(?:es)?'), (('bag',), r'bags?|baggage|luggage'), (('booking',), r'booking fees?|fees?'), (('ride_there', 'ride_home'), r'airport (?:rides?|taxis?|cabs?|transfers?)|rides?|transfers?'),
          (('local',), r'local (?:travel|transport)|getting around|taxis?|cabs?'), (('food',), r'food|meals?|eating'), (('activities',), r'activit\w+|sightseeing'), (('insurance',), r'insurance'), (('visa',), r'visas?'), (('seats',), r'(?:choosing )?seats?'),
          (('reserve',), r'reserve'), (('room', 'room_tax'), r'hotels?|rooms?|stay')]
@@ -528,8 +531,9 @@ def _problem(t, today):
     if t['back'] <= t['go']: return 'The way back must be after the way there.'
     if (t['back'] - t['go']).days > 30: return 'I can only price trips up to 30 nights.'
     if not 1 <= t['people'] <= 12: return 'I can price a trip for 1 to 12 people.'
+    if t['from'] == t['to']: return 'Start and destination are the same place.'
     a, b = places.gateway(t['from']), places.gateway(t['to'])
-    if a == b or a and b and set(places.codes(a)) & set(places.codes(b)): return 'Start and destination use the same airport, and I only price flights so far.'
+    if a and b and set(places.codes(a)) & set(places.codes(b)) and not B.by_road(t['from'], t['to']): return f"{t['from']} and {t['to']} use the same airport, and I could not find how far apart they are."
 
 
 SAID = {'usual': 'Now the usual trip: rooms up to 7,500 a night.', 'saving': 'Now a saving trip: rooms up to 4,500 a night, the low end for food and rides.',
@@ -618,6 +622,7 @@ def _say(state, text, choice=None, given=None):
             return dict(back, text=f"{_names(state['bill'], [want])} is part of every trip here. You can take out activities, insurance and seats." + again, changed=[])
         if want:
             state['choice'].update(want); B.add_up(state['bill'], state['choice'])
+            if not _names(state['bill'], want): return dict(back, text='This trip is by road, so there are no seats to choose.' + again, changed=[])
             return dict(back, text=f"{_names(state['bill'], want)}: {'counted' if list(want.values())[0] else 'taken out'}. New total: about {_rs(state['bill']['total']['likely'])}." + again, changed=[dict(id='reserve')])
         if state['waiting'] not in ('aim', 'hotel') and read_near(x) is None and read_style(x) is None and re.search(r'\b(?:expensive|costly|so much|so high|cheaper|biggest|most money)\b', x):
             top = sorted((l for l in state['bill']['lines'] if l['included'] and l['likely']), key=lambda l: -l['likely'])[:3]
@@ -707,7 +712,7 @@ def _say(state, text, choice=None, given=None):
     if t['each']: t['budget'] = t['each'] * t['people']  # a budget per person grows with the people
     ask_again = ' ' + state['q'] if waiting else ''
     if re.search(r'\b(?:trains?|bus|buses|own car|drive|driving)\b', x) and not (dates or people or budget or to):
-        return dict(text='Trains, buses and your own car are not checked. I only price flights so far.' + ask_again, question=waiting, bill=state['bill'], changed=[], calls=0)
+        return dict(text='Trains, buses and your own car are not checked. Near places are priced by road with our own rate, the others by plane.' + ask_again, question=waiting, bill=state['bill'], changed=[], calls=0)
     told = {k for k, v in dict(dates=dates, people=people, budget=budget, elder=elder, aim=aim or style, hotel=hotel).items() if v is not None}
     wrong_day = None if hotel or dates else bad_day(x, state['today'])
     if wrong_day:
@@ -725,7 +730,7 @@ def _say(state, text, choice=None, given=None):
     if not t['to']:
         state['trip'], state['told'] = t, state['told'] | told
         return dict(text='Where do you want to go?', question='to', bill=None, changed=[], calls=0)
-    if not state['bill'] and not frm and 'from' not in state['told'] and places.gateway(t['from']) == places.gateway(t['to']):  # "Delhi" as the destination: our own guess for the start is wrong
+    if not state['bill'] and not frm and 'from' not in state['told'] and t['from'] == t['to']:  # "Delhi" as the destination: our own guess for the start is wrong
         state['trip'], state['told'], state['waiting'], state['q'] = t, state['told'] | told, 'from', 'Which city do you start from?'
         return dict(text=f"{t['to']}, good. {state['q']}", question='from', bill=None, changed=[], calls=0)
     wrong = _problem(t, state['today'])
@@ -782,7 +787,7 @@ def _say(state, text, choice=None, given=None):
         flip = {k: [l['name'] for l in new['lines'] if l['group'] == 'your choice' and l['included'] == k != next((o['included'] for o in old['lines'] if o['id'] == l['id']), k)] for k in (True, False)}
         for k, w in ((True, 'Added'), (False, 'Taken out')):
             if flip[k] and t['style'] != old['trip']['style']: add(4, f"{w}: {', '.join(flip[k])}.")
-        if t['elder'] != old['trip']['elder']: add(1, 'With an elder I count taxis, a car and chosen seats.' if t['elder'] else 'No elder travels along.')
+        if t['elder'] != old['trip']['elder']: add(1, ('With an elder I count a car all the way.' if new['trip']['road'] else 'With an elder I count taxis, a car and chosen seats.') if t['elder'] else 'No elder travels along.')
         if t['near'] != old['trip']['near']: add(1, f"The room is now {'near' if t['near'] else 'in'} {t['near'] or places.STAY.get(t['to'], t['to'])}" + (f", up to {int(B.band(t['style'], t['near'], t['to'])[1]):,} a night." if t['near'] else '.'))
         if new['trip']['rooms'] != old['trip']['rooms']: add(2, f"That needs {new['trip']['rooms']} room{'s' if new['trip']['rooms'] > 1 else ''}.")
     if re.search(rf'\b{KID}\b', x): add(1, 'Children are priced as adults here.')
@@ -812,8 +817,9 @@ def _say(state, text, choice=None, given=None):
         add(1, 'I cannot say if it fits your budget, because a price is missing.' if f is None else f"It {'would fit' if state['unsure'] else 'fits'} your budget, with {_rs(left)} left{', if these prices hold' if state['unsure'] else ''}." if f else f"It is {_rs(-left)} over your budget.")
     for w in said: add(1, w)
     if (t['from'], t['to']) != (old and old['trip']['from'], old and old['trip']['to']):
+        if new['trip']['road']: add(1, f"{t['to']} is about {new['trip']['road']} km by road from {t['from']}, so I counted a car and no flight.")
         for p in (t['from'], t['to']):
-            if p in places.LAND and p in places.GATE: add(1, f"The flights go to {places.GATE[p]}, the nearest big airport, {round(world.km(places.WHERE[p], places.SPOT[places.codes(places.GATE[p])[0]]))} km from {p}." if p == t['to'] else f"The flights start in {places.GATE[p]}, the nearest big airport to {p}.")
+            if p in places.LAND and p in places.GATE and not new['trip']['road']: add(1, f"The flights go to {places.GATE[p]}, the nearest big airport, {round(world.km(places.WHERE[p], places.SPOT[places.codes(places.GATE[p])[0]]))} km from {p}." if p == t['to'] else f"The flights start in {places.GATE[p]}, the nearest big airport to {p}.")
             r = next((v for k, v in list(B.MEMO.items()) if k[0] == 'place' and k[1] == p.lower() and v['kind'] == 'place'), None)
             if r and r.get('others'): add(2, f"I took {r['label']}, not {r['others'][0]}.")
         if new['unpriced']: add(1, f"Not in this number: bags, travel insurance, and a visa if you need one.")
@@ -822,7 +828,7 @@ def _say(state, text, choice=None, given=None):
     if f and (not was_fit or [f[k]['flight'] for k in ('out', 'back')] != [was_fit[k]['flight'] for k in ('out', 'back')]):
         why = ', '.join(dict.fromkeys(w.split(',')[0] for k in ('out', 'back') for w in f[k]['why']))
         add(2, f"For {f['who']} I would take the {f['out']['leaves']} flight there and the {f['back']['leaves']} back" + (f': {why}.' if why else '.'))
-    if not f and ((style in ('comfort', 'business')) or elder):
+    if not f and not new['trip']['road'] and ((style in ('comfort', 'business')) or elder):
         add(2, 'I found no timetable for this route, so I cannot say which flight suits you.')
     idea = suggest(new, make) if new['budget'] and t['aim'] != 'both' and (budget or style or people is not None or dates) and not state['unsure'] and not refused else None
     if idea: add(3, idea)
