@@ -82,14 +82,14 @@ def by_road(frm, to, by=None):
     if not x or not y: return None
     guess = max(road_km(x, y), 1)
     if not same and guess > 1.5 * most: return None
-    r = way(x, y)
+    r = way(x, y, f'{frm} to {to}')
     if not same and (r['km'] > (most if r['checked'] else most * .875) or r['ferry']): return None  # another airport and the sea between: people fly
     return r
 
 
-def way(x, y):
+def way(x, y, name=''):
     """The road between two positions. When the map service does not answer: the straight line times 1.35, and checked is False."""
-    r = memo(('road', x, y), lambda: S.road(x, y))
+    r = memo(('road', x, y), lambda: S.road(x, y, name))
     return dict(km=r['km'], ferry=r['ferry'], checked=True) if r else dict(km=max(road_km(x, y), 1), ferry=0, checked=False)
 
 
@@ -234,7 +234,7 @@ def make(frm, to, go, back, people, budget=None, choice=None, style='usual', eld
     elif spot and not x_to:
         L.append(line('ride_there', must, 'Airport rides at the destination', None, None, scaled(to).strip(), ['people', 'from', 'to', 'go']))
     elif spot:
-        real = way(places.SPOT[arrive], spot) if to in places.GATE else None  # the last part to a place without an airport can be long, or cross the sea
+        real = way(places.SPOT[arrive], spot, f'{arrive} airport to {to}') if to in places.GATE else None  # the last part to a place without an airport can be long, or cross the sea
         km = real['km'] if real else road_km(places.SPOT[arrive], spot)
         if real and real['ferry']: boat(real, stay)
         v = much([(300 + km * x) * 2 * cars for x in KM_CAR], x_to)

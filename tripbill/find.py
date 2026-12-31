@@ -3,7 +3,7 @@
 No service is named here. A need says what we have, what we want back and how code can tell a wrong answer:
     best('road', ((28.65, 77.23), (27.50, 77.67)))   # {'km': 160, 'ferry': 0, 'hours': 2.5, 'service': 'GraphHopper'} or None
 LOG holds what happened to every candidate, also why one was refused. The page can show it."""
-import json, math, re, threading, time, urllib.error, urllib.request
+import json, math, threading, time, urllib.error, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from . import services as S
 
@@ -11,7 +11,9 @@ LOG = []            # dict(need, service, state: 'refused' | 'failed' | 'chosen'
 FOUND = {}          # need: (when, routes that our key can call, in the order they are tried)
 SECONDS = 7         # for one question, all candidates together
 KEEP = 3600         # after this the services are looked up again
-_lock, _looking = threading.Lock(), threading.Lock()
+WAIT = 4            # of these for the list of services, when it is not there yet
+PAUSE = 60          # after a search without an answer, the next one waits this long
+_lock, _busy, _down = threading.Lock(), {}, {}
 
 
 def _ask(goal, provider=None, timeout=6):
@@ -28,14 +30,20 @@ def _log(need, service, state, why, seconds=0):
         LOG[:] = [x for x in LOG if (x['need'], x['service']) != (NEEDS[need]['say'], service)] + [dict(need=NEEDS[need]['say'], service=service, state=state, why=why, seconds=round(seconds, 1))]
 
 
-def look(need):
+def look(need, wait=WAIT):
     """The routes that could answer, best first. Asked once and kept, because the search takes some seconds."""
-    with _looking: return _look(need)
+    old = FOUND.get(need)
+    if old and time.time() - old[0] < KEEP: return old[1]
+    with _lock:  # one search at a time: whoever comes meanwhile waits for the same one, but not for long
+        job = _busy.get(need)
+        if not job or not job.is_alive():
+            if time.time() - _down.get(need, 0) < PAUSE: return []
+            job = _busy[need] = threading.Thread(target=_look, args=(need,), daemon=True); job.start()
+    job.join(wait)
+    return FOUND[need][1] if need in FOUND else []
 
 
 def _look(need):
-    old = FOUND.get(need)
-    if old and time.time() - old[0] < KEEP: return old[1]
     n, listed, usable = NEEDS[need], {}, []
     with ThreadPoolExecutor(6) as pool:
         for reply in pool.map(_ask, n['goals']):
@@ -51,20 +59,24 @@ def _look(need):
         if fit: usable += [dict(id=r['routeId'], name=name) for r in fit[:2]]
         else: _log(need, name, 'refused', 'did not answer' if reply is None else 'needs an account of its own' if routes and not ready else 'cannot take this question')
     if usable: FOUND[need] = (time.time(), usable)
-    return usable
+    else: _down[need] = time.time()  # not kept as an answer: after the pause we ask again
+    if not listed: _log(need, "Produck's search", 'failed', 'did not answer or listed nothing')
+    else:
+        with _lock: LOG[:] = [x for x in LOG if (x['need'], x['service']) != (n['say'], "Produck's search")]
 
 
-def best(need, value):
-    """The first checked answer, with the name of its service, or None. The winner is asked first next time; when it goes wrong, the others get their turn."""
-    n, t0 = NEEDS[need], time.time()
+def best(need, value, name=''):
+    """The first checked answer, with the name of its service, or None. The winner is asked first next time; when it goes wrong, the others get their turn.
+    name: what this question is about, for the log."""
+    n, t0, about = NEEDS[need], time.time(), name + ': ' if name else ''
     for r in list(look(need)):
         left = SECONDS - (time.time() - t0)
         if left < 1: break
         t1 = time.time(); body = S.once(r['id'], n['args'](value), left); took = time.time() - t1
         answer = n['read'](body) if body is not None else None
         why = 'no answer' if body is None else 'the answer has no ' + n['wants'] if answer is None else n['check'](answer, value)
-        if why: _log(need, r['name'], 'failed', why, took); continue
-        _log(need, r['name'], 'chosen', n['proof'](answer, value), took)
+        if why: _log(need, r['name'], 'failed', about + why, took); continue
+        _log(need, r['name'], 'chosen', about + n['proof'](answer, value), took)
         with _lock:
             when, routes = FOUND[need]; FOUND[need] = (when, [r, *(x for x in routes if x is not r)])
         return dict(answer, service=r['name'])
@@ -97,10 +109,12 @@ def _takes_points(route):
 
 
 def _read_road(body):
+    """None when the answer does not say which part is a ferry: a sea must never be priced as a road."""
     try:
-        p = body['paths'][0]; pts = _line(p['points']) if isinstance(p.get('points'), str) else []
-        sea = sum(_km(u, v) for a, b, kind in (p.get('details') or {}).get('road_environment', []) if kind == 'ferry' for u, v in zip(pts[a:b], pts[a + 1:b + 1]))
-        return dict(km=max(1, round(p['distance'] / 1000 - sea)), ferry=round(sea), hours=round(p['time'] / 3.6e6, 1), ends=(pts[0], pts[-1]) if pts else None)
+        p = body['paths'][0]; pts = _line(p['points']); parts = p['details']['road_environment']
+        if not pts or not parts or parts[-1][1] != len(pts) - 1: return None  # a part is missing
+        sea = sum(_km(u, v) for a, b, kind in parts if kind == 'ferry' for u, v in zip(pts[a:b], pts[a + 1:b + 1]))
+        return dict(km=max(1, round(p['distance'] / 1000 - sea)), ferry=round(sea), hours=round(p['time'] / 3.6e6, 1), ends=(pts[0], pts[-1]))
     except (AttributeError, KeyError, IndexError, TypeError, ValueError): return None
 
 
@@ -108,12 +122,12 @@ def _check_road(x, ab):
     air, way = _km(*ab), x['km'] + x['ferry']
     if way < .95 * air - 1: return f'{way} km by road is shorter than the straight line, {air:.0f} km'
     if air > 5 and way > 4 * air: return f'{way} km is more than four times the straight line, {air:.0f} km'
-    if x['ends'] and max(_km(x['ends'][0], ab[0]), _km(x['ends'][1], ab[1])) > 15: return 'no road within 15 km of one of the places'
+    if max(_km(x['ends'][0], ab[0]), _km(x['ends'][1], ab[1])) > 15: return 'no road within 15 km of one of the places'
     if x['hours'] <= 0 or not 5 <= way / x['hours'] <= 130: return f"{way} km in {x['hours']} hours cannot be right"
 
 
 NEEDS = {'road': dict(
-    say='road distance between two places', goals=('road distance between two places', 'directions by car', 'calculate a route'), wants='distance', fit=_takes_points,
+    say='road distance between two places', goals=('road distance between two places', 'directions by car', 'calculate a route'), wants='road distance that tells road from ferry', fit=_takes_points,
     args=lambda ab: {'query': {'point': [f'{p[0]:.4f},{p[1]:.4f}' for p in ab], 'profile': 'car', 'instructions': 'false', 'details': ['road_environment']}},
     read=_read_road, check=_check_road,
     proof=lambda x, ab: f"{x['km']} km by road" + (f" and {x['ferry']} km by ferry" if x['ferry'] else '') + f", the straight line is {_km(*ab):.0f} km")}

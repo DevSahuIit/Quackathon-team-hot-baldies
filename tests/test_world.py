@@ -26,7 +26,7 @@ def call(route, a, timeout=20):
     return {'results': [{'url': f'https://www.ixigo.com/{u}-{v}-flights', 'text': t, 'content': t}]}
 S.call = call
 ROADS = {(27.5, 77.7): (147, 0), (12.0, 93.0): (6, 52), (40.6, 14.2): (6, 33), (36.4, 25.4): (73, 219), (27.6, 91.9): (425, 0), (18.5, 73.9): (148, 0), (30.7, 76.8): (243, 0)}  # real answers of OSRM: km by road, km by ferry
-S.road = lambda a, b: next((dict(km=k, ferry=f, hours=3) for p, (k, f) in ROADS.items() if any(W.km(p, x) < 25 for x in (a, b))), None)
+S.road = lambda a, b, name='': next((dict(km=k, ferry=f, hours=3) for p, (k, f) in ROADS.items() if any(W.km(p, x) < 25 for x in (a, b))), None)
 def ok(name, x):
     n[0] += 1
     if not x: bad.append(name); print('FAIL', name)

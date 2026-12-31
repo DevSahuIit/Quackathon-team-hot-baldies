@@ -14,12 +14,23 @@ WORLD = {'locked': [route('locked:get:/route', POINT, 'managed')], 'music': [rou
 asked, called = [], []
 def ask(goal, provider=None, timeout=6):
     asked.append((goal, provider)); return {'candidates': WORLD[provider]} if provider else {'providers': [dict(id=k, name=k.title()) for k in WORLD]}
-way = lambda km, hours, **k: {'paths': [dict(distance=km * 1000, time=hours * 3.6e6, **k)]}
+def enc(pts):
+    out, last = '', (0, 0)
+    for p in pts:
+        now = tuple(round(x * 1e5) for x in p)
+        for a, b in zip(now, last):
+            v = (a - b) * 2 if a >= b else ~((a - b) * 2)
+            while v >= 32: out += chr((v & 31 | 32) + 63); v >>= 5
+            out += chr(v + 63)
+        last = now
+    return out
+LINE = enc([(28.65, 77.23), (27.50, 77.67)])
+way = lambda km, hours, points=LINE, details={'road_environment': [[0, 1, 'road']]}: {'paths': [dict(distance=km * 1000, time=hours * 3.6e6, points=points, details=details)]}
 SAYS = {'liar': way(20, .3), 'down': None, 'good': way(160, 2.5), 'later': way(161, 2.6)}
 def once(id, args, timeout): called.append(id.split(':')[0]); return SAYS[id.split(':')[0]]
 F._ask, S.once = ask, once
 AB = ((28.65, 77.23), (27.50, 77.67))
-def fresh(): F.FOUND.clear(); F.LOG.clear(); asked.clear(); called.clear()
+def fresh(): F._down.clear(); F.FOUND.clear(); F.LOG.clear(); asked.clear(); called.clear()
 r = F.best('road', AB); log = {x['service']: x for x in F.LOG}
 ok('the first right answer', (r['km'], r['ferry'], r['service']), (160, 0, 'Good')); ok('order', called, ['liar', 'down', 'good'])
 ok('every candidate says why', {k: v['state'] for k, v in log.items()}, dict(Locked='refused', Music='refused', Liar='failed', Down='failed', Good='chosen'))
@@ -28,6 +39,9 @@ asked.clear(); called.clear(); F.best('road', AB); ok('the winner is asked first
 SAYS['good'] = way(5000, 60); called.clear(); r = F.best('road', AB); ok('a winner that goes wrong is replaced', (r['service'], called[0], 'four times' in {x['service']: x for x in F.LOG}['Good']['why']), ('Later', 'good', True))
 SAYS.update(good=None, later=None); ok('nobody is right: None', F.best('road', AB), None)
 fresh(); F._ask = lambda *a, **k: None; ok('Produck does not answer: None', F.best('road', AB), None); ok('and that is not kept', F.FOUND, {})
+ok('the log says so', [(x['service'], x['state']) for x in F.LOG], [("Produck's search", 'failed')])
+n_asked = []; F._ask = lambda *a, **k: n_asked.append(a); F.best('road', AB); ok('no new search during the pause', n_asked, [])
+F._down.clear(); F._ask = ask; F.best('road', AB); ok('after the pause it is found, and the old failure is gone', [x['service'] for x in F.LOG if x['service'] == "Produck's search"], [])
 F._ask = ask; SAYS['good'] = way(160, 2.5); fresh(); ok('next time it asks again', F.best('road', AB)['service'], 'Good')
 fresh(); F.SECONDS = .5; ok('no time left: nobody is called', (F.best('road', AB), called), (None, [])); F.SECONDS = 7
 fresh(); empty = {'candidates': [route('good:get:/geocode', [])]}
@@ -38,8 +52,16 @@ ok('one line for each service in the log', len(F.LOG), len({x['service'] for x i
 ok('a known encoded line', F._line('_p~iF~ps|U_ulLnnqC_mqNvxq`@'), [(38.5, -120.2), (40.7, -120.95), (43.252, -126.453)])
 x = F._read_road(way(1000, 12, points='_p~iF~ps|U_ulLnnqC_mqNvxq`@', details={'road_environment': [[0, 1, 'road'], [1, 2, 'ferry']]}))
 ok('the ferry is not road', (500 < x['ferry'] < 560, x['km'] + x['ferry']), (True, 1000))
-for name, body in (('empty', {}), ('no way', {'paths': []}), ('a list', []), ('words', {'paths': 'x'}), ('no number', {'paths': [dict(distance=None, time=1)]})): ok(f'unreadable: {name}', F._read_road(body), None)
-ends = dict(km=160, ferry=0, hours=2.5, ends=((28.65, 77.23), (26.0, 77.67))); ok('ends far from a road', 'within 15 km' in F._check_road(ends, AB)); ok('too fast', 'cannot be right' in F._check_road(dict(ends, hours=.2, ends=None), AB))
+for name, body in (('empty', {}), ('no way', {'paths': []}), ('a list', []), ('words', {'paths': 'x'}), ('no number', way(1, 1) and {'paths': [dict(way(1, 1)['paths'][0], distance=None)]}), ('no word about ferries', way(160, 2.5, details={})), ('a part without its kind', way(160, 2.5, details={'road_environment': [[0, 0, 'road']]})), ('no line', way(160, 2.5, points=''))): ok(f'unreadable: {name}', F._read_road(body), None)
+ends = dict(km=160, ferry=0, hours=2.5, ends=((28.65, 77.23), (26.0, 77.67))); ok('ends far from a road', 'within 15 km' in F._check_road(ends, AB)); ok('too fast', 'cannot be right' in F._check_road(dict(ends, hours=.2, ends=AB), AB))
+# the lookup is slow: one search for all who ask, and nobody waits long
+def slow(goal, provider=None, timeout=6): time.sleep(.3); return ask(goal, provider)
+import threading
+SAYS['good'] = way(160, 2.5); fresh(); F._ask = slow; F._busy.clear(); threading.Thread(target=lambda: F.look('road', 15)).start(); time.sleep(.05)
+F.WAIT, t0 = .1, time.time(); ok('the bill does not wait for a slow lookup', (F.look('road', .1), time.time() - t0 < .25), ([], True))
+ok('and gets the services when they are there', (F.best('road', AB, 'Delhi to Mathura') or {}).get('service') if F.look('road', 5) else 'none', 'Good')
+ok('all of them together searched once', len([x for x in asked if x[1] is None]), len(F.NEEDS['road']['goals'])); F._ask = ask
+ok('the log names the way', [x['why'] for x in F.LOG if x['state'] == 'chosen'][0].startswith('Delhi to Mathura: 160 km by road'))
 # in the bill: the found service, then our own choice, then nothing
 import io, json, os, tempfile, urllib.request
 os.environ['TRIPBILL'] = 'live'; real = urllib.request.urlopen; net = []
@@ -48,6 +70,7 @@ urllib.request.urlopen = lambda r, timeout=0: net.append(r.full_url) or io.Bytes
 SAYS['good'] = way(160, 2.5); fresh(); r = S.road(*AB); ok('the found service gives the distance, OSRM is not asked', (r, net), (dict(km=160, ferry=0, hours=2.5, service='Good'), []))
 SAYS.update(good=None, later=None); r = S.road(*AB); ok('else OSRM', (r['km'], r['service'], len(net)), (147, 'OpenStreetMap roads', 1))
 ok('and it is not called a discovery', [x['state'] for x in F.LOG if x['service'] == 'OpenStreetMap roads'], ['fallback'])
+SAYS['good'] = way(160, 2.5); ok('one failure does not lose the service: the next trip has it again', S.road(*AB)['service'], 'Good'); SAYS['good'] = None
 def down(r, timeout=0): raise OSError
 urllib.request.urlopen = down; ok('nobody answers: None', S.road(*AB), None); urllib.request.urlopen = real
 SAYS['good'] = way(160, 2.5); os.environ['TRIPBILL'] = 'saved'; S.SAVED = Path(tempfile.mkdtemp()); called.clear(); asked.clear(); ok('saved answers call nobody', (S.road(*AB), called, asked), (None, [], [])); os.environ['TRIPBILL'] = 'live'
