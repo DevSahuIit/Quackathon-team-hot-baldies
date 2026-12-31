@@ -132,4 +132,12 @@ r = T.say(st, 'keep the plane'); ok('dates and plane stay: the lowest is said, a
 r = T.say(st, 'cheaper'); ok('and the other ways keep them as well', all(not {'go', 'by'} & set(o['apply']) for o in st['offers']) or 'so I searched' in r['text'])
 r = T.say(st, 'the flight can change'); ok('a part can be given free again', r['keep'] == ['dates'] and any(g['part'] == 'way' for g in r['cheaper'][0]['gives']))
 for q in ('i have to go', 'is there any way', 'make it work', 'find a way for ₹6,000', 'we must be there'): st, r = talk(LOW + '6000', q); ok(('asking for a way', q), r['cheaper'] and r['cheaper'][0].get('gives'))
+for x, inside in (('i have an exam on 16 january', True), ('my interview is on jan 15', True), ('there is a wedding on 24 january', False)):
+    st, r = talk(LOW + '12000', x); r = r if r['cheaper'] else T.say(st, 'find a way'); on = st['must'][1]; go, back = (st['offers'][0]['apply'].get(k, st['trip'][k]) for k in ('go', 'back'))
+    ok(('they are there the day before, and not sent home that day', x), go < on < back and (st['trip']['go'] == D.date(2027, 1, 14)) == inside)
+st, r = talk(LOW + '12000', 'i have an exam on 16 january', 'cheaper', 'cheaper'); ok('the other ways keep that day too', all(o['apply'].get('go', st['trip']['go']) < D.date(2027, 1, 16) < o['apply'].get('back', st['trip']['back']) for o in st['offers']))
+st, r = talk('Goa from Delhi 14 to 18 January, my mother and me, budget 9000', 'find a way'); ok('with a mother: no bus and no train without AC', r['cheaper'] and st['offers'][0]['apply'].get('by') in (None, 'train'))
+r = T.say(st, 'cheaper'); r = T.say(st, 'cheaper'); ok('and not in the other ways', all(o['apply'].get('by') in (None, 'train') for o in st['offers']))
+st, r = talk(LOW + '9000', 'find a way', 'i have an exam on 16 january'); ok('the day named after the plan: a new plan', r['cheaper'] and r['cheaper'][0].get('gives') and r['must'] == '2027-01-16')
+st, r = talk(LOW + '9000', 'find a way', 'Take this plan', 'i have to go by plane'); ok('by plane is not "find a way"', any(l['id'] == 'flight_out' for l in r['bill']['lines']))
 print('cheaper tests: ' + ('all passed' if not bad else f'{len(bad)} failed')); sys.exit(bool(bad))

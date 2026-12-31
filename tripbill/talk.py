@@ -822,7 +822,8 @@ AFRESH = r'\W*(?:start (?:over|again|afresh|from (?:scratch|the beginning))|rest
 def say(state, text, choice=None):
     """One message. Every reply carries the cheaper ways that are open now, also after "undo"."""
     r = _message(state, text, choice)
-    return dict(r, keep=sorted(state.get('keep') or ()), gap=state.get('gap', '') if state['waiting'] == 'cheaper' else '', cheaper=[{k: o[k] for k in ('label', 'total', 'saves', 'note', 'brief', 'say', 'gives', 'level', 'plan') if k in o} for o in (state.get('offers') or []) if state['waiting'] == 'cheaper'])
+    if note := state.pop('note', ''): r = dict(r, text=f"{note} {r['text']}")
+    return dict(r, must=str(state['must'][1]) if state.get('must') else None, keep=sorted(state.get('keep') or ()), gap=state.get('gap', '') if state['waiting'] == 'cheaper' else '', cheaper=[{k: o[k] for k in ('label', 'total', 'saves', 'note', 'brief', 'say', 'gives', 'level', 'plan') if k in o} for o in (state.get('offers') or []) if state['waiting'] == 'cheaper'])
 
 
 def _message(state, text, choice=None):
@@ -855,7 +856,19 @@ CHEAPER = re.compile(r"\W*(?:(?:any|even|still|more|much|a bit|bit|lot|something
                      r"|\W*(?:(?:can you |please )?(?:find|get|show|give)(?: me| us)? )?(?:a |any )?better (?:deal|price|offer)s?\W*"
                      r"|\W*(?:it is |it's |its |this is |that is |that's |the (?:trip|price|total) is )?(?:still |a bit |way )*(?:(?:too|very|so) )?(?:expensive|costly)(?: for (?:me|us))?\W*")
 SASTA = r"(?!.*\b(?:sabse|hotel|room)\b).*\b(?:sasta|saste|sasti)\b.*|.*\b(?:kam karo|kam kar do|mehnga|mehenga|mahanga)\b.*"  # "thoda sasta karo", "isse sasta?", "bahut mehnga hai"
-FIND = r".*\b(?:find|see|show|is there|any|look for)\b.*\bways?\b.*|.*\b(?:make|get|have) it (?:fit|work|possible|happen)\b.*|.*\b(?:i|we) (?:still |really |just )?(?:have to|must|need to) (?:go|be there|travel|reach)\b(?!.*\d).*"
+FIND = r".*\b(?:find|see|show|is there|any|look for)\b.*\bways?\b.*|.*\b(?:make|get|have) it (?:fit|work|possible|happen)\b.*|.*\b(?:i|we) (?:still |really |just )?(?:have to|must|need to) (?:go|be there|travel|reach)\b(?!.*(?:\d|\b(?:by|plane|train|bus|car|fly|flight)\b)).*"
+EVENT = r'(?P<what>exams?|tests?|interview|wedding|marriage|shaadi|meeting|appointment|function|event|conference|funeral|ceremony|match|concert|party|hearing|surgery|operation|deadline|admission|joining|reporting)'
+AT = rf'(?P<day>(?:\d\d?)(?:st|nd|rd|th)? (?:of )?{MONTH}|{MONTH} (?:\d\d?)(?:st|nd|rd|th)?)(?! ?(?:to|till|until|-|–))'
+
+
+def read_event(x, today):
+    """Something important on one day: "I have an exam on 5 january". (what, day, the words of the day) or None."""
+    m = re.search(rf'\b{EVENT}\b(?: \w+){{0,4}}? {AT}', x)
+    if not m: return None
+    got = read_dates(m['day'], dict(go=today, back=today + D.timedelta(1)), today)
+    return (m['what'], got[0], m['day']) if got else None
+
+
 KEEP = {'dates': r'(?:dates?|days?)', 'nights': r'(?:\d+ )?nights?|the length', 'way': r'(?:plane|flights?|flying)', 'room': r'(?:hotel|room)'}
 
 
@@ -886,9 +899,11 @@ def _cheaper(state, make, find=False):
     short = t['budget'] and now['total']['likely'] > t['budget']
     if short and not c['step']: c['step'] = len(cheaper.REACH) - 1  # far from the budget, small steps only waste time: the best days of all come first
     head = f"Now it is {_rs(now['total']['likely'])}. "
-    keep = tuple(sorted(state.get('keep') or ()))
+    keep, must = tuple(sorted(state.get('keep') or ())), state['must'][1] if state.get('must') else None
+    gentle = bool(t['elder'] or state['who'] == 'family' or state.get('old'))
+    if must and not t['go'] < must <= t['back']: must = state['must'] = None  # the person has moved the trip away from that day
     if t['budget'] and (now['total']['likely'] > t['budget'] or find and cheaper.whole(now) > t['budget']) and not now['missing'] and c.get('closest') != keep:  # over the budget: the whole way there at once, with what has to give
-        c['closest'] = keep; o = cheaper.closest(make, t, now, state['today'], t['budget'], keep, missed)
+        c['closest'] = keep; o = cheaper.closest(make, t, now, state['today'], t['budget'], keep, missed, must, gentle)
         if o:
             c['seen'].append(cheaper.key(o['apply']))
             for g in o['gives']: g['less'] = f"{_rs(abs(g['saves']))} {'less' if g['saves'] > 0 else 'more'}" if g['saves'] else f"about {_rs(abs(g['guess']))} less in our estimate"
@@ -904,7 +919,7 @@ def _cheaper(state, make, find=False):
             return dict(text=f"With {_and([names[k] for k in keep])} kept, {_rs(now['total']['likely'])} is the lowest I find. What could change?", question='cheaper', bill=now, changed=[], calls=len([x for x in S.CALLS[before:] if x['why'] != 'switched off']), pair=[])
     while not found and c['step'] <= len(cheaper.REACH) and not c.get('all'):  # one round more at the widest reach: a round shows one way of each kind, so others can be left
         reach = cheaper.REACH[min(c['step'], len(cheaper.REACH) - 1)]
-        found = cheaper.look(make, t, now, state['today'], c['seen'], c['step'], missed, keep); c['step'] = min(c['step'] + 1, len(cheaper.REACH) - 1 if found else len(cheaper.REACH) + 1)
+        found = cheaper.look(make, t, now, state['today'], c['seen'], c['step'], missed, keep + ('gentle',) * gentle, must); c['step'] = min(c['step'] + 1, len(cheaper.REACH) - 1 if found else len(cheaper.REACH) + 1)
     if not found: c['all'] = True
     state['gap'] = _gap(t, missed)
     if now['missing']: words = 'A price is missing in this bill, so I cannot say what would be cheaper.'
@@ -989,6 +1004,16 @@ def _say(state, text, choice=None, given=None):
         x, left = bare_.write(state['waiting'], x, state['today'], S.rate)
         if left: return dict(_ask(state, ''), text=left[0], month=left[1])
     x = ask.words(x)
+    if re.search(r"\b(?:my|our|with|and) (?:old |elderly )?(?:mother|father|mom|mum|mummy|dad|papa|parents|grand\w+|nani|dadi)\b", x): state['old'] = True
+    if not given and (hit := read_event(x, state['today'])):
+        what, on, words = hit; t_ = state['trip']; state['must'] = (what, on)
+        if state['bill'] and t_['go'] < on <= t_['back']:
+            if state.get('cheap'): state['cheap'].pop('closest', None)
+            state['note'] = f"The {what} on {on:%-d %B} is within your trip, so I keep you there on that day."
+            return _cheaper(state, _maker(state, t_), True) if t_['budget'] and state['bill']['total']['likely'] > t_['budget'] else _ask(state, '')
+        a, b = on - D.timedelta(1), max(on + D.timedelta(1), on - D.timedelta(1) + (t_['back'] - t_['go'])) if state['bill'] else on + D.timedelta(1)
+        state['note'] = f"For the {what} on {on:%-d %B} you arrive the day before."
+        x = x.replace(words, f'{a.day} {M[a.month - 1]} {a.year} to {b.day} {M[b.month - 1]} {b.year}')
     x = re.sub(rf"\b(?:{'|'.join(SHORT)})\b", lambda m: SHORT[m[0]], x)
     x = re.sub(r'\b(to|from|in|visit) la(?=\W*$|[,.!?]| (?:for|from|in|on|with|next|to)\b| \d)', r'\1 los angeles', x)  # not La Paz
     x = re.sub(r'\b(?:maybe|may be|perhaps|probably|i think|i guess)\b', ' ', x)  # "maybe 1 lakh" is not the 1st of May

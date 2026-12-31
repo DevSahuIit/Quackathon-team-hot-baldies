@@ -158,13 +158,9 @@ def read_once(url, text, a, b, want):
     return page_fares(url, text, a, b, want)
 
 
-def page_fares(url, text, a, b, want, today=None):
-    """Every fare on a seller's page that clearly runs from a to b."""
-    today = today or D.date.today()
-    names()
-    least, most = (1200, 60000) if places.country(a) == places.country(b) == 'IN' else (1500, 400000)  # outside this it is a fee, a discount or a group
-    if re.search(r'round-?trip|return-flight', url, re.I) or old_page(url, text, want, today):
-        return []
+@functools.lru_cache(600)
+def scan(url, text, a, b, version):
+    """What stands on the page, whatever day is asked for: this is the slow part, so each page is read once. version: grows when a place is learned."""
     text = MENU.sub(lambda m: ' ' * len(m[0]), text)
     out, used, leg = [], [], url_leg(url)
     marks = sorted([(m.start(), city_of(m[1]), city_of(m[2])) for m in PAIR.finditer(text)] +
@@ -188,14 +184,9 @@ def page_fares(url, text, a, b, want, today=None):
         if any(s < m.end() and m.start() < e for s, e in used):
             return
         used.append(m.span())
-        d, v = read_date(day, want), rupees(price)
-        if cur:
-            if not d or abs((d - want).days) > 3 or own != (a, b): return  # no rate is asked for a price that cannot count
-            v = in_rupees(cur, float(price.replace(',', ''))) or 0
-        if d and least <= v <= most and (own or way(m.start())) == (a, b) and not NOT_A_FARE.search(near_words(text, *m.span())) \
-                and (own or not under_bad_heading(m.start())):
-            ago = re.search(r'^\W*Seen:\s*(\w+ \w+ ago)', text[m.end():m.end() + 40], re.I)
-            out.append(dict(rs=v, day=d, airport=airport or from_url, by_address=not airport and bool(from_url), quote=m[0][:140], seen=f'"Seen: {ago[1]}"' if ago else None))
+        good = (own or way(m.start())) == (a, b) and not NOT_A_FARE.search(near_words(text, *m.span())) and bool(own or not under_bad_heading(m.start()))
+        ago = re.search(r'^\W*Seen:\s*(\w+ \w+ ago)', text[m.end():m.end() + 40], re.I)
+        out.append((day, price, cur, own, good, dict(airport=airport or from_url, by_address=not airport and bool(from_url), quote=m[0][:140], seen=f'"Seen: {ago[1]}"' if ago else None)))
 
     # 1. rows that name both airports: "Delhi (DEL) to Goa (GOX) ... Depart: Fri, Jan 08 2027 ... From ₹9,438"
     for m in re.finditer(rf'\(([A-Z]{{3}})\)\s*(?:to|\|)\s*[A-Za-z ]+\(([A-Z]{{3}})\)(?:(?!₹|\([A-Z]{{3}}\)).){{0,60}}?Depart:\s*({DATE})(?:(?!Depart|\([A-Z]{{3}}\)).){{0,45}}?({PRICE})', text, re.I):
@@ -225,6 +216,24 @@ def page_fares(url, text, a, b, want, today=None):
                     add(m, text[x[0]:x[1]], text[y[0]:y[1]])
             run = []
         run.append(t)
+    return text, tuple(out)
+
+
+def page_fares(url, text, a, b, want, today=None):
+    """Every fare on a seller's page that clearly runs from a to b."""
+    today = today or D.date.today()
+    names()
+    least, most = (1200, 60000) if places.country(a) == places.country(b) == 'IN' else (1500, 400000)  # outside this it is a fee, a discount or a group
+    if re.search(r'round-?trip|return-flight', url, re.I) or old_page(url, text, want, today):
+        return []
+    text, rows = scan(url, text, a, b, places.VERSION[0])
+    out = []
+    for day, price, cur, own, good, more in rows:
+        d, v = read_date(day, want), rupees(price)
+        if cur:
+            if not d or abs((d - want).days) > 3 or own != (a, b): continue  # no rate is asked for a price that cannot count
+            v = in_rupees(cur, float(price.replace(',', ''))) or 0
+        if d and least <= v <= most and good: out.append(dict(rs=v, day=d, **more))
     date, words = page_date(text, today)
     if not date and out and min(x['day'] for x in out) < today:  # a price calendar starts on the day it was made
         date = min(x['day'] for x in out)
