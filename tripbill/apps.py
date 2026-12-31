@@ -1,0 +1,77 @@
+"""Tools that run on Produck's shared account, such as flight search or Google Maps: run('IGNAV_FLIGHTS_SEARCH_ONE_WAY_FARES', {...}, 9).
+
+They are not open to an API key, only to the Produck program on a computer that is linked to an account. So all of this is an extra:
+without the program, or when it does not answer in time, run() gives None and the bill is made as it is without it."""
+import atexit, hashlib, json, os, queue, subprocess, threading, time
+from pathlib import Path
+from . import services as S
+
+PROGRAM = Path(os.environ.get('PRODUCK_HOME') or '~/.produck').expanduser() / 'bin' / 'produck'
+ON = [False]  # the page turns it on. A test never does, so it cannot spend anything
+_lock, _wait, _it, _n = threading.Lock(), {}, [None], [0]
+
+
+def _read(p):
+    """Hand every answer to the one who waits for it."""
+    for row in p.stdout:
+        try: o = json.loads(row)
+        except ValueError: continue
+        box = _wait.pop(o.get('id'), None) if isinstance(o, dict) else None
+        if box: box.put(o)
+
+
+def _send(p, method, params, seconds=None):
+    """seconds: wait so long for the answer. None: a notice, nobody answers."""
+    box = queue.Queue()
+    with _lock:
+        _n[0] += 1; i = _n[0]
+        if seconds is not None: _wait[i] = box
+        p.stdin.write(json.dumps({'jsonrpc': '2.0', 'method': method, 'params': params, **({} if seconds is None else {'id': i})}) + '\n'); p.stdin.flush()
+    if seconds is None: return None
+    try: return box.get(timeout=max(.1, seconds))
+    except queue.Empty: _wait.pop(i, None); return None
+
+
+_start = threading.Lock()
+
+
+def _program(seconds):
+    """The running program, started once. None when this computer does not have it."""
+    with _start:
+        p = _it[0]
+        if p and p.poll() is None: return p
+        if not PROGRAM.exists(): return None
+        p = subprocess.Popen([str(PROGRAM), 'mcp'], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, bufsize=1)
+        atexit.register(p.terminate); threading.Thread(target=_read, args=(p,), daemon=True).start()
+        if not _send(p, 'initialize', dict(protocolVersion='2025-06-18', capabilities={}, clientInfo=dict(name='tripbill', version='1')), seconds): p.terminate(); return None
+        _send(p, 'notifications/initialized', {}); _it[0] = p
+        return p
+
+
+def start():
+    """Turn it on, and start the program before the first question: that takes a second or two."""
+    ON[0] = True
+    try: return bool(_program(15))
+    except OSError: return False
+
+
+def _file(tool, args): return S.SAVED / ('app-' + hashlib.sha256(json.dumps([tool, args], sort_keys=True).encode()).hexdigest()[:20] + '.json')
+
+
+def run(tool, args, seconds=9):
+    """The answer of a tool as data, or None."""
+    file = _file(tool, args)
+    if S.mode() == 'saved': return json.loads(file.read_text())['answer'] if file.exists() else None
+    if not ON[0]: return None
+    t0, out, why = time.time(), None, None
+    try:
+        p = _program(seconds)
+        if not p: return None  # nobody was asked
+        r = _send(p, 'tools/call', dict(name='produck_run_app_tool', arguments=dict(tool=tool, arguments=args)), seconds - (time.time() - t0))
+        text = ''.join(c.get('text', '') for c in ((r or {}).get('result') or {}).get('content', []))
+        if text.startswith('Produck ran ') and '{' in text: out = json.JSONDecoder().raw_decode(text[text.index('{'):])[0]
+        else: why = text[:200] or 'no answer in time'
+    except (OSError, ValueError) as e: why = type(e).__name__
+    with S._lock: S.CALLS.append(dict(service=tool.split('_')[0].lower(), seconds=round(time.time() - t0, 1), ok=out is not None, status=200 if out is not None else 0, why=why))
+    if out is not None and S.mode() == 'save': S.SAVED.mkdir(exist_ok=True); file.write_text(json.dumps(dict(tool=tool, asked=args, at=time.strftime('%Y-%m-%d %H:%M'), answer=out), ensure_ascii=False))
+    return out

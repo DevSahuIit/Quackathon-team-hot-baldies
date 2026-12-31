@@ -8,7 +8,7 @@ from . import fares
 
 # number in fares.searches(), service, what we ask it for
 ASK = {2: ('Exa', 'the calendars of ixigo and MakeMyTrip'), 0: ('Exa', 'pages about that day'), 1: ('Exa', "the airline's own page"),
-       5: ('Exa', 'the cheapest days on five ticket sites'), 4: ('Tavily', 'the calendars of six sellers'), 3: ('Tavily', 'fares for that month'), 6: ('Firecrawl', 'Google Flights, live, for that day')}
+       5: ('Exa', 'the cheapest days on five ticket sites'), 4: ('Tavily', 'the calendars of six sellers'), 3: ('Tavily', 'fares for that month'), 6: ('Ignav', 'every flight of that day, live')}
 EXTRA, LIMIT = 6, 9  # an extra source: when it fails, or is not there 9 seconds after the start, the bill is made without it
 ROUNDS = [(2, 0, 5, 6), (1, 4, 3)]  # one search never gave two sellers in 14 flights, and two were rarely enough, so the first ones go together: a round less to wait for
 SAME = 1.01  # two sellers this close have the same fare

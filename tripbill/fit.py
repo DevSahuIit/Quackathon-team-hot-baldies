@@ -84,7 +84,7 @@ def pick(flights, style, elder, km, wish=None):
         others = [km[x[('to', 'frm')[way == 'back']]] for x in flights[way] if x[('to', 'frm')[way == 'back']] in km]
         c, why = low[way], _why(f, w, way, km.get(port, far), max(others, default=0))
         if f.get('rs') and c and f['rs'] > c['rs']: why.insert(0, f"₹{f['rs'] - c['rs']:,} a person more than the cheapest flight, which {'lands at ' + c['lands'] if way == 'out' else 'leaves at ' + c['leaves']}")
-        return dict(f, name=f"{f['airline']}{'' if f['flight'].startswith('of ') else ' ' + f['flight']}, {f['leaves']} {_name(f['frm'])} to {f['lands']} {_name(f['to'])}", why=why, of=len(flights[way]))
+        return dict(f, name=f"{f['airline']} {f['flight']}, {f['leaves']} {_name(f['frm'])} to {f['lands']} {_name(f['to'])}", why=why, of=len(flights[way]))
     has = [bool(a.get('rs')), bool(b.get('rs'))]
     ask = ['The bill has the fare of these two flights.' if all(has) else 'The bill has the cheapest fare of the day. This flight can cost more.' if not any(has)
            else f"The bill has the fare of the flight {'there' if has[0] else 'back'}. For the way {'back' if has[0] else 'there'} it has the cheapest fare of the day, and the flight named here can cost more."]

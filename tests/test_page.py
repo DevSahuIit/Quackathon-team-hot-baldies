@@ -17,7 +17,6 @@ def fake(route, args, timeout=20):
     else: u, t = f"https://www.ixigo.com/{'goa-new-delhi' if q.startswith('Goa') else 'new-delhi-goa'}-flights", ' '.join(f'{d} {m} ₹8,000' for m in ('Jan', 'Feb') for d in range(1, 29))
     return {'results': [{'url': u, 'text': t, 'content': t}]}
 serve.real_call = fake
-S.google = lambda frm, to, day: []  # no live page in a test
 import importlib; keep = S.exa, S.tavily, S.rate, S.locate
 import make_layout; S.exa, S.tavily, S.rate, S.locate = keep  # the example puts its own in place, take them out again
 srv = ThreadingHTTPServer(('127.0.0.1', 0), serve.Handler); threading.Thread(target=srv.serve_forever, daemon=True).start()

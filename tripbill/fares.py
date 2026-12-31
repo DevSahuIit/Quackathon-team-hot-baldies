@@ -4,8 +4,10 @@ Only row layouts we have seen are read. Each price belongs to one date. The dire
 else from the last "X to Y" before it, else from the address of the page."""
 import datetime as D
 import functools
+import json
 import re
-from . import places, services as S, world
+from concurrent.futures import ThreadPoolExecutor
+from . import apps, places, services as S, world
 from .places import AIR, codes
 
 OLDEST = 14  # days: older copies of a page are refused
@@ -146,27 +148,36 @@ def exa_table(url, text, a, b, want, usd):
     return fares, flights
 
 
-GOOGLE = 'google.com/travel/flights'
+IGNAV = 'https://ignav.com/'
 
 
-def google_table(text, a, b, want):
-    """Google Flights for one day: (fares, flights without a stop, "low" | "typical" | "high" or None). Every row has its day, both airports and the price for one adult."""
+def ignav(a, b, day):
+    """Every flight of one day from Ignav, a service for flight prices, as (address, text) for each pair of airports. [] when this computer cannot ask it."""
+    ask = lambda x, y: apps.run('IGNAV_FLIGHTS_SEARCH_ONE_WAY_FARES', dict(origin=x, destination=y, departure_date=str(day), market='IN', adults=1), 9)
+    pairs = [(x, y) for x in codes(a)[:2] for y in codes(b)[:2]]
+    with ThreadPoolExecutor(len(pairs)) as pool: got = list(pool.map(lambda p: ask(*p), pairs))
+    return [(f'{IGNAV}#{x}-{y}-{day}', json.dumps(r)) for (x, y), r in zip(pairs, got) if isinstance(r, dict) and r.get('itineraries')]
+
+
+def ignav_table(text, a, b, want):
+    """(fares, flights without a stop). Only prices in rupees that Ignav calls verified, for one adult, on this day, between these cities."""
     fares, flights = [], []
-    clock = lambda s: D.datetime.strptime(re.sub(r'\s', ' ', s), '%I:%M %p').strftime('%H:%M')
-    if re.search(r'\bround trip\b', text[:300], re.I): return [], [], None
-    for row in re.split(r'\n- (?=\d{1,2}:\d\d\s[AP]M)', text)[1:]:
-        x = re.sub(r'[ \t\xa0\u202f]+', ' ', row)
-        m = re.match(rf'(\d+:\d\d [AP]M)\s+\1 on ({DATE})\s*–\s*(\d+:\d\d [AP]M)(?:\+\d)?\s+\3(?:\+\d)? on {DATE}\s+([^\n]+)\s+(\d+ hr(?: \d+ min)?|\d+ min)\s+([A-Z]{{3}})\n[^\n]*\s+–\s*([A-Z]{{3}})\n', x, re.I)
-        stop, price = re.search(r'\b(Nonstop|\d+ stops?)\b', x), re.search(PRICE, x)
-        if not m or not stop or not price or read_date(m[2], want) != want or m[6] not in codes(a) or m[7] not in codes(b): continue
-        rs, leaves = rupees(price[0]), clock(m[1])
-        if not 1200 <= rs <= 400000: continue
-        quote = f"{m[2]}, {m[1]} to {m[3]}, {m[4].strip()}, {m[6]} to {m[7]}, {stop[1].lower()}, one way {price[0]}"
-        fares.append(dict(rs=rs, day=want, airport=(m[6], m[7]), quote=quote, live=True))
-        if stop[1].lower() == 'nonstop': flights.append(dict(flight=f'of {leaves}', airline=m[4].strip(), leaves=leaves, lands=clock(m[3]), takes=m[5].replace(' hr', 'h').replace(' min', 'm'), frm=m[6], to=m[7], rs=rs, quote=quote))
-    once = lambda rows: list({x['quote']: x for x in rows}.values())  # the best flights stand on the page twice
-    level = re.search(r'Prices are currently (low|typical|high)', text)
-    return once(fares), once(flights), level and level[1]
+    try: rows = json.loads(text)['itineraries']
+    except (ValueError, KeyError, TypeError): return [], []
+    for r in rows:
+        try:
+            legs, cost = r['outbound']['segments'], r['price']
+            x, z = legs[0], legs[-1]
+            go, end = (D.datetime.fromisoformat(t) for t in (x['departure_time_local'], z['arrival_time_local']))
+            frm, to, rs = x['departure_airport'], z['arrival_airport'], round(cost['amount'])
+            if cost['currency'] != 'INR' or cost['status'] != 'verified' or r['cabin_class'] != 'economy' or r['requires_self_transfer'] or go.date() != want or frm not in codes(a) or to not in codes(b) or not 1200 <= rs <= 400000: continue
+            number, long = f"{x['marketing_carrier_code']} {x['flight_number']}", r['outbound']['duration_minutes']
+        except (KeyError, TypeError, ValueError, IndexError): continue
+        stops = len(legs) - 1
+        quote = f"{r['outbound']['carrier']} {number}, {go:%a, %-d %b %Y, %H:%M} {frm} to {end:%H:%M} {to}, {f'{stops} stop' + 's' * (stops > 1) if stops else 'nonstop'}, one way ₹{rs:,}, verified"
+        fares.append(dict(rs=rs, day=want, airport=(frm, to), quote=quote, live=True))
+        if not stops: flights.append(dict(flight=number, airline=r['outbound']['carrier'], leaves=f'{go:%H:%M}', lands=f'{end:%H:%M}', takes=f'{long // 60}h {long % 60}m', frm=frm, to=to, rs=rs, quote=quote))
+    return fares, flights
 
 
 def other_routes(text):
@@ -285,14 +296,13 @@ SELLERS = ['makemytrip.com', 'ixigo.com', 'easemytrip.com', 'airindiaexpress.com
 
 def searches(a, b, want):
     mon = want.strftime('%B %Y')
-    port = lambda p: codes(p)[0] if len(codes(p)) == 1 else p  # Goa has two airports, so its name
     return [lambda: S.exa(f'{a} to {b} flights {want.day} {mon}'),
             lambda: S.exa(f'{a} to {b} flights fare calendar', 3, domains=['airindiaexpress.com']),
             lambda: S.exa(f'{a} to {b} flights {want.day} {mon} fare', 8, 4500, ['ixigo.com', 'makemytrip.com']),
             lambda: S.tavily(f'{a} to {b} flights one way fare by date {mon}'),
             lambda: S.tavily(f'{a} to {b} flight fare calendar {mon}', domains=SELLERS),
             lambda: S.exa(f'cheap flights from {a} to {b} {want:%B} lowest fare dates', 8, 4500, ['ixigo.com', 'cleartrip.com', 'goibibo.com', 'easemytrip.com', 'makemytrip.com']),
-            lambda: S.google(port(a), port(b), want)]
+            lambda: ignav(a, b, want)]
 
 
 def season(pages, a, b, want, weeks=3):
@@ -300,7 +310,7 @@ def season(pages, a, b, want, weeks=3):
     For each day the cheapest fare counts. None when fewer than 10 days have one: too few to say what is usual."""
     low = {}
     for u, t in dict.fromkeys(pages):
-        if 'exa.ai/library' in u or GOOGLE in u: continue  # its table is about one day only
+        if 'exa.ai/library' in u or u.startswith(IGNAV): continue  # its table is about one day only
         for x in read_once(u, t, a, b, want):
             if abs((x['day'] - want).days) <= 7 * weeks and (x['day'] not in low or x['rs'] < low[x['day']]['rs']): low[x['day']] = dict(x, url=u)
     if len(low) < 10: return None
@@ -316,18 +326,18 @@ DOUBT = .7  # a lone price below this part of the next seller, and of what is us
 def choose(pages, a, b, want, usd):
     """Turn the pages into one fare: the cheapest seller for the exact day when there is one, else for the nearest day up to 3 days away, else None.
     'likely' is the cheapest we can trust, 'high' the dearest seller. 'offers' has one row for each seller, 'season' what is usual on this route."""
-    found, flights, level = [], [], None
+    found, flights, own = [], [], []
     for u, t in dict.fromkeys(pages):  # two searches can return the same page with other text: keep both
         if 'exa.ai/library' in u:
             f, flights2 = exa_table(u, t, a, b, want, usd)
             flights = flights or flights2
-        elif GOOGLE in u:
-            f, flights2, now = google_table(t, a, b, want)
-            if f: level = now or level
-            if any(x.get('rs') for x in flights2): flights = [dict(x, url=u) for x in flights2]  # the only page with a price for every flight
+        elif u.startswith(IGNAV):
+            f, flights2 = ignav_table(t, a, b, want)
+            own += [dict(x, url=u) for x in flights2]
         else:
             f = read_once(u, t, a, b, want)
         found += [dict(x, url=u) for x in f]
+    flights = sorted(own, key=lambda f: f['rs']) or flights  # the only source with a price for every flight
     usual = season(pages, a, b, want)
     for off in range(4):
         hit = [x for x in found if abs((x['day'] - want).days) == off]
@@ -340,6 +350,6 @@ def choose(pages, a, b, want, usd):
         best, v = offers[0], [x['rs'] for x in offers]
         row = lambda x: dict(seller=site(x['url']), rs=x['rs'], url=x['url'], quote=x['quote'], day=str(x['day']))
         return dict(sellers=len(v), low=v[0], high=v[-1], likely=v[0], range=v[-1] > 1.5 * v[0], exact=off == 0, day=str(best['day']), url=best['url'], quote=best['quote'], airport=best['airport'],
-                    by_address=best.get('by_address'), seen=best.get('seen'), live=best.get('live'), level=level, offers=[row(x) for x in offers], doubt=doubt and row(doubt), season=usual,
+                    by_address=best.get('by_address'), seen=best.get('seen'), live=best.get('live'), offers=[row(x) for x in offers], doubt=doubt and row(doubt), season=usual,
                     others=sorted({(site(x['url']), x['rs']) for x in hit}), flights=flights)
     return dict(found=False, flights=flights) if flights else None

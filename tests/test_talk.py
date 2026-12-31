@@ -16,7 +16,6 @@ def flights(q):  # the same made-up fare on every day of January and February
     return [(f'https://www.ixigo.com/{a}-{b}-flights', ' '.join(f'{d} {m} ₹8,000' for m in ('Jan', 'Feb') for d in range(1, 29)))]
 def count(q): S.CALLS.append(dict(service='test', ok=True, status=200, why=None)); return make_layout.pages(q) if 'hotel' in q else flights(q)
 S.exa = lambda q, n=5, chars=0, domains=None: count(q)
-S.google = lambda frm, to, day: []  # no live page in a test
 S.tavily = lambda q, n=8, domains=None: count(q)
 def ok(name, got, want=True):
     n[0] += 1

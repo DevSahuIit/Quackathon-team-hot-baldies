@@ -159,15 +159,6 @@ def tavily(query, n=8, domains=None):
     return _pages(call('tavily:post:/search', {'body': body}), 'content')
 
 
-def google(frm, to, day):
-    """The live page of Google Flights for one way on one day, in rupees, opened by Firecrawl. frm, to: an airport code or a city. [] when it is not among the saved answers."""
-    url = 'https://www.google.com/travel/flights?' + urllib.parse.urlencode(dict(q=f'one way flights from {frm} to {to} on {day}', curr='INR', hl='en'), quote_via=urllib.parse.quote)
-    args = {'body': {'url': url, 'formats': ['markdown'], 'onlyMainContent': True}}
-    if mode() == 'saved' and not (SAVED / (hashlib.sha256(json.dumps({'route_id': 'firecrawl:post:/scrape', **args}).encode()).hexdigest()[:20] + '.json')).exists(): return []
-    data = (call('firecrawl:post:/scrape', args, 9) or {}).get('data')
-    return [(url, data['markdown'])] if isinstance(data, dict) and data.get('markdown') else None
-
-
 RATES = Path.home() / '.cache' / 'tripbill' / 'rates.json'  # the last good rate of each currency, with its day
 RATE_FROM = {}  # currency: day of the rate, only when we had to use an old one
 
