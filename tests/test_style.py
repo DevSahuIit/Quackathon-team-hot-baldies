@@ -55,13 +55,13 @@ S.exa = lambda q, n=5, chars=0, domains=None: pages(q)
 S.tavily = lambda q, n=8, domains=None: pages(q)
 S.rate, S.locate = lambda c: 90.0, lambda p, near=None: (15.54, 73.75)
 b = {s: bill.make('Delhi', 'Goa', '2027-01-08', '2027-01-12', 2, style=s) for s in bill.STYLES}
-USUAL = {'low': 54639, 'likely': 78258, 'high': 118978}  # the total of the version before styles, with the same made-up pages
+USUAL = {'low': 40440, 'likely': 48840, 'high': 61440}  # flights 16016 and 16024, room 4 x 4000, tax 800: only prices with a source
 def ok(name, x):
     if not x: bad.append(name)
 ok('saving < usual < comfort', b['saving']['total']['likely'] < b['usual']['total']['likely'] < b['comfort']['total']['likely'])
 ok('a bill without a style is the usual one', bill.make('Delhi', 'Goa', '2027-01-08', '2027-01-12', 2)['total'] == b['usual']['total'] == USUAL)
 ok('business: a room each', b['business']['trip']['rooms'] == 2 and b['usual']['trip']['rooms'] == 1)
-ok('low <= likely <= high', all(l['low'] <= l['likely'] <= l['high'] for x in b.values() for l in x['lines']))
+ok('low <= likely <= high', all(l['low'] <= l['likely'] <= l['high'] for x in b.values() for l in x['lines'] if l['likely'] is not None))
 ok('every room is in its class', all(bill.STYLES[s]['band'][0] <= next(l for l in x['lines'] if l['id'] == 'room')['likely'] / 4 / x['trip']['rooms'] <= bill.STYLES[s]['band'][1] for s, x in b.items()))
 bill.MEMO.clear(); asked.clear(); bill.make('Delhi', 'Goa', '2027-01-08', '2027-01-12', 2); n = len(asked)
 [bill.make('Delhi', 'Goa', '2027-01-08', '2027-01-12', 2, style=s) for s in bill.STYLES]

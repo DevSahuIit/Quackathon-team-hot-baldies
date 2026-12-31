@@ -1,6 +1,7 @@
 """Real hotels to choose from, read from the pages the room price already came from. Nothing is searched for this.
 
 One hotel is one Expedia page with a name, a dated price for one night and "What's nearby": the sights with minutes and kilometres."""
+import datetime as D
 import re
 from collections import Counter
 from . import rooms, services as S
@@ -44,6 +45,16 @@ def measure(hotels, near=None):
     known = [s for s in count if KNOWN.search(s) and count[s] >= max(count.values()) / 2]  # a beach says more to a visitor than a road
     sight = max(wanted or known or count, key=lambda s: (count[s], -min(h['near'][s]['km'] for h in hotels if s in h['near'])))
     return sight, [dict(h, away=h['near'].get(sight)) for h in hotels]
+
+
+def cheapest(hotels, band, go, back, names, near=None):
+    """The room in the bill: the cheapest hotel we can name, rated 7 or better by its guests, with a price on the trip nights, else within a week.
+    The limit was chosen before any result was seen. Its address must name the place, or its page must say that it is within 4 km of the area that was asked for."""
+    ok = [h for h in hotels if (h['rating'] or 0) >= 7 and band[0] <= h['rs'] <= band[1] and (h['away'] and h['away']['km'] <= 4 if near else rooms.about(h['url'], names))]
+    gap = lambda h: max((go - D.date.fromisoformat(h['day'])).days, (D.date.fromisoformat(h['day']) - back).days + 1, 0)
+    for most in (0, 7):
+        hit = [h for h in ok if gap(h) <= most]
+        if hit: return min(hit, key=lambda h: (h['rs'], -h['rating']))
 
 
 def two(hotels, band):

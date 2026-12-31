@@ -7,7 +7,8 @@ CITIES = [c for c in [*places.AIR, *places.GATE] if places.gateway(c)]
 STYLES = list(B.STYLES)
 TOOL = dict(
     name='trip_bill',
-    description='The whole price of a trip by plane, or by road to a near place, in rupees, for any city with an airport near it. It works best for trips from or to India: flights, room, tax, bags, rides, food, local travel and a reserve. Every line has a low, likely and high number and a label: found on a page, calculated from found prices, or assumed. '
+    description='The whole price of a trip by plane, or by road to a near place, in rupees, for any city with an airport near it. It works best for trips from or to India: '
+                '"total" holds only prices with a source: the cheapest flights we found for the exact days, a room and its tax. "plan" is our own estimate for rides, food, local travel and extras, and is not in "total". Every line has a low, likely and high number and a label: found on a page, calculated from found prices, or assumed. '
                 'A line without a price says "not found", never 0. It searches live, so it takes about 10 to 20 seconds. It books nothing. Tell the user which lines are assumed and what is missing.',
     inputSchema=dict(type='object', additionalProperties=False, required=['from', 'to', 'go', 'back', 'people'], properties={
         'from': dict(type='string', maxLength=80, description='City where the trip starts, not a country. Add the country or state when the name is shared: "London, Canada"'),
@@ -55,11 +56,11 @@ def trip_bill(a):
     b = B.make(a['from'], a['to'], go, back, people, budget, None, style, elder)
     calls, names = S.CALLS[before:], {l['id']: l['name'] for l in b['lines']}
     return dict(
-        trip=b['trip'], total=b['total'], currency='INR', flights_and_room=b['flights_and_room'],
+        trip=b['trip'], total=b['total'], total_is_for=b['covers'], plan=b['plan'], currency='INR',
         complete=b['complete'], not_found=[names[i] for i in b['missing']], not_in_total=[names[i] for i in b['unpriced']],
         budget=b['budget'], searches=len(calls), searches_failed=sum(not c['ok'] for c in calls),
         services_found=chosen(b['trip']),
-        lines=[{k: l[k] for k in ('group', 'name', 'low', 'likely', 'high', 'label', 'note', 'source', 'quote', 'nearby') if l[k] is not None} | ({} if l['included'] else {'counted': False}) for l in b['lines']],
+        lines=[{k: l[k] for k in ('group', 'name', 'low', 'likely', 'high', 'label', 'note', 'source', 'quote', 'nearby', 'deal') if l.get(k) is not None} | ({} if l['included'] else {'counted': False}) for l in b['lines']],
         suggested_flights=b['fit'],
         hotels=[dict(name=h['name'], a_night=h['rs'], price_is_for=h['day'], rating=h['rating'], distance_km=h['away'] and h['away']['km'], from_sight=b['hotels']['sight'], source=h['url']) for h in b['hotels']['all'][:6]],
         not_checked=b['not_checked'], read_at=b['made'],

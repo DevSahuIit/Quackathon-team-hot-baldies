@@ -58,7 +58,7 @@ if __name__ == '__main__':
     home = chat('Mumbai to Goa ' + DATES + ' for 2 people')[1]
     ok('no Indian amounts abroad', abs(line(r, 'food')['likely'] / line(home, 'food')['likely'] - B.times('Dubai')) < .01 and 'World Bank' in line(r, 'food')['note'] and line(r, 'food')['label'] == 'assumed')
     ok('the visa is open, and said', line(r, 'visa')['likely'] is None and 'visa' in r['bill']['unpriced'] and 'visa' in r['text'] and not r['bill']['complete'])
-    ok('no visa inside India', 'visa' not in [l['id'] for l in home['bill']['lines']] and home['bill']['unpriced'] == [] and 'GST' in line(home, 'room_tax')['name'])
+    ok('no visa inside India', 'visa' not in [l['id'] for l in home['bill']['lines']] and home['bill']['unpriced'] == ['bag'] and 'GST' in line(home, 'room_tax')['name'])
     s, r = chat('Dubai to Bangkok'); ok('neither end in India', (s['trip']['from'], s['trip']['to']) == ('Dubai', 'Bangkok'))
     s, r = chat('Trip to Vietnam from Mumbai'); ok('which city?', r['bill'] is None and 'Hanoi' in r['text'])
     r = T.say(s, 'Hanoi'); ok('the first message is not lost', (s['trip']['from'], s['trip']['to']) == ('Mumbai', 'Hanoi'))

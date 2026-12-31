@@ -92,10 +92,11 @@ r = T.say(st, 'what if my grandmother does not come?'); ok('the elder stays home
 r = T.say(st, '3'); ok('and takes the answer', r['bill']['trip']['people'] == 3)
 st, r = talk("I'm planning Goa", '8 to 12 January', '2', 'comfort'); r = T.say(st, 'ok'); ok('ok to two hotels asks which', 'first or the second' in r['text'] and r['question'] == 'hotel' and len(r['pair']) == 2)
 r = T.say(st, 'the first'); ok('the first', r['bill']['trip']['hotel'] == r['bill']['trip']['hotel'] and r['bill']['trip']['hotel'] is not None)
-r = T.say(st, 'cancel the hotel'); ok('cancel the hotel', r['bill']['trip']['hotel'] is None and 'middle price again' in r['text'])
+r = T.say(st, 'cancel the hotel'); ok('cancel the hotel', r['bill']['trip']['hotel'] is None and 'the one from before again' in r['text'])
 T.say(st, 'no preference'); r = T.say(st, 'actually low price'); ok('low price later', r['bill']['trip']['style'] == 'saving')
 st, r = talk("I'm planning Goa", '8 to 12 January', '2', 'both', '3 lakh'); r = T.say(st, 'Grand Bay')
-dear, low = r['bill']['total']['likely'], bill.make('Delhi', 'Goa', D.date(2027, 1, 8), D.date(2027, 1, 12), 2, None, {}, 'saving', same_flights=True)['total']['likely']
+dear, low = r['bill']['total']['likely'], bill.make('Delhi', 'Goa', D.date(2027, 1, 8), D.date(2027, 1, 12), 2, None, {}, 'saving', same_flights=True)
+low = low['total']['likely'] + low['plan']['likely']; dear += r['bill']['plan']['likely']  # a budget must hold both
 ok('the dear hotel is really dearer', r['bill']['trip']['hotel'] and dear > low + 2000)
 r = T.say(st, f'budget {low + 1000}'); ok('a lower budget drops the hotel and says so', r['bill']['trip']['hotel'] is None and r['bill']['budget']['fits'] and 'Grand Bay does not fit, so I dropped it' in r['text'] and 'Even a saving' not in r['text'])
 st, r = talk("I'm planning Goa", '8 to 12 January', '2', 'both', '3 lakh'); T.say(st, 'Grand Bay'); r = T.say(st, 'budget 10000')

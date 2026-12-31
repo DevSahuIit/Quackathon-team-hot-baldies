@@ -13,7 +13,7 @@ def show(b):
         num = f"{x['likely']:>8,}  ({x['low']:,} to {x['high']:,})" if x['likely'] is not None else 'not found'
         print(f"    {x['name']:<38}{num:<34}{x['label']:<11}{'' if x['included'] else '[off] '}{x['note']}")
     s = b['total']
-    print(f"  TOTAL{' without ' + ', '.join(b['missing']) if b['missing'] else ''}: {s['likely']:,} ({s['low']:,} to {s['high']:,}). Flights and room alone: {b['flights_and_room']:,}")
+    print(f"  TOTAL{' without ' + ', '.join(b['missing']) if b['missing'] else ''}: {s['likely']:,} ({s['low']:,} to {s['high']:,}). For {b['covers']}, prices with a source.\n  ALSO PLAN FOR: {b['plan']['likely']:,} ({b['plan']['low']:,} to {b['plan']['high']:,}), our own estimates")
     if b['budget']:
         print('  Budget:', {True: 'yes, it fits', False: 'no, it does not fit', None: 'cannot say, a line is missing'}[b['budget']['fits']])
 

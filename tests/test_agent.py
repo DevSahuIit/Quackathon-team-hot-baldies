@@ -37,7 +37,7 @@ ok('a bill', not r['isError'] and b['total'] == real['total'] and b['total']['li
 ok('a missing price is not found, never 0', not b['complete'] and any('Room' in n for n in b['not_found']) and all(l.get('likely') != 0 for l in b['lines'] if l['label'] == 'not found'))
 ok('every line has a label', all(l['label'] in ('found', 'calculated', 'assumed', 'not found') for l in b['lines']))
 ok('a line that is not counted says so', any(l.get('counted') is False for l in b['lines']))
-ok('the lines that count add up', sum(l.get('likely', 0) for l in b['lines'] if l.get('counted', True)) == b['total']['likely'])
+ok('the lines that count add up', all(sum(l.get(k, 0) for l in b['lines'] if l.get('counted', True) and (l['label'] == 'assumed') == est) == b[part][k] for part, est in (('total', False), ('plan', True)) for k in ('low', 'likely', 'high')) and b['plan']['likely'] > 0)
 ok('with an unknown price the budget is not judged', json.loads(call(**TRIP, budget=500000)['content'][0]['text'])['budget']['fits'] is None)
 
 from tripbill import find
