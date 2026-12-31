@@ -866,15 +866,17 @@ def _cheaper(state, make):
     short = t['budget'] and now['total']['likely'] > t['budget']
     if short and not c['step']: c['step'] = len(cheaper.REACH) - 1  # far from the budget, small steps only waste time: the best days of all come first
     head = f"Now it is {_rs(now['total']['likely'])}. "
-    while not found and c['step'] < len(cheaper.REACH):
-        found = cheaper.look(make, t, now, state['today'], c['seen'], c['step'], missed); c['step'] += 1
-    ways, closed = list(dict.fromkeys(missed)), S.mode() == 'saved'
+    while not found and c['step'] <= len(cheaper.REACH) and not c.get('all'):  # one round more at the widest reach: a round shows one way of each kind, so others can be left
+        reach = cheaper.REACH[min(c['step'], len(cheaper.REACH) - 1)]
+        found = cheaper.look(make, t, now, state['today'], c['seen'], c['step'], missed); c['step'] = min(c['step'] + 1, len(cheaper.REACH) - 1 if found else len(cheaper.REACH) + 1)
+    if not found: c['all'] = True
+    ways, closed = list(dict.fromkeys(missed)), S.mode() == 'saved' and any(('ground', w == 'bus', t['from'], t['to']) not in B.MEMO for w in missed)
     state['gap'] = '' if not ways else f"{' and '.join(ways).capitalize()} fares are not in the saved answers. A live search looks for them." if closed else f"I found no {' or '.join(ways)} fare from {t['from']} to {t['to']}, so {'they are' if len(ways) > 1 else 'it is'} not in this list."
     if now['missing']: words = 'A price is missing in this bill, so I cannot say what would be cheaper.'
     elif found:
         c['seen'] += [cheaper.key(o['apply']) for o in found]
         words = head + 'Cheaper ways, each with its own full bill:\n' + '\n'.join(f"{i}. {o['label'][0].upper() + o['label'][1:]}: {_rs(o['total'])}, {_rs(o['saves'])} less" + (f" ({o['brief']})" if o['brief'] else '') + '.' for i, o in enumerate(found, 1)) + ('\nTrain and bus fares are without a date, I do not check free seats' + (', and a long night on the way can take one night of your stay.' if any(re.search(r'about (?:[89]|\d\d) hours', o['brief']) for o in found) else '.') if any('by' in o['apply'] for o in found) else '')
-        if not now['trip'].get('road') and not any('go' in o['apply'] and (o['apply']['back'] - o['apply']['go']).days == now['trip']['nights'] for o in found): words += f'\nOther days, up to {cheaper.REACH[c["step"] - 1]} earlier or later: none saves more.'
+        if not now['trip'].get('road') and not any('go' in o['apply'] and (o['apply']['back'] - o['apply']['go']).days == now['trip']['nights'] for o in found): words += f'\nOther days, up to {reach} earlier or later: none saves more.'
         if short and all(o['total'] > t['budget'] for o in found): words += f"\nNone of these fits {_rs(t['budget'])}."
         if state['gap']: words += '\n' + state['gap']
         words += '\nWhich one? Or ask again, and I look further.'

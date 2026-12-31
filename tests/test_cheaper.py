@@ -115,5 +115,7 @@ for q in ('can it be cheaper?', 'is there any way to make it cheaper then it is'
 for q in ('cheaper hotel', 'is jaipur cheaper', 'the cheapest', 'cheap trip', 'what if we are 3?', 'why is it so expensive?', 'which is cheaper, monday or friday?'): ok(('not this question', q), not T.CHEAPER.fullmatch(q))
 ok('a page for another way does not count', G.read('train', [(TRAIN[0][0].replace('delhi-to-goa', 'goa-to-delhi'), 'Goa to Delhi 3A₹1800')], 'Delhi', 'Goa') == [])
 ok('a Tatkal price is not the usual fare', G.read('train', [TRAIN[1]], 'Delhi', 'Goa')[0]['rs'] == 1700)
+st, r = talk('Goa from Delhi 14 to 17 January for 2 people, budget 9000'); seen = [x['label'] for _ in range(5) for x in T.say(st, 'make it cheaper')['cheaper']]
+ok('a budget far too small: the sleeper train is shown too, and nothing twice', any('leeper' in x for x in seen) and len(seen) == len(set(seen)))
 ok('a travel story is not a bus ticket', G.read('bus', [('https://dreamtripguide.com/delhi-to-goa-bus', 'Delhi to Goa. On average, prices range from ₹5,500. 2h 30m')], 'Delhi', 'Goa') == [] and G.read('bus', BUS, 'Delhi', 'Goa')[0]['rs'] == 1500)
 print('cheaper tests: ' + ('all passed' if not bad else f'{len(bad)} failed')); sys.exit(bool(bad))
