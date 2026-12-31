@@ -61,12 +61,16 @@ def about(url, names):
     return any('-' + '-'.join(re.findall(r'[a-z]+', n.lower())) + '-' in slug for n in names)
 
 
+def peak(d):
+    """New Year prices: 20 December to 5 January."""
+    return (d.month, d.day) >= (12, 20) or (d.month, d.day) <= (1, 5)
+
+
 def choose(pages, go, back, today, names, band=(1000, 7500)):
     """An ordinary room is 1,000 to 7,500 a night; band sets another class. At least three dated prices, as close to the trip as possible, else an assumed range.
     Prices on the trip nights always count. A nearby New Year price (20 December to 5 January) only counts for a trip that starts in those days."""
     pages = [p for p in pages if about(p[0], names)]
     all_ = {(x['rs'], x['day']): x for u, t in pages for x in dated(u, t, today) if band[0] <= x['rs'] <= band[1]}.values()
-    peak = lambda d: (d.month, d.day) >= (12, 20) or (d.month, d.day) <= (1, 5)
     all_ = [x for x in all_ if go <= x['day'] < back or peak(x['day']) == peak(go)]
     trip = [x for x in all_ if go <= x['day'] < back]
     pool, exact = trip, 0

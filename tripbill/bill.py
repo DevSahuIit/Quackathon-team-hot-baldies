@@ -6,7 +6,7 @@ import datetime as D
 import math
 import threading
 from concurrent.futures import ThreadPoolExecutor
-from . import loop, fares, fit, places, rooms, services as S
+from . import loop, fares, fit, hotels, places, rooms, services as S
 
 MEMO, _lock = {}, threading.Lock()
 LAST = {}  # the fares of the bill before, also the ones not sure enough to remember
@@ -69,8 +69,15 @@ def look_up(trip, pool, same_flights=False):
     r['room'] = rooms.choose(pages, go, back, today, (stay,), trip['band'])
     if pages and 'room' in got and (whole['room'] or r['room'] and r['room']['exact'] == 0):  # the pages serve every style, so changing the style asks nothing
         memo(room_key, lambda: pages)
+    r['hotels'] = hotels.measure(hotels.read((pages or []) + (MEMO.get(('hotels', stay)) or []), today, go), trip['near'])
     r['steps'] = {k: v[2] for k, v in done.items() if v[2]}  # what was asked for each flight and why it stopped; empty when remembered
     return r, spot.result(), stay
+
+
+def more_hotels(to, near):
+    """One more search for pages of single hotels. Only the choice of a hotel uses them, never the usual room price."""
+    stay = near or places.STAY.get(to, to)
+    return memo(('hotels', stay), lambda: hotels.search(stay))
 
 
 def _keep(fare):
@@ -102,8 +109,8 @@ def add_up(b, choice=None):
     return b
 
 
-def make(frm, to, go, back, people, budget=None, choice=None, style='usual', elder=False, near=None, same_flights=False):
-    """elder: door to door by car, seats chosen. near: price the room in this area, up to 20,000 a night, because the place matters more than the price."""
+def make(frm, to, go, back, people, budget=None, choice=None, style='usual', elder=False, near=None, same_flights=False, hotel=None):
+    """hotel: one of bill['hotels']['all'], its price is then the room price. elder: door to door by car, seats chosen. near: price the room in this area, up to 20,000 a night, because the place matters more than the price."""
     how_ = dict(STYLES[style])
     if near:
         how_['band'] = (how_['band'][0], 20000)
@@ -161,7 +168,13 @@ def make(frm, to, go, back, people, budget=None, choice=None, style='usual', eld
     L.append(line('ride_home', must, 'Airport rides at home', lean((1000 * cars if elder else 130 * n, 1000 * cars, 2000 * cars)), 'assumed', ('A taxi from door to door, no metro or bus, because an elder travels along.' if elder else 'Low: metro or bus. Middle: a prepaid taxi, both ways.') + said, ['people']))
 
     r, dep = got['room'], ['people', 'to', 'go', 'back']
-    if r:
+    if hotel:
+        yours_ = str(trip['go']) <= hotel['day'] < str(trip['back'])
+        rn, v = n_rooms * nights, (hotel['rs'], hotel['rs'], hotel['rs'] if yours_ else round(hotel['rs'] * 1.25))
+        L.append(line('room', must, f"{hotel['name']}, {nights} nights", [x * rn for x in v], 'calculated', f"{hotel['rs']:,} a room and night before tax, {n_rooms} room(s). " + (f"Guests rate it {hotel['rating']:g} out of 10 on Expedia. " if hotel['rating'] else '')
+                      + ('' if yours_ else 'Your nights can cost more: the high end adds a quarter, our own allowance.'), dep, hotel['url'], hotel['day'], quote=hotel['quote'], nearby=None if yours_ else hotel['day']))
+        L.append(line('room_tax', must, 'Room tax (GST)', [x * rn * room_tax(x) for x in v], 'calculated', 'None up to 1,000 a night, 5% up to 7,500, 18% above.', dep, GST, '2026-12-30'))
+    elif r:
         rn = n_rooms * nights
         how = {0: 'dated prices on your nights', 7: 'NEARBY DATE prices, within a week', 21: 'NEARBY DATE prices, within three weeks', None: 'prices, most without a date, so this is an assumed range'}[r['exact']]
         L.append(line('room', must, f'Room in {stay}, {nights} nights', [r[x] * rn for x in ('low', 'likely', 'high')], 'assumed' if r['exact'] is None else 'calculated',
@@ -183,9 +196,9 @@ def make(frm, to, go, back, people, budget=None, choice=None, style='usual', eld
 
     L.append(line('reserve', 'reserve', 'Reserve, 10%', (0, 0, 0), 'assumed', 'A tenth of everything above, for delays and surprises.', ['people', 'from', 'to', 'go', 'back']))
     missing = [x['id'] for x in L if x['likely'] is None]
-    return add_up(dict(trip=dict({'from': frm, 'to': to}, go=str(trip['go']), back=str(trip['back']), people=n, nights=nights, rooms=n_rooms, style=style, elder=elder, near=near),
+    return add_up(dict(trip=dict({'from': frm, 'to': to}, go=str(trip['go']), back=str(trip['back']), people=n, nights=nights, rooms=n_rooms, style=style, elder=elder, near=near, hotel=hotel and hotel['name']),
                 lines=L, total=None, missing=missing, complete=not missing, flights_and_room=sum(x['likely'] or 0 for x in L if x['id'] in ('flight_out', 'flight_back', 'room')),
                 budget=None if budget is None else dict(amount=budget),
                 not_checked=['Trains: not checked', 'Seats left on a flight: not checked'],
-                flight_times={k: (got[k] or {}).get('flights', [])[:5] for k in ('out', 'back')}, steps=got['steps'],
+                flight_times={k: (got[k] or {}).get('flights', [])[:5] for k in ('out', 'back')}, steps=got['steps'], hotels=dict(sight=got['hotels'][0], all=got['hotels'][1]),
                 fit=fit.pick({k: (got[k] or {}).get('flights', []) for k in ('out', 'back')}, style, elder, {c: road_km(places.SPOT[c], spot) for c in places.codes(places.gateway(to))} if spot else {}), made=D.datetime.now().astimezone().isoformat(timespec='seconds')), choice)

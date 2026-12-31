@@ -108,3 +108,11 @@ h2 { margin: 0; font-size: 16px; font-weight: 400; color: var(--soft); }
   .more, .warn { padding-left: 14px; padding-right: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+.hotels { margin-top: 10px; }
+.hotels button { font: inherit; border: 1px solid currentColor; border-radius: 99px; background: none; color: inherit; padding: 2px 10px; cursor: pointer; }
+.hotels button.on { background: #1a66d6; border-color: #1a66d6; color: #fff; }
+.hotels button:disabled { opacity: .55; cursor: default; }
+.log p { white-space: pre-line; }
+.hotel { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; }
+.hotel b { font-weight: 600; }

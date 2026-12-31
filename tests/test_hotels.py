@@ -1,0 +1,87 @@
+"""python3 tests/test_hotels.py : the conversation and the choice of a hotel, offline, with made-up hotels."""
+import datetime as D, re, sys
+from pathlib import Path
+sys.path[:0] = [str(Path(__file__).parent.parent)]
+from tripbill import bill, hotels as H, talk as T, services as S
+TODAY, bad, asked = D.date(2026, 12, 31), [], []
+
+
+def ok(name, x):
+    if not x: bad.append(name); print('FAIL', name)
+
+
+def hotel(name, rs, rate, km, minutes, by, day=9, sight='Calangute Beach'):
+    near = f"### What's nearby - {sight} {minutes} min {by} - {km} km - Market 3 min walk - 0.3 km ### Getting around - Dabolim Airport (GOI) 64 min drive"
+    return (f"https://www.expedia.co.in/Calangute-Hotels-{name.replace(' ', '-')}.h{rs}.Hotel-Information",
+            f"{name} Reviews # {name} Property class: 3 ## Reviews {rate} {rate} out of 10 The current price is ₹{rs:,} ₹{round(rs * 1.05):,} total includes taxes & fees {day} Jan - {day + 1} Jan 2027 {near}")
+
+
+FIRST = [hotel('Sea Door', 6500, 8.4, 0.2, 2, 'walk'), hotel('Hill Farm', 3500, 7.8, 3.1, 8, 'drive', day=20), hotel('Bad Place', 1500, 4.1, 0.1, 1, 'walk'), hotel('Grand Bay', 14000, 9.2, 0.4, 5, 'walk'),
+         ('https://www.expedia.co.in/Calangute-Hotels.d6051080.Travel-Guide-Hotels', ' '.join(f'The price is ₹{p:,} ₹{round(p * 1.05):,} total includes taxes & fees {d} Jan - {d + 1} Jan 2027' for p in (3000, 5000, 6000, 8000, 9500, 12000) for d in (8, 9)))]
+MORE = [hotel('Far Palace', 9000, 8.8, 4.0, 10, 'drive')]
+
+
+def pages(q):
+    asked.append(q); S.CALLS.append(dict(service='test', ok=True, status=200, why=None))
+    if "what's nearby" in q: return MORE
+    if 'hotel' in q: return FIRST
+    a, b = ('goa', 'delhi') if q.lower().startswith('goa') else ('delhi', 'goa')
+    return [(f'https://www.ixigo.com/{a}-{b}-flights', ' '.join(f'{d} Jan ₹{8000 + d:,}' for d in range(7, 21)))]
+
+
+S.exa = lambda q, n=5, chars=0, domains=None: pages(q)
+S.tavily = lambda q, n=8, domains=None: pages(q)
+S.rate, S.locate = lambda c: 90.0, lambda p, near=None: (15.54, 73.75)
+
+read = H.read(FIRST, TODAY)
+ok('all four are read', [h['name'] for h in read] == ['Bad Place', 'Hill Farm', 'Sea Door', 'Grand Bay'])
+ok('facts', (read[2]['rs'], read[2]['rating'], read[2]['near']['Calangute Beach']) == (6500, 8.4, dict(minutes=2, by='walk', km=0.2)))
+ok('a hotel without a dated price is left out', H.read([(FIRST[0][0], FIRST[0][1].replace('9 Jan - 10 Jan 2027', ''))], TODAY) == [])
+ok('a list of hotels is not a hotel', H.read([('https://www.expedia.co.in/Calangute-Hotels.d1.Travel-Guide', FIRST[0][1])], TODAY) == [])
+sight, all_ = H.measure(read); two = H.two(all_, (1000, 7500))
+ok('close against cheap', sight == 'Calangute Beach' and [h['name'] for h in two[:2]] == ['Sea Door', 'Hill Farm'] and two[2] == 'saves')
+ok('one hotel is no choice', H.two(all_[:1], (1000, 7500)) is None)
+
+
+def talk(*says):
+    bill.MEMO.clear(); asked.clear(); st, r = T.start(TODAY), None
+    for x in says: r = T.say(st, x)
+    return st, r
+
+
+def room(r): return next(l for l in r['bill']['lines'] if l['id'] == 'room')
+
+
+st, r = talk("I'm planning Goa"); ok('it starts friendly, with a bill', r['text'].startswith("Cool, let's plan Goa.") and r['bill']['total']['likely'] > 0 and r['question'] == 'dates')
+r = T.say(st, '8 to 12 January'); ok('it repeats what it heard', r['text'].startswith('Got it: 8 January to 12 January') and r['question'] == 'people')
+r = T.say(st, 'family'); ok('family: how many?', 'How many' in r['text'] and r['question'] == 'people')
+r = T.say(st, '4'); ok('family: is an elder with you?', r['question'] == 'elder' and r['bill']['trip']['people'] == 4)
+r = T.say(st, 'yes'); ok('elder counted', r['bill']['trip']['elder'] and r['question'] == 'aim')
+r = T.say(st, 'within the budget I am aiming for comfort'); ok('both: it needs the budget', r['question'] == 'budget')
+r = T.say(st, '500000'); ok('the most comfort that fits', r['bill']['trip']['style'] == 'comfort' and r['bill']['budget']['fits'] and r['question'] == 'hotel')
+st, r = talk("I'm planning Goa", '8 to 12 January', 'a couple', 'both', '100000')
+ok('a couple is not asked about an elder', 'elder' not in st['asked'])
+ok('a smaller budget gives a simpler trip', r['bill']['trip']['style'] == 'usual' and r['bill']['budget']['fits'])
+before = len(asked); ok('two hotels, both facts and the saving', r['question'] == 'hotel' and len(r['pair']) == 2 and 'km from Calangute Beach' in r['text'] and 'whole trip costs ₹' in r['text'])
+less = int(re.search(r'whole trip costs ₹([\d,]+) less', r['text'])[1].replace(',', '')); names = r['pair']
+import copy
+one, two_ = copy.deepcopy(st), copy.deepcopy(st)
+a, b = T.say(one, names[0]), T.say(two_, 'the cheaper one')
+ok('the saving is the difference of the two whole bills', a['bill']['total']['likely'] - b['bill']['total']['likely'] == less)
+ok('taking a hotel asks nothing', len(asked) == before and a['calls'] == b['calls'] == 0)
+ok('the cheaper one is the cheaper one', room(b)['name'].startswith('Hill Farm') and b['bill']['trip']['hotel'] == 'Hill Farm')
+ok('a price from another day says so', room(b)['nearby'] == '2027-01-20' and '20 January' in b['text'] and room(b)['high'] > room(b)['likely'])
+ok('the closer one', T.say(copy.deepcopy(st), 'the closer one')['bill']['trip']['hotel'] == names[0])
+r = T.say(copy.deepcopy(st), 'no preference'); ok('no preference keeps the middle price', r['bill']['trip']['hotel'] is None and r['text'])
+r = T.say(two_, 'what if we go a week later?'); ok('other dates drop the hotel', r['bill']['trip']['hotel'] is None and 'middle price again' in r['text'])
+r = T.say(one, 'sort hotels by rating'); ok('sorting', r['sort'] == 'rating' and r['text'].index('Grand Bay') < r['text'].index('Sea Door'))
+r = T.say(one, 'take Grand Bay'); ok('any hotel by name', r['bill']['trip']['hotel'] == 'Grand Bay')
+r = T.say(one, 'another hotel'); ok('another hotel asks again', r['question'] == 'hotel')
+st, r = talk('Delhi to Goa 8 to 12 January, 2 people, budget 80000'); ok('everything in one sentence: no question', r['question'] is None and not any("what's nearby" in q for q in asked))
+st, r = talk("I'm planning Goa", '8 to 12 January', '2', 'comfort'); ok('comfort: one more search finds the second hotel', sum("what's nearby" in q for q in asked) == 1 and set(r['pair']) == {'Grand Bay', 'Far Palace'})
+ok('replies stay short', len(re.findall(r'[.?!](?: |$)', re.sub(r'\d\.\d', '', r['text']))) <= 8)
+T.say(st, r['pair'][0]); r = T.say(st, 'cheaper hotel'); ok('a cheaper hotel: the list by price', r['text'].startswith('Hotels by price: ') and r['sort'] == 'price')
+D9, D8 = D.date(2027, 1, 9), D.date(2027, 1, 8)
+ok('a New Year price does not count for a later trip', H.read([hotel('Party', 9000, 8, 1, 9, 'walk', day=2)], TODAY, D8) == [] and len(H.read([hotel('Party', 9000, 8, 1, 9, 'walk', day=2)], TODAY, D.date(2027, 1, 2))) == 1)
+ok('nor a price a month away', H.read([hotel('Late', 9000, 8, 1, 9, 'walk', day=30)], TODAY, D8) == [])
+print('hotel tests: ' + ('all passed' if not bad else f'{len(bad)} failed'))

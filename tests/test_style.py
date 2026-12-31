@@ -83,7 +83,7 @@ def tell(s): return T.say(st, s)
 def room(r): return next(l for l in r['bill']['lines'] if l['id'] == 'room')
 for s in ("I'm planning Goa", '8 to 12 January', '2'): r = tell(s)
 was = r['bill']['total']['likely']
-r = tell('90000'); ok('the last question is about needs', r['question'] == 'needs')
+r = tell('90000'); ok('a budget is understood at any question', r['bill']['budget']['amount'] == 90000)
 r = tell('a hotel near Baga even if it is expensive'); ok('the room is in Baga', 'Baga' in room(r)['name'] and r['bill']['trip']['near'] == 'Baga' and 'Baga' in room(r)['source']); ok('dearer rooms count too', room(r)['high'] > 7500 * 4)
 r = tell('a hotel near Pune'); ok('too far away: nothing changes', 'could not find Pune' in r['text'] and 'Baga' in room(r)['name'])
 r = tell('a hotel near Nowhere'); ok('unknown place: nothing changes', 'could not find Nowhere' in r['text'])

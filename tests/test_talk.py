@@ -38,8 +38,8 @@ for text, w in [("i'm planning goa", (None, 'Goa')), ('from mumbai to goa', ('Mu
 bill.MEMO.clear(); s = T.start(TODAY)
 r = T.say(s, "I'm planning Goa"); ok('a bill at once', bool(r['bill']['lines']) and 'I assumed: you start in Delhi' in r['text'] and r['question'] == 'dates'); ok('the way back is in it', r['bill']['lines'][1]['id'], 'flight_back')
 r = T.say(s, '8 to 12 January'); ok('dates update', (r['bill']['trip']['go'], r['question']), ('2027-01-08', 'people'))
-r = T.say(s, '2'); ok('people', (r['question'], r['calls']), ('budget', 0))
-r = T.say(s, '80000'); ok('budget, then what to plan for', (r['question'], r['bill']['budget']['amount'], r['calls']), ('needs', 80000, 0))
+r = T.say(s, '2'); ok('people', (r['question'], r['calls']), ('aim', 0))
+r = T.say(s, '80000'); ok('a budget instead of an answer', (r['question'], r['bill']['budget']['amount']), (None, 80000))
 two = r['bill']['total']['likely']
 r = T.say(s, 'What if we are 3?'); ok('3 people, no search', (r['calls'], r['bill']['trip']['people'], r['question']), (0, 3, None)); ok('it says so', 'nothing had to be searched again' in r['text'])
 r = T.say(s, 'back to 2 people'); ok('and back', r['bill']['total']['likely'], two)

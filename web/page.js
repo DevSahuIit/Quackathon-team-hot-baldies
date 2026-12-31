@@ -49,6 +49,7 @@ function line(l, v) {
     b.onchange = () => { choice[l.id] = b.checked; changed = new Set(['reserve']); draw(l.id); };
     more.append(el('label', '', b, 'Count this in the total'));
   }
+  if (l.id === 'room' && bill.hotels && bill.hotels.all.length) more.append(hotels());
   d.append(more);
   const out = [d];
   if (l.nearby) {
@@ -57,6 +58,21 @@ function line(l, v) {
   }
   if (airport) out.push(el('p', 'warn', airport.trim()));
   return out;
+}
+
+// The hotels this price could be read for, in the order the person wants. Taking one sends its name as a message.
+let order = 'price';
+const ORDER = { price: h => h.rs, distance: h => h.away ? h.away.km : 1e9, rating: h => -(h.rating || 0) };
+function hotels() {
+  const box = el('div', 'hotels'), by = el('div', 'by', 'Sort by '), { sight, all } = bill.hotels;
+  for (const k of Object.keys(ORDER)) { const b = el('button', k === order ? 'on' : '', k); b.type = 'button'; b.onclick = () => { order = k; draw('room'); }; by.append(b, ' '); }
+  box.append(by);
+  for (const h of [...all].sort((a, b) => ORDER[order](a) - ORDER[order](b))) {
+    const take = el('button', '', h.name === bill.trip.hotel ? 'Taken' : 'Take'); take.type = 'button'; take.disabled = h.name === bill.trip.hotel; take.onclick = () => send('Take ' + h.name);
+    const facts = [`${rs(h.rs)} a night on ${new Date(h.day + 'T12:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'long' })}`, h.away ? `${h.away.km} km from ${sight}, ${h.away.minutes} min ${h.away.by}` : '', h.rating ? `${h.rating} out of 10 on Expedia` : 'no rating'].filter(Boolean).join(', ');
+    box.append(el('div', 'hotel', el('span', '', el('b', '', h.name), el('br'), facts), take));
+  }
+  return box;
 }
 
 function draw(open) {
@@ -146,10 +162,12 @@ async function send(text) {
     choice = r.choice; unsure = r.unsure;
     if (r.bill) { bill = r.bill; draw(); $('text').placeholder = 'Answer, or ask "what if"'; }
     say('it', r.text);
+    if (r.sort) { order = r.sort; draw('room'); }
     if (r.no_credits) say('bad', 'Produck says the credits are used up, so some prices could not be searched.');
     $('work').textContent = done(r);
     if (r.services.length) rows(r.services);
-    tips(!r.bill ? ["I'm planning Goa"] : r.question === 'dates' ? ['8 to 12 January', 'Next weekend'] : r.question === 'people' ? ['2 people', 'Family of 4'] : r.question === 'budget' ? ['80000', 'No budget'] : r.question === 'needs' ? ['Nothing special', 'Comfort first', 'An elder travels with us'] : [`What if we are ${r.bill.trip.people + 1}?`, 'One more night', ...['Comfort trip', 'Business trip', 'Saving trip', 'Usual trip'].filter(x => !x.toLowerCase().startsWith(r.bill.trip.style)).slice(0, 1)]);
+    const ASK = { dates: ['8 to 12 January', 'Next weekend'], people: ['Just me', 'A couple', 'Family of 4', '3 friends'], elder: ['Yes', 'No'], aim: ['Comfort', 'Low price', 'Both within a budget', 'Business trip'], budget: ['80000', 'No budget'], hotel: [...(r.pair || []), 'No preference'] };
+    tips(!r.bill ? ["I'm planning Goa"] : ASK[r.question] || [`What if we are ${r.bill.trip.people + 1}?`, 'One more night', r.bill.trip.hotel ? 'Another hotel' : r.bill.trip.style === 'comfort' ? 'Usual trip' : 'Comfort trip']);
     $('log').scrollTop = 1e9;
   } catch {
     clearInterval(look);
