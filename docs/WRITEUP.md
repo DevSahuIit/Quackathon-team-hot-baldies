@@ -1,7 +1,6 @@
-# Write-up, draft
-**Places in [brackets] wait for the live gate and the replay runs. Do not fill them with guesses.**
+# The real trip bill
+Team Hot Baldies, IIT Jammu
 
-## The real trip bill
 Flights and a room are not the price of a trip. You also pay for bags, rides to and from the airport, room tax, food and getting around. Search sites show these one by one, or only when you pay.
 
 For Delhi to Goa, 2 people, 8 to 12 January, flights and room were ₹54,424 and the likely total ₹85,510.
@@ -34,7 +33,7 @@ It also showed that one check in our own gate could never fail. We fixed it, and
 - 12 new flights on less common routes, chosen before the test: the exact day for 11, the day after for one, with 36 of 72 possible searches
 - Searching step by step, with the five searches we had then, on 8 flights it had not seen before: the same fare on all 8 as with every search, with 21 searches instead of 40
 - From 2 to 3 people: 0 new searches, 11 of 14 lines changed
-- Produck replay against a run from zero, 3 and 3 on the same trips: [pass rate, turns, time for all six. If the plugin gets no credits, cut this line and say why]
+- Not measured: a Produck replay against a run from zero. The plugin had no credits on our account when we wanted to run it, so we give no reuse numbers
 
 ## Limits
 - Only trips by plane inside India, to the places we know. For any other place it says so, and never plans another trip instead.

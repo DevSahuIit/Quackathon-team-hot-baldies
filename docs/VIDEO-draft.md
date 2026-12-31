@@ -14,4 +14,3 @@ Recorded live in an automated browser, with captions. Numbers in the captions ar
 | Exa switched off | Tavily still answers, and the bill says what is less sure |
 | Limits, then the services | What it does not do |
 
-Still open: Produck replay against a run from zero. Only with real numbers.
