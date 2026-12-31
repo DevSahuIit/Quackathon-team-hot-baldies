@@ -26,6 +26,7 @@ def call(route, a, timeout=20):
     t = ' '.join(f'{d:%-d %b} ₹21,000' for d in days)
     return {'results': [{'url': f'https://www.ixigo.com/{u}-{v}-flights', 'text': t, 'content': t}]}
 S.call, S.rate = call, lambda c: 25.0
+S.google = lambda frm, to, day: []  # no live page in a test
 ARTICLES = {'machu picchu': ('Machu Picchu', '15th-century Inca citadel in Peru', -13.163, -72.546), 'auli': ('Auli, India', 'Place in Uttarakhand, India', 30.529, 79.570), 'cappadocia': ('Cappadocia', 'Historical region in Central Anatolia, Turkey', 38.658, 34.854), 'wayanad': ('Wayanad district', 'District in Kerala, India', 11.605, 76.083)}  # real answers
 ARTICLES['nalanda district'] = ('Nalanda district', 'District of Bihar, India', 25.13, 85.45); ARTICLES['gateway of india'] = ('Gateway of India', 'Monument in Mumbai, India', 18.922, 72.835); ARTICLES['great barrier reef'] = ('Great Barrier Reef', 'Coral reef system off the coast of Queensland, Australia', -18.286, 147.7)
 S.famous = lambda name: dict(zip(('name', 'what', 'lat', 'lon'), ARTICLES[name.lower()]), service='Wikipedia') if name.lower() in ARTICLES else None
