@@ -54,6 +54,48 @@ def read_places(x):
     return frm, to
 
 
+# Words that can follow "to", "visit" or "planning" and are not a place.
+COMMON = set('''a an the my our your his her their this that these those some any another other next last new nice good great best more less much many few very really just only also back again
+for from in on at with without and or by of to near around about before after during until till into over under than if so but because as not no yes ok okay please maybe instead
+is are was be been am do does did have has had can could would will should may might it its there here where when who what why how which we i me us you he she they them
+want wants wanted need needs like love wish hope let lets looking interested ready able say tell show give think thinking hello hi hey
+go going get getting make making take taking see seeing visit visiting stay staying spend spending save saving relax relaxing enjoy eat eating sleep book booking buy pay paying change changing keep try know find add remove drop come coming leave leaving fly flying travel traveling travelling start plan planning think explore exploring work working meet meeting attend celebrate rest swim surf trek trekking hike hiking ski party shop shopping dive
+trip trips tour holiday holidays vacation honeymoon weekend week weeks day days night nights month months year today tomorrow tonight morning evening early late later earlier mid middle end start
+january february march april may june july august september october november december jan feb mar apr jun jul aug sep sept oct nov dec monday tuesday wednesday thursday friday saturday sunday christmas diwali holi
+one two three four five six seven eight nine ten people person persons adults adult children child kids kid baby friends friend family couple solo alone everyone group elder elders wife husband partner mother father mom mum dad parents grandmother grandfather grandma grandpa grandparents brother sister son daughter colleagues
+comfort comfortable cheap cheaper cheapest low lower high higher price prices cost costs budget money business usual normal saving luxury economy class expensive simple big small bigger smaller longer shorter warm cold cool quiet sunny safe fun far close closer closest central
+starting departing departure returning return coming arriving moving romantic getaway beautiful lovely sunny leisure
+somewhere anywhere someplace something everything nothing place places location area hotel hotels room rooms hostel resort flight flights plane train trains bus car taxi airport station home house office beach beaches sea mountain mountains hill hills lake lakes river temple temples museum city town village country abroad centre center conference wedding first second both either all half rupees rs lakh thousand k freeter undo'''.split())
+_NAME = r"([a-z][a-z'-]+(?: [a-z][a-z'-]+){0,2})"
+_KNOWN = '|'.join([*(v[1] for v in places.AIR.values()), *(n.lower() for n in places.GATE)])
+SLOTS = [('to', rf"\b(?:trips?|tour|travel\w*|go|going|fly|flying|flights?|head|heading|holiday|vacation|honeymoon|move|take (?:me|us))\s+to\s+{_NAME}"),
+         ('to?', rf"\b(?:visit|visiting|planning|plan|explore|exploring)\s+(?:an? |my |our |the )?(?:(?:\w+ )?(?:trip|tour|holiday|vacation|visit|weekend)\s+)?(?:to |in |for )?{_NAME}"),
+         ('to', rf"\b(?:trip|holiday|vacation|honeymoon|weekend|week|days|nights)\s+in\s+{_NAME}"),
+         ('to', rf"\bfrom\s+[a-z]+(?: [a-z]+)?\s+to\s+{_NAME}"), ('to', rf"\b(?:{_KNOWN})\s+(?:to|-|–|→)\s+{_NAME}"),
+         ('from', rf"\b(?:from|start in|starting in|live in|leaving)\s+{_NAME}"), ('from', rf"(?:^\W*|\b(?:flights?|tickets?|trip) ){_NAME}\s+(?:to|-|–|→)\s+(?:{_KNOWN})\b"),
+         ('to', rf"^\W*{_NAME}\s+from\s+(?:{_KNOWN})\b"), ('to?', rf"^\W*{_NAME}\s+(?:trip|tour|holiday|vacation|honeymoon)\b")]  # to? : only when no known destination is named, "planning a bachelor party in Goa"
+
+
+def read_stranger(x):
+    """A place that stands where a start or a destination stands, but that we cannot price: ('to', 'Singapore'). None when every place is known.
+    Without this, "Bangalore to Singapore" would become a trip to Bangalore."""
+    known = read_places(x)[1]
+    for role, slot in SLOTS:
+        if role == 'to?':
+            if known: continue
+            role = 'to'
+        for m in re.finditer(slot, x):
+            words, all_ = [], m[1].split()
+            for i, w in enumerate(all_):
+                if w == 'new' and i + 1 < len(all_) and all_[i + 1] not in COMMON: words.append(w); continue  # New York
+                if w in COMMON or w.startswith("i'"):
+                    if words or role == 'to': break
+                    continue
+                words.append(w)
+            name = ' '.join(words)
+            if len(name) > 2 and not any(r.search(name) for r in CITY.values()) and not any(n.lower() in name for n in places.GATE): return role, name.title()
+
+
 def read_dates(x, trip, today):
     """(go, back) or None."""
     nights = (trip['back'] - trip['go']).days
@@ -393,6 +435,11 @@ def _say(state, text, choice=None):
         near = re.sub(r'^\W*(?:near |in |at )?|\W+$', '', x).title()  # the answer to "Near which place?"
     state['area'] = near == ''
     frm, to = (None, None) if hotel else read_places(x if near is None else re.sub(rf'\b{re.escape(near.lower())}\b', ' ', x) if near else x)  # an area for the hotel is not a new destination
+    stranger = None if hotel or near is not None else read_stranger(x)
+    if stranger and not (state['bill'] and sights.where(stranger[1], state['trip']['to'])):  # never plan another trip than the one that was asked for
+        role, name = stranger
+        return dict(text=(f'I cannot price {name} yet. ' if role == 'to' else f'I cannot price a trip that starts in {name} yet. ') + 'I only price trips by plane inside India, for example to Goa, Udaipur or Leh.'
+                    + (' I kept the trip as it was.' if state['bill'] else '') + (' ' + state['q'] if waiting else ''), question=waiting, bill=state['bill'], changed=[], calls=0)
     if frm and frm != to: t['from'] = frm
     if to: t['to'] = to
     dates, people, budget = (None, None, None) if hotel else (read_dates(x, t, state['today']), read_people(x, waiting, t['people']), read_budget(x, waiting))
