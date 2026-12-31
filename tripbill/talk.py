@@ -72,6 +72,7 @@ comfort comfortable cheap cheaper cheapest low lower high higher price prices co
 surprise proposal reunion gathering event something birthday anniversary bachelor bachelorette gift retreat outing picnic adventure escape break babymoon celebration festival concert match exam interview
 south north east west southeast asia europe africa america snow casino church boss home national park
 starting departing departure returning return coming arriving moving romantic getaway beautiful lovely sunny leisure
+guest farm homestay villa villas cottage apartment airbnb tent idea ideas
 somewhere anywhere someplace something everything nothing place places location area hotel hotels room rooms hostel resort flight flights plane train trains bus car taxi airport station home house office beach beaches sea mountain mountains hill hills lake lakes river temple temples museum city town village country abroad centre center conference wedding first second both either all half rupees rs lakh thousand k freeter undo'''.split())
 _NAME = r"([a-z][a-z'-]+(?: [a-z][a-z'-]+){0,3})"
 OLD = {'mysore', 'pondicherry', 'allahabad', 'baroda', 'calicut', 'tanjore', 'trichy', 'gurgaon', 'mangalore', 'belgaum', 'hubli', 'benares', 'poona', 'simla', 'ooty'}  # old names that Indian ticket and hotel sites still use
@@ -215,7 +216,7 @@ LEAD = re.compile(r"^\W*(?:(?:" + '|'.join((
     r"(?:what|how) about|make it|go(?: to)?|let'?s (?:go|do|try|visit|take)", r"(?:change|switch|move)(?: it| that| the trip)?(?: to)?",
     r"(?:i|we)(?: would|'d)?(?: rather| now)?(?: want| prefer| like| choose| pick| mean| meant)?(?: to)?(?: go| visit| do)?", r"show(?: me| us)?|compare(?: it| that)?(?: with| to)?",
     r"(?:the )?same (?:trip|dates?|days|budget|thing|plan)(?: but)?", r"(?:my |the )?(?:\w+ )?(?:wants?|prefers?|likes?|would like)", r"would|will|(?:what|how much) (?:does|would|will|is)|(?:scrap|forget|leave|drop|cancel) (?:that|it|this)",
-    r"how much (?:is|for|would|does)|what (?:would|does|is)|(?:can|could) (?:we|i|you) (?:do|go|try|visit|take)")) + r")\b\W*)+")
+    r"add|how much (?:is|for|would|does)|what (?:would|does|is)|(?:can|could) (?:we|i|you) (?:do|go|try|visit|take)")) + r")\b\W*)+")
 TRAIL = re.compile(r"(?:\W*\b(?:it is|instead|then|now|please|cheaper|better|cost(?:s)?|be|too|also|with the same (?:budget|dates?|days)|(?:for |on )?the same (?:budget|dates?|days)))+\W*$")
 
 
@@ -229,9 +230,13 @@ def asides(x, trip):
     """Take out the places that are no destination: "not Jaipur", "my friend in Mumbai likes Goa". "Mumbai is where we start" becomes "from Mumbai"."""
     x = re.sub(r"^\W*(?:forget|scrap|leave|cancel|drop) (?:it|that|this)\b[,.;]\s*", '', x)
     x = re.sub(rf"\b({_KNOWN})\s+is\s+(?:where (?:we|i) (?:start|live|leave|begin|are|am)(?: from)?|(?:my |our )?(?:home|start(?:ing (?:point|city))?))\b", r'from \1', x)
-    if not re.search(r'\b(?:visit|see|meet)', x): x = re.sub(rf"\b((?:my|our|his|her|their|a) (?:\w+ )?{_THEIR}) (?:who (?:is|lives) )?in (?:{_KNOWN})\b", r'\1', x)
-    here = CITY[trip['to']] if trip['to'] in CITY else re.compile(re.escape(trip['to'].lower()))
-    return re.sub(rf"\b(?:not|anywhere but|except|no more)(?: to| in)?\s+({_KNOWN})\b(?!\s*(?:airport|railway|station))", lambda m: m[0] if here.fullmatch(m[1]) else ' ', x)
+    if not re.search(r'\b(?:visit|see|meet)', x): x = re.sub(rf"\b((?:my|our|his|her|their|a) (?:\w+ )?{_THEIR}) (?:who )?(?:(?:is|are|lives?|stays?|works?) )?in (?:{_KNOWN})\b", r'\1', x)
+    x = re.sub(r'\bwhy not (?=[a-z])', 'what about ', x)  # "why not Jaipur?" is a wish for Jaipur
+    x = re.sub(rf"\b(?:my|our|his|her) {ONE} (?:is|comes) from (?:{_KNOWN})\b", ' ', x)
+    x = re.sub(rf"\b(?:(?:i|we)(?: have|'ve)? (?:already )?(?:been to|seen|visited|did|done)|via|(?:stops?|layover|change)(?: over)? (?:in|at)|how far is|(?:is|are) (?=(?:{_KNOWN}) (?:warm|hot|cold|safe|far|crowded|nice|good)\b)) ?(?:{_KNOWN})\b(?:\s+(?:already|before|last \w+))?", ' ', x)  # a city that is only talked about
+    x = re.sub(rf"\b({_KNOWN}) (?:is|was|looks?|seems?) (?:too |so |very |really |quite |nice |good |great )*(?:cold|hot|far|crowded|boring|expensive|dirty|polluted|last (?:year|month|time|week))\b", lambda m: m[0] if (trip['to'] or '').lower() == m[1] else ' ', x)  # "Goa is too expensive" is about this trip
+    here = CITY[trip['to']] if trip['to'] in CITY else re.compile(re.escape((trip['to'] or '-').lower()))
+    return re.sub(rf"\b(?:not|(?:anywhere|anything) but|except|no more)(?: to| in)?\s+({_KNOWN})\b(?:\s*airport)?(?!\s*(?:railway|station))", lambda m: m[0] if here.fullmatch(m[1]) else ' ', x)
 
 
 def another(x, trip, bill):
@@ -255,6 +260,28 @@ def another(x, trip, bill):
         elif not there and (MOVES.search(x) or clear and more and more != '?'): words = asked
     if words: return None, words, more
     return (got, y[m.end():]) if got and got != trip['to'] else None
+
+
+BUILDING = r"(?:house|bhavan|bhawan|sadan|niwas|nivas|gate|mess)"
+
+
+def building(x, trip, bill):
+    """"Jaipur House" stands in Delhi. (the words, the cities it can mean, what is said about it) when a known city is followed by such a word, else None.
+    The article about it says where it is. A building in its own city gives only that city."""
+    end = rf" {BUILDING}\b(?! (?:party|parties|music|rent\w*|stay|boat|warming|of|full))"
+    hits = [(c, m) for c, r in CITY.items() if c in places.FIXED for m in [re.search(rf"(?<!not )\b(?:{r.pattern}){end}", x, re.I)] if m]
+    m = None if hits else re.search(rf"(?<!not )\b([a-z]{{4,}}){end}", x)  # Patiala is not on our own list
+    if m and m[1] not in COMMON and any(c['country_code'] == 'IN' and c['population'] >= 50000 for names in world.cities()[:2] for c in names.get(m[1], [])): hits = [(m[1].title(), m)]
+    for city, m in hits:
+        if read_near(x) is not None or bill and (sights.where(m[0], trip['to']) or any(m[0] in h['name'].lower() for h in bill['hotels']['all'])): continue
+        name = m[0].title(); a = B.memo(('famous', m[0]), lambda: S.famous(name), lambda v: v)
+        if not a: return m[0], [city], f'I do not know {name}. Do you mean the city {city}?'
+        far = lambda c: min((world.km((a['lat'], a['lon']), places.SPOT[k]) for k in places.codes(places.gateway(c))), default=9e9)
+        own = [(c['latitude'], c['longitude']) for names in world.cities()[:2] for c in names.get(city.lower(), [])]
+        if city in places.FIXED and far(city) < 60 or any(world.km((a['lat'], a['lon']), p) < 30 for p in own): return m[0], [city], None
+        there = min((c for c in places.FIXED if c in places.AIR), key=far)
+        if far(there) > 60: return m[0], [city], f"{name} is not in {city}: {a['what'] or 'it is far away'}. Do you mean the city {city}?"
+        return m[0], [there, city], f'{name} is a building in {there}. Which city do you mean: 1. {there}; 2. {city}?'
 
 
 def pick(x, options):
@@ -803,7 +830,13 @@ def _say(state, text, choice=None, given=None):
     open_place, state['open'] = state.get('open'), None
     if open_place and not given:  # the answer to "which one?" or "which city?": then the first message is read again, with this place
         role, first, options = open_place
-        if isinstance(options, str):
+        if isinstance(options, dict):  # a building with the name of a city
+            cities = options['cities']; n = re.fullmatch(r'\W*(?:the )?(1|2|first|second)(?: one)?\W*', x)
+            named = [c for c in cities if re.search(rf'\b{c}\b', x, re.I) or c in CITY and CITY[c].search(x)] or [c for c in read_places(x) if c][:1]  # or another city: "no, Goa"
+            one = cities[n[1] in ('2', 'second')] if n and len(cities) > 1 else named[0] if len(named) == 1 else cities[0] if len(cities) == 1 and re.match(r'\W*(?:yes|yeah|yep|ok|okay|sure|right|1)\b', x) else None
+            if one: return _say(state, first.replace(options['words'], one.lower()), choice)
+            got = None
+        elif isinstance(options, str):
             name = bare(x)
             got, words, more = find(name, x, None if options == '?' else options) if name else (None, '', [])
             if words and isinstance(more, list) and more: state['open'] = (role, first, more); return _ask(state, words)
@@ -811,12 +844,19 @@ def _say(state, text, choice=None, given=None):
             one = pick(x, options); got = places.learn(one) if one else None
             if one and not got: return _ask(state, f"I found {one['label']}, but no airport with regular flights near it.")
         if got: return _say(state, first, choice, {role: got})
+    what = None if given else building(x, state['trip'], state['bill'])
+    if what:
+        words, cities, said = what
+        if not said: return _say(state, x.replace(words, cities[0].lower()), choice)
+        state['open'] = ('to', x, dict(words=words, cities=cities))
+        return _ask(state, said + (' I kept the trip as it was.' if state['bill'] else ''))
     if choice:
         state['choice'].update({k: bool(v) for k, v in choice.items() if k in OPTIONAL})
+    if not state['bill'] and not given and not state['waiting']: x = asides(x, state['trip'])
     if state['bill']:
         if not given:
             said, x = x, asides(x, state['trip'])
-            if said != x and not x.strip(' .,!?'): return _ask(state, f"All right, not that one. I keep {state['trip']['to']}.")
+            if said != x and not x.strip(' .,!?'): return _ask(state, ("All right, not that one. " if re.search(r'\b(?:not|but|except|no more)\b', said) else '') + f"I keep {state['trip']['to']}. For another city, say for example: change to Jaipur.")
         new_place = another(x, state['trip'], state['bill']) if not given else None
         if new_place and not new_place[0]:
             state['open'] = ('to', text, new_place[2]) if new_place[2] else None

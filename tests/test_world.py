@@ -141,6 +141,20 @@ if __name__ == '__main__':
         s, r = chat('Delhi to Goa ' + DATES + ' for 2', q); ok(f'{q}: the new place', s['trip']['to'] == 'Mathura' and s['trip']['people'] == 2)
     for q in ('we want to stay in Jaipur ' + DATES, 'stay at Jaipur, from Delhi'): s, r = chat(q); ok(f'{q}: a destination', (s['trip']['from'], s['trip']['to']) == ('Delhi', 'Jaipur'))
     ok('stay in Jaipur is no new start', chat('Mumbai to Goa ' + DATES, 'can we stay in Jaipur')[0]['trip']['to'] == 'Jaipur')
+    for q in ('villa in Goa from Mumbai ', 'guest house in Goa from Mumbai ', 'not Kochi, Goa from Mumbai ', 'Mumbai is home, take us to Goa '):
+        s, r = chat(q + DATES); ok(f'{q}: Goa', (s['trip']['from'], s['trip']['to']) == ('Mumbai', 'Goa'))
+    for q in ('my sister lives in jaipur', 'jaipur is too cold', 'how far is jaipur', 'my wife is from jaipur', 'flight stops in mumbai?', 'anything but jaipur', 'not mumbai airport', 'goa is too expensive'):
+        s, r = chat('Delhi to Goa ' + DATES + ' for 2', q); ok(f'{q}: nothing moves', (s['trip']['from'], s['trip']['to']) == ('Delhi', 'Goa'))
+    for q, to in (('why not jaipur?', 'Jaipur'), ('i have been to jaipur, show me kochi', 'Kochi')): ok(q, chat('Delhi to Goa ' + DATES + ' for 2', q)[0]['trip']['to'] == to)
+    ok('too expensive still explains the bill', 'largest lines' in chat('Delhi to Goa ' + DATES + ' for 2', 'goa is too expensive')[1]['text'])
+    # a building with the name of a city
+    ARTICLES.update({n.lower(): (n, 'building in New Delhi', 28.614, 77.228) for n in ('Jaipur House', 'Hyderabad House', 'Patiala House', 'Delhi Gate')})
+    for q, a, to in (('Jaipur House', 'Delhi', 'Delhi'), ('Jaipur House', '2', 'Jaipur'), ('Hyderabad House', 'the first', 'Delhi'), ('Patiala House', 'delhi', 'Delhi'), ('Jaipur House', 'no, Goa', 'Goa'), ('Jodhpur Mess', 'yes', 'Jodhpur')):
+        s = T.start(TODAY); r = T.say(s, f'Mumbai to {q} {DATES} for 3 people'); ok(f'{q} is asked, not priced', r['bill'] is None and 'the city' in r['text'] or 'Which city' in r['text'])
+        T.say(s, a); ok(f'{q}, {a}: {to}, and nothing is lost', (s['trip']['from'], s['trip']['to'], s['trip']['people'], s['trip']['go']) == ('Mumbai', to, 3, GO))
+    s, r = chat('Delhi to Goa ' + DATES + ' for 2', 'what about Jaipur House?'); ok('mid chat it is asked too', s['trip']['to'] == 'Goa' and 'Which city' in r['text'])
+    s, r = chat('from Jaipur House to Goa ' + DATES, 'Delhi'); ok('as a start', (s['trip']['from'], s['trip']['to']) == ('Delhi', 'Goa'))
+    for q, to in (('Bangalore Palace', 'Bengaluru'), ('Mumbai Central', 'Mumbai'), ('Delhi University', 'Delhi'), ('Agra Fort', 'Agra'), ('Delhi Gate', 'Delhi')): ok(f'{q} stays in its city', chat(f'Chennai to {q} ' + DATES)[0]['trip']['to'] == to)
     s, r = chat('Delhi to Goa ' + DATES + ' for 2', 'Mathura for 3 people'); ok('new place and more people', (s['trip']['to'], s['trip']['people']) == ('Mathura', 3))
     for q in ('is it cheaper?', 'not goa', 'try baga', 'i want calangute', 'my wife wants a pool', 'so nice', 'show me hotels', 'no breakfast', 'ok saving then', 'try surprise'):
         ok(f'{q}: still Goa', chat('Delhi to Goa ' + DATES + ' for 2', q)[0]['trip']['to'] == 'Goa')
