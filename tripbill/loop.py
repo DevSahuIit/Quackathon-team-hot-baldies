@@ -8,7 +8,7 @@ from . import fares
 # number in fares.searches(), service, what we ask it for
 ASK = {2: ('Exa', 'the calendars of ixigo and MakeMyTrip'), 0: ('Exa', 'pages about that day'), 1: ('Exa', "the airline's own page"),
        5: ('Exa', 'the cheapest days on five ticket sites'), 4: ('Tavily', 'the calendars of six sellers'), 3: ('Tavily', 'fares for that month')}
-ROUNDS = [(2, 0), (5,), (1, 4, 3)]  # one search never gave two sellers in 14 flights, so the first two go together. The third alone found the exact day on 6 of 6 routes
+ROUNDS = [(2, 0, 5), (1, 4, 3)]  # one search never gave two sellers in 14 flights, and two were rarely enough, so the first three go together: a round less to wait for
 SAME = 1.01  # two sellers this close have the same fare
 NOW = []  # the steps of the bill being made, for the page to show while it waits
 
@@ -19,16 +19,16 @@ def _found(pages, leg, usd):
 
 
 def flight(leg, usd, submit):
-    """leg = (from, to, day), submit = pool.submit. Returns (pages, did every search answer, steps)."""
+    """leg = (from, to, day), usd = gives the rate of the dollar, needed only to read the pages, submit = pool.submit. Returns (pages, did every search answer, steps)."""
     asks, pages, steps, whole, sellers, best = fares.searches(*leg), [], [], True, 0, None
     for turn in ROUNDS:
         jobs = [(dict(leg=f'{leg[0]} to {leg[1]}', service=ASK[i][0], asked=ASK[i][1], found=None, answered=None), submit(asks[i])) for i in turn]
         steps += [step for step, _ in jobs]; NOW.extend(step for step, _ in jobs)  # shown as asked, filled in when the answer is read
         for step, job in jobs:
-            got = job.result()
-            alone = _found(got, leg, usd)
+            got, rate = job.result(), usd()
+            alone = _found(got, leg, rate)
             pages += got or []
-            best = _found(pages, leg, usd)
+            best = _found(pages, leg, rate)
             now = best['sellers'] if best and best['exact'] else 0
             if got is None: said, whole = 'no answer', False
             elif not alone: said = 'no fare near that day'

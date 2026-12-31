@@ -3,6 +3,7 @@
 Only row layouts we have seen are read. Each price belongs to one date. The direction comes from the row itself,
 else from the last "X to Y" before it, else from the address of the page."""
 import datetime as D
+import functools
 import re
 from . import places, services as S, world
 from .places import AIR, codes
@@ -151,6 +152,12 @@ def other_routes(text):
             if (m[2] or m[3]) not in NO_PLACE and not city_of(m[2] or m[3]) and not any(s < m.end() and m.start() < e for s, e in known)]
 
 
+@functools.lru_cache(200)
+def read_once(url, text, a, b, want):
+    """page_fares, remembered during one bill: the same pages are looked at again after every search."""
+    return page_fares(url, text, a, b, want)
+
+
 def page_fares(url, text, a, b, want, today=None):
     """Every fare on a seller's page that clearly runs from a to b."""
     today = today or D.date.today()
@@ -260,7 +267,7 @@ def season(pages, a, b, want, weeks=3):
     low = {}
     for u, t in dict.fromkeys(pages):
         if 'exa.ai/library' in u: continue  # its table is about one day only
-        for x in page_fares(u, t, a, b, want):
+        for x in read_once(u, t, a, b, want):
             if abs((x['day'] - want).days) <= 7 * weeks and (x['day'] not in low or x['rs'] < low[x['day']]['rs']): low[x['day']] = dict(x, url=u)
     if len(low) < 10: return None
     v = sorted(x['rs'] for x in low.values()); at = lambda q: v[round(q * (len(v) - 1))]
@@ -281,7 +288,7 @@ def choose(pages, a, b, want, usd):
             f, flights2 = exa_table(u, t, a, b, want, usd)
             flights = flights or flights2
         else:
-            f = page_fares(u, t, a, b, want)
+            f = read_once(u, t, a, b, want)
         found += [dict(x, url=u) for x in f]
     usual = season(pages, a, b, want)
     for off in range(4):

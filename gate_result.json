@@ -1,5 +1,5 @@
 {
- "when": "2026-12-31T14:57:07+00:00",
+ "when": "2026-12-31T15:43:11+00:00",
  "passed": true,
  "trips": [
   {
@@ -10,7 +10,7 @@
     "2027-01-12",
     2
    ],
-   "seconds": 22.2,
+   "seconds": 9.4,
    "calls": 19,
    "failed_calls": 0,
    "problems": [],
@@ -505,14 +505,14 @@
        "leg": "Delhi to Goa",
        "service": "Exa",
        "asked": "pages about that day",
-       "found": "the exact day, 3 sellers so far",
+       "found": "the exact day, 4 sellers so far",
        "answered": true
       },
       {
        "leg": "Delhi to Goa",
        "service": "Exa",
        "asked": "the cheapest days on five ticket sites",
-       "found": "the exact day, 4 sellers so far",
+       "found": "the exact day, but no new seller",
        "answered": true
       },
       {
@@ -680,44 +680,44 @@
        }
       },
       {
-       "name": "Novotel Goa Candolim Hotel",
-       "rs": 9500,
-       "day": "2027-01-07",
-       "url": "https://www.expedia.co.in/Candolim-Hotels-Novotel-Goa-Candolim-Hotel.h6603432.Hotel-Information",
-       "quote": "price is ₹9,500 ₹11,210 total includes taxes & fees 7 Jan - 8 Jan 2027",
+       "name": "Le Méridien Goa, Calangute",
+       "rs": 10000,
+       "day": "2027-01-19",
+       "url": "https://www.expedia.co.in/Calangute-Hotels-Le-Meridien-Goa.h19218418.Hotel-Information",
+       "quote": "price is ₹10,000 ₹11,800 total includes taxes & fees 19 Jan - 20 Jan 2027",
        "tax": 0.17999999999999994,
        "rating": 8.0,
        "near": {
-        "Candolim Beach": {
-         "minutes": 5,
-         "by": "drive",
-         "km": 1.8
-        },
         "Calangute Beach": {
-         "minutes": 6,
-         "by": "drive",
-         "km": 2.4
+         "minutes": 20,
+         "by": "walk",
+         "km": 1.7
         },
         "St. Anthony's Chapel": {
-         "minutes": 16,
+         "minutes": 8,
          "by": "walk",
-         "km": 1.4
+         "km": 0.7
         },
         "St. Alex Church": {
-         "minutes": 5,
-         "by": "drive",
-         "km": 2.4
+         "minutes": 19,
+         "by": "walk",
+         "km": 1.6
         },
         "Poriat Football Ground": {
-         "minutes": 6,
+         "minutes": 19,
+         "by": "walk",
+         "km": 1.6
+        },
+        "Calangute Market": {
+         "minutes": 4,
          "by": "drive",
-         "km": 2.4
+         "km": 2.1
         }
        },
        "away": {
-        "minutes": 6,
-        "by": "drive",
-        "km": 2.4
+        "minutes": 20,
+        "by": "walk",
+        "km": 1.7
        }
       },
       {
@@ -811,7 +811,7 @@
       "The bill has the fare of the flight there. For the way back it has the cheapest fare of the day, and the flight named here can cost more."
      ]
     },
-    "made": "2026-12-31T14:56:32+00:00",
+    "made": "2026-12-31T15:42:55+00:00",
     "plan": {
      "low": 9232,
      "likely": 19804,
@@ -828,7 +828,7 @@
     "2027-01-25",
     2
    ],
-   "seconds": 20.3,
+   "seconds": 9.2,
    "calls": 16,
    "failed_calls": 0,
    "problems": [],
@@ -860,7 +860,7 @@
       "high": 11778,
       "label": "found",
       "note": "4,367 a person, read as one way, exact day. 3 seller(s). BLR to Goa Dabolim (GOI, south). From a stored copy of the page read 2026-12-31, which says: its prices are from 31 Dec 2026. Prices move. The airports are from the address of the page.",
-      "source": "https://www.ixigo.com/flights/bengaluru-blr-to-goa-goi-distance",
+      "source": "https://www.ixigo.com/flight-schedule/bengaluru-goa-blr-goi",
       "date": "2027-01-22",
       "quote": "Fri, 22 Jan ₹4,367",
       "depends_on": [
@@ -876,15 +876,15 @@
        {
         "seller": "ixigo.com",
         "rs": 4367,
-        "url": "https://www.ixigo.com/flights/bengaluru-blr-to-goa-goi-distance",
+        "url": "https://www.ixigo.com/flight-schedule/bengaluru-goa-blr-goi",
         "quote": "Fri, 22 Jan ₹4,367",
         "day": "2027-01-22"
        },
        {
         "seller": "easemytrip.com",
-        "rs": 5499,
-        "url": "https://www.easemytrip.com/flights/bangalore-blr-to-goa-gox/",
-        "quote": "Jan 22 ₹5,499",
+        "rs": 5369,
+        "url": "https://www.easemytrip.com/flights/bangalore-blr-to-goa-goi/",
+        "quote": "Jan 22 ₹5,369",
         "day": "2027-01-22"
        },
        {
@@ -1530,11 +1530,52 @@
         "by": "walk",
         "km": 1.4
        }
+      },
+      {
+       "name": "Le Méridien Goa, Calangute",
+       "rs": 10000,
+       "day": "2027-01-19",
+       "url": "https://www.expedia.co.in/Calangute-Hotels-Le-Meridien-Goa.h19218418.Hotel-Information",
+       "quote": "price is ₹10,000 ₹11,800 total includes taxes & fees 19 Jan - 20 Jan 2027",
+       "tax": 0.17999999999999994,
+       "rating": 8.0,
+       "near": {
+        "Calangute Beach": {
+         "minutes": 20,
+         "by": "walk",
+         "km": 1.7
+        },
+        "St. Anthony's Chapel": {
+         "minutes": 8,
+         "by": "walk",
+         "km": 0.7
+        },
+        "St. Alex Church": {
+         "minutes": 19,
+         "by": "walk",
+         "km": 1.6
+        },
+        "Poriat Football Ground": {
+         "minutes": 19,
+         "by": "walk",
+         "km": 1.6
+        },
+        "Calangute Market": {
+         "minutes": 4,
+         "by": "drive",
+         "km": 2.1
+        }
+       },
+       "away": {
+        "minutes": 20,
+        "by": "walk",
+        "km": 1.7
+       }
       }
      ]
     },
     "fit": null,
-    "made": "2026-12-31T14:56:53+00:00",
+    "made": "2026-12-31T15:43:05+00:00",
     "plan": {
      "low": 7432,
      "likely": 16504,
@@ -1551,7 +1592,7 @@
     "2027-01-17",
     2
    ],
-   "seconds": 14.0,
+   "seconds": 6.2,
    "calls": 13,
    "failed_calls": 0,
    "problems": [],
@@ -1733,13 +1774,13 @@
       "group": "must pay",
       "name": "Room in Udaipur, 3 nights",
       "low": 11070,
-      "likely": 13980,
-      "high": 19488,
+      "likely": 14250,
+      "high": 19920,
       "label": "calculated",
-      "note": "4,660 a room and night before tax, 1 room(s). Middle of 18 NEARBY DATE prices, within a week. Rooms of 1,000 to 7,500 only.",
-      "source": "https://www.expedia.co.in/Udaipur-City-Centre-Udaipur-Hotels-Hotels-With-WiFi.0-n6052927-0-tHotelswithWiFi.Travel-Guide-Filter-Hotels",
-      "date": "2027-01-18",
-      "quote": "price is ₹4,680 ₹4,914 total includes taxes & fees 18 Jan - 19 Jan 2027",
+      "note": "4,750 a room and night before tax, 1 room(s). Middle of 21 NEARBY DATE prices, within a week. Rooms of 1,000 to 7,500 only.",
+      "source": "https://www.expedia.co.in/Udaipur-City-Centre-Udaipur-Hotels-Spa-Hotels.0-n6052927-0-tSpaHotels.Travel-Guide-Filter-Hotels",
+      "date": "2027-01-17",
+      "quote": "price is ₹4,750 ₹4,988 total includes taxes & fees 17 Jan - 18 Jan 2027",
       "depends_on": [
        "people",
        "to",
@@ -1755,8 +1796,8 @@
       "group": "must pay",
       "name": "Room tax (GST)",
       "low": 554,
-      "likely": 699,
-      "high": 974,
+      "likely": 712,
+      "high": 996,
       "label": "calculated",
       "note": "None up to 1,000 a night, 5% up to 7,500, 18% above.",
       "source": "https://goa-tourism.com/stay/calangute-residency/",
@@ -1871,8 +1912,8 @@
     ],
     "total": {
      "low": 35270,
-     "likely": 38325,
-     "high": 44108
+     "likely": 38608,
+     "high": 44562
     },
     "missing": [],
     "unpriced": [
@@ -1880,7 +1921,7 @@
     ],
     "coin": null,
     "complete": false,
-    "flights_and_room": 37626,
+    "flights_and_room": 37896,
     "budget": null,
     "not_checked": [
      "Trains: not checked",
@@ -2046,6 +2087,47 @@
      "sight": "Lake Pichola",
      "all": [
       {
+       "name": "The Lake View Hotel – On Lake Pichola",
+       "rs": 2182,
+       "day": "2027-01-06",
+       "url": "https://www.expedia.co.in/Udaipur-District-Hotels-Lake-View-Hotel.h44815956.Hotel-Information",
+       "quote": "price is ₹2,182 ₹2,291 total includes taxes & fees 6 Jan - 7 Jan 2027",
+       "tax": 0.04995417048579287,
+       "rating": 5.0,
+       "near": {
+        "Jagdish Temple": {
+         "minutes": 1,
+         "by": "walk",
+         "km": 0.1
+        },
+        "Lake Pichola": {
+         "minutes": 2,
+         "by": "walk",
+         "km": 0.2
+        },
+        "Gangaur Ghat": {
+         "minutes": 2,
+         "by": "walk",
+         "km": 0.2
+        },
+        "City Palace": {
+         "minutes": 9,
+         "by": "walk",
+         "km": 0.8
+        },
+        "Lake Fateh Sagar": {
+         "minutes": 4,
+         "by": "drive",
+         "km": 2.1
+        }
+       },
+       "away": {
+        "minutes": 2,
+        "by": "walk",
+        "km": 0.2
+       }
+      },
+      {
        "name": "Trident, Udaipur",
        "rs": 13050,
        "day": "2027-01-20",
@@ -2089,7 +2171,7 @@
      ]
     },
     "fit": null,
-    "made": "2026-12-31T14:57:07+00:00",
+    "made": "2026-12-31T15:43:11+00:00",
     "plan": {
      "low": 7360,
      "likely": 16400,

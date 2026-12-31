@@ -107,9 +107,10 @@ def look_up(trip, pool, same_flights=False):
     usd = pool.submit(memo, ('usd', str(today)), lambda: S.rate('USD'))
     legs = {'out': (o, city, go), 'back': (city, o, back)}
     jobs = {}
+    fares.read_once.cache_clear()
     for k, leg in legs.items() if not trip['road'] else ():
         if ('fare', *leg) not in MEMO and not (same_flights and leg in LAST):
-            jobs[k] = pool.submit(lambda leg=leg: loop.flight(leg, usd.result(), pool.submit))
+            jobs[k] = pool.submit(lambda leg=leg: loop.flight(leg, usd.result, pool.submit))
     room_key = ('room', stay, go, back)
     if room_key not in MEMO:
         room = [pool.submit(f) for f in (rooms.searches(stay, go) if land == 'IN' else rooms.searches(stay, go, world.LAND[land][0]))]
@@ -117,7 +118,7 @@ def look_up(trip, pool, same_flights=False):
     lux = trip['style'] == 'luxury' and pool.submit(memo, luxury_key(stay, go), lambda: hotels.search_luxury(stay, go, '' if land == 'IN' else ' ' + world.LAND[land][0]))
     money = world.LAND[places.country(trip['to'])][1]
     coin = pool.submit(memo, ('rate', money, str(today)), lambda: S.rate(money)) if money != 'INR' else None
-    spot = pool.submit(memo, ('spot', stay), lambda: places.WHERE.get(stay) or S.locate(stay))
+    spot = pool.submit(memo, ('spot', stay), lambda: places.WHERE.get(stay) or S.locate(stay) or world.spot(stay, land))
     done = {k: j.result() for k, j in jobs.items()}
     got, whole = {k: v[0] for k, v in done.items()}, {k: v[1] for k, v in done.items()}  # after a failed search, only an exact answer is remembered
     r = {'out': None, 'back': None} if trip['road'] else {k: LAST[leg] if same_flights and leg in LAST else memo(('fare', *leg), lambda: _keep(fares.choose(got[k], *leg, usd.result())), lambda v: v['exact'] or whole[k]) for k, leg in legs.items()}

@@ -67,7 +67,7 @@ def no_credits():
     return any(c['status'] == 402 and 'held by pending' not in (c['why'] or '') for c in CALLS)
 
 
-_few = threading.Semaphore(3)  # Produck holds credits for every open call, so many at once run into "out of credits"
+_few = threading.Semaphore(8)  # Produck holds credits for every open call, so very many at once can run into "out of credits". 8 at once gave no such answer in our live tests; call() waits and tries again if it happens
 
 
 def key():
@@ -77,8 +77,9 @@ def key():
     return k
 
 
-def call(route, args, timeout=20):
-    """Return the answer of the service, or None. Held credits and busy services: wait and try again, 4 times at most."""
+def call(route, args, timeout=12):
+    """Return the answer of the service, or None. Held credits and busy services: wait and try again, but start no new try after 1.3 times the timeout.
+    A search normally takes 2 to 6 seconds. On a bad evening of the service, 20 seconds a try made a bill of 69 seconds."""
     body = json.dumps({'route_id': route, **args}).encode()
     file = SAVED / (hashlib.sha256(body).hexdigest()[:20] + '.json')
     if mode() == 'saved':
@@ -89,7 +90,7 @@ def call(route, args, timeout=20):
     head = {'Authorization': f'Bearer {key()}', 'Content-Type': 'application/json', 'User-Agent': 'tripbill/0.1'}
     t0, out, status, why = time.time(), None, 0, None
     for wait in (0, 2, 4, 6, 8):
-        if time.time() - t0 + wait > 30:
+        if time.time() - t0 + wait > 1.3 * timeout:
             break  # a service that hangs must not hold up the whole bill
         time.sleep(wait)
         try:
@@ -237,7 +238,7 @@ def famous(name):
 
 def locate(place, near=None, country='IN'):
     """(latitude, longitude) of a place in this country, or None. near: many places share a name, so take the one with exactly this name that is closest to here."""
-    r = call('open-meteo-geocoding:get:/v1/search', {'query': {'name': place, 'count': '20' if near else '5', 'countryCode': country}})
+    r = call('open-meteo-geocoding:get:/v1/search', {'query': {'name': place, 'count': '20' if near else '5', 'countryCode': country}}, 4)
     hits = [x for x in (r or {}).get('results', []) if x.get('country_code') == country] if isinstance(r, dict) else []
     if near:
         plain = lambda s: unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode().lower()
