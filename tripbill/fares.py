@@ -153,7 +153,7 @@ IGNAV = 'https://ignav.com/'
 
 def ignav(a, b, day):
     """Every flight of one day from Ignav, a service for flight prices, as (address, text) for each pair of airports. [] when this computer cannot ask it."""
-    ask = lambda x, y: apps.run('IGNAV_FLIGHTS_SEARCH_ONE_WAY_FARES', dict(origin=x, destination=y, departure_date=str(day), market='IN', adults=1), 8.5)  # a slow airport does not hold back the others: they are handed over together after 8.5 seconds
+    ask = lambda x, y: apps.run('IGNAV_FLIGHTS_SEARCH_ONE_WAY_FARES', dict(origin=x, destination=y, departure_date=str(day), market='IN', adults=1), 11)  # it takes 4 to 10 seconds. A slow airport does not lose the others: they are handed over together after 11
     pairs = [(x, y) for x in codes(a)[:2] for y in codes(b)[:2]]
     with ThreadPoolExecutor(len(pairs)) as pool: got = list(pool.map(lambda p: ask(*p), pairs))
     return [(f'{IGNAV}#{x}-{y}-{day}', json.dumps(r)) for (x, y), r in zip(pairs, got) if isinstance(r, dict) and r.get('itineraries')]
