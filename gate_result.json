@@ -1,5 +1,5 @@
 {
- "when": "2026-12-31T13:17:31+00:00",
+ "when": "2026-12-31T13:29:24+00:00",
  "passed": true,
  "trips": [
   {
@@ -10,8 +10,8 @@
     "2027-01-12",
     2
    ],
-   "seconds": 10.8,
-   "calls": 10,
+   "seconds": 11.2,
+   "calls": 11,
    "failed_calls": 0,
    "problems": [],
    "bill": {
@@ -556,47 +556,6 @@
        }
       },
       {
-       "name": "Novotel Goa Candolim Hotel",
-       "rs": 9500,
-       "day": "2027-01-07",
-       "url": "https://www.expedia.co.in/Candolim-Hotels-Novotel-Goa-Candolim-Hotel.h6603432.Hotel-Information",
-       "quote": "price is ₹9,500 ₹11,210 total includes taxes & fees 7 Jan - 8 Jan 2027",
-       "tax": 0.17999999999999994,
-       "rating": 8.0,
-       "near": {
-        "Candolim Beach": {
-         "minutes": 5,
-         "by": "drive",
-         "km": 1.8
-        },
-        "Calangute Beach": {
-         "minutes": 6,
-         "by": "drive",
-         "km": 2.4
-        },
-        "St. Anthony's Chapel": {
-         "minutes": 16,
-         "by": "walk",
-         "km": 1.4
-        },
-        "St. Alex Church": {
-         "minutes": 5,
-         "by": "drive",
-         "km": 2.4
-        },
-        "Poriat Football Ground": {
-         "minutes": 6,
-         "by": "drive",
-         "km": 2.4
-        }
-       },
-       "away": {
-        "minutes": 6,
-        "by": "drive",
-        "km": 2.4
-       }
-      },
-      {
        "name": "Le Méridien Goa, Calangute",
        "rs": 10000,
        "day": "2027-01-19",
@@ -681,7 +640,7 @@
      ]
     },
     "fit": null,
-    "made": "2026-12-31T13:17:06+00:00"
+    "made": "2026-12-31T13:28:58+00:00"
    }
   },
   {
@@ -692,7 +651,7 @@
     "2027-01-25",
     2
    ],
-   "seconds": 10.3,
+   "seconds": 12.4,
    "calls": 11,
    "failed_calls": 0,
    "problems": [],
@@ -1363,7 +1322,7 @@
      ]
     },
     "fit": null,
-    "made": "2026-12-31T13:17:16+00:00"
+    "made": "2026-12-31T13:29:10+00:00"
    }
   },
   {
@@ -1374,7 +1333,7 @@
     "2027-01-17",
     2
    ],
-   "seconds": 14.5,
+   "seconds": 13.6,
    "calls": 13,
    "failed_calls": 0,
    "problems": [],
@@ -1519,13 +1478,13 @@
       "group": "must pay",
       "name": "Room in Udaipur, 3 nights",
       "low": 11070,
-      "likely": 14250,
-      "high": 19920,
+      "likely": 13980,
+      "high": 19488,
       "label": "calculated",
-      "note": "4,750 a room and night before tax, 1 room(s). Middle of 21 NEARBY DATE prices, within a week. Rooms of 1,000 to 7,500 only.",
-      "source": "https://www.expedia.co.in/Udaipur-City-Centre-Udaipur-Hotels-Spa-Hotels.0-n6052927-0-tSpaHotels.Travel-Guide-Filter-Hotels",
-      "date": "2027-01-17",
-      "quote": "price is ₹4,750 ₹4,988 total includes taxes & fees 17 Jan - 18 Jan 2027",
+      "note": "4,660 a room and night before tax, 1 room(s). Middle of 18 NEARBY DATE prices, within a week. Rooms of 1,000 to 7,500 only.",
+      "source": "https://www.expedia.co.in/Udaipur-City-Centre-Udaipur-Hotels-Hotels-With-WiFi.0-n6052927-0-tHotelswithWiFi.Travel-Guide-Filter-Hotels",
+      "date": "2027-01-18",
+      "quote": "price is ₹4,680 ₹4,914 total includes taxes & fees 18 Jan - 19 Jan 2027",
       "depends_on": [
        "people",
        "to",
@@ -1541,8 +1500,8 @@
       "group": "must pay",
       "name": "Room tax (GST)",
       "low": 554,
-      "likely": 712,
-      "high": 996,
+      "likely": 699,
+      "high": 974,
       "label": "calculated",
       "note": "None up to 1,000 a night, 5% up to 7,500, 18% above.",
       "source": "https://goa-tourism.com/stay/calangute-residency/",
@@ -1659,8 +1618,8 @@
       "group": "reserve",
       "name": "Reserve, 10%",
       "low": 4263,
-      "likely": 5751,
-      "high": 8451,
+      "likely": 5723,
+      "high": 8406,
       "label": "assumed",
       "note": "A tenth of everything above, for delays and surprises.",
       "source": null,
@@ -1679,14 +1638,14 @@
     ],
     "total": {
      "low": 46893,
-     "likely": 63259,
-     "high": 92963
+     "likely": 62948,
+     "high": 92464
     },
     "missing": [],
     "unpriced": [],
     "coin": null,
     "complete": true,
-    "flights_and_room": 37896,
+    "flights_and_room": 37626,
     "budget": null,
     "not_checked": [
      "Trains: not checked",
@@ -1936,7 +1895,7 @@
      ]
     },
     "fit": null,
-    "made": "2026-12-31T13:17:31+00:00"
+    "made": "2026-12-31T13:29:24+00:00"
    }
   }
  ]
