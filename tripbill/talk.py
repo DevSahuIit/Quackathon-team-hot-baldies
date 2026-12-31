@@ -210,6 +210,28 @@ def find(name, x='', country=None, sure=True):
     return None, f'I do not know a place called {name.title()}. Which town or city is it near?' if sure else '', '?' if sure else []
 
 
+LEAD = re.compile(r"^\W*(?:(?:" + '|'.join((
+    r"(?:i|we)(?: have|'ve)? changed (?:my|our) minds?", r"ok(?:ay)?|no|nah|actually|well|hmm|so|and|or|then|now|maybe|sorry|wait|please|to|for|is|prefer|try",
+    r"(?:what|how) about|make it|go(?: to)?|let'?s (?:go|do|try|visit|take)", r"(?:change|switch|move)(?: it| that| the trip)?(?: to)?",
+    r"(?:i|we)(?: would|'d)?(?: rather| now)?(?: want| prefer| like| choose| pick| mean| meant)?(?: to)?(?: go| visit| do)?", r"show(?: me| us)?|compare(?: it| that)?(?: with| to)?",
+    r"(?:the )?same (?:trip|dates?|days|budget|thing|plan)(?: but)?", r"my \w+ (?:wants?|prefers?|likes?|would like)",
+    r"how much (?:is|for|would|does)|what (?:would|does|is)|(?:can|could) (?:we|i|you) (?:do|go|try|visit|take)")) + r")\b\W*)+")
+TRAIL = re.compile(r"(?:\W*\b(?:it is|instead|then|now|please|cheaper|better|cost(?:s)?|be|too|also|with the same (?:budget|dates?|days)|(?:for |on )?the same (?:budget|dates?|days)))+\W*$")
+
+
+def another(x, trip, bill):
+    """Another destination in the middle of a chat: "is Jaipur cheaper?", "not Goa, Kochi", "same trip but Mathura". Gives (the place, the rest of the sentence), or None.
+    Only a word that is really a town counts. A sight or a hotel of the trip on the page is no new destination."""
+    here = CITY[trip['to']].pattern if trip['to'] in CITY else re.escape(trip['to'].lower())
+    y = re.sub(rf"(?:\bbut )?\b(?:not|forget(?: about)?|instead of|rather than|skip|no more|drop|cancel)\s+(?:{here})\b(?: trip)?", ' ', x)
+    y = TRAIL.sub('', LEAD.sub('', y)).strip(' ,.!?')
+    m = re.match(r"([a-z][a-z'-]+(?: [a-z][a-z'-]+){0,3}?)(?=$|[,.!?]| (?:for|from|with|on|in|and|but|instead|next|this|\d))", y)
+    name = m and bare(m[1])
+    if not name or name != m[1] or sights.where(name, trip['to']) or any(name in h['name'].lower() for h in bill['hotels']['all']): return None
+    got = next((c for c, r in CITY.items() if r.fullmatch(name)), None) or find(name, sure=False)[0]
+    return (got, y[m.end():]) if got and got != trip['to'] else None
+
+
 def pick(x, options):
     """The one of these places that an answer means: "1", "the second", "England", "in Alabama"."""
     if len(options) == 1 and re.match(r'\W*(?:yes|yeah|yep|ok|okay|sure|right)\b', x): return options[0]
@@ -767,6 +789,8 @@ def _say(state, text, choice=None, given=None):
     if choice:
         state['choice'].update({k: bool(v) for k, v in choice.items() if k in OPTIONAL})
     if state['bill']:
+        new_place = another(x, state['trip'], state['bill']) if not given else None
+        if new_place: given, x = {'to': new_place[0]}, new_place[1]
         B.add_up(state['bill'], state['choice'])
         back = dict(question=state['waiting'], bill=state['bill'], calls=0)
         again = ' ' + state['q'] if state['waiting'] else ''
