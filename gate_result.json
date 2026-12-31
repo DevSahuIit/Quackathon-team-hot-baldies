@@ -1,5 +1,5 @@
 {
- "when": "2026-12-31T06:49:36+00:00",
+ "when": "2026-12-31T07:13:12+00:00",
  "passed": true,
  "trips": [
   {
@@ -10,7 +10,7 @@
     "2027-01-12",
     2
    ],
-   "seconds": 16.2,
+   "seconds": 18.8,
    "calls": 10,
    "failed_calls": 0,
    "problems": [],
@@ -34,10 +34,10 @@
       "group": "must pay",
       "name": "Flight Delhi to Goa",
       "low": 17650,
-      "likely": 18334,
+      "likely": 18336,
       "high": 18876,
       "label": "found",
-      "note": "9,167 a person, read as one way, exact day. 3 seller(s). Delhi (DEL) to Goa Dabolim (GOI, south). From a stored copy of the page read 2026-12-31, which gives no date for its prices. Prices move.",
+      "note": "9,168 a person, read as one way, exact day. 3 seller(s). Delhi (DEL) to Goa Dabolim (GOI, south). From a stored copy of the page read 2026-12-31, which gives no date for its prices. Prices move.",
       "source": "https://exa.ai/library/flights/trip/DEL,DXN,HDO-GOI,GOX?date=2027-01-08",
       "date": "2027-01-08",
       "quote": "6E 2150 DEL → GOI $98",
@@ -56,7 +56,7 @@
       "name": "Flight Goa to Delhi",
       "low": 15930,
       "likely": 15930,
-      "high": 16368,
+      "high": 17974,
       "label": "found",
       "note": "7,965 a person, read as one way, exact day. 2 seller(s). Goa Dabolim (GOI, south) to Delhi (DEL). From a stored copy of the page read 2026-12-31, which says: its prices are from 31 Dec 2026. Prices move. The airports are from the address of the page.",
       "source": "https://www.ixigo.com/flight-schedule/goa-new-delhi-goi-del",
@@ -151,14 +151,14 @@
       "id": "room",
       "group": "must pay",
       "name": "Room in Calangute, 4 nights",
-      "low": 14140,
-      "likely": 20160,
+      "low": 19600,
+      "likely": 21080,
       "high": 24000,
       "label": "calculated",
-      "note": "5,040 a room and night before tax, 1 room(s). Middle of 5 dated prices on your nights. Rooms of 1,000 to 7,500 only.",
-      "source": "https://www.expedia.co.in/Calangute-Motels.d6084566-aaMotels.Travel-Guide-Accommodation",
+      "note": "5,270 a room and night before tax, 1 room(s). Middle of 4 dated prices on your nights. Rooms of 1,000 to 7,500 only.",
+      "source": "https://www.expedia.co.in/4Star-Calangute-Hotels.s40-0-d6084566.Travel-Guide-Filter-Hotels",
       "date": "2027-01-10",
-      "quote": "price is ₹5,040 ₹5,040 ₹5,292 total includes taxes & fees 10 Jan - 11 Jan 2027",
+      "quote": "price is ₹5,500 ₹5,500 ₹5,775 total includes taxes & fees 10 Jan - 11 Jan 2027",
       "depends_on": [
        "people",
        "to",
@@ -173,8 +173,8 @@
       "id": "room_tax",
       "group": "must pay",
       "name": "Room tax (GST)",
-      "low": 707,
-      "likely": 1008,
+      "low": 980,
+      "likely": 1054,
       "high": 1200,
       "label": "calculated",
       "note": "None up to 1,000 a night, 5% up to 7,500, 18% above.",
@@ -291,9 +291,9 @@
       "id": "reserve",
       "group": "reserve",
       "name": "Reserve, 10%",
-      "low": 5766,
-      "likely": 7774,
-      "high": 10717,
+      "low": 6339,
+      "likely": 7870,
+      "high": 10877,
       "label": "assumed",
       "note": "A tenth of everything above, for delays and surprises.",
       "source": null,
@@ -311,13 +311,13 @@
      }
     ],
     "total": {
-     "low": 63425,
-     "likely": 85510,
-     "high": 117883
+     "low": 69731,
+     "likely": 86574,
+     "high": 119649
     },
     "missing": [],
     "complete": true,
-    "flights_and_room": 54424,
+    "flights_and_room": 55346,
     "budget": null,
     "not_checked": [
      "Trains: not checked",
@@ -549,46 +549,6 @@
        }
       },
       {
-       "name": "Summit Calangute Resort & Spa",
-       "rs": 3535,
-       "day": "2027-01-10",
-       "url": "https://www.expedia.co.in/Calangute-Hotels-Summit-Calangute-Resort-Spa.h96661241.Hotel-Information",
-       "quote": "price is ₹3,535 ₹3,712 total includes taxes & fees 10 Jan - 11 Jan 2027",
-       "rating": 8.8,
-       "near": {
-        "Calangute Beach": {
-         "minutes": 6,
-         "by": "drive",
-         "km": 2.4
-        },
-        "St. Alex Church": {
-         "minutes": 9,
-         "by": "walk",
-         "km": 0.8
-        },
-        "St. Anthony's Chapel": {
-         "minutes": 5,
-         "by": "drive",
-         "km": 1.8
-        },
-        "Calangute Market": {
-         "minutes": 5,
-         "by": "drive",
-         "km": 2.1
-        },
-        "Casino Palms": {
-         "minutes": 7,
-         "by": "drive",
-         "km": 2.8
-        }
-       },
-       "away": {
-        "minutes": 6,
-        "by": "drive",
-        "km": 2.4
-       }
-      },
-      {
        "name": "Le Méridien Goa, Calangute",
        "rs": 10000,
        "day": "2027-01-19",
@@ -671,7 +631,7 @@
      ]
     },
     "fit": null,
-    "made": "2026-12-31T06:49:08+00:00"
+    "made": "2026-12-31T07:12:35+00:00"
    }
   },
   {
@@ -682,7 +642,7 @@
     "2027-01-25",
     2
    ],
-   "seconds": 11.8,
+   "seconds": 15.5,
    "calls": 10,
    "failed_calls": 0,
    "problems": [],
@@ -728,9 +688,9 @@
       "name": "Flight Goa to Bengaluru",
       "low": 7000,
       "likely": 7000,
-      "high": 7000,
+      "high": 10294,
       "label": "found",
-      "note": "3,500 a person, read as one way, exact day. 2 seller(s). Goa Dabolim (GOI, south) to BLR. From a stored copy of the page read 2026-12-31, which gives no date for its prices. Prices move. The airports are from the address of the page.",
+      "note": "3,500 a person, read as one way, exact day. 3 seller(s). Goa Dabolim (GOI, south) to BLR. From a stored copy of the page read 2026-12-31, which gives no date for its prices. Prices move. The airports are from the address of the page.",
       "source": "https://www.easemytrip.com/flights/goa-goi-to-bangalore-blr/",
       "date": "2027-01-25",
       "quote": "Jan 25 ₹3,500",
@@ -823,11 +783,11 @@
       "id": "room",
       "group": "must pay",
       "name": "Room in Calangute, 3 nights",
-      "low": 7404,
+      "low": 8619,
       "likely": 14982,
       "high": 19500,
       "label": "calculated",
-      "note": "4,994 a room and night before tax, 1 room(s). Middle of 14 NEARBY DATE prices, within a week. Rooms of 1,000 to 7,500 only.",
+      "note": "4,994 a room and night before tax, 1 room(s). Middle of 12 NEARBY DATE prices, within a week. Rooms of 1,000 to 7,500 only.",
       "source": "https://www.expedia.co.in/Calangute-Market-Hotels.0-l6286822-0.Travel-Guide-Filter-Hotels",
       "date": "2027-01-20",
       "quote": "price is ₹4,949 ₹4,949 ₹5,196 total includes taxes & fees 20 Jan - 21 Jan 2027",
@@ -845,7 +805,7 @@
       "id": "room_tax",
       "group": "must pay",
       "name": "Room tax (GST)",
-      "low": 370,
+      "low": 431,
       "likely": 749,
       "high": 975,
       "label": "calculated",
@@ -963,9 +923,9 @@
       "id": "reserve",
       "group": "reserve",
       "name": "Reserve, 10%",
-      "low": 3197,
+      "low": 3325,
       "likely": 5150,
-      "high": 7938,
+      "high": 8267,
       "label": "assumed",
       "note": "A tenth of everything above, for delays and surprises.",
       "source": null,
@@ -983,9 +943,9 @@
      }
     ],
     "total": {
-     "low": 35171,
+     "low": 36575,
      "likely": 56653,
-     "high": 87313
+     "high": 90936
     },
     "missing": [],
     "complete": true,
@@ -1126,12 +1086,12 @@
        "leg": "Goa to Bengaluru",
        "service": "Exa",
        "asked": "pages about that day",
-       "found": "the exact day, 2 sellers so far",
+       "found": "the exact day, 3 sellers so far",
        "answered": true
       },
       {
        "leg": "Goa to Bengaluru",
-       "stopped": "2 sellers have this day",
+       "stopped": "3 sellers have this day",
        "searches": 2,
        "of": 6
       }
@@ -1221,46 +1181,6 @@
        }
       },
       {
-       "name": "Summit Calangute Resort & Spa",
-       "rs": 3535,
-       "day": "2027-01-10",
-       "url": "https://www.expedia.co.in/Calangute-Hotels-Summit-Calangute-Resort-Spa.h96661241.Hotel-Information",
-       "quote": "price is ₹3,535 ₹3,712 total includes taxes & fees 10 Jan - 11 Jan 2027",
-       "rating": 8.8,
-       "near": {
-        "Calangute Beach": {
-         "minutes": 6,
-         "by": "drive",
-         "km": 2.4
-        },
-        "St. Alex Church": {
-         "minutes": 9,
-         "by": "walk",
-         "km": 0.8
-        },
-        "St. Anthony's Chapel": {
-         "minutes": 5,
-         "by": "drive",
-         "km": 1.8
-        },
-        "Calangute Market": {
-         "minutes": 5,
-         "by": "drive",
-         "km": 2.1
-        },
-        "Casino Palms": {
-         "minutes": 7,
-         "by": "drive",
-         "km": 2.8
-        }
-       },
-       "away": {
-        "minutes": 6,
-        "by": "drive",
-        "km": 2.4
-       }
-      },
-      {
        "name": "The Fern Residency Goa, Calangute",
        "rs": 5040,
        "day": "2027-01-21",
@@ -1299,11 +1219,51 @@
         "by": "walk",
         "km": 1.4
        }
+      },
+      {
+       "name": "Le Méridien Goa, Calangute",
+       "rs": 10000,
+       "day": "2027-01-19",
+       "url": "https://www.expedia.co.in/Calangute-Hotels-Le-Meridien-Goa.h19218418.Hotel-Information",
+       "quote": "price is ₹10,000 ₹11,800 total includes taxes & fees 19 Jan - 20 Jan 2027",
+       "rating": 8.0,
+       "near": {
+        "Calangute Beach": {
+         "minutes": 20,
+         "by": "walk",
+         "km": 1.7
+        },
+        "St. Anthony's Chapel": {
+         "minutes": 8,
+         "by": "walk",
+         "km": 0.7
+        },
+        "St. Alex Church": {
+         "minutes": 19,
+         "by": "walk",
+         "km": 1.6
+        },
+        "Poriat Football Ground": {
+         "minutes": 19,
+         "by": "walk",
+         "km": 1.6
+        },
+        "Calangute Market": {
+         "minutes": 4,
+         "by": "drive",
+         "km": 2.1
+        }
+       },
+       "away": {
+        "minutes": 20,
+        "by": "walk",
+        "km": 1.7
+       }
       }
      ]
     },
     "fit": null,
-    "made": "2026-12-31T06:49:20+00:00"
+    "made": "2026-12-31T07:12:51+00:00"
    }
   },
   {
@@ -1314,7 +1274,7 @@
     "2027-01-17",
     2
    ],
-   "seconds": 15.9,
+   "seconds": 21.2,
    "calls": 12,
    "failed_calls": 0,
    "problems": [],
@@ -1869,7 +1829,7 @@
      ]
     },
     "fit": null,
-    "made": "2026-12-31T06:49:36+00:00"
+    "made": "2026-12-31T07:13:12+00:00"
    }
   }
  ]
