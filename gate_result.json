@@ -1,5 +1,5 @@
 {
- "when": "2026-12-31T05:36:04+00:00",
+ "when": "2026-12-31T06:14:22+00:00",
  "passed": true,
  "trips": [
   {
@@ -10,7 +10,7 @@
     "2027-01-12",
     2
    ],
-   "seconds": 11.8,
+   "seconds": 13.6,
    "calls": 10,
    "failed_calls": 0,
    "problems": [],
@@ -34,10 +34,10 @@
       "group": "must pay",
       "name": "Flight Delhi to Goa",
       "low": 17650,
-      "likely": 18332,
+      "likely": 18334,
       "high": 18876,
       "label": "found",
-      "note": "9,166 a person, read as one way, exact day. 3 seller(s). Delhi (DEL) to Goa Dabolim (GOI, south). From a stored copy of the page read 2026-12-31, which gives no date for its prices. Prices move.",
+      "note": "9,167 a person, read as one way, exact day. 3 seller(s). Delhi (DEL) to Goa Dabolim (GOI, south). From a stored copy of the page read 2026-12-31, which gives no date for its prices. Prices move.",
       "source": "https://exa.ai/library/flights/trip/DEL,DXN,HDO-GOI,GOX?date=2027-01-08",
       "date": "2027-01-08",
       "quote": "6E 2150 DEL → GOI $98",
@@ -56,7 +56,7 @@
       "name": "Flight Goa to Delhi",
       "low": 15930,
       "likely": 15930,
-      "high": 16368,
+      "high": 17974,
       "label": "found",
       "note": "7,965 a person, read as one way, exact day. 2 seller(s). Goa Dabolim (GOI, south) to Delhi (DEL). From a stored copy of the page read 2026-12-31, which says: its prices are from 31 Dec 2026. Prices move. The airports are from the address of the page.",
       "source": "https://www.ixigo.com/flight-schedule/goa-new-delhi-goi-del",
@@ -151,14 +151,14 @@
       "id": "room",
       "group": "must pay",
       "name": "Room in Calangute, 4 nights",
-      "low": 19600,
-      "likely": 21080,
+      "low": 14140,
+      "likely": 20160,
       "high": 24000,
       "label": "calculated",
-      "note": "5,270 a room and night before tax, 1 room(s). Middle of 4 dated prices on your nights. Rooms of 1,000 to 7,500 only.",
-      "source": "https://www.expedia.co.in/4Star-Calangute-Hotels.s40-0-d6084566.Travel-Guide-Filter-Hotels",
+      "note": "5,040 a room and night before tax, 1 room(s). Middle of 5 dated prices on your nights. Rooms of 1,000 to 7,500 only.",
+      "source": "https://www.expedia.co.in/Calangute-Motels.d6084566-aaMotels.Travel-Guide-Accommodation",
       "date": "2027-01-10",
-      "quote": "price is ₹5,500 ₹5,500 ₹5,775 total includes taxes & fees 10 Jan - 11 Jan 2027",
+      "quote": "price is ₹5,040 ₹5,040 ₹5,292 total includes taxes & fees 10 Jan - 11 Jan 2027",
       "depends_on": [
        "people",
        "to",
@@ -173,8 +173,8 @@
       "id": "room_tax",
       "group": "must pay",
       "name": "Room tax (GST)",
-      "low": 980,
-      "likely": 1054,
+      "low": 707,
+      "likely": 1008,
       "high": 1200,
       "label": "calculated",
       "note": "None up to 1,000 a night, 5% up to 7,500, 18% above.",
@@ -291,9 +291,9 @@
       "id": "reserve",
       "group": "reserve",
       "name": "Reserve, 10%",
-      "low": 6339,
-      "likely": 7870,
-      "high": 10717,
+      "low": 5766,
+      "likely": 7774,
+      "high": 10877,
       "label": "assumed",
       "note": "A tenth of everything above, for delays and surprises.",
       "source": null,
@@ -311,13 +311,13 @@
      }
     ],
     "total": {
-     "low": 69731,
-     "likely": 86570,
-     "high": 117883
+     "low": 63425,
+     "likely": 85510,
+     "high": 119649
     },
     "missing": [],
     "complete": true,
-    "flights_and_room": 55342,
+    "flights_and_room": 54424,
     "budget": null,
     "not_checked": [
      "Trains: not checked",
@@ -549,43 +549,43 @@
        }
       },
       {
-       "name": "Le Méridien Goa, Calangute",
-       "rs": 10000,
-       "day": "2027-01-19",
-       "url": "https://www.expedia.co.in/Calangute-Hotels-Le-Meridien-Goa.h19218418.Hotel-Information",
-       "quote": "price is ₹10,000 ₹11,800 total includes taxes & fees 19 Jan - 20 Jan 2027",
-       "rating": 8.0,
+       "name": "Summit Calangute Resort & Spa",
+       "rs": 3535,
+       "day": "2027-01-10",
+       "url": "https://www.expedia.co.in/Calangute-Hotels-Summit-Calangute-Resort-Spa.h96661241.Hotel-Information",
+       "quote": "price is ₹3,535 ₹3,712 total includes taxes & fees 10 Jan - 11 Jan 2027",
+       "rating": 8.8,
        "near": {
         "Calangute Beach": {
-         "minutes": 20,
-         "by": "walk",
-         "km": 1.7
-        },
-        "St. Anthony's Chapel": {
-         "minutes": 8,
-         "by": "walk",
-         "km": 0.7
+         "minutes": 6,
+         "by": "drive",
+         "km": 2.4
         },
         "St. Alex Church": {
-         "minutes": 19,
+         "minutes": 9,
          "by": "walk",
-         "km": 1.6
+         "km": 0.8
         },
-        "Poriat Football Ground": {
-         "minutes": 19,
-         "by": "walk",
-         "km": 1.6
+        "St. Anthony's Chapel": {
+         "minutes": 5,
+         "by": "drive",
+         "km": 1.8
         },
         "Calangute Market": {
-         "minutes": 4,
+         "minutes": 5,
          "by": "drive",
          "km": 2.1
+        },
+        "Casino Palms": {
+         "minutes": 7,
+         "by": "drive",
+         "km": 2.8
         }
        },
        "away": {
-        "minutes": 20,
-        "by": "walk",
-        "km": 1.7
+        "minutes": 6,
+        "by": "drive",
+        "km": 2.4
        }
       },
       {
@@ -631,7 +631,7 @@
      ]
     },
     "fit": null,
-    "made": "2026-12-31T05:35:42+00:00"
+    "made": "2026-12-31T06:13:50+00:00"
    }
   },
   {
@@ -642,7 +642,7 @@
     "2027-01-25",
     2
    ],
-   "seconds": 9.4,
+   "seconds": 15.2,
    "calls": 10,
    "failed_calls": 0,
    "problems": [],
@@ -665,14 +665,14 @@
       "id": "flight_out",
       "group": "must pay",
       "name": "Flight Bengaluru to Goa",
-      "low": 10738,
-      "likely": 10738,
+      "low": 9768,
+      "likely": 9768,
       "high": 11778,
       "label": "found",
-      "note": "5,369 a person, read as one way, exact day. 2 seller(s). airport not stated with this fare. From a stored copy of the page read 2026-12-31, which says: its prices are from 29 Dec 2026. Prices move.",
-      "source": "https://www.ixigo.com/flights/bengaluru-goa-indigo-6e-flights",
+      "note": "4,884 a person, read as one way, exact day. 2 seller(s). BLR to Goa Dabolim (GOI, south). From a stored copy of the page read 2026-12-31, which says: its prices are from 31 Dec 2026. Prices move. The airports are from the address of the page.",
+      "source": "https://www.ixigo.com/flight-schedule/bengaluru-goa-blr-goi",
       "date": "2027-01-22",
-      "quote": "Fri, 22 Jan ₹5,369",
+      "quote": "Fri, 22 Jan ₹4,884",
       "depends_on": [
        "people",
        "from",
@@ -747,7 +747,7 @@
       "likely": 2004,
       "high": 2922,
       "label": "assumed",
-      "note": "Goa Dabolim (GOI, south) to Calangute: about 27 km each way, 1 car(s), 300 plus 18 to 43 rupees a km. Our own rate and distance (straight line x 1.35). The fare does not say which airport, so this one is a guess.",
+      "note": "Goa Dabolim (GOI, south) to Calangute: about 27 km each way, 1 car(s), 300 plus 18 to 43 rupees a km. Our own rate and distance (straight line x 1.35).",
       "source": "https://daijiworld.com/news/newsDisplay?newsID=1326782",
       "date": "2026-09-26",
       "quote": null,
@@ -923,8 +923,8 @@
       "id": "reserve",
       "group": "reserve",
       "name": "Reserve, 10%",
-      "low": 3422,
-      "likely": 5247,
+      "low": 3325,
+      "likely": 5150,
       "high": 8267,
       "label": "assumed",
       "note": "A tenth of everything above, for delays and surprises.",
@@ -943,13 +943,13 @@
      }
     ],
     "total": {
-     "low": 37642,
-     "likely": 57720,
+     "low": 36575,
+     "likely": 56653,
      "high": 90936
     },
     "missing": [],
     "complete": true,
-    "flights_and_room": 32720,
+    "flights_and_room": 31750,
     "budget": null,
     "not_checked": [
      "Trains: not checked",
@@ -1181,6 +1181,46 @@
        }
       },
       {
+       "name": "Summit Calangute Resort & Spa",
+       "rs": 3535,
+       "day": "2027-01-10",
+       "url": "https://www.expedia.co.in/Calangute-Hotels-Summit-Calangute-Resort-Spa.h96661241.Hotel-Information",
+       "quote": "price is ₹3,535 ₹3,712 total includes taxes & fees 10 Jan - 11 Jan 2027",
+       "rating": 8.8,
+       "near": {
+        "Calangute Beach": {
+         "minutes": 6,
+         "by": "drive",
+         "km": 2.4
+        },
+        "St. Alex Church": {
+         "minutes": 9,
+         "by": "walk",
+         "km": 0.8
+        },
+        "St. Anthony's Chapel": {
+         "minutes": 5,
+         "by": "drive",
+         "km": 1.8
+        },
+        "Calangute Market": {
+         "minutes": 5,
+         "by": "drive",
+         "km": 2.1
+        },
+        "Casino Palms": {
+         "minutes": 7,
+         "by": "drive",
+         "km": 2.8
+        }
+       },
+       "away": {
+        "minutes": 6,
+        "by": "drive",
+        "km": 2.4
+       }
+      },
+      {
        "name": "The Fern Residency Goa, Calangute",
        "rs": 5040,
        "day": "2027-01-21",
@@ -1263,7 +1303,7 @@
      ]
     },
     "fit": null,
-    "made": "2026-12-31T05:35:52+00:00"
+    "made": "2026-12-31T06:14:05+00:00"
    }
   },
   {
@@ -1274,7 +1314,7 @@
     "2027-01-17",
     2
    ],
-   "seconds": 12.6,
+   "seconds": 16.3,
    "calls": 12,
    "failed_calls": 0,
    "problems": [],
@@ -1696,7 +1736,7 @@
        "leg": "Mumbai to Udaipur",
        "service": "Exa",
        "asked": "pages about that day",
-       "found": "no fare near that day",
+       "found": "the exact day, but no new seller",
        "answered": true
       },
       {
@@ -1829,7 +1869,7 @@
      ]
     },
     "fit": null,
-    "made": "2026-12-31T05:36:04+00:00"
+    "made": "2026-12-31T06:14:22+00:00"
    }
   }
  ]

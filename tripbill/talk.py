@@ -104,6 +104,8 @@ def read_dates(x, trip, today):
     move = re.search(rf'\b{NUM}\s+(day|week)s?\s+(later|earlier)', x)
     if move:
         k = D.timedelta(_n(move[1]) * (7 if move[2] == 'week' else 1) * (1 if move[3] == 'later' else -1))
+        if re.search(r'\b(?:back|return\w*|home)\b', x): return trip['go'], trip['back'] + k  # "come back a day earlier" moves only the way back
+        if re.search(r'\b(?:leave|start|fly out|arrive|reach)\b', x): return trip['go'] + k, trip['back']
         return trip['go'] + k, trip['back'] + k
     if stay:
         return trip['go'], trip['go'] + D.timedelta(_n(stay[1]))

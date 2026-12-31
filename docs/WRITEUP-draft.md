@@ -27,7 +27,7 @@ Plain code reads the prices, not an AI. A second AI agent attacked it twice with
 It also showed that one check in our own gate could never fail. We fixed it, and the gate became harder to pass.
 
 ## Results
-- Gate, live: 3 of 3 trips passed on 31 December, 11:06 IST, commit 3af1d60, 9 to 13 seconds each. An earlier run failed, 2 of 3: a search had dropped the only page with one fare. The app said "not found", and we widened that search
+- Gate, live: 3 of 3 trips passed on 31 December, 11:45 IST, commit 0bf7fe9, 14 to 16 seconds each. An earlier run failed, 2 of 3: a search had dropped the only page with one fare. The app said "not found", and we widened that search
 - Searching step by step, on 8 flights it had not seen before: the same fare on all 8 as with every search, with 21 searches instead of 40
 - From 2 to 3 people: 0 new searches, 11 of 14 lines changed
 - Produck replay against a run from zero, 3 and 3 on the same trips: [pass rate, turns, time for all six. If the plugin gets no credits, cut this line and say why]

@@ -115,6 +115,9 @@ st, r = talk(*GO3); r = T.say(st, 'budget 2 lakh'); ok('nor is a budget', st['tr
 for x, i in (('2', 1), ('the second one', 1), ('1', 0), ('the first', 0), ('option 2', 1)):
     st, r = talk(*GO3); n = r['pair'][i]; r = T.say(st, x); ok(('pick', x), r['bill']['trip']['hotel'] == n)
 ok('a honeymoon is two people', T.read_people('a honeymoon in goa', None) == 2)
+TR = dict(go=D.date(2027, 1, 13), back=D.date(2027, 1, 16))
+for x, go, back in (('what if i come back a day earlier?', 13, 15), ('return 2 days later', 13, 18), ('we leave a day later', 14, 16), ('what if we go a week later?', 20, 23), ('a day earlier', 12, 15)):
+    ok(('dates', x), T.read_dates(x, TR, TODAY) == (D.date(2027, 1, go), D.date(2027, 1, back)))
 D9, D8 = D.date(2027, 1, 9), D.date(2027, 1, 8)
 ok('a New Year price does not count for a later trip', H.read([hotel('Party', 9000, 8, 1, 9, 'walk', day=2)], TODAY, D8) == [] and len(H.read([hotel('Party', 9000, 8, 1, 9, 'walk', day=2)], TODAY, D.date(2027, 1, 2))) == 1)
 ok('nor a price a month away', H.read([hotel('Late', 9000, 8, 1, 9, 'walk', day=30)], TODAY, D8) == [])
