@@ -163,7 +163,7 @@ function rows(list) {
 // Services the program did not know before: it told Produck what it needs and tried what came back. The newest answer of each service counts.
 const STATE = { chosen: 'Chosen', failed: 'Tried, not used', refused: 'Not tried', fallback: 'Our own fallback' };
 function found(list) {
-  const box = $('found'), needs = [...new Set(list.map(x => x.need))], heads = [];
+  const box = $('found'), needs = [...new Set(list.filter(x => x.state !== 'refused').map(x => x.need))], heads = [];
   const parts = needs.map(need => {
     const last = [...new Map(list.filter(x => x.need === need).map(x => [x.service, x])).values()];
     const newest = list.filter(x => x.need === need && (x.state === 'chosen' || x.state === 'fallback')).pop();
