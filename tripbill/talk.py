@@ -18,7 +18,7 @@ HELP = 'You can tell me a place, the city you start from, dates, how many people
 def start(today=None):
     today = today or D.date.today()
     friday = today + D.timedelta((4 - today.weekday()) % 7 + 7)
-    return dict(trip={'from': 'Delhi', 'to': None, 'go': friday, 'back': friday + D.timedelta(4), 'people': 2, 'budget': None, 'each': None}, told=set(), asked=[], waiting=None, choice={}, bill=None, today=today)
+    return dict(trip={'from': 'Delhi', 'to': None, 'go': friday, 'back': friday + D.timedelta(4), 'people': 2, 'budget': None, 'each': None}, told=set(), asked=[], waiting=None, choice={}, unsure=False, bill=None, today=today)
 
 
 def _n(w):
@@ -258,14 +258,17 @@ def say(state, text, choice=None):
         d = s['likely'] - old['total']['likely']
         sure = {l['id']: _sure(l) for l in old['lines']}
         weak = [l['id'] for l in new['lines'] if _sure(l) < sure[l['id']] and l['likely'] is not None]
-        same = set(new['missing']) == set(old['missing']) and not (weak and refused)  # a missing source is not a cheaper trip
+        again = state['unsure'] and calls and not refused
+        if len(S.CALLS) > before: state['unsure'] = refused and bool(weak or new['missing'] or state['unsure'])  # a remembered bill stays as sure as it was
+        same = set(new['missing']) == set(old['missing']) and not (weak and refused) and not again  # a missing source is not a cheaper trip
+        if again: parts.append('All services answered again.')
         parts.append(f"{'New total' if changed else 'The total stays'}: about {_rs(s['likely'])}{without}" + (f", {_rs(abs(d))} {'more' if d > 0 else 'less'}" if d and same else '') + '.')
         if refused and new['missing'] and not weak: parts.append('Some services did not answer.')
         if weak: parts.append(('Fewer services answered, so this is less sure: ' if refused else 'Less sure than before: ') + _names(new, weak) + '.')
         if changed: parts.append(f'{len(changed)} of {len(new["lines"])} lines changed, with {calls} new searches.' if calls else f'{len(changed)} of {len(new["lines"])} lines changed' + ('.' if refused else ', and nothing had to be searched again.'))
     if new['budget']:
         f, left = new['budget']['fits'], new['budget']['left']
-        parts.append('I cannot say if it fits your budget, because a price is missing.' if f is None else f"It {'would fit' if old and weak else 'fits'} your budget, with {_rs(left)} left." if f else f"It is {_rs(-left)} over your budget.")
+        parts.append('I cannot say if it fits your budget, because a price is missing.' if f is None else f"It {'would fit' if state['unsure'] else 'fits'} your budget, with {_rs(left)} left{', if these prices hold' if state['unsure'] else ''}." if f else f"It is {_rs(-left)} over your budget.")
     nxt = next(((k, q) for k, q in QUESTIONS if k not in state['told'] and k not in state['asked']), None)
     state['waiting'] = nxt[0] if nxt else None
     if nxt:

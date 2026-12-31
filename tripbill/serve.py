@@ -42,7 +42,7 @@ def answer(m):
         except ValueError as e:
             r = dict(text=str(e), question=None, bill=CHATS[chat]['bill'], changed=[], calls=0)
         r['services'] = tally()
-        r['choice'] = CHATS[chat]['choice']
+        r['choice'], r['unsure'] = CHATS[chat]['choice'], CHATS[chat]['unsure']
         r['saved'] = S.mode() == 'saved'
         r['no_credits'] = S.no_credits()
         return r

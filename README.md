@@ -21,7 +21,7 @@ Each paid search uses Produck credits, about 7 for a bill. `TRIPBILL=save` keeps
 3. Every line has a low, likely and high number, a label, a source and a date. Missing is "not found", never 0.
 4. A line remembers its lookups. Going from 2 to 3 people asks nothing again.
 5. The conversation is read by plain code too: a rough bill at once, at most 3 questions, then "what if".
-6. On the page, found and calculated numbers are printed and assumed ones are pencilled in. "Switch a service off" shows what the other services still find.
+6. On the page, assumed numbers carry a tag and open to show why. Under "Services" you can turn one off and see what the others still find.
 
 ## What we do not promise
 - Prices are from stored copies of pages, up to 14 days old. The bill says how old when the page does. Look again before you book.
@@ -43,4 +43,4 @@ Four other trips were used in earlier runs and then moved out of the main list. 
 
 The code began as a lab prototype on 31 December, after kickoff, and was moved here the same night. AI coding agents wrote it with us.
 
-Fonts on the page: Anek Latin (Ek Type) and Kalam (Indian Type Foundry), both under the SIL Open Font License.
+Font on the page: Anek Latin (Ek Type), SIL Open Font License.
