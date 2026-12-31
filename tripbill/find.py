@@ -30,6 +30,11 @@ def _log(need, service, state, why, seconds=0):
         LOG[:] = [x for x in LOG if (x['need'], x['service']) != (NEEDS[need]['say'], service)] + [dict(need=NEEDS[need]['say'], service=service, state=state, why=why, seconds=round(seconds, 1))]
 
 
+def _takes(route):
+    """The names a route must get, with their type."""
+    return {x['name']: x.get('type') for x in (route.get('card') or {}).get('requiredParams') or []}
+
+
 def look(need, wait=WAIT):
     """The routes that could answer, best first. Asked once and kept, because the search takes some seconds."""
     old = FOUND.get(need)
@@ -38,9 +43,15 @@ def look(need, wait=WAIT):
         job = _busy.get(need)
         if not job or not job.is_alive():
             if time.time() - _down.get(need, 0) < PAUSE: return []
-            job = _busy[need] = threading.Thread(target=_look, args=(need,), daemon=True); job.start()
+            job = _busy[need] = threading.Thread(target=_safe, args=(need,), daemon=True); job.start()
     job.join(wait)
     return FOUND[need][1] if need in FOUND else []
+
+
+def _safe(need):
+    try: _look(need)
+    except (AttributeError, KeyError, TypeError, RuntimeError):  # a reply in a shape we do not know, or the program ends during the search
+        _down[need] = time.time(); _log(need, "Produck's search", 'failed', 'the reply could not be read')
 
 
 def _look(need):
@@ -56,13 +67,42 @@ def _look(need):
         routes = list({r['routeId']: r for x in mine for r in (x or {}).get('candidates', [])}.values())
         ready = [r for r in routes if r.get('auth_policy') in ('public', 'instant')]
         fit = [r for r in ready if n['fit'](r)]
-        if fit: usable += [dict(id=r['routeId'], name=name) for r in fit[:2]]
+        if fit: usable += [dict(id=r['routeId'], name=name, takes=_takes(r)) for r in fit[:2]]
         else: _log(need, name, 'refused', 'did not answer' if reply is None else 'needs an account of its own' if routes and not ready else 'cannot take this question')
     if usable: FOUND[need] = (time.time(), usable)
     else: _down[need] = time.time()  # not kept as an answer: after the pause we ask again
     if not listed: _log(need, "Produck's search", 'failed', 'did not answer or listed nothing')
     else:
         with _lock: LOG[:] = [x for x in LOG if (x['need'], x['service']) != (n['say'], "Produck's search")]
+
+
+def _try(n, r, value, left):
+    """One candidate: its checked answer, or why not, and the seconds."""
+    t1 = time.time(); body = S.once(r['id'], n['args'](value, r['takes']), left)
+    answer = n['read'](body) if body is not None else None
+    return answer, 'no answer' if body is None else 'the answer has no ' + n['wants'] if answer is None else n['check'](answer, value), time.time() - t1
+
+
+def agreed(need, value):
+    """For a number that no rule can check: ask two services at once and believe them when they are at most 1% apart. Returns the answer of the first,
+    or None when nobody answered, when they are further apart, or when the list of services is not there yet: every flight waits for this number, so it must be quick."""
+    n, one = NEEDS[need], {}
+    for r in look(need, 0): one.setdefault(r['name'], r)  # two services, not two routes of one
+    pair = list(one.values())[:2]
+    if not pair: return None
+    with ThreadPoolExecutor(2) as pool: got = list(pool.map(lambda r: (r['name'], *_try(n, r, value, 3)), pair))
+    for name, _, why, took in got:
+        if why: _log(need, name, 'failed', f'{value}: {why}', took)
+    good = [x for x in got if not x[2]]
+    if not good: return None
+    (name, a, _, took), said = good[0], n['proof'](good[0][1], value)
+    if len(good) == 1: _log(need, name, 'chosen', said + ', only one answered', took)
+    else:
+        other, b, _, slow = good[1]; same = abs(a['rate'] / b['rate'] - 1) <= .01
+        _log(need, name, 'chosen' if same else 'failed', f"{said}, {other} {'agrees' if same else 'says something else, so neither is used'}: {b['rate']:.4g}", took)
+        _log(need, other, 'chosen' if same else 'failed', f"{n['proof'](b, value)}, {name} {'agrees' if same else 'says something else, so neither is used'}: {a['rate']:.4g}", slow)
+        if not same: return None
+    return dict(a, service=name)
 
 
 def best(need, value, name=''):
@@ -73,9 +113,7 @@ def best(need, value, name=''):
     for r in routes:
         left = SECONDS - (time.time() - t0)
         if left < 1: break
-        t1 = time.time(); body = S.once(r['id'], n['args'](value), left); took = time.time() - t1
-        answer = n['read'](body) if body is not None else None
-        why = 'no answer' if body is None else 'the answer has no ' + n['wants'] if answer is None else n['check'](answer, value)
+        answer, why, took = _try(n, r, value, left)
         if why: _log(need, r['name'], 'failed', about + why, took); continue
         _log(need, r['name'], 'chosen', about + n['proof'](answer, value), took)
         with _lock:
@@ -105,8 +143,7 @@ def _km(a, b):
 
 
 def _takes_points(route):
-    p = {x['name']: x.get('type') for x in (route.get('card') or {}).get('requiredParams') or []}
-    return route.get('method') == 'GET' and p == {'point': 'array'}
+    return route.get('method') == 'GET' and _takes(route) == {'point': 'array'}
 
 
 def _read_road(body):
@@ -127,8 +164,35 @@ def _check_road(x, ab):
     if x['hours'] <= 0 or not 5 <= way / x['hours'] <= 130: return f"{way} km in {x['hours']} hours cannot be right"
 
 
-NEEDS = {'road': dict(
+# ---- what one unit of a currency costs in rupees
+PAIR, SYMBOL = {'base', 'quote'}, {'symbol'}  # the two shapes we can fill in: base=USD quote=INR, or symbol=USD/INR
+
+
+def _fits_rate(route):
+    return route.get('method') == 'GET' and set(_takes(route)) in (PAIR, SYMBOL) and 'rate' in route['routeId'].split('/', 1)[-1]
+
+
+def _args_rate(cur, takes):
+    return {'path_params': dict(base=cur, quote='INR')} if set(takes) == PAIR else {'query': dict(symbol=f'{cur}/INR')}
+
+
+def _read_rate(body):
+    try:
+        at = body.get('timestamp') or time.mktime(time.strptime(body['date'], '%Y-%m-%d'))
+        return dict(rate=float(body['rate']), days=(time.time() - float(at)) / 86400)
+    except (AttributeError, KeyError, TypeError, ValueError): return None
+
+
+def _check_rate(x, cur):
+    if not 0 < x['rate'] < 1e6: return f"{x['rate']} rupees cannot be right"
+    if x['days'] > 7: return f"the rate is {x['days']:.0f} days old"
+
+
+NEEDS = {'rate': dict(
+    say='exchange rate between two currencies', goals=('exchange rate between two currencies', 'latest foreign exchange rate'), wants='rate with its date',
+    fit=_fits_rate, args=_args_rate, read=_read_rate, check=_check_rate, proof=lambda x, cur: f"1 {cur} is {x['rate']:.4g} rupees"),
+    'road': dict(
     say='road distance between two places', goals=('road distance between two places', 'directions by car', 'calculate a route'), wants='road distance that tells road from ferry', fit=_takes_points,
-    args=lambda ab: {'query': {'point': [f'{p[0]:.4f},{p[1]:.4f}' for p in ab], 'profile': 'car', 'instructions': 'false', 'details': ['road_environment']}},
+    args=lambda ab, takes: {'query': {'point': [f'{p[0]:.4f},{p[1]:.4f}' for p in ab], 'profile': 'car', 'instructions': 'false', 'details': ['road_environment']}},
     read=_read_road, check=_check_road,
     proof=lambda x, ab: f"{x['km']} km by road" + (f" and {x['ferry']} km by ferry" if x['ferry'] else '') + f", the straight line is {_km(*ab):.0f} km")}

@@ -54,7 +54,7 @@ def warm():
         except OSError: pass
     else: return False
     from . import find
-    find.look('road', 15)  # which services are there: asked before the first question, because it takes 3 to 4 seconds
+    find.look('road', .1); find.look('rate', 15); find.look('road', 15)  # which services are there: asked before the first question, because it takes 3 to 4 seconds
     return True
 
 
@@ -149,9 +149,17 @@ def tavily(query, n=8, domains=None):
 
 
 def rate(cur):
-    """Rupees for one unit of `cur`, or None."""
-    r = call('frankfurter:get:/rate/{base}/{quote}', {'path_params': {'base': cur, 'quote': 'INR'}})
-    return r.get('rate') if isinstance(r, dict) else None
+    """Rupees for one unit of `cur`, or None. Two services found through Produck must agree. When they do not, or none is found in time:
+    Frankfurter, our own choice, because without a rate we would lose every fare in dollars. About 3 seconds for each of the two steps at most."""
+    from . import find
+    route, args, file = 'frankfurter:get:/rate/{base}/{quote}', {'path_params': {'base': cur, 'quote': 'INR'}}, SAVED / f'rate-{cur}.json'
+    if mode() == 'saved': return json.loads(file.read_text()) if file.exists() else (call(route, args) or {}).get('rate')
+    out = (find.agreed('rate', cur) or {}).get('rate')
+    if not out:
+        t0 = time.time(); r = once(route, args, 3); out = r.get('rate') if isinstance(r, dict) else None
+        find._log('rate', 'Frankfurter', 'fallback' if out else 'failed', f'1 {cur} is {out:.4g} rupees; our own choice, not found through Produck' if out else f'{cur}: no answer', time.time() - t0)
+    if out and mode() == 'save': SAVED.mkdir(exist_ok=True); file.write_text(json.dumps(out))
+    return out
 
 
 ROUTERS = ('https://router.project-osrm.org/route/v1/driving/', 'https://routing.openstreetmap.de/routed-car/route/v1/driving/')

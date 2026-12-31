@@ -76,6 +76,27 @@ SAYS['good'] = way(160, 2.5); ok('one failure does not lose the service: the nex
 def down(r, timeout=0): raise OSError
 urllib.request.urlopen = down; ok('nobody answers: None', S.road(*AB), None); urllib.request.urlopen = real
 SAYS['good'] = way(160, 2.5); os.environ['TRIPBILL'] = 'saved'; S.SAVED = Path(tempfile.mkdtemp()); called.clear(); asked.clear(); ok('saved answers call nobody', (S.road(*AB), called, asked), (None, [], [])); os.environ['TRIPBILL'] = 'live'
+fresh(); F._ask = lambda *a, **k: {'providers': [{'title': 'no id'}]}; ok('a reply in another shape', (F.best('road', AB), [x['why'] for x in F.LOG]), (None, ['the reply could not be read'])); F._ask = ask
+# the exchange rate: two services with different request shapes must agree
+B, Q, Y = (dict(name=x, type='string') for x in ('base', 'quote', 'symbol'))
+WORLD = {'euro': [dict(route('euro:get:/rates', []), auth_policy='public'), route('euro:get:/rate/{base}/{quote}', [B, Q])], 'desk': [route('desk:get:/exchange_rate', [Y])], 'shares': [route('shares:get:/price', [Y])]}
+today, sent = time.strftime('%Y-%m-%d'), []
+SAYS = {'euro': dict(rate=93.57, date=today), 'desk': dict(rate=93.63, timestamp=time.time())}
+direct = 'frankfurter:get:/rate/{base}/{quote}'
+def once(id, args, timeout): sent.append((id, args)); return {'rate': 90.0} if id == direct else SAYS[id.split(':')[0]]
+S.once = once
+def rates(**k):
+    SAYS.update(dict(euro=dict(rate=93.57, date=today), desk=dict(rate=93.63, timestamp=time.time())), **k); fresh(); F.look('rate', 5); sent.clear()
+    r = S.rate('USD'); return r, {x['service']: x['state'] for x in F.LOG}, any(x[0] == direct for x in sent)
+why = lambda name: {x['service']: x for x in F.LOG}[name]['why']
+ok('they agree', rates(), (93.57, dict(Shares='refused', Euro='chosen', Desk='chosen'), False)); ok('the log says so on both', ('Desk agrees: 93.63' in why('Euro'), 'Euro agrees: 93.57' in why('Desk')), (True, True))
+ok('each gets its own shape', sorted(sent, key=str), [('desk:get:/exchange_rate', {'query': {'symbol': 'USD/INR'}}), ('euro:get:/rate/{base}/{quote}', {'path_params': {'base': 'USD', 'quote': 'INR'}})])
+r, l, d = rates(desk=dict(rate=95.0, timestamp=time.time())); ok('more than 1% apart: our own choice', (r, l['Euro'], l['Desk'], l['Frankfurter']), (90.0, 'failed', 'failed', 'fallback'))
+r, l, d = rates(euro=None); ok('one is down: the other counts, and we say so', (r, d, 'only one answered' in why('Desk')), (93.63, False, True))
+ok('an old rate is refused', rates(euro=dict(rate=80, date='2020-01-01'))[0], 93.63)
+r, l, d = rates(euro=None, desk=None); ok('nobody answers: our own choice', (r, l['Frankfurter']), (90.0, 'fallback'))
+fresh(); F._busy.clear(); F._ask = slow; t0 = time.time(); r = S.rate('USD'); ok('the list is not there yet: nobody waits for it', (r, time.time() - t0 < .25), (90.0, True)); F._busy['rate'].join(); F._ask = ask
+for name, body in (('empty', {}), ('a list', []), ('no date', dict(rate=5)), ('words', dict(rate='x', date=today))): ok(f'unreadable rate: {name}', F._read_rate(body), None)
 src = (Path(__file__).parent.parent / 'tripbill' / 'find.py').read_text().split('"""', 2)[2].lower()
-ok('no service is named in the code', [w for w in ('graphhopper', 'exa:', 'tavily', 'osrm', 'mapbox') if w in src], [])
+ok('no service is named in the code', [w for w in ('graphhopper', 'exa:', 'tavily', 'osrm', 'mapbox', 'frankfurter', 'twelve') if w in src], [])
 print(f'find tests: {n[0] - len(bad)} of {n[0]} passed'); sys.exit(bool(bad))
