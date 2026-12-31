@@ -1,0 +1,119 @@
+"""Can the trip be cheaper? Other days, train or bus, another room, a night less, and these together. Asked again, it looks further, without an end.
+
+Every option is a whole new bill, never a sum of savings. The first rounds search only for the train and the bus: other days are priced from the
+calendars and hotel lists on the pages we already have. When these are used up, each round searches one more month."""
+import datetime as D
+
+from . import bill as B, ground, places
+
+REACH = (2, 4, 7, 10)  # days earlier or later, one step wider each time the person asks again
+LEAST = 300  # rupees for the whole trip: less is not worth a question
+
+
+def whole(b): return b['total']['likely'] + b['plan']['likely']
+
+
+def saving(old, new):
+    """In the total, the big number of the bill. A car is only our estimate and not in it, so against a car the estimates count too."""
+    return whole(old) - whole(new) if old['trip'].get('road') and new['trip'].get('ground') else old['total']['likely'] - new['total']['likely']
+
+
+def flights(b): return sum(l['likely'] or 0 for l in b['lines'] if l['id'].startswith('flight_')) if not {'flight_out', 'flight_back'} & set(b['missing']) else 0
+
+
+def day(d): return f'{D.date.fromisoformat(str(d)):%-d %B}'
+
+
+def key(k): return tuple(sorted((x, str(v)) for x, v in k.items()))
+
+
+def room(b): return next(l for l in b['lines'] if l['id'] == 'room')
+
+
+def notes(new, old, now, moved):
+    """What the person gives up or must know: all of it for the page, and the short form for the reply."""
+    out, g, r = [], new['trip'].get('ground'), room(new)
+    brief = []
+    if g and moved['by']:
+        brief.append(f"about {g['hours']} hours each way" if g['hours'] else 'the page does not say how long it takes')
+        out.append(brief[0] + ', fare without a date')
+        if old['trip'].get('road'): x = 'compared with our own estimate for the car'; out.append(x); brief.append(x)
+        if g['hours'] and g['hours'] >= 18: out.append('about a day of travel each way, so leave a day earlier or lose it from the stay'); brief[0] += ', a day of travel'
+        elif g['hours'] and g['hours'] >= 8: out.append('overnight it takes one night of the stay, unless you leave the evening before')
+    if r['name'].rsplit(',', 1)[0] != room(old)['name'].rsplit(',', 1)[0]:
+        h = next((h for h in new['hotels']['all'] if r['name'].startswith(h['name'] + ', ')), None)
+        x = 'the middle price of cheap rooms, no hotel named' if not h else r['name'].rsplit(',', 1)[0] + (f", rated {h['rating']:g}" if h and h['rating'] else '')
+        out.append(x); brief.append(x)
+    if r['nearby'] and r['nearby'][:2] == '20' and r['nearby'] != room(old)['nearby']: x = f"room price of {day(r['nearby'])}"; out.append(x); brief.append(x)
+    return '; '.join(out), '; '.join(brief)
+
+
+def label(k, t):
+    w = []
+    if 'go' in k:
+        n, was = (k['back'] - k['go']).days, (t['back'] - t['go']).days
+        w.append(f"{day(k['go'])} to {day(k['back'])}" + (f", {n} night{'s' if n > 1 else ''} and not {was}" if n != was else ''))
+    if 'by' in k: w.append({'train': 'AC train', 'sleeper': 'sleeper train without AC', 'bus': 'bus'}[k['by']])
+    if 'style' in k: w.append('a cheaper room')
+    return ' + '.join(w)
+
+
+def look(make, t, now, today, seen=(), step=0):
+    """Options that cost less than the bill now, the largest saving first: label, say, total, saves, note, apply.
+    make(style, **k) gives a bill. seen: options that were shown before. step: how often the person asked."""
+    seen, reach = set(seen), REACH[min(step, len(REACH) - 1)]
+    style, bills = t['style'], {}
+    base = whole(now)
+
+    def price(**k):
+        if key(k) not in bills:
+            try: b = make(k.get('style', style), known=True, **{x: v for x, v in {**({'hotel': None} if 'style' in k else {}), **k}.items() if x != 'style'})
+            except ValueError: b = None
+            bills[key(k)] = b if b and not b['missing'] and room(b)['label'] == 'calculated' else None  # a hole in the bill is no saving
+        return bills[key(k)]
+
+    def best(tries):
+        ok = [(whole(b), k) for k in tries if (b := price(**k)) and base - whole(b) >= LEAST and saving(now, b) > 0]
+        return min(ok, key=lambda x: x[0])[1] if ok else None
+    if now['missing']: return []
+    nights, ways = (t['back'] - t['go']).days, []
+    move = lambda a, b: dict(go=t['go'] + D.timedelta(a), back=t['back'] + D.timedelta(b))
+    span = range(-reach, reach + 1)
+    days = [move(i, i) for i in span if i and t['go'] + D.timedelta(i) > today]
+    if not now['trip'].get('road'): ways.append(best([k for k in days if key(k) not in seen]))  # by road every day costs the same
+    ride = [dict(by=x) for x in ('train', 'sleeper', 'bus') if t['by'] != x and places.country(t['from']) == places.country(t['to']) == 'IN' and not t['elder']]
+    if t['by'] in ('sleeper', 'bus'): ride = [k for k in ride if k['by'] != 'train']
+    for k in ride: ways.append(best([k]))
+    if style != 'saving' and not t['near']: ways.append(best([dict(style='saving')]))
+    if nights > 1: ways.append(best([move(1, 0), move(0, -1)]))
+    ways = [w for w in ways if w]
+    # other days that only bring another room: the same room can be had on the days of the trip, so the days are no reason
+    here = price(style='saving') if style != 'saving' and not t['near'] else None
+    ways = [w for w in ways if not ('go' in w and (w['back'] - w['go']).days == nights and here and room(price(**w))['name'] != room(now)['name'] and whole(price(**w)) > whole(here) - LEAST)]
+    pick = lambda name: min((w for w in ways if name in w), key=lambda w: whole(price(**w)), default={})
+    same = lambda w: 'go' not in w or (w['back'] - w['go']).days == nights
+    calm = min((w for w in ways if 'by' in w and w['by'] != 'sleeper'), key=lambda w: whole(price(**w)), default={})
+    parts = [min((w for w in ways if 'go' in w and same(w)), key=lambda w: whole(price(**w)), default={}), calm, pick('style')]
+    together = {k: v for part in parts for k, v in part.items()}
+    for part in parts:  # every part must save something of its own: a bus costs the same on all days
+        rest = {k: v for k, v in together.items() if k not in part}
+        if part and rest and (b := price(**rest)) and (not (a := price(**together)) or whole(b) - whole(a) < LEAST): together = rest
+    fresh = [w for w in ways if key(w) not in seen]
+    fresh.sort(key=lambda w: whole(price(**w)))
+    if len(together) > ('go' in together) + 1 and key(together) not in seen and price(**together) and whole(price(**together)) < min(whole(price(**w)) for w in ways): fresh = [together] + fresh
+    kind = lambda w: 'together' if len(w) > ('go' in w) + 1 else 'ride' if 'by' in w else 'room' if 'style' in w else 'days' if same(w) else 'shorter'
+    first = {}  # one of each kind in a round, so that no kind pushes the others out. A sleeper without AC comes last
+    for w in sorted(fresh, key=lambda w: (w.get('by') == 'sleeper', whole(price(**w)))): first.setdefault(kind(w), w)
+    out = []
+    for k in sorted(first.values(), key=lambda w: whole(price(**w)))[:5]:
+        b = price(**k); note, brief = notes(b, now, t, {x: x in k for x in ('go', 'by', 'style')})
+        out.append(dict(label=label(k, t), say='Take ' + label(k, t).split(', ')[0].replace(' + ', ' and '), total=b['total']['likely'], saves=saving(now, b), note=note, brief=brief, apply=k))
+    return out
+
+
+def month(make, t, now, rounds):
+    """One more month, with a real search: the same weekdays, 4 weeks later for each round."""
+    k = {x: t[x] + D.timedelta(28 * rounds) for x in ('go', 'back')}
+    try: b = make(t['style'], hotel=None, **k)
+    except ValueError: return k, None
+    return k, b
