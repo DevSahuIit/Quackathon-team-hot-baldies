@@ -26,4 +26,15 @@ ok('no list, no invention', ask('what can we see there', to='Kharagpur')[0][1] =
 for q in ('make it cheaper', 'can we see cheaper options', 'free cancellation?', 'by train', 'see every price', 'one more night', 'i want to see the hotels', 'my dates are fixed', 'how much is food', 'exam on 6 january', 'we are 3 people'): ok(('not for the guide', q), ask(q)[0] is None)
 for city in sights.CARDS:
     way, km = guide.spots(city); ok(('close together', city), way is None or len(way) >= 2 and km < 400)
+sent = []
+def fake(q): sent.append(q); return dict(answer=ANSWER, citations=[dict(url='https://www.example.org/a'), dict(url='https://exa.ai/x'), dict(url='http://plain.example/')])
+guide.S.answer = fake
+trip = {'to': 'Jaipur', 'from': 'Agra', 'go': D1(2027, 1, 14), 'back': D1(2027, 1, 15), 'people': 1, 'budget': 98765}
+ANSWER = 'Go to Masala Chowk [1] near Albert Hall. Hawa Mahal is close to it ([a](https://b.example)). It closes at 5 pm.'
+r = guide.web(dict(trip=trip), 'what about food?')
+ok('the web answer names its pages and has no marks', r and r[0].startswith('Go to Masala Chowk near') and '[' not in r[0] and r[1] == [dict(name='example.org', url='https://www.example.org/a')] and [p['name'] for p in r[2]] == ['Hawa Mahal'])
+ok('the budget is not sent', '98' not in sent[0] and 'Jaipur' in sent[0])
+ANSWER = 'OTHER.'; ok('no answer about something else', guide.web(dict(trip=trip), 'who won the match') is None)
+for q in ('is it cold there?', 'what about food', 'is taxi safe at night', 'any festival then?', 'which market is good for shopping'): ok(('about the place', q), guide.about(q))
+for q in ('make it cheaper', 'another hotel', 'we are a party of 5', 'open the bill', 'by bus', 'is the hotel safe?', 'my budget is 20k', 'when is the flight'): ok(('about the bill', q), not guide.about(q))
 print('guide tests:', 'all passed' if not bad else f'{len(bad)} wrong'); sys.exit(bool(bad))

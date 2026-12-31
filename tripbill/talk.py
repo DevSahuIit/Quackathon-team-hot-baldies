@@ -828,7 +828,8 @@ def say(state, text, choice=None):
     if re.search(r'weekend|\bafter\b', text.lower()): text = bare_.weekend(text.lower(), state['today'])
     r = _small(state, text) or _message(state, text, choice)
     if state['bill'] and r['text'].startswith('I did not understand'):
-        r = _about(state, text) or _topic(state, text) or dict(r, text=_nearest(state, text) + (' ' + state['q'] if state['waiting'] and not state.get('open') else ''))
+        x = text.lower()
+        r = _about(state, text) or _topic(state, text) or (_web(state, text) if re.search(guide.ASKED, x) and len(x.split()) > 2 and not re.search(guide.NOT, x) else None) or dict(r, text=_nearest(state, text) + (' ' + state['q'] if state['waiting'] and not state.get('open') else ''))
     if note := state.pop('note', ''): r = dict(r, text=f"{note} {r['text']}")
     return dict(r, must=str(state['must'][1]) if state.get('must') else None, keep=sorted(state.get('keep') or ()), gap=state.get('gap', '') if state['waiting'] == 'cheaper' else '', cheaper=[{k: o[k] for k in ('label', 'total', 'saves', 'note', 'brief', 'say', 'gives', 'level', 'plan', 'over') if k in o} for o in (state.get('offers') or []) if state['waiting'] == 'cheaper'])
 
@@ -840,10 +841,12 @@ def _small(state, text):
         back = next((d for i in range(1, 32) if (d := t['go'] + D.timedelta(i)).day == int(m[1])), None)
         if back: return _message(state, f"{t['go']:%-d %B %Y} to {back:%-d %B %Y}")
     if not b: return None
-    if state['waiting'] not in ('dates', 'people', 'budget', 'from', 'to') and (r := guide.reply(state, x, lambda name, to: B.MEMO.get(('spot', name)) if not any(w in COMMON for w in name.split()) and _area(name, to) else None)):
-        return dict(_ask(state, r[0]), places=r[1], guide=True)
     if m := re.fullmatch(r"\W*(?:(?:and|but|so|ok|okay) )*(?:what|how) about (?:the |my )?(taxis?|cabs?|rides?|local travel|insurance|tax|gst|activities|tickets|seats?)\W*", x):
         if words := explain(b, 'how much is ' + {'ride': 'taxi', 'rides': 'taxi', 'tax': 'gst'}.get(m[1], m[1])): return _ask(state, words)
+    if state['waiting'] not in ('dates', 'people', 'budget', 'from', 'to'):
+        if guide.about(x) and (r := _web(state, text)): return r
+        if r := guide.reply(state, x, lambda name, to: B.MEMO.get(('spot', name)) if not any(w in COMMON for w in name.split()) and _area(name, to) else None):
+            return dict(_ask(state, r[0]), places=r[1], guide=True)
     if re.search(r'\b(?:recommend\w*|suggest\w*|good)\b.*\bhotels?\b', x) and not re.search(r'\bnear\b|\bbest (?:rated )?hotel', x) and state['waiting'] != 'hotel': return _message(state, 'sort hotels by rating')
     if r := _own(state, x): return r
     if m := re.search(rf'\b({NUM}|one|two|three) (?:of (?:them|us|my friends|the group)|friends?|people) (?:might |may |will |are |have )?(?:drop\w*|back\w* out|cancel\w*|not com\w+|can(?:\'?t|not| not) (?:come|join|make it)|leav\w+|bail\w*)', x):
@@ -1050,6 +1053,12 @@ def _room_words(b):
 
 def _message_with(state, note, words):
     state['note'] = note; return _message(state, words)
+
+
+def _web(state, text):
+    """A question about the place, answered from web pages. The bill stays as it is."""
+    before = len(S.CALLS); r = guide.web(state, text)
+    return r and dict(_ask(dict(state, waiting=None), r[0]), question=state['waiting'], pages=r[1], places=r[2], guide=True, calls=len(S.CALLS) - before)
 
 
 def _nearest(state, text):

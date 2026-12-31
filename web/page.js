@@ -322,10 +322,12 @@ function result() {
 }
 // The free hours: up to three places that lie close together, with their pictures.
 function guide(r) {
-  show('ask'); asking = null; const n = r.places.length;
-  $('ask').textContent = n ? `${['', 'One place', 'Two places', 'Three places'][n]} ${/half a day/.test(r.text) ? 'to see' : 'close together'}` : `In ${bill.trip.to}`; $('lead').textContent = n ? r.text.slice(r.text.indexOf('. ', r.text.indexOf(r.places.at(-1).name.split(' (')[0])) + 2) : r.text; $('text').placeholder = 'Name your area, or ask more';
-  const pics = el('div', 'ideas spots', ...r.places.map(c => el('div', 'pic', picture(c, c.img, () => {}), el('span', '', c.name.split(' (')[0]), c.fee ? el('small', '', c.fee) : '')), n ? el('p', 'credit', 'Pictures from Wikimedia Commons: ', ...r.places.flatMap(c => [link(c.author, c.file), ', ']).slice(0, -1)) : '');
-  $('tips').className = 'tips wide'; $('tips').replaceChildren(n ? pics : '', el('div', 'acts', n ? button('', 'Other places', () => send('other places to see')) : '', button('plain', 'Back to the price', () => answer(''))));
+  show('ask'); asking = null; const n = r.places.length, web = r.pages?.length, first = s => s.split(' (')[0];
+  $('ask').textContent = web || !n ? `In ${bill.trip.to}` : `${['', 'One place', 'Two places', 'Three places'][n]} ${/half a day/.test(r.text) ? 'to see' : 'close together'}`;
+  $('lead').textContent = web || !n ? r.text : r.text.slice(r.text.indexOf('. ', r.text.indexOf(first(r.places.at(-1).name))) + 2); $('text').placeholder = 'Ask more about ' + bill.trip.to;
+  const pics = el('div', 'ideas spots', ...r.places.map(c => el('div', 'pic', picture(c, c.img, () => {}), el('span', '', first(c.name)), c.fee ? el('small', '', c.fee) : '')), n ? el('p', 'credit', 'Pictures from Wikimedia Commons: ', ...r.places.flatMap(c => [link(c.author, c.file), ', ']).slice(0, -1)) : '');
+  if (web) $('work').textContent = 'Read from web pages just now';
+  $('tips').className = 'tips wide'; $('tips').replaceChildren(web ? el('p', 'small read', 'Read on ', ...r.pages.flatMap(p => [link(p.name, p.url), ', ']).slice(0, -1), '. Hours can change, so check before you go.') : '', n ? pics : '', el('div', 'acts', button('', 'Other places', () => send('other places to see')), button('plain', 'Back to the price', () => answer(''))));
 }
 function answer(text) { show('result'); asking = null; $('ask').textContent = ''; $('lead').textContent = text || ''; $('tips').replaceChildren(); $('text').placeholder = 'Ask or change anything'; }
 

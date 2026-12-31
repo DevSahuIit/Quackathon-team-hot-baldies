@@ -1,8 +1,9 @@
-"""A short city guide for the free hours of a trip: which places lie close together, and what is eaten there. From cards.json, so nothing is searched.
+"""A short city guide: places, food, weather, getting around. web() asks Exa through Produck, which reads web pages and names them, so it works for any place.
+Without an answer, spots() takes three places that lie close together from our own cards.json. Nothing here ever changes the bill.
 
 It says what we do not know: opening hours, taxi prices at night, and where the person is, until they name it."""
 import itertools, re
-from . import bill as B, places, sights
+from . import bill as B, places, services as S, sights
 
 NOT = r"\b(?:cheap\w*|price[sd]?|costs?|how much|hotels?|rooms?|options?|flights?|budget|bill|undo|tickets?)\b"
 SPOT = r"(?:places?|points?|spots?|locations?|sights?|attractions?|monuments?|city|town|market|somewhere|something|anything|things?|what|where)"
@@ -71,3 +72,32 @@ def reply(state, x, find):
     if g['asks']: words += ' Where will you be? Name the area, and I start from there.'
     state['guide'] = g
     return words, [dict({k: c[k] for k in ('name', 'img', 'file', 'author', 'licence', 'licence_url')}, fee=fee(c).strip(' ()')) for c in way]
+
+
+TOPIC = r"\b(?:weather|rain\w*|cold|hot|warm|snow\w*|temperature|fog\w*|clothes|wear|pack|festivals?|events?|holidays?|crowd\w*|safe\w*|markets?|shopping|souvenirs?|temples?|night ?life|party|parties|clubs?|cafes?|restaurants?|dhabas?|street food|auto|rickshaws?|metro|local bus\w*|taxis?|cabs?|uber|ola|opening hours?|timings?|closed|open|hospital|atm|scams?|language|treks?|hik\w+|beaches|itinerary|plan my day)\b"
+ASKED = r"\?\s*$|^\W*(?:(?:and|but|so|ok|okay|also|hey|bro|please)\W+)*(?:what|which|where|when|how|is|are|can|could|should|do|does|will|any|suggest|recommend|kya|kaise|kaha\w*)\b"
+SITE = re.compile(r'^https?://(?:www\.)?|/.*$')
+
+
+def about(x):
+    """Is this a question about the place, and not about the bill?"""
+    return bool((re.search(TOPIC, x) and re.search(ASKED, x) or re.search(SEE, x) or re.search(FREE, x) or re.search(FOOD, x)) and not re.search(NOT, x))
+
+
+def web(state, text):
+    """(words, pages, places) from web pages, or None. The question goes out with the trip around it, but without the budget."""
+    t, g = state['trip'], state.get('guide') or {}
+    past = g.get('asked', [])[-2:]
+    q = (f"A traveller is in {t['to']}{' (from ' + t['from'] + ')' if t['from'] else ''} from {t['go']:%-d %B} to {t['back']:%-d %B %Y}, {t['people']} {'person' if t['people'] == 1 else 'people'}. "
+         + (f"They asked before: {' / '.join(past)}. " if past else '') + f'Now they ask, maybe with typing mistakes: "{text.strip()[:240]}". '
+         'Answer only this question, in one or two short, simple sentences, 35 words at most, and add nothing they did not ask for. If they ask where to go or what to eat, name two or three real places near each other, with the closing time; when pages disagree, take the earliest. Do not give prices of flights or hotels. If the pages do not say it, say so. '
+         'If this is not a question about the place or the journey, answer only: OTHER.')
+    r = S.answer(q)
+    words = re.sub(r'\s*\[[^\]]*\]\([^)]*\)|\s*\[\d+\]|[*#`]', '', str((r or {}).get('answer') or '')).strip()
+    if not words or re.search(r'\bOTHER\b', words) or len(words) < 25: return None
+    words = ' '.join(re.split(r'(?<=[.!?])\s+(?=[A-Z₹])', re.sub(r'\s+', ' ', words))[:3])
+    pages = list({SITE.sub('', c['url']): c['url'] for c in r.get('citations') or [] if str(c.get('url', '')).startswith('https://') and '//exa.ai' not in c['url']}.items())[:3]
+    if not pages: return None  # no page, no answer
+    state['guide'] = {**g, 'asked': past + [text.strip()[:120]]}
+    seen = [c for c in sights.look(t['to'])['see'] if c['name'].split(' (')[0].lower() in words.lower()][:3]
+    return words, [dict(name=n, url=u) for n, u in pages], [dict({k: c[k] for k in ('name', 'img', 'file', 'author', 'licence', 'licence_url')}, fee=fee(c).strip(' ()')) for c in seen]

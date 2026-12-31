@@ -203,7 +203,10 @@ form input { text-align: left; }
 body:not(.low) .more-text, [data-view=wait] .more-text, [data-view=wait] form, [data-view=wait] .tips, [data-view=wait] .work, body:not([data-view=start]) .ideas:not(.spots) { display: none; }
 .ideas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; width: 100%; margin-top: 32px; }
 .ideas .pic { height: 132px; }
-.spots { grid-template-columns: repeat(3, 1fr); margin-top: 6px; }
+.spots { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+.spots .pic { width: calc(33.3% - 8px); }
+.spots .credit { width: 100%; }
+.read a { color: inherit; }
 .spots .pic { height: 190px; cursor: default; }
 .spots .pic small { position: absolute; right: 8px; top: 8px; padding: 2px 9px 1px; border-radius: 99px; background: #fff; font-size: 13px; }
 .ideas .credit { grid-column: 1 / -1; text-align: center; }
