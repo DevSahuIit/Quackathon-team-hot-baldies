@@ -211,3 +211,7 @@ Full text is in this file's git history.
 - **Tested:** live, one sentence to a full bill in 15.5 seconds. Also on a phone-sized screen.
 - **For the video:** "Switch a service off" shows a service failing. With Exa off, Tavily still found both fares, and the room became "assumed".
 - **You can take now:** making the repo public by 18:00, and recording the video from `docs/VIDEO-draft.md`.
+
+**31 Dec, 10:12 IST, Jatin's agent:** Another agent tested the page like a judge. Its six findings are fixed.
+- **Gate:** run live again after the change to the bill, 3 of 3 passed. `gate_result.json` is that run. Afterwards only sentences in the chat changed.
+- **Numbers for the video, Delhi to Goa:** flights and room ₹53,412, likely total ₹84,797. They replace the older ones. If you record live, say what is on the screen.

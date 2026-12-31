@@ -1,5 +1,5 @@
 {
- "when": "2026-12-31T04:31:13+00:00",
+ "when": "2026-12-31T04:41:31+00:00",
  "passed": true,
  "trips": [
   {
@@ -10,7 +10,7 @@
     "2027-01-12",
     2
    ],
-   "seconds": 15.6,
+   "seconds": 15.2,
    "calls": 16,
    "failed_calls": 0,
    "problems": [],
@@ -43,7 +43,8 @@
        "to",
        "go"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "flight_back",
@@ -63,7 +64,8 @@
        "to",
        "back"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "bag",
@@ -80,7 +82,8 @@
       "depends_on": [
        "people"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "booking",
@@ -97,7 +100,8 @@
       "depends_on": [
        "people"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "ride_there",
@@ -117,7 +121,8 @@
        "to",
        "go"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "ride_home",
@@ -134,34 +139,36 @@
       "depends_on": [
        "people"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "room",
       "group": "must pay",
       "name": "Room in Calangute, 4 nights",
-      "low": 19600,
-      "likely": 21080,
+      "low": 14140,
+      "likely": 20160,
       "high": 24000,
       "label": "calculated",
-      "note": "5,270 a room and night before tax, 1 room(s). Middle of 4 dated prices on your nights. Rooms of 1,000 to 7,500 only.",
-      "source": "https://www.expedia.co.in/4Star-Calangute-Hotels.s40-0-d6084566.Travel-Guide-Filter-Hotels",
+      "note": "5,040 a room and night before tax, 1 room(s). Middle of 5 dated prices on your nights. Rooms of 1,000 to 7,500 only.",
+      "source": "https://www.expedia.co.in/Calangute-Motels.d6084566-aaMotels.Travel-Guide-Accommodation",
       "date": "2027-01-10",
-      "quote": "price is ₹5,500 ₹5,500 ₹5,775 total includes taxes & fees 10 Jan - 11 Jan 2027",
+      "quote": "price is ₹5,040 ₹5,040 ₹5,292 total includes taxes & fees 10 Jan - 11 Jan 2027",
       "depends_on": [
        "people",
        "to",
        "go",
        "back"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "room_tax",
       "group": "must pay",
       "name": "Room tax (GST)",
-      "low": 980,
-      "likely": 1054,
+      "low": 707,
+      "likely": 1008,
       "high": 1200,
       "label": "calculated",
       "note": "None up to 1,000 a night, 5% up to 7,500, 18% above.",
@@ -174,7 +181,8 @@
        "go",
        "back"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "food",
@@ -193,7 +201,8 @@
        "go",
        "back"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "local",
@@ -212,7 +221,8 @@
        "go",
        "back"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "activities",
@@ -229,7 +239,8 @@
       "depends_on": [
        "people"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "insurance",
@@ -246,7 +257,8 @@
       "depends_on": [
        "people"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "seats",
@@ -263,17 +275,18 @@
       "depends_on": [
        "people"
       ],
-      "included": false
+      "included": false,
+      "nearby": null
      },
      {
       "id": "reserve",
       "group": "reserve",
       "name": "Reserve, 10%",
-      "low": 6251,
-      "likely": 7805,
+      "low": 5677,
+      "likely": 7709,
       "high": 10883,
-      "label": "calculated",
-      "note": "For delays and surprises.",
+      "label": "assumed",
+      "note": "A tenth of everything above, for delays and surprises.",
       "source": null,
       "date": null,
       "quote": null,
@@ -284,17 +297,18 @@
        "go",
        "back"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      }
     ],
     "total": {
-     "low": 68757,
-     "likely": 85859,
+     "low": 62450,
+     "likely": 84797,
      "high": 119713
     },
     "missing": [],
     "complete": true,
-    "flights_and_room": 54332,
+    "flights_and_room": 53412,
     "budget": null,
     "not_checked": [
      "Trains: not checked",
@@ -396,7 +410,7 @@
       }
      ]
     },
-    "made": "2026-12-31T04:30:42+00:00"
+    "made": "2026-12-31T04:41:00+00:00"
    }
   },
   {
@@ -407,7 +421,7 @@
     "2027-01-25",
     2
    ],
-   "seconds": 16.0,
+   "seconds": 14.1,
    "calls": 16,
    "failed_calls": 0,
    "problems": [],
@@ -440,7 +454,8 @@
        "to",
        "go"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "flight_back",
@@ -460,7 +475,8 @@
        "to",
        "back"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "bag",
@@ -477,7 +493,8 @@
       "depends_on": [
        "people"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "booking",
@@ -494,7 +511,8 @@
       "depends_on": [
        "people"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "ride_there",
@@ -514,7 +532,8 @@
        "to",
        "go"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "ride_home",
@@ -531,7 +550,8 @@
       "depends_on": [
        "people"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "room",
@@ -551,7 +571,8 @@
        "go",
        "back"
       ],
-      "included": true
+      "included": true,
+      "nearby": "within a week"
      },
      {
       "id": "room_tax",
@@ -571,7 +592,8 @@
        "go",
        "back"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "food",
@@ -590,7 +612,8 @@
        "go",
        "back"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "local",
@@ -609,7 +632,8 @@
        "go",
        "back"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "activities",
@@ -626,7 +650,8 @@
       "depends_on": [
        "people"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "insurance",
@@ -643,7 +668,8 @@
       "depends_on": [
        "people"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "seats",
@@ -660,7 +686,8 @@
       "depends_on": [
        "people"
       ],
-      "included": false
+      "included": false,
+      "nearby": null
      },
      {
       "id": "reserve",
@@ -669,8 +696,8 @@
       "low": 3422,
       "likely": 5247,
       "high": 8189,
-      "label": "calculated",
-      "note": "For delays and surprises.",
+      "label": "assumed",
+      "note": "A tenth of everything above, for delays and surprises.",
       "source": null,
       "date": null,
       "quote": null,
@@ -681,7 +708,8 @@
        "go",
        "back"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      }
     ],
     "total": {
@@ -793,7 +821,7 @@
       }
      ]
     },
-    "made": "2026-12-31T04:30:58+00:00"
+    "made": "2026-12-31T04:41:14+00:00"
    }
   },
   {
@@ -804,7 +832,7 @@
     "2027-01-17",
     2
    ],
-   "seconds": 14.6,
+   "seconds": 16.6,
    "calls": 16,
    "failed_calls": 0,
    "problems": [],
@@ -837,7 +865,8 @@
        "to",
        "go"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "flight_back",
@@ -857,7 +886,8 @@
        "to",
        "back"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "bag",
@@ -874,7 +904,8 @@
       "depends_on": [
        "people"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "booking",
@@ -891,7 +922,8 @@
       "depends_on": [
        "people"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "ride_there",
@@ -911,7 +943,8 @@
        "to",
        "go"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "ride_home",
@@ -928,7 +961,8 @@
       "depends_on": [
        "people"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "room",
@@ -948,7 +982,8 @@
        "go",
        "back"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "room_tax",
@@ -968,7 +1003,8 @@
        "go",
        "back"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "food",
@@ -987,7 +1023,8 @@
        "go",
        "back"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "local",
@@ -1006,7 +1043,8 @@
        "go",
        "back"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "activities",
@@ -1023,7 +1061,8 @@
       "depends_on": [
        "people"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "insurance",
@@ -1040,7 +1079,8 @@
       "depends_on": [
        "people"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "seats",
@@ -1057,7 +1097,8 @@
       "depends_on": [
        "people"
       ],
-      "included": false
+      "included": false,
+      "nearby": null
      },
      {
       "id": "reserve",
@@ -1066,8 +1107,8 @@
       "low": 4561,
       "likely": 5814,
       "high": 8713,
-      "label": "calculated",
-      "note": "For delays and surprises.",
+      "label": "assumed",
+      "note": "A tenth of everything above, for delays and surprises.",
       "source": null,
       "date": null,
       "quote": null,
@@ -1078,7 +1119,8 @@
        "go",
        "back"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      }
     ],
     "total": {
@@ -1190,7 +1232,7 @@
       }
      ]
     },
-    "made": "2026-12-31T04:31:13+00:00"
+    "made": "2026-12-31T04:41:31+00:00"
    }
   }
  ]

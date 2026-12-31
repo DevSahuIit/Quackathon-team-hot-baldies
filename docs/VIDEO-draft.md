@@ -8,7 +8,7 @@ Record only real runs. Say the numbers that are on the screen that day.
 | 0:45 | Labels: found, calculated, assumed. Open one source | "Every number says where it comes from. This one was found, this one we assumed." |
 | 1:10 | Answer: 8 to 12 January, 2 people, 80000 | "Three questions at most. Now it knows whether it fits the budget." |
 | 1:30 | "What if we are 3?" | "Only the lines that depend on people change. Nothing is searched again." |
-| 1:50 | One service failing, another one answering | "A search is refused. Another service fills the line. If none can, it says not found." |
+| 1:50 | "Switch a service off", Exa. Send "8 to 12 January" again | "I switch one service off. The other still finds both fares, and the page names what is now less sure." |
 | 2:15 | Produck: saved workflow, replay against a run from zero | "[real numbers from the six runs]" |
 | 2:40 | Limits | "Popular routes in the next weeks. Trains are not checked. We tell you what we do not know." |
 

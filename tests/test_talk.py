@@ -60,8 +60,10 @@ ok('food stays', 'part of every trip' in T.say(q, 'remove food')['text']); ok('w
 bill.MEMO.clear(); real = S.exa, S.tavily
 def none(q, *a, **k): S.CALLS.append(dict(service='test', ok=False, status=0, why='switched off'))
 S.exa = none; r = T.say(q, '8 to 12 January'); ok('some sources off', r['bill']['missing'], [])
+import copy; q['bill'] = copy.deepcopy(q['bill']); next(l for l in q['bill']['lines'] if l['id'] == 'food')['label'] = 'found'; bill.MEMO.clear()
+r = T.say(q, '8 to 12 January'); ok('a weaker line is named', 'Fewer services answered, so this is less sure: Food.' in r['text'])
 S.tavily = none; bill.MEMO.clear(); r = T.say(q, '8 to 12 January'); S.exa, S.tavily = real
-ok('no inner names', 'flight_out' not in r['text'] and 'Flight Delhi to Goa' in r['text']); ok('says why, not "less"', 'Fewer services answered' in r['text'] and '₹' in r['text'] and ' less. ' not in r['text'])
+ok('no inner names', 'flight_out' not in r['text'] and 'Flight Delhi to Goa' in r['text']); ok('says why, not "less"', 'Some services did not answer' in r['text'] and ' less. ' not in r['text'] and 'nothing had to be' not in r['text'])
 bill.MEMO.clear(); q = T.start(TODAY); T.say(q, 'Goa 8 to 12 January'); r = T.say(q, '90000'); ok('a big number is the budget', (r['bill']['budget']['amount'], r['bill']['trip']['people']), (90000, 2))
 bill.MEMO.clear(); T.say(s, '2 people')
 for text in ('tell me a joke', '12 to 8 January', '40 people'):
