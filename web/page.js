@@ -111,7 +111,7 @@ function steps(box, list, over) {
   const n = list.filter(x => x.stopped).reduce((a, x) => [a[0] + x.searches, a[1] + x.of], [0, 0]);
   const rows = [...new Set(list.map(x => x.leg))].map(leg => el('div', '', el('b', '', leg), ...list.filter(x => x.leg === leg).map(x =>
     el('p', x.stopped ? 'stop' : '', x.stopped ? `Stopped: ${x.stopped}.` : `${x.service}, ${x.asked}: ${x.found}.`))));
-  box.replaceChildren(el('summary', '', over ? `Through Produck, ${n[0]} of ${n[1]} flight searches were enough` : 'Looking for flights through Produck'), ...rows);
+  box.replaceChildren(el('summary', '', over ? (n[0] < n[1] ? `Through Produck, ${n[0]} of ${n[1]} flight searches were enough` : `Through Produck, all ${n[1]} flight searches were used`) : 'Looking for flights through Produck'), ...rows);
   box.open = !over;
   box.hidden = !list.length;
 }

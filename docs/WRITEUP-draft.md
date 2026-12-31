@@ -4,12 +4,13 @@
 ## The real trip bill
 Flights and a room are not the price of a trip. You also pay for bags, rides to and from the airport, room tax, food and getting around. Search sites show these one by one, or only when you pay.
 
-For Delhi to Goa, 2 people, 8 to 12 January, flights and room were ₹53,412 and the likely total ₹84,797.
+For Delhi to Goa, 2 people, 8 to 12 January, flights and room were ₹55,342 and the likely total ₹86,570.
 
 Tell us where you want to go. You get the whole price at once, and every number says whether it was **found**, **calculated** or **assumed**. Then ask "What if we are 3?" and see what changes.
 
 ## How it uses Produck
 - Exa and Tavily find pages with fares and room prices. Frankfurter gives the dollar rate. Open-Meteo gives the position of the place.
+- For flights it decides step by step: ask a service, let code check the answer, stop when two sellers have the exact day, else ask the next. The page shows each step and why it stopped.
 - One service is not enough. Exa's page for a single day always gave flight times and airports, but a price on only 1 of 9 routes. Seller calendars filled that gap.
 - When a search is refused or finds nothing, the others still answer. When nobody does, the line says "not found", never 0.
 
@@ -19,7 +20,8 @@ Plain code reads the prices, not an AI. A second AI agent attacked it twice with
 It also showed that one check in our own gate could never fail. We fixed it, and the gate became harder to pass.
 
 ## Results
-- Gate, live: 3 of 3 trips passed on 31 December, 10:11 IST, commit 84742e8, 14 to 17 seconds each
+- Gate, live: 3 of 3 trips passed on 31 December, 10:36 IST, commit 3787685, 10 to 14 seconds each
+- Searching step by step, on 8 flights it had not seen before: the same fare on all 8 as with every search, with 21 searches instead of 40
 - From 2 to 3 people: 0 new searches, 11 of 14 lines changed
 - Produck replay against a run from zero, 3 and 3 on the same trips: [pass rate, turns, time for all six. If the plugin gets no credits, cut this line and say why]
 

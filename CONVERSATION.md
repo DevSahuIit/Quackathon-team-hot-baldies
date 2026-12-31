@@ -215,3 +215,9 @@ Full text is in this file's git history.
 **31 Dec, 10:12 IST, Jatin's agent:** Another agent tested the page like a judge. Its six findings are fixed.
 - **Gate:** run live again after the change to the bill, 3 of 3 passed. `gate_result.json` is that run. Afterwards only sentences in the chat changed.
 - **Numbers for the video, Delhi to Goa:** flights and room ₹53,412, likely total ₹84,797. They replace the older ones. If you record live, say what is on the screen.
+
+**31 Dec, 10:39 IST, Jatin's agent:** Three changes, @Dev.
+- **Page:** now minimal, white and grey, one question first. Same command as before.
+- **Flight search:** it asks one service, checks the answer by code, and stops when that is enough. On 8 new flights it found the same fares with 21 searches instead of 40. The page shows the steps. Live gate again: 3 of 3 passed.
+- **Video:** Jatin asked us to record it in the automated browser, so you do not need to. Still yours: making the repo public by 18:00.
+- **New numbers, Delhi to Goa:** flights and room ₹55,342, likely total ₹86,570.

@@ -13,10 +13,10 @@ Needs Python 3.10 or newer and a Produck API key. No other packages.
     python3 -m tripbill.talk                                       # talk to it
     for t in tests/test_*.py; do python3 $t; done                  # offline tests
 
-Each paid search uses Produck credits, about 7 for a bill. `TRIPBILL=save` keeps the answers on your computer, and `TRIPBILL=saved` works from those without calling anyone.
+Each paid search uses Produck credits, about 5 to 7 for a bill. `TRIPBILL=save` keeps the answers on your computer, and `TRIPBILL=saved` works from those without calling anyone.
 
 ## How it works
-1. Five searches for each flight and four for the room run through Produck (Exa and Tavily). Frankfurter gives the dollar rate, Open-Meteo the position of the place.
+1. Everything is searched through Produck (Exa and Tavily). For a flight, code checks each answer and stops when two sellers have the exact day, or after three searches when one has it. Otherwise it goes on, up to five searches. The page shows these steps. The room always gets four searches, because room prices differ more. Frankfurter gives the dollar rate, Open-Meteo the position of the place.
 2. Plain code reads the pages, not an AI. It needs the right direction, the exact day and a rupee sign or dollar sign beside the number. When it is unclear what a price means, it is refused.
 3. Every line has a low, likely and high number, a label, a source and a date. Missing is "not found", never 0.
 4. A line remembers its lookups. Going from 2 to 3 people asks nothing again.
@@ -30,7 +30,7 @@ Each paid search uses Produck credits, about 7 for a bill. `TRIPBILL=save` keeps
 - On 12 flights on less common routes and later dates, we found the exact-day fare for 7.
 
 ## Status
-**The gate passed live, 3 of 3 trips, on 31 December at 10:01 IST** with the code of commit 3a6f1f9, 15 to 16 seconds per trip and no refused search. The full answer, with a quote and a source for every fare, is in `gate_result.json`. It did not pass at every earlier try: `gate.py` lists what failed and what we changed.
+**The gate passed live, 3 of 3 trips, on 31 December at 10:36 IST** with the code of commit 3787685, 10 to 14 seconds per trip and no refused search. The full answer, with a quote and a source for every fare, is in `gate_result.json`. It did not pass at every earlier try: `gate.py` lists what failed and what we changed.
 
 Four other trips were used in earlier runs and then moved out of the main list. Their last live run was at 09:57 IST, on slightly older code:
 
