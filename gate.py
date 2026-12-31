@@ -20,7 +20,10 @@ What happened, 31 Dec:
 10. Flights are searched step by step and stop when the code has enough. Tested first on 4 new trips, 40 live searches: the same fare on 8 of 8
    flights with 21 searches. A page that two searches returned is now read in both copies. 
 11. Styles of travel were added, and the gate failed 2 of 3: one search no longer returned the only page with a fare for Udaipur to Mumbai.
-   That search now asks for 8 shorter pages and not 5: the same fare on 3 other flights, and this one found again. The last live run is in gate_result.json."""
+   That search now asks for 8 shorter pages and not 5: the same fare on 3 other flights, and this one found again. 
+12. The same fare was missed again at 12:13 IST (commit 21399d9): it was on one page only, and the search dropped it. A sixth search asks five ticket
+   sites for the cheapest days of the month. Alone it found the exact day on 6 of 6 routes, and with it 11 of 12 new flights. Then 3 of 3, twice,
+   and 4 of 4 of the other trips. The last live run is in gate_result.json."""
 import datetime as D, json, os, sys, time
 from tripbill import bill, services as S
 from tripbill.__main__ import show

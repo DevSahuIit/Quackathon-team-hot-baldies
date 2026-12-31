@@ -106,7 +106,7 @@ def half(q, *a, **k):
     if 'hotel' not in q and 'calendar' not in q: return asked.append(q)
     return [] if 'Anjuna' in q else [(u, t.replace('8 Jan', '9 Jan').replace('12 Jan', '13 Jan')) for u, t in pages(q)]
 S.exa = S.tavily = half; tell('usual trip'); bill.MEMO.clear(); asked.clear(); r = tell('a hotel near Anjuna'); once = [q for q in asked if 'flight' in q]
-ok('falling back asks for the flights once', 'no room prices near Anjuna' in r['text'] and len(once) <= 10)
+ok('falling back asks for the flights once', 'no room prices near Anjuna' in r['text'] and len(once) <= 12)
 S.exa = S.tavily = near_pages; bill.MEMO.clear(); tell('a hotel near Baga'); r = tell('Back to 2 people, any area'); ok('two things in one sentence', r['bill']['trip']['people'] == 2 and r['bill']['trip']['near'] is None)
 # many places share a name: exactly this name, closest to the trip
 import importlib.util; call, S.call = S.call, lambda route, args: {'results': [dict(name=n, country_code='IN', latitude=y, longitude=x) for n, y, x in (('Bagaha', 27.1, 84.1), ('Bāga', 24.8, 79.4), ('Baga', 15.565, 73.755))]}

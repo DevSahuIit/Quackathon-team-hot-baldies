@@ -218,7 +218,8 @@ def searches(a, b, want):
             lambda: S.exa(f'{a} to {b} flights fare calendar', 3, domains=['airindiaexpress.com']),
             lambda: S.exa(f'{a} to {b} flights {want.day} {mon} fare', 8, 4500, ['ixigo.com', 'makemytrip.com']),
             lambda: S.tavily(f'{a} to {b} flights one way fare by date {mon}'),
-            lambda: S.tavily(f'{a} to {b} flight fare calendar {mon}', domains=SELLERS)]
+            lambda: S.tavily(f'{a} to {b} flight fare calendar {mon}', domains=SELLERS),
+            lambda: S.exa(f'cheap flights from {a} to {b} {want:%B} lowest fare dates', 8, 4500, ['ixigo.com', 'cleartrip.com', 'goibibo.com', 'easemytrip.com', 'makemytrip.com'])]
 
 
 def choose(pages, a, b, want, usd):

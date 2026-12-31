@@ -4,11 +4,13 @@
 ## The real trip bill
 Flights and a room are not the price of a trip. You also pay for bags, rides to and from the airport, room tax, food and getting around. Search sites show these one by one, or only when you pay.
 
-For Delhi to Goa, 2 people, 8 to 12 January, flights and room were ₹55,342 and the likely total ₹86,570.
+For Delhi to Goa, 2 people, 8 to 12 January, flights and room were ₹54,424 and the likely total ₹85,510.
 
 Tell us where you want to go. You get the whole price at once, and every number says whether it was **found**, **calculated** or **assumed**. Then ask "What if we are 3?" and see what changes.
 
-Then it talks with you, one question at a time: who travels, is an elder with you, comfort or a low price or both within a budget. With an elder it suggests flights without an early start and the airport with the shorter drive.
+Then it talks with you, one question at a time: who travels, is an elder with you, comfort or a low price or both within a budget. Below the bill are places and dishes with free pictures. They are prepared data, not a live search.
+
+With an elder it suggests flights without an early start and the airport with the shorter drive.
 
 At the end you choose between two real hotels, for example one 0.8 km from the beach, or one 2.4 km away with a better rating. It tells you what each one means for the whole trip, not only for the room.
 
@@ -27,13 +29,15 @@ Plain code reads the prices, not an AI. A second AI agent attacked it twice with
 It also showed that one check in our own gate could never fail. We fixed it, and the gate became harder to pass.
 
 ## Results
-- Gate, live: 3 of 3 trips passed on 31 December, 11:45 IST, commit 0bf7fe9, 14 to 16 seconds each. An earlier run failed, 2 of 3: a search had dropped the only page with one fare. The app said "not found", and we widened that search
-- Searching step by step, on 8 flights it had not seen before: the same fare on all 8 as with every search, with 21 searches instead of 40
+- Gate, live: 3 of 3 trips passed on 31 December, 12:19 IST, twice in a row, 10 to 17 seconds each. Four other trips passed 4 of 4
+- It failed at 12:13, 2 of 3: one fare was on a single page, and the search no longer returned it. The app said "not found", never a wrong number. We added one search on five ticket sites and tested it on new routes before keeping it
+- 12 new flights on less common routes, chosen before the test: the exact day for 11, the day after for one, with 36 of 72 possible searches
+- Searching step by step, with the five searches we had then, on 8 flights it had not seen before: the same fare on all 8 as with every search, with 21 searches instead of 40
 - From 2 to 3 people: 0 new searches, 11 of 14 lines changed
 - Produck replay against a run from zero, 3 and 3 on the same trips: [pass rate, turns, time for all six. If the plugin gets no credits, cut this line and say why]
 
 ## Limits
-- Exact-day fares for 7 of 12 flights on less common routes and later dates. It works best for popular routes in the next weeks.
+- Not every day has a price. It works best for popular routes in the next weeks.
 - Room prices are the weakest number. Many hotel prices are from a nearby day, and the bill says which.
 - Prices come from stored copies of pages. Trains are not checked. We never say a trip is safe or bookable.
 

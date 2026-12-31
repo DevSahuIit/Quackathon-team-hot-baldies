@@ -1,5 +1,5 @@
 {
- "when": "2026-12-31T06:14:22+00:00",
+ "when": "2026-12-31T06:49:36+00:00",
  "passed": true,
  "trips": [
   {
@@ -10,7 +10,7 @@
     "2027-01-12",
     2
    ],
-   "seconds": 13.6,
+   "seconds": 16.2,
    "calls": 10,
    "failed_calls": 0,
    "problems": [],
@@ -56,7 +56,7 @@
       "name": "Flight Goa to Delhi",
       "low": 15930,
       "likely": 15930,
-      "high": 17974,
+      "high": 16368,
       "label": "found",
       "note": "7,965 a person, read as one way, exact day. 2 seller(s). Goa Dabolim (GOI, south) to Delhi (DEL). From a stored copy of the page read 2026-12-31, which says: its prices are from 31 Dec 2026. Prices move. The airports are from the address of the page.",
       "source": "https://www.ixigo.com/flight-schedule/goa-new-delhi-goi-del",
@@ -293,7 +293,7 @@
       "name": "Reserve, 10%",
       "low": 5766,
       "likely": 7774,
-      "high": 10877,
+      "high": 10717,
       "label": "assumed",
       "note": "A tenth of everything above, for delays and surprises.",
       "source": null,
@@ -313,7 +313,7 @@
     "total": {
      "low": 63425,
      "likely": 85510,
-     "high": 119649
+     "high": 117883
     },
     "missing": [],
     "complete": true,
@@ -439,7 +439,7 @@
        "leg": "Delhi to Goa",
        "stopped": "3 sellers have this day",
        "searches": 2,
-       "of": 5
+       "of": 6
       }
      ],
      "back": [
@@ -461,7 +461,7 @@
        "leg": "Goa to Delhi",
        "stopped": "2 sellers have this day",
        "searches": 2,
-       "of": 5
+       "of": 6
       }
      ]
     },
@@ -589,6 +589,46 @@
        }
       },
       {
+       "name": "Le Méridien Goa, Calangute",
+       "rs": 10000,
+       "day": "2027-01-19",
+       "url": "https://www.expedia.co.in/Calangute-Hotels-Le-Meridien-Goa.h19218418.Hotel-Information",
+       "quote": "price is ₹10,000 ₹11,800 total includes taxes & fees 19 Jan - 20 Jan 2027",
+       "rating": 8.0,
+       "near": {
+        "Calangute Beach": {
+         "minutes": 20,
+         "by": "walk",
+         "km": 1.7
+        },
+        "St. Anthony's Chapel": {
+         "minutes": 8,
+         "by": "walk",
+         "km": 0.7
+        },
+        "St. Alex Church": {
+         "minutes": 19,
+         "by": "walk",
+         "km": 1.6
+        },
+        "Poriat Football Ground": {
+         "minutes": 19,
+         "by": "walk",
+         "km": 1.6
+        },
+        "Calangute Market": {
+         "minutes": 4,
+         "by": "drive",
+         "km": 2.1
+        }
+       },
+       "away": {
+        "minutes": 20,
+        "by": "walk",
+        "km": 1.7
+       }
+      },
+      {
        "name": "Hotel Pajaros Blu",
        "rs": 13500,
        "day": "2027-01-07",
@@ -631,7 +671,7 @@
      ]
     },
     "fit": null,
-    "made": "2026-12-31T06:13:50+00:00"
+    "made": "2026-12-31T06:49:08+00:00"
    }
   },
   {
@@ -642,7 +682,7 @@
     "2027-01-25",
     2
    ],
-   "seconds": 15.2,
+   "seconds": 11.8,
    "calls": 10,
    "failed_calls": 0,
    "problems": [],
@@ -688,9 +728,9 @@
       "name": "Flight Goa to Bengaluru",
       "low": 7000,
       "likely": 7000,
-      "high": 10294,
+      "high": 7000,
       "label": "found",
-      "note": "3,500 a person, read as one way, exact day. 3 seller(s). Goa Dabolim (GOI, south) to BLR. From a stored copy of the page read 2026-12-31, which gives no date for its prices. Prices move. The airports are from the address of the page.",
+      "note": "3,500 a person, read as one way, exact day. 2 seller(s). Goa Dabolim (GOI, south) to BLR. From a stored copy of the page read 2026-12-31, which gives no date for its prices. Prices move. The airports are from the address of the page.",
       "source": "https://www.easemytrip.com/flights/goa-goi-to-bangalore-blr/",
       "date": "2027-01-25",
       "quote": "Jan 25 ₹3,500",
@@ -783,11 +823,11 @@
       "id": "room",
       "group": "must pay",
       "name": "Room in Calangute, 3 nights",
-      "low": 8619,
+      "low": 7404,
       "likely": 14982,
       "high": 19500,
       "label": "calculated",
-      "note": "4,994 a room and night before tax, 1 room(s). Middle of 12 NEARBY DATE prices, within a week. Rooms of 1,000 to 7,500 only.",
+      "note": "4,994 a room and night before tax, 1 room(s). Middle of 14 NEARBY DATE prices, within a week. Rooms of 1,000 to 7,500 only.",
       "source": "https://www.expedia.co.in/Calangute-Market-Hotels.0-l6286822-0.Travel-Guide-Filter-Hotels",
       "date": "2027-01-20",
       "quote": "price is ₹4,949 ₹4,949 ₹5,196 total includes taxes & fees 20 Jan - 21 Jan 2027",
@@ -805,7 +845,7 @@
       "id": "room_tax",
       "group": "must pay",
       "name": "Room tax (GST)",
-      "low": 431,
+      "low": 370,
       "likely": 749,
       "high": 975,
       "label": "calculated",
@@ -923,9 +963,9 @@
       "id": "reserve",
       "group": "reserve",
       "name": "Reserve, 10%",
-      "low": 3325,
+      "low": 3197,
       "likely": 5150,
-      "high": 8267,
+      "high": 7938,
       "label": "assumed",
       "note": "A tenth of everything above, for delays and surprises.",
       "source": null,
@@ -943,9 +983,9 @@
      }
     ],
     "total": {
-     "low": 36575,
+     "low": 35171,
      "likely": 56653,
-     "high": 90936
+     "high": 87313
     },
     "missing": [],
     "complete": true,
@@ -1071,7 +1111,7 @@
        "leg": "Bengaluru to Goa",
        "stopped": "2 sellers have this day",
        "searches": 2,
-       "of": 5
+       "of": 6
       }
      ],
      "back": [
@@ -1086,14 +1126,14 @@
        "leg": "Goa to Bengaluru",
        "service": "Exa",
        "asked": "pages about that day",
-       "found": "the exact day, 3 sellers so far",
+       "found": "the exact day, 2 sellers so far",
        "answered": true
       },
       {
        "leg": "Goa to Bengaluru",
-       "stopped": "3 sellers have this day",
+       "stopped": "2 sellers have this day",
        "searches": 2,
-       "of": 5
+       "of": 6
       }
      ]
     },
@@ -1259,51 +1299,11 @@
         "by": "walk",
         "km": 1.4
        }
-      },
-      {
-       "name": "Le Méridien Goa, Calangute",
-       "rs": 10000,
-       "day": "2027-01-19",
-       "url": "https://www.expedia.co.in/Calangute-Hotels-Le-Meridien-Goa.h19218418.Hotel-Information",
-       "quote": "price is ₹10,000 ₹11,800 total includes taxes & fees 19 Jan - 20 Jan 2027",
-       "rating": 8.0,
-       "near": {
-        "Calangute Beach": {
-         "minutes": 20,
-         "by": "walk",
-         "km": 1.7
-        },
-        "St. Anthony's Chapel": {
-         "minutes": 8,
-         "by": "walk",
-         "km": 0.7
-        },
-        "St. Alex Church": {
-         "minutes": 19,
-         "by": "walk",
-         "km": 1.6
-        },
-        "Poriat Football Ground": {
-         "minutes": 19,
-         "by": "walk",
-         "km": 1.6
-        },
-        "Calangute Market": {
-         "minutes": 4,
-         "by": "drive",
-         "km": 2.1
-        }
-       },
-       "away": {
-        "minutes": 20,
-        "by": "walk",
-        "km": 1.7
-       }
       }
      ]
     },
     "fit": null,
-    "made": "2026-12-31T06:14:05+00:00"
+    "made": "2026-12-31T06:49:20+00:00"
    }
   },
   {
@@ -1314,7 +1314,7 @@
     "2027-01-17",
     2
    ],
-   "seconds": 16.3,
+   "seconds": 15.9,
    "calls": 12,
    "failed_calls": 0,
    "problems": [],
@@ -1341,7 +1341,7 @@
       "likely": 11740,
       "high": 11740,
       "label": "found",
-      "note": "5,870 a person, read as one way, exact day. 1 seller(s). Mumbai (BOM) to UDR. From a stored copy of the page read 2026-12-31, which says: its prices are from 31 Dec 2026. Prices move. The airports are from the address of the page.",
+      "note": "5,870 a person, read as one way, exact day. 2 seller(s). Mumbai (BOM) to UDR. From a stored copy of the page read 2026-12-31, which says: its prices are from 31 Dec 2026. Prices move. The airports are from the address of the page.",
       "source": "https://www.ixigo.com/cheap-flights/mumbai-udaipur-bom-udr",
       "date": "2027-01-14",
       "quote": "Thu, 14 Jan ₹5,870",
@@ -1362,7 +1362,7 @@
       "likely": 11906,
       "high": 11906,
       "label": "found",
-      "note": "5,953 a person, read as one way, exact day. 1 seller(s). UDR to Navi Mumbai (NMI). From a stored copy of the page read 2026-12-31, which says: its prices are from 26 Dec 2026. Prices move. The airports are from the address of the page. DIFFERENT AIRPORT: It lands at Navi Mumbai (NMI), but the trip leaves from Mumbai (BOM).",
+      "note": "5,953 a person, read as one way, exact day. 2 seller(s). UDR to Navi Mumbai (NMI). From a stored copy of the page read 2026-12-31, which says: its prices are from 26 Dec 2026. Prices move. The airports are from the address of the page. DIFFERENT AIRPORT: It lands at Navi Mumbai (NMI), but the trip leaves from Mumbai (BOM).",
       "source": "https://www.ixigo.com/flights/udaipur-udr-to-navi-mumbai-nmi-distance",
       "date": "2027-01-17",
       "quote": "Sun, 17 Jan ₹5,953",
@@ -1742,15 +1742,15 @@
       {
        "leg": "Mumbai to Udaipur",
        "service": "Exa",
-       "asked": "the airline's own page",
-       "found": "no fare near that day",
+       "asked": "the cheapest days on five ticket sites",
+       "found": "the exact day, 2 sellers so far",
        "answered": true
       },
       {
        "leg": "Mumbai to Udaipur",
-       "stopped": "one seller has this day, and three searches are enough",
+       "stopped": "2 sellers have this day",
        "searches": 3,
-       "of": 5
+       "of": 6
       }
      ],
      "back": [
@@ -1771,15 +1771,15 @@
       {
        "leg": "Udaipur to Mumbai",
        "service": "Exa",
-       "asked": "the airline's own page",
-       "found": "no fare near that day",
+       "asked": "the cheapest days on five ticket sites",
+       "found": "the exact day, 2 sellers so far",
        "answered": true
       },
       {
        "leg": "Udaipur to Mumbai",
-       "stopped": "one seller has this day, and three searches are enough",
+       "stopped": "2 sellers have this day",
        "searches": 3,
-       "of": 5
+       "of": 6
       }
      ]
     },
@@ -1869,7 +1869,7 @@
      ]
     },
     "fit": null,
-    "made": "2026-12-31T06:14:22+00:00"
+    "made": "2026-12-31T06:49:36+00:00"
    }
   }
  ]

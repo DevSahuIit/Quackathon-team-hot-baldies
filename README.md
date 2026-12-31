@@ -13,7 +13,7 @@ Needs Python 3.10 or newer and a Produck API key. No other packages.
     python3 -m tripbill.talk                                       # talk to it
     for t in tests/test_*.py; do python3 $t; done                  # offline tests
 
-Each paid search uses Produck credits, about 5 to 7 for a bill. `TRIPBILL=save` keeps the answers on your computer, and `TRIPBILL=saved` works from those without calling anyone.
+Each paid search uses Produck credits, about 8 to 12 for a bill. `TRIPBILL=save` keeps the answers on your computer, and `TRIPBILL=saved` works from those without calling anyone.
 
 ## Give it to your agent
 The same bill is a tool for other AI agents (MCP, still no other packages). In Claude Code, from this folder:
@@ -23,7 +23,7 @@ The same bill is a tool for other AI agents (MCP, still no other packages). In C
 Then ask your agent: "We are 2 people in Delhi with 90,000 rupees. Does Goa from 8 to 12 January fit?" It gets one tool, `trip_bill`. Every line keeps its label, source and quote, so your agent can say which numbers are only assumed. Wrong input gets a sentence it can act on, and nothing is searched for it.
 
 ## How it works
-1. Everything is searched through Produck (Exa and Tavily). For a flight, code checks each answer and stops when two sellers have the exact day, or after three searches when one has it. Otherwise it goes on, up to five searches. The page shows these steps. The room always gets four searches, because room prices differ more. Frankfurter gives the dollar rate, Open-Meteo the position of the place.
+1. Everything is searched through Produck (Exa and Tavily). For a flight, code checks each answer and stops when two sellers have the exact day, or after three searches when one has it. Otherwise it goes on, up to six searches. The page shows these steps. The room always gets four searches, because room prices differ more. Frankfurter gives the dollar rate, Open-Meteo the position of the place.
 2. Plain code reads the pages, not an AI. It needs the right direction, the exact day and a rupee sign or dollar sign beside the number. When it is unclear what a price means, it is refused.
 3. Every line has a low, likely and high number, a label, a source and a date. Missing is "not found", never 0.
 4. A line remembers its lookups. Going from 2 to 3 people asks nothing again.
@@ -38,19 +38,14 @@ Then ask your agent: "We are 2 people in Delhi with 90,000 rupees. Does Goa from
 - Many hotel prices are from a nearby day, not your nights. The bill says which day, and adds a quarter at the high end as our own allowance.
 - Trains and free seats are not checked. We never call a trip safe or bookable.
 - Food, local travel, rides, bags and fees are assumed, and say so.
-- On 12 flights on less common routes and later dates, we found the exact-day fare for 7.
+- Exact-day fares are not always there. On 12 new flights on less common routes and dates up to 20 February we found 11, and for one only the day after. An earlier version found 7 of 12 on another set.
 
 ## Status
-**The gate passed live, 3 of 3 trips, on 31 December at 11:45 IST** with the code of commit 0bf7fe9, 14 to 16 seconds per trip and no refused search. The full answer, with a quote and a source for every fare, is in `gate_result.json`. It did not pass at every earlier try: `gate.py` lists what failed and what we changed.
+**The gate passed live, 3 of 3 trips, on 31 December at 12:19 IST**, twice in a row, 10 to 17 seconds per trip and no refused search. The full answer, with a quote and a source for every fare, is in `gate_result.json`.
 
-Four other trips were used in earlier runs and then moved out of the main list. Their last live run was at 09:57 IST, on slightly older code:
+Four other trips also passed, 4 of 4, at the same time (`gate_more.json`): Mumbai to Jaipur, Delhi to Srinagar, Mumbai to Kochi, Bengaluru to Jaipur.
 
-| Trip | Result |
-|---|---|
-| Mumbai to Jaipur, 15 to 18 Jan | passed |
-| Delhi to Srinagar, 19 to 23 Jan | passed |
-| Bengaluru to Jaipur, 29 Jan to 1 Feb | passed |
-| Mumbai to Kochi, 22 to 26 Jan | failed: six calls got no answer, so there was no room price |
+It did not pass at every earlier try. At 12:13 it failed, because one fare was on a single page and the search no longer returned it. `gate.py` lists what failed and what we changed.
 
 The code began as a lab prototype on 31 December, after kickoff, and was moved here the same night. AI coding agents wrote it with us.
 

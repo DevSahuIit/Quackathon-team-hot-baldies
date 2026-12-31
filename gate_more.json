@@ -1,6 +1,6 @@
 {
- "when": "2026-12-31T04:27:04+00:00",
- "passed": false,
+ "when": "2026-12-31T06:49:58+00:00",
+ "passed": true,
  "trips": [
   {
    "trip": [
@@ -10,8 +10,8 @@
     "2027-01-18",
     2
    ],
-   "seconds": 17.7,
-   "calls": 16,
+   "seconds": 21.5,
+   "calls": 12,
    "failed_calls": 0,
    "problems": [],
    "bill": {
@@ -22,7 +22,11 @@
      "back": "2027-01-18",
      "people": 2,
      "nights": 3,
-     "rooms": 1
+     "rooms": 1,
+     "style": "usual",
+     "elder": false,
+     "near": null,
+     "hotel": null
     },
     "lines": [
      {
@@ -33,7 +37,7 @@
       "likely": 12674,
       "high": 12674,
       "label": "found",
-      "note": "6,337 a person, read as one way, exact day. 1 seller(s). airport not stated with this fare. From a stored copy of the page read 2026-12-31, which says its prices are from 31 Dec 2026 07:46. Prices move.",
+      "note": "6,337 a person, read as one way, exact day. 1 seller(s). Mumbai (BOM) to JAI. From a stored copy of the page read 2026-12-31, which says: its prices are from 31 Dec 2026. Prices move. The airports are from the address of the page.",
       "source": "https://www.ixigo.com/flight-schedule/mumbai-jaipur-bom-jai",
       "date": "2027-01-15",
       "quote": "Fri, 15 Jan ₹6,337",
@@ -43,7 +47,8 @@
        "to",
        "go"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "flight_back",
@@ -51,10 +56,10 @@
       "name": "Flight Jaipur to Mumbai",
       "low": 14164,
       "likely": 14164,
-      "high": 14198,
+      "high": 14164,
       "label": "found",
-      "note": "7,082 a person, read as one way, exact day. 2 seller(s). airport not stated with this fare. From a stored copy of the page read 2026-12-31, which says its prices are from 31 Dec 2026 08:10. Prices move.",
-      "source": "https://www.ixigo.com/flights/jaipur-jai-to-mumbai-bom-distance",
+      "note": "7,082 a person, read as one way, exact day. 2 seller(s). JAI to Mumbai (BOM). From a stored copy of the page read 2026-12-31, which says: its prices are from 31 Dec 2026. Prices move. The airports are from the address of the page.",
+      "source": "https://www.ixigo.com/flight-schedule/jaipur-mumbai-jai-bom",
       "date": "2027-01-18",
       "quote": "Mon, 18 Jan ₹7,082",
       "depends_on": [
@@ -63,7 +68,8 @@
        "to",
        "back"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "bag",
@@ -80,7 +86,8 @@
       "depends_on": [
        "people"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "booking",
@@ -97,7 +104,8 @@
       "depends_on": [
        "people"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "ride_there",
@@ -117,7 +125,8 @@
        "to",
        "go"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "ride_home",
@@ -127,24 +136,26 @@
       "likely": 1000,
       "high": 2000,
       "label": "assumed",
-      "note": "Low: metro or bus. Likely: a prepaid taxi, both ways.",
+      "note": "Low: metro or bus. Middle: a prepaid taxi, both ways.",
       "source": null,
       "date": null,
       "quote": null,
       "depends_on": [
-       "people"
+       "people",
+       "style"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "room",
       "group": "must pay",
       "name": "Room in Jaipur, 3 nights",
       "low": 4500,
-      "likely": 15600,
-      "high": 17007,
+      "likely": 16302,
+      "high": 19500,
       "label": "calculated",
-      "note": "5,200 a room and night before tax, 1 room(s). Middle of 3 NEARBY DATE prices, within a week. Rooms of 1,000 to 7,500 only.",
+      "note": "5,434 a room and night before tax, 1 room(s). Middle of 4 NEARBY DATE prices, within a week. Rooms of 1,000 to 7,500 only.",
       "source": "https://www.expedia.co.in/3Star-Jaipur-Hotels.s30-0-d1669.Travel-Guide-Filter-Hotels",
       "date": "2027-01-15",
       "quote": "price is ₹5,200 ₹5,460 total includes taxes & fees 15 Jan - 16 Jan 2027",
@@ -152,17 +163,19 @@
        "people",
        "to",
        "go",
-       "back"
+       "back",
+       "style"
       ],
-      "included": true
+      "included": true,
+      "nearby": "within a week"
      },
      {
       "id": "room_tax",
       "group": "must pay",
       "name": "Room tax (GST)",
       "low": 225,
-      "likely": 780,
-      "high": 850,
+      "likely": 815,
+      "high": 975,
       "label": "calculated",
       "note": "None up to 1,000 a night, 5% up to 7,500, 18% above.",
       "source": "https://goa-tourism.com/stay/calangute-residency/",
@@ -172,9 +185,11 @@
        "people",
        "to",
        "go",
-       "back"
+       "back",
+       "style"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "food",
@@ -191,9 +206,11 @@
       "depends_on": [
        "people",
        "go",
-       "back"
+       "back",
+       "style"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "local",
@@ -210,9 +227,11 @@
       "depends_on": [
        "people",
        "go",
-       "back"
+       "back",
+       "style"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "activities",
@@ -229,7 +248,8 @@
       "depends_on": [
        "people"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "insurance",
@@ -246,7 +266,8 @@
       "depends_on": [
        "people"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "seats",
@@ -256,24 +277,25 @@
       "likely": 1200,
       "high": 6800,
       "label": "assumed",
-      "note": "Off by default. 200 to 1,700 a seat.",
+      "note": "Counted for comfort and business trips only. 200 to 1,700 a seat.",
       "source": null,
       "date": null,
       "quote": null,
       "depends_on": [
        "people"
       ],
-      "included": false
+      "included": false,
+      "nearby": null
      },
      {
       "id": "reserve",
       "group": "reserve",
       "name": "Reserve, 10%",
       "low": 3856,
-      "likely": 6160,
-      "high": 8382,
-      "label": "calculated",
-      "note": "For delays and surprises.",
+      "likely": 6234,
+      "high": 8640,
+      "label": "assumed",
+      "note": "A tenth of everything above, for delays and surprises.",
       "source": null,
       "date": null,
       "quote": null,
@@ -284,17 +306,18 @@
        "go",
        "back"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      }
     ],
     "total": {
      "low": 42419,
-     "likely": 67758,
-     "high": 92201
+     "likely": 68569,
+     "high": 95043
     },
     "missing": [],
     "complete": true,
-    "flights_and_room": 42438,
+    "flights_and_room": 43140,
     "budget": null,
     "not_checked": [
      "Trains: not checked",
@@ -396,7 +419,265 @@
       }
      ]
     },
-    "made": "2026-12-31T04:25:13+00:00"
+    "steps": {
+     "out": [
+      {
+       "leg": "Mumbai to Jaipur",
+       "service": "Exa",
+       "asked": "the calendars of ixigo and MakeMyTrip",
+       "found": "the exact day, 1 seller so far",
+       "answered": true
+      },
+      {
+       "leg": "Mumbai to Jaipur",
+       "service": "Exa",
+       "asked": "pages about that day",
+       "found": "only a nearby day, 2027-01-14",
+       "answered": true
+      },
+      {
+       "leg": "Mumbai to Jaipur",
+       "service": "Exa",
+       "asked": "the cheapest days on five ticket sites",
+       "found": "the exact day, but no new seller",
+       "answered": true
+      },
+      {
+       "leg": "Mumbai to Jaipur",
+       "stopped": "one seller has this day, and three searches are enough",
+       "searches": 3,
+       "of": 6
+      }
+     ],
+     "back": [
+      {
+       "leg": "Jaipur to Mumbai",
+       "service": "Exa",
+       "asked": "the calendars of ixigo and MakeMyTrip",
+       "found": "the exact day, 1 seller so far",
+       "answered": true
+      },
+      {
+       "leg": "Jaipur to Mumbai",
+       "service": "Exa",
+       "asked": "pages about that day",
+       "found": "the exact day, but no new seller",
+       "answered": true
+      },
+      {
+       "leg": "Jaipur to Mumbai",
+       "service": "Exa",
+       "asked": "the cheapest days on five ticket sites",
+       "found": "the exact day, 2 sellers so far",
+       "answered": true
+      },
+      {
+       "leg": "Jaipur to Mumbai",
+       "stopped": "2 sellers have this day",
+       "searches": 3,
+       "of": 6
+      }
+     ]
+    },
+    "hotels": {
+     "sight": "Hawa Mahal",
+     "all": [
+      {
+       "name": "Hotel Maharani Resort & Bar near Jaipur Airport",
+       "rs": 1500,
+       "day": "2027-01-14",
+       "url": "https://www.expedia.co.in/Jaipur-District-Hotels-Hotel-Maharani-Resorts.h113712057.Hotel-Information",
+       "quote": "price is ₹1,500 ₹1,575 total includes taxes & fees 14 Jan - 15 Jan 2027",
+       "rating": null,
+       "near": {
+        "Ajmer Road": {
+         "minutes": 13,
+         "by": "drive",
+         "km": 13.0
+        },
+        "M.I. Road": {
+         "minutes": 14,
+         "by": "drive",
+         "km": 13.7
+        },
+        "ISKCON Jaipur, Sri Sri Giridhari Dauji Temple": {
+         "minutes": 4,
+         "by": "drive",
+         "km": 2.8
+        },
+        "Mayo College Museum": {
+         "minutes": 6,
+         "by": "drive",
+         "km": 6.3
+        },
+        "Jain Mandir Sanganer": {
+         "minutes": 11,
+         "by": "drive",
+         "km": 7.7
+        }
+       },
+       "away": null
+      },
+      {
+       "name": "Pearl Palace Heritage",
+       "rs": 5740,
+       "day": "2027-01-07",
+       "url": "https://www.expedia.co.in/Jaipur-District-Hotels-Pearl-Palace-Heritage.h25020824.Hotel-Information",
+       "quote": "price is ₹5,740 ₹6,027 total includes taxes & fees 7 Jan - 8 Jan 2027",
+       "rating": 9.4,
+       "near": {
+        "Ajmer Road": {
+         "minutes": 2,
+         "by": "walk",
+         "km": 0.2
+        },
+        "M.I. Road": {
+         "minutes": 3,
+         "by": "walk",
+         "km": 0.3
+        },
+        "Sansar Chandra Road": {
+         "minutes": 14,
+         "by": "walk",
+         "km": 1.2
+        },
+        "Station Road": {
+         "minutes": 6,
+         "by": "walk",
+         "km": 0.6
+        },
+        "Raj Mandir Cinema": {
+         "minutes": 2,
+         "by": "drive",
+         "km": 2.9
+        }
+       },
+       "away": null
+      },
+      {
+       "name": "Khatu Haveli",
+       "rs": 6500,
+       "day": "2027-01-11",
+       "url": "https://www.expedia.co.in/Jaipur-District-Hotels-Khatu-Haveli.h11868031.Hotel-Information",
+       "quote": "price is ₹6,500 ₹6,825 total includes taxes & fees 11 Jan - 12 Jan 2027",
+       "rating": 9.4,
+       "near": {
+        "Sansar Chandra Road": {
+         "minutes": 10,
+         "by": "walk",
+         "km": 0.8
+        },
+        "M.I. Road": {
+         "minutes": 16,
+         "by": "walk",
+         "km": 1.4
+        },
+        "City Palace": {
+         "minutes": 19,
+         "by": "walk",
+         "km": 1.6
+        },
+        "Hawa Mahal": {
+         "minutes": 6,
+         "by": "drive",
+         "km": 1.8
+        },
+        "Johri Bazaar": {
+         "minutes": 6,
+         "by": "drive",
+         "km": 1.8
+        }
+       },
+       "away": {
+        "minutes": 6,
+        "by": "drive",
+        "km": 1.8
+       }
+      },
+      {
+       "name": "Dev Mahal - A Boutique Heritage Hotel",
+       "rs": 7709,
+       "day": "2027-01-14",
+       "url": "https://www.expedia.co.in/Jaipur-District-Hotels-Hotel-Dev-Mahal.h95796059.Hotel-Information",
+       "quote": "price is ₹7,709 ₹9,097 total includes taxes & fees 14 Jan - 15 Jan 2027",
+       "rating": 8.8,
+       "near": {
+        "M.I. Road": {
+         "minutes": 8,
+         "by": "walk",
+         "km": 0.7
+        },
+        "Ajmer Road": {
+         "minutes": 10,
+         "by": "walk",
+         "km": 0.8
+        },
+        "Sansar Chandra Road": {
+         "minutes": 15,
+         "by": "walk",
+         "km": 1.3
+        },
+        "Hawa Mahal": {
+         "minutes": 9,
+         "by": "drive",
+         "km": 5.4
+        },
+        "Station Road": {
+         "minutes": 1,
+         "by": "walk",
+         "km": 0.0
+        }
+       },
+       "away": {
+        "minutes": 9,
+        "by": "drive",
+        "km": 5.4
+       }
+      },
+      {
+       "name": "Novotel Jaipur Convention Centre",
+       "rs": 8500,
+       "day": "2027-01-14",
+       "url": "https://www.expedia.co.in/Jaipur-District-Hotels-Novotel-Jaipur-Convention-Centre.h99851588.Hotel-Information",
+       "quote": "price is ₹8,500 ₹10,030 total includes taxes & fees 14 Jan - 15 Jan 2027",
+       "rating": 9.2,
+       "near": {
+        "City Palace": {
+         "minutes": 33,
+         "by": "drive",
+         "km": 32.6
+        },
+        "Hawa Mahal": {
+         "minutes": 33,
+         "by": "drive",
+         "km": 32.6
+        },
+        "Amber Fort": {
+         "minutes": 52,
+         "by": "drive",
+         "km": 43.4
+        },
+        "Jaipur Exhibition and Convention Center": {
+         "minutes": 2,
+         "by": "walk",
+         "km": 0.2
+        },
+        "Chokhi Dhani": {
+         "minutes": 3,
+         "by": "drive",
+         "km": 2.1
+        }
+       },
+       "away": {
+        "minutes": 33,
+        "by": "drive",
+        "km": 32.6
+       }
+      }
+     ]
+    },
+    "fit": null,
+    "made": "2026-12-31T06:49:13+00:00"
    }
   },
   {
@@ -407,8 +688,8 @@
     "2027-01-23",
     2
    ],
-   "seconds": 15.9,
-   "calls": 16,
+   "seconds": 14.3,
+   "calls": 11,
    "failed_calls": 0,
    "problems": [],
    "bill": {
@@ -419,7 +700,11 @@
      "back": "2027-01-23",
      "people": 2,
      "nights": 4,
-     "rooms": 1
+     "rooms": 1,
+     "style": "usual",
+     "elder": false,
+     "near": null,
+     "hotel": null
     },
     "lines": [
      {
@@ -427,20 +712,21 @@
       "group": "must pay",
       "name": "Flight Delhi to Srinagar",
       "low": 12660,
-      "likely": 13638,
+      "likely": 12660,
       "high": 14164,
       "label": "found",
-      "note": "6,819 a person, one way, exact day. 3 seller(s). airport not stated with this fare. From a stored copy of the page read 2026-12-31. Prices move.",
-      "source": "https://www.makemytrip.com/flights/new_delhi-srinagar-flight-schedule.html",
+      "note": "6,330 a person, read as one way, exact day. 2 seller(s). Delhi (DEL) to SXR. From a stored copy of the page read 2026-12-31, which says: its prices are from 31 Dec 2026. Prices move. The airports are from the address of the page.",
+      "source": "https://www.ixigo.com/flight-schedule/new-delhi-srinagar-del-sxr",
       "date": "2027-01-19",
-      "quote": "₹ 6,819 Oneway fare on 19 January",
+      "quote": "Tue, 19 Jan ₹6,330",
       "depends_on": [
        "people",
        "from",
        "to",
        "go"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "flight_back",
@@ -448,9 +734,9 @@
       "name": "Flight Srinagar to Delhi",
       "low": 15066,
       "likely": 15066,
-      "high": 16856,
+      "high": 15068,
       "label": "found",
-      "note": "7,533 a person, read as one way, exact day. 2 seller(s). airport not stated with this fare. From a stored copy of the page read 2026-12-31. Prices move.",
+      "note": "7,533 a person, read as one way, exact day. 2 seller(s). airport not stated with this fare. From a stored copy of the page read 2026-12-31, which says: its prices are from 21 Dec 2026. Prices move.",
       "source": "https://www.ixigo.com/flights/srinagar-new_delhi-indigo-6e-flights",
       "date": "2027-01-23",
       "quote": "Sat, 23 Jan ₹7,533",
@@ -460,7 +746,8 @@
        "to",
        "back"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "bag",
@@ -477,7 +764,8 @@
       "depends_on": [
        "people"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "booking",
@@ -494,7 +782,8 @@
       "depends_on": [
        "people"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "ride_there",
@@ -514,7 +803,8 @@
        "to",
        "go"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "ride_home",
@@ -524,24 +814,26 @@
       "likely": 1000,
       "high": 2000,
       "label": "assumed",
-      "note": "Low: metro or bus. Likely: a prepaid taxi, both ways.",
+      "note": "Low: metro or bus. Middle: a prepaid taxi, both ways.",
       "source": null,
       "date": null,
       "quote": null,
       "depends_on": [
-       "people"
+       "people",
+       "style"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "room",
       "group": "must pay",
       "name": "Room in Srinagar, 4 nights",
       "low": 4160,
-      "likely": 10156,
-      "high": 17068,
+      "likely": 5912,
+      "high": 14400,
       "label": "calculated",
-      "note": "2,539 a room and night before tax, 1 room(s). Middle of 4 NEARBY DATE prices, within three weeks. Rooms of 1,000 to 7,500 only.",
+      "note": "1,478 a room and night before tax, 1 room(s). Middle of 3 NEARBY DATE prices, within three weeks. Rooms of 1,000 to 7,500 only.",
       "source": "https://www.expedia.co.in/Srinagar-Hotels-Budget-Hotels.0-0-d6298617-tBudgetHotels.Travel-Guide-Filter-Hotels",
       "date": "2027-01-14",
       "quote": "price is ₹1,478 ₹1,551 total includes taxes & fees 14 Jan - 15 Jan 2027",
@@ -549,17 +841,19 @@
        "people",
        "to",
        "go",
-       "back"
+       "back",
+       "style"
       ],
-      "included": true
+      "included": true,
+      "nearby": "within three weeks"
      },
      {
       "id": "room_tax",
       "group": "must pay",
       "name": "Room tax (GST)",
       "low": 208,
-      "likely": 508,
-      "high": 853,
+      "likely": 296,
+      "high": 720,
       "label": "calculated",
       "note": "None up to 1,000 a night, 5% up to 7,500, 18% above.",
       "source": "https://goa-tourism.com/stay/calangute-residency/",
@@ -569,9 +863,11 @@
        "people",
        "to",
        "go",
-       "back"
+       "back",
+       "style"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "food",
@@ -588,9 +884,11 @@
       "depends_on": [
        "people",
        "go",
-       "back"
+       "back",
+       "style"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "local",
@@ -607,9 +905,11 @@
       "depends_on": [
        "people",
        "go",
-       "back"
+       "back",
+       "style"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "activities",
@@ -626,7 +926,8 @@
       "depends_on": [
        "people"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "insurance",
@@ -643,7 +944,8 @@
       "depends_on": [
        "people"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "seats",
@@ -653,24 +955,25 @@
       "likely": 1200,
       "high": 6800,
       "label": "assumed",
-      "note": "Off by default. 200 to 1,700 a seat.",
+      "note": "Counted for comfort and business trips only. 200 to 1,700 a seat.",
       "source": null,
       "date": null,
       "quote": null,
       "depends_on": [
        "people"
       ],
-      "included": false
+      "included": false,
+      "nearby": null
      },
      {
       "id": "reserve",
       "group": "reserve",
       "name": "Reserve, 10%",
       "low": 4089,
-      "likely": 6105,
-      "high": 9463,
-      "label": "calculated",
-      "note": "For delays and surprises.",
+      "likely": 5561,
+      "high": 9004,
+      "label": "assumed",
+      "note": "A tenth of everything above, for delays and surprises.",
       "source": null,
       "date": null,
       "quote": null,
@@ -681,17 +984,18 @@
        "go",
        "back"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      }
     ],
     "total": {
      "low": 44983,
-     "likely": 67153,
-     "high": 104094
+     "likely": 61175,
+     "high": 99046
     },
     "missing": [],
     "complete": true,
-    "flights_and_room": 38860,
+    "flights_and_room": 33638,
     "budget": null,
     "not_checked": [
      "Trains: not checked",
@@ -793,7 +1097,182 @@
       }
      ]
     },
-    "made": "2026-12-31T04:25:29+00:00"
+    "steps": {
+     "out": [
+      {
+       "leg": "Delhi to Srinagar",
+       "service": "Exa",
+       "asked": "the calendars of ixigo and MakeMyTrip",
+       "found": "the exact day, 1 seller so far",
+       "answered": true
+      },
+      {
+       "leg": "Delhi to Srinagar",
+       "service": "Exa",
+       "asked": "pages about that day",
+       "found": "the exact day, 2 sellers so far",
+       "answered": true
+      },
+      {
+       "leg": "Delhi to Srinagar",
+       "stopped": "2 sellers have this day",
+       "searches": 2,
+       "of": 6
+      }
+     ],
+     "back": [
+      {
+       "leg": "Srinagar to Delhi",
+       "service": "Exa",
+       "asked": "the calendars of ixigo and MakeMyTrip",
+       "found": "the exact day, 1 seller so far",
+       "answered": true
+      },
+      {
+       "leg": "Srinagar to Delhi",
+       "service": "Exa",
+       "asked": "pages about that day",
+       "found": "the exact day, but no new seller",
+       "answered": true
+      },
+      {
+       "leg": "Srinagar to Delhi",
+       "service": "Exa",
+       "asked": "the cheapest days on five ticket sites",
+       "found": "the exact day, 2 sellers so far",
+       "answered": true
+      },
+      {
+       "leg": "Srinagar to Delhi",
+       "stopped": "2 sellers have this day",
+       "searches": 3,
+       "of": 6
+      }
+     ]
+    },
+    "hotels": {
+     "sight": "Dal Lake",
+     "all": [
+      {
+       "name": "The Residency Hotel",
+       "rs": 3600,
+       "day": "2027-01-16",
+       "url": "https://www.expedia.co.in/Srinagar-Hotels-The-Residency-Hotel.h3367154.Hotel-Information",
+       "quote": "price is ₹3,600 ₹3,780 total includes taxes & fees 16 Jan - 17 Jan 2027",
+       "rating": 6.8,
+       "near": {
+        "Dal Lake": {
+         "minutes": 3,
+         "by": "drive",
+         "km": 1.9
+        },
+        "Lal Chowk": {
+         "minutes": 10,
+         "by": "walk",
+         "km": 0.9
+        },
+        "Lal Chowk Ghantaghar": {
+         "minutes": 10,
+         "by": "walk",
+         "km": 0.9
+        },
+        "Sri Pratap Singh Museum": {
+         "minutes": 13,
+         "by": "walk",
+         "km": 1.2
+        },
+        "Kathi Darwaza": {
+         "minutes": 4,
+         "by": "drive",
+         "km": 2.6
+        }
+       },
+       "away": {
+        "minutes": 3,
+        "by": "drive",
+        "km": 1.9
+       }
+      },
+      {
+       "name": "Bloom Boutique - Dal Lake",
+       "rs": 9180,
+       "day": "2027-01-11",
+       "url": "https://www.expedia.co.in/Srinagar-Hotels-Bloom-Boutique-Dal-Lake.h111540994.Hotel-Information",
+       "quote": "price is ₹9,180 ₹10,832 total includes taxes & fees 11 Jan - 12 Jan 2027",
+       "rating": 9.0,
+       "near": {
+        "Dal Lake": {
+         "minutes": 2,
+         "by": "walk",
+         "km": 0.2
+        },
+        "Kathi Darwaza": {
+         "minutes": 17,
+         "by": "walk",
+         "km": 1.4
+        },
+        "Top Shop Super Market": {
+         "minutes": 2,
+         "by": "drive",
+         "km": 2.3
+        },
+        "Nehru Park": {
+         "minutes": 2,
+         "by": "drive",
+         "km": 1.9
+        },
+        "Lal Chowk": {
+         "minutes": 5,
+         "by": "drive",
+         "km": 3.4
+        }
+       },
+       "away": {
+        "minutes": 2,
+        "by": "walk",
+        "km": 0.2
+       }
+      },
+      {
+       "name": "Hotel Heevan Retreat",
+       "rs": 14500,
+       "day": "2027-01-23",
+       "url": "https://www.expedia.co.in/Srinagar-Hotels-Hotel-Heevan-Retreat.h2986478.Hotel-Information",
+       "quote": "price is ₹14,500 ₹17,110 total includes taxes & fees 23 Jan - 24 Jan 2027",
+       "rating": 8.4,
+       "near": {
+        "Gulmarg Wildlife Sanctuary": {
+         "minutes": 1,
+         "by": "walk",
+         "km": 0.0
+        },
+        "Gulmarg Ski Resort": {
+         "minutes": 8,
+         "by": "walk",
+         "km": 0.8
+        },
+        "Gulmarg Golf Club": {
+         "minutes": 8,
+         "by": "walk",
+         "km": 0.8
+        },
+        "Gulmarg Gondola": {
+         "minutes": 10,
+         "by": "walk",
+         "km": 0.9
+        },
+        "g2 - g3 line Ski Lift": {
+         "minutes": 10,
+         "by": "walk",
+         "km": 0.9
+        }
+       },
+       "away": null
+      }
+     ]
+    },
+    "fit": null,
+    "made": "2026-12-31T06:49:27+00:00"
    }
   },
   {
@@ -804,18 +1283,10 @@
     "2027-01-26",
     2
    ],
-   "seconds": 49.8,
-   "calls": 16,
-   "failed_calls": 6,
-   "problems": [
-    "ride_there: label not found",
-    "room: label not found",
-    "room_tax: label not found",
-    "2 to 3 people made 5 calls",
-    "ride_there is missing in one of the two bills",
-    "room is missing in one of the two bills",
-    "room_tax is missing in one of the two bills"
-   ],
+   "seconds": 15.6,
+   "calls": 11,
+   "failed_calls": 0,
+   "problems": [],
    "bill": {
     "trip": {
      "from": "Mumbai",
@@ -824,7 +1295,11 @@
      "back": "2027-01-26",
      "people": 2,
      "nights": 4,
-     "rooms": 1
+     "rooms": 1,
+     "style": "usual",
+     "elder": false,
+     "near": null,
+     "hotel": null
     },
     "lines": [
      {
@@ -833,10 +1308,10 @@
       "name": "Flight Mumbai to Kochi",
       "low": 15960,
       "likely": 15960,
-      "high": 15960,
+      "high": 20130,
       "label": "found",
-      "note": "7,980 a person, read as one way, exact day. 1 seller(s). airport not stated with this fare. From a stored copy of the page read 2026-12-31, which says its prices are from 31 Dec 2026 06:36. Prices move.",
-      "source": "https://www.ixigo.com/flight-schedule/mumbai-kochi-bom-cok",
+      "note": "7,980 a person, read as one way, exact day. 2 seller(s). Mumbai (BOM) to COK. From a stored copy of the page read 2026-12-31, which says: its prices are from 31 Dec 2026. Prices move. The airports are from the address of the page.",
+      "source": "https://www.ixigo.com/cheap-flights/mumbai-kochi-bom-cok",
       "date": "2027-01-22",
       "quote": "Fri, 22 Jan ₹7,980",
       "depends_on": [
@@ -845,7 +1320,8 @@
        "to",
        "go"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "flight_back",
@@ -853,9 +1329,9 @@
       "name": "Flight Kochi to Mumbai",
       "low": 13672,
       "likely": 13672,
-      "high": 13672,
+      "high": 15368,
       "label": "found",
-      "note": "6,836 a person, read as one way, exact day. 1 seller(s). airport not stated with this fare. From a stored copy of the page read 2026-12-31, which says its prices are from 30 Dec 2026 10:43. Prices move.",
+      "note": "6,836 a person, read as one way, exact day. 2 seller(s). COK to Mumbai (BOM). From a stored copy of the page read 2026-12-31, which says: its prices are from 30 Dec 2026. Prices move. The airports are from the address of the page.",
       "source": "https://www.ixigo.com/flights/kochi-cok-to-mumbai-bom-distance",
       "date": "2027-01-26",
       "quote": "Tue, 26 Jan ₹6,836",
@@ -865,7 +1341,8 @@
        "to",
        "back"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "bag",
@@ -882,7 +1359,8 @@
       "depends_on": [
        "people"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "booking",
@@ -899,17 +1377,18 @@
       "depends_on": [
        "people"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "ride_there",
       "group": "must pay",
       "name": "Airport rides at the destination",
-      "low": null,
-      "likely": null,
-      "high": null,
-      "label": "not found",
-      "note": "We could not find where this place is.",
+      "low": 1968,
+      "likely": 2576,
+      "high": 3868,
+      "label": "assumed",
+      "note": "COK to Kochi: about 38 km each way, 1 car(s), 300 plus 18 to 43 rupees a km. Our own rate and distance (straight line x 1.35).",
       "source": null,
       "date": null,
       "quote": null,
@@ -919,7 +1398,8 @@
        "to",
        "go"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "ride_home",
@@ -929,54 +1409,60 @@
       "likely": 1000,
       "high": 2000,
       "label": "assumed",
-      "note": "Low: metro or bus. Likely: a prepaid taxi, both ways.",
+      "note": "Low: metro or bus. Middle: a prepaid taxi, both ways.",
       "source": null,
       "date": null,
       "quote": null,
       "depends_on": [
-       "people"
+       "people",
+       "style"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "room",
       "group": "must pay",
       "name": "Room in Kochi, 4 nights",
-      "low": null,
-      "likely": null,
-      "high": null,
-      "label": "not found",
-      "note": "No room price found.",
-      "source": null,
-      "date": null,
-      "quote": null,
+      "low": 6660,
+      "likely": 11760,
+      "high": 17200,
+      "label": "calculated",
+      "note": "2,940 a room and night before tax, 1 room(s). Middle of 5 dated prices on your nights. Rooms of 1,000 to 7,500 only.",
+      "source": "https://www.expedia.co.in/3Star-Kochi-Hotels.s30-0-d6053337.Travel-Guide-Filter-Hotels",
+      "date": "2027-01-22",
+      "quote": "price is ₹2,940 ₹3,381 total includes taxes & fees 22 Jan - 23 Jan 2027",
       "depends_on": [
        "people",
        "to",
        "go",
-       "back"
+       "back",
+       "style"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "room_tax",
       "group": "must pay",
       "name": "Room tax (GST)",
-      "low": null,
-      "likely": null,
-      "high": null,
-      "label": "not found",
-      "note": "Needs the room price.",
-      "source": null,
-      "date": null,
+      "low": 333,
+      "likely": 588,
+      "high": 860,
+      "label": "calculated",
+      "note": "None up to 1,000 a night, 5% up to 7,500, 18% above.",
+      "source": "https://goa-tourism.com/stay/calangute-residency/",
+      "date": "2026-12-30",
       "quote": null,
       "depends_on": [
        "people",
        "to",
        "go",
-       "back"
+       "back",
+       "style"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "food",
@@ -993,9 +1479,11 @@
       "depends_on": [
        "people",
        "go",
-       "back"
+       "back",
+       "style"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "local",
@@ -1012,9 +1500,11 @@
       "depends_on": [
        "people",
        "go",
-       "back"
+       "back",
+       "style"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "activities",
@@ -1031,7 +1521,8 @@
       "depends_on": [
        "people"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "insurance",
@@ -1048,7 +1539,8 @@
       "depends_on": [
        "people"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "seats",
@@ -1058,24 +1550,25 @@
       "likely": 1200,
       "high": 6800,
       "label": "assumed",
-      "note": "Off by default. 200 to 1,700 a seat.",
+      "note": "Counted for comfort and business trips only. 200 to 1,700 a seat.",
       "source": null,
       "date": null,
       "quote": null,
       "depends_on": [
        "people"
       ],
-      "included": false
+      "included": false,
+      "nearby": null
      },
      {
       "id": "reserve",
       "group": "reserve",
       "name": "Reserve, 10%",
-      "low": 3729,
-      "likely": 4993,
-      "high": 7343,
-      "label": "calculated",
-      "note": "For delays and surprises.",
+      "low": 4625,
+      "likely": 6486,
+      "high": 10123,
+      "label": "assumed",
+      "note": "A tenth of everything above, for delays and surprises.",
       "source": null,
       "date": null,
       "quote": null,
@@ -1086,21 +1579,18 @@
        "go",
        "back"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      }
     ],
     "total": {
-     "low": 41021,
-     "likely": 54925,
-     "high": 80775
+     "low": 50878,
+     "likely": 71342,
+     "high": 111349
     },
-    "missing": [
-     "ride_there",
-     "room",
-     "room_tax"
-    ],
-    "complete": false,
-    "flights_and_room": 29632,
+    "missing": [],
+    "complete": true,
+    "flights_and_room": 41392,
     "budget": null,
     "not_checked": [
      "Trains: not checked",
@@ -1202,7 +1692,262 @@
       }
      ]
     },
-    "made": "2026-12-31T04:26:18+00:00"
+    "steps": {
+     "out": [
+      {
+       "leg": "Mumbai to Kochi",
+       "service": "Exa",
+       "asked": "the calendars of ixigo and MakeMyTrip",
+       "found": "the exact day, 1 seller so far",
+       "answered": true
+      },
+      {
+       "leg": "Mumbai to Kochi",
+       "service": "Exa",
+       "asked": "pages about that day",
+       "found": "the exact day, 2 sellers so far",
+       "answered": true
+      },
+      {
+       "leg": "Mumbai to Kochi",
+       "stopped": "2 sellers have this day",
+       "searches": 2,
+       "of": 6
+      }
+     ],
+     "back": [
+      {
+       "leg": "Kochi to Mumbai",
+       "service": "Exa",
+       "asked": "the calendars of ixigo and MakeMyTrip",
+       "found": "the exact day, 1 seller so far",
+       "answered": true
+      },
+      {
+       "leg": "Kochi to Mumbai",
+       "service": "Exa",
+       "asked": "pages about that day",
+       "found": "the exact day, but no new seller",
+       "answered": true
+      },
+      {
+       "leg": "Kochi to Mumbai",
+       "service": "Exa",
+       "asked": "the cheapest days on five ticket sites",
+       "found": "the exact day, 2 sellers so far",
+       "answered": true
+      },
+      {
+       "leg": "Kochi to Mumbai",
+       "stopped": "2 sellers have this day",
+       "searches": 3,
+       "of": 6
+      }
+     ]
+    },
+    "hotels": {
+     "sight": "Fort Kochi Beach",
+     "all": [
+      {
+       "name": "Lazar Residency Homestay",
+       "rs": 1665,
+       "day": "2027-01-22",
+       "url": "https://www.expedia.co.in/Kochi-Hotels-Lazar-Residency-Homestay.h11956771.Hotel-Information",
+       "quote": "price is ₹1,665 ₹1,748 total includes taxes & fees 22 Jan - 23 Jan 2027",
+       "rating": 9.4,
+       "near": {
+        "Fort Kochi Beach": {
+         "minutes": 8,
+         "by": "walk",
+         "km": 0.7
+        },
+        "Chinese Fishing Nets": {
+         "minutes": 10,
+         "by": "walk",
+         "km": 0.8
+        },
+        "Santa Cruz Cathedral": {
+         "minutes": 3,
+         "by": "walk",
+         "km": 0.3
+        },
+        "St. Francis Church": {
+         "minutes": 6,
+         "by": "walk",
+         "km": 0.6
+        },
+        "Vypeen Island": {
+         "minutes": 6,
+         "by": "walk",
+         "km": 0.6
+        }
+       },
+       "away": {
+        "minutes": 8,
+        "by": "walk",
+        "km": 0.7
+       }
+      },
+      {
+       "name": "Keys Select by Lemon Tree Hotels, Kochi",
+       "rs": 2853,
+       "day": "2027-01-22",
+       "url": "https://www.expedia.co.in/Kochi-Hotels-Keys-Select-Kochi-By-Lemon-Tree-Hotels.h9296166.Hotel-Information",
+       "quote": "price is ₹2,853 ₹3,281 total includes taxes & fees 22 Jan - 23 Jan 2027",
+       "rating": 7.8,
+       "near": {
+        "Fort Kochi Beach": {
+         "minutes": 13,
+         "by": "drive",
+         "km": 11.9
+        },
+        "Kerala Folklore Museum": {
+         "minutes": 2,
+         "by": "walk",
+         "km": 0.2
+        },
+        "Naval Golf Club": {
+         "minutes": 17,
+         "by": "walk",
+         "km": 1.5
+        },
+        "Gurudwara Sri Guru Singh Sabha": {
+         "minutes": 6,
+         "by": "drive",
+         "km": 2.9
+        },
+        "Mahatma Gandhi Road": {
+         "minutes": 6,
+         "by": "drive",
+         "km": 2.9
+        }
+       },
+       "away": {
+        "minutes": 13,
+        "by": "drive",
+        "km": 11.9
+       }
+      },
+      {
+       "name": "ibis Kochi City Centre Hotel",
+       "rs": 3900,
+       "day": "2027-01-22",
+       "url": "https://www.expedia.co.in/Kochi-Hotels-Ibis-Kochi-City-Centre-Hotel.h15662143.Hotel-Information",
+       "quote": "price is ₹3,900 ₹4,095 total includes taxes & fees 22 Jan - 23 Jan 2027",
+       "rating": 8.4,
+       "near": {
+        "Mahatma Gandhi Road": {
+         "minutes": 1,
+         "by": "walk",
+         "km": 0.1
+        },
+        "Sri Ramakrishna Advaita Ashrama": {
+         "minutes": 5,
+         "by": "walk",
+         "km": 0.4
+        },
+        "Centre Square Mall": {
+         "minutes": 5,
+         "by": "walk",
+         "km": 0.5
+        },
+        "Marine Drive": {
+         "minutes": 11,
+         "by": "walk",
+         "km": 1.0
+        },
+        "Durbar Hall Art Gallery": {
+         "minutes": 4,
+         "by": "drive",
+         "km": 1.5
+        }
+       },
+       "away": null
+      },
+      {
+       "name": "Radisson Blu Kochi",
+       "rs": 5849,
+       "day": "2027-01-11",
+       "url": "https://www.expedia.co.in/Kochi-Hotels-Radisson-Blu-Kochi.h13069427.Hotel-Information",
+       "quote": "price is ₹5,849 ₹6,142 total includes taxes & fees 11 Jan - 12 Jan 2027",
+       "rating": 7.8,
+       "near": {
+        "Fort Kochi Beach": {
+         "minutes": 25,
+         "by": "drive",
+         "km": 15.5
+        },
+        "Cherai Beach": {
+         "minutes": 46,
+         "by": "drive",
+         "km": 36.2
+        },
+        "Cochin Cultural Centre": {
+         "minutes": 8,
+         "by": "drive",
+         "km": 2.1
+        },
+        "Mahatma Gandhi Road": {
+         "minutes": 9,
+         "by": "drive",
+         "km": 2.8
+        },
+        "Lulu Mall": {
+         "minutes": 17,
+         "by": "drive",
+         "km": 8.9
+        }
+       },
+       "away": {
+        "minutes": 25,
+        "by": "drive",
+        "km": 15.5
+       }
+      },
+      {
+       "name": "Grand Hyatt Kochi Bolgatty",
+       "rs": 15000,
+       "day": "2027-01-10",
+       "url": "https://www.expedia.co.in/Kochi-Hotels-Grand-Hyatt-Kochi-Bolgatty.h20141582.Hotel-Information",
+       "quote": "price is ₹15,000 ₹17,700 total includes taxes & fees 10 Jan - 11 Jan 2027",
+       "rating": null,
+       "near": {
+        "Fort Kochi Beach": {
+         "minutes": 16,
+         "by": "drive",
+         "km": 5.5
+        },
+        "Bolgatty Palace": {
+         "minutes": 8,
+         "by": "walk",
+         "km": 0.7
+        },
+        "Marine Drive": {
+         "minutes": 18,
+         "by": "walk",
+         "km": 1.5
+        },
+        "Queens Walkway": {
+         "minutes": 19,
+         "by": "walk",
+         "km": 1.6
+        },
+        "Lulu Mall": {
+         "minutes": 25,
+         "by": "drive",
+         "km": 17.7
+        }
+       },
+       "away": {
+        "minutes": 16,
+        "by": "drive",
+        "km": 5.5
+       }
+      }
+     ]
+    },
+    "fit": null,
+    "made": "2026-12-31T06:49:43+00:00"
    }
   },
   {
@@ -1213,8 +1958,8 @@
     "2027-02-01",
     2
    ],
-   "seconds": 16.0,
-   "calls": 16,
+   "seconds": 14.5,
+   "calls": 11,
    "failed_calls": 0,
    "problems": [],
    "bill": {
@@ -1225,7 +1970,11 @@
      "back": "2027-02-01",
      "people": 2,
      "nights": 3,
-     "rooms": 1
+     "rooms": 1,
+     "style": "usual",
+     "elder": false,
+     "near": null,
+     "hotel": null
     },
     "lines": [
      {
@@ -1236,7 +1985,7 @@
       "likely": 14200,
       "high": 14236,
       "label": "found",
-      "note": "7,100 a person, read as one way, exact day. 3 seller(s). BLR to JAI. From a stored copy of the page read 2026-12-31. Prices move.",
+      "note": "7,100 a person, read as one way, exact day. 3 seller(s). BLR to JAI. From a stored copy of the page read 2026-12-31, which says: its calendar starts on 30 Dec 2026. Prices move.",
       "source": "https://www.airindiaexpress.com/en-in/book-flights/bengaluru-to-jaipur-flights",
       "date": "2027-01-29",
       "quote": "BLR–JAI, Fri, Jan 29 2027: From ₹7,100",
@@ -1246,7 +1995,8 @@
        "to",
        "go"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "flight_back",
@@ -1256,7 +2006,7 @@
       "likely": 16588,
       "high": 16588,
       "label": "found",
-      "note": "8,294 a person, read as one way, exact day. 1 seller(s). airport not stated with this fare. From a stored copy of the page read 2026-12-31, which says its prices are from 31 Dec 2026 07:46. Prices move.",
+      "note": "8,294 a person, read as one way, exact day. 2 seller(s). JAI to BLR. From a stored copy of the page read 2026-12-31, which says: its prices are from 31 Dec 2026. Prices move. The airports are from the address of the page.",
       "source": "https://www.ixigo.com/flight-schedule/jaipur-bengaluru-jai-blr",
       "date": "2027-02-01",
       "quote": "Mon, 01 Feb ₹8,294",
@@ -1266,7 +2016,8 @@
        "to",
        "back"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "bag",
@@ -1283,7 +2034,8 @@
       "depends_on": [
        "people"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "booking",
@@ -1300,7 +2052,8 @@
       "depends_on": [
        "people"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "ride_there",
@@ -1320,7 +2073,8 @@
        "to",
        "go"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "ride_home",
@@ -1330,14 +2084,16 @@
       "likely": 1000,
       "high": 2000,
       "label": "assumed",
-      "note": "Low: metro or bus. Likely: a prepaid taxi, both ways.",
+      "note": "Low: metro or bus. Middle: a prepaid taxi, both ways.",
       "source": null,
       "date": null,
       "quote": null,
       "depends_on": [
-       "people"
+       "people",
+       "style"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "room",
@@ -1355,9 +2111,11 @@
        "people",
        "to",
        "go",
-       "back"
+       "back",
+       "style"
       ],
-      "included": true
+      "included": true,
+      "nearby": "within three weeks"
      },
      {
       "id": "room_tax",
@@ -1375,9 +2133,11 @@
        "people",
        "to",
        "go",
-       "back"
+       "back",
+       "style"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "food",
@@ -1394,9 +2154,11 @@
       "depends_on": [
        "people",
        "go",
-       "back"
+       "back",
+       "style"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "local",
@@ -1413,9 +2175,11 @@
       "depends_on": [
        "people",
        "go",
-       "back"
+       "back",
+       "style"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "activities",
@@ -1432,7 +2196,8 @@
       "depends_on": [
        "people"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "insurance",
@@ -1449,7 +2214,8 @@
       "depends_on": [
        "people"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      },
      {
       "id": "seats",
@@ -1459,24 +2225,25 @@
       "likely": 1200,
       "high": 6800,
       "label": "assumed",
-      "note": "Off by default. 200 to 1,700 a seat.",
+      "note": "Counted for comfort and business trips only. 200 to 1,700 a seat.",
       "source": null,
       "date": null,
       "quote": null,
       "depends_on": [
        "people"
       ],
-      "included": false
+      "included": false,
+      "nearby": null
      },
      {
       "id": "reserve",
       "group": "reserve",
       "name": "Reserve, 10%",
       "low": 5286,
-      "likely": 6628,
+      "likely": 6629,
       "high": 9039,
-      "label": "calculated",
-      "note": "For delays and surprises.",
+      "label": "assumed",
+      "note": "A tenth of everything above, for delays and surprises.",
       "source": null,
       "date": null,
       "quote": null,
@@ -1487,12 +2254,13 @@
        "go",
        "back"
       ],
-      "included": true
+      "included": true,
+      "nearby": null
      }
     ],
     "total": {
      "low": 58150,
-     "likely": 72913,
+     "likely": 72914,
      "high": 99428
     },
     "missing": [],
@@ -1507,7 +2275,142 @@
      "out": [],
      "back": []
     },
-    "made": "2026-12-31T04:27:04+00:00"
+    "steps": {
+     "out": [
+      {
+       "leg": "Bengaluru to Jaipur",
+       "service": "Exa",
+       "asked": "the calendars of ixigo and MakeMyTrip",
+       "found": "the exact day, 1 seller so far",
+       "answered": true
+      },
+      {
+       "leg": "Bengaluru to Jaipur",
+       "service": "Exa",
+       "asked": "pages about that day",
+       "found": "the exact day, 3 sellers so far",
+       "answered": true
+      },
+      {
+       "leg": "Bengaluru to Jaipur",
+       "stopped": "3 sellers have this day",
+       "searches": 2,
+       "of": 6
+      }
+     ],
+     "back": [
+      {
+       "leg": "Jaipur to Bengaluru",
+       "service": "Exa",
+       "asked": "the calendars of ixigo and MakeMyTrip",
+       "found": "the exact day, 1 seller so far",
+       "answered": true
+      },
+      {
+       "leg": "Jaipur to Bengaluru",
+       "service": "Exa",
+       "asked": "pages about that day",
+       "found": "the exact day, but no new seller",
+       "answered": true
+      },
+      {
+       "leg": "Jaipur to Bengaluru",
+       "service": "Exa",
+       "asked": "the cheapest days on five ticket sites",
+       "found": "the exact day, 2 sellers so far",
+       "answered": true
+      },
+      {
+       "leg": "Jaipur to Bengaluru",
+       "stopped": "2 sellers have this day",
+       "searches": 3,
+       "of": 6
+      }
+     ]
+    },
+    "hotels": {
+     "sight": "Amber Fort",
+     "all": [
+      {
+       "name": "Khatu Haveli",
+       "rs": 6500,
+       "day": "2027-01-11",
+       "url": "https://www.expedia.co.in/Jaipur-District-Hotels-Khatu-Haveli.h11868031.Hotel-Information",
+       "quote": "price is ₹6,500 ₹6,825 total includes taxes & fees 11 Jan - 12 Jan 2027",
+       "rating": 9.4,
+       "near": {
+        "Sansar Chandra Road": {
+         "minutes": 10,
+         "by": "walk",
+         "km": 0.8
+        },
+        "M.I. Road": {
+         "minutes": 16,
+         "by": "walk",
+         "km": 1.4
+        },
+        "City Palace": {
+         "minutes": 19,
+         "by": "walk",
+         "km": 1.6
+        },
+        "Hawa Mahal": {
+         "minutes": 6,
+         "by": "drive",
+         "km": 1.8
+        },
+        "Johri Bazaar": {
+         "minutes": 6,
+         "by": "drive",
+         "km": 1.8
+        }
+       },
+       "away": null
+      },
+      {
+       "name": "Taj Amer, Jaipur",
+       "rs": 14000,
+       "day": "2027-01-26",
+       "url": "https://www.expedia.co.in/Jaipur-District-Hotels-Taj-Amer.h89994075.Hotel-Information",
+       "quote": "price is ₹14,000 ₹16,520 total includes taxes & fees 26 Jan - 27 Jan 2027",
+       "rating": null,
+       "near": {
+        "Amber Fort": {
+         "minutes": 6,
+         "by": "walk",
+         "km": 0.6
+        },
+        "Jaigarh Fort": {
+         "minutes": 3,
+         "by": "drive",
+         "km": 1.1
+        },
+        "Sheesh Mahal": {
+         "minutes": 6,
+         "by": "walk",
+         "km": 0.6
+        },
+        "Stepwell Panna Meena": {
+         "minutes": 9,
+         "by": "walk",
+         "km": 0.8
+        },
+        "Anokhi Museum of Hand Printing": {
+         "minutes": 13,
+         "by": "walk",
+         "km": 1.1
+        }
+       },
+       "away": {
+        "minutes": 6,
+        "by": "walk",
+        "km": 0.6
+       }
+      }
+     ]
+    },
+    "fit": null,
+    "made": "2026-12-31T06:49:58+00:00"
    }
   }
  ]
