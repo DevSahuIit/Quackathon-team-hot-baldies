@@ -164,7 +164,7 @@ def google(frm, to, day):
     url = 'https://www.google.com/travel/flights?' + urllib.parse.urlencode(dict(q=f'one way flights from {frm} to {to} on {day}', curr='INR', hl='en'), quote_via=urllib.parse.quote)
     args = {'body': {'url': url, 'formats': ['markdown'], 'onlyMainContent': True}}
     if mode() == 'saved' and not (SAVED / (hashlib.sha256(json.dumps({'route_id': 'firecrawl:post:/scrape', **args}).encode()).hexdigest()[:20] + '.json')).exists(): return []
-    data = (call('firecrawl:post:/scrape', args, 20) or {}).get('data')
+    data = (call('firecrawl:post:/scrape', args, 9) or {}).get('data')
     return [(url, data['markdown'])] if isinstance(data, dict) and data.get('markdown') else None
 
 

@@ -164,8 +164,9 @@ def google_table(text, a, b, want):
         quote = f"{m[2]}, {m[1]} to {m[3]}, {m[4].strip()}, {m[6]} to {m[7]}, {stop[1].lower()}, one way {price[0]}"
         fares.append(dict(rs=rs, day=want, airport=(m[6], m[7]), quote=quote, live=True))
         if stop[1].lower() == 'nonstop': flights.append(dict(flight=f'of {leaves}', airline=m[4].strip(), leaves=leaves, lands=clock(m[3]), takes=m[5].replace(' hr', 'h').replace(' min', 'm'), frm=m[6], to=m[7], rs=rs, quote=quote))
+    once = lambda rows: list({x['quote']: x for x in rows}.values())  # the best flights stand on the page twice
     level = re.search(r'Prices are currently (low|typical|high)', text)
-    return fares, flights, level and level[1]
+    return once(fares), once(flights), level and level[1]
 
 
 def other_routes(text):
