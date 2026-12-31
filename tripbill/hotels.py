@@ -148,14 +148,21 @@ def room(hotels, band, go, back, names, near=None, style='usual', reach=(0, 7)):
     return None, None
 
 
-def two(hotels, band):
+def two(hotels, band, now=None):
     """Two good answers to "close or cheap": the closest one, and one that is farther and saves the most. Rated 7 or better.
-    When the closest is also the cheapest, the other one is the best rated. None when there is no real choice."""
-    ok = [h for h in hotels if h['away'] and (h['rating'] or 0) >= 7 and band[0] <= h['rs'] <= band[1]]
-    if len(ok) < 2: return None
-    close = min(ok, key=lambda h: (h['away']['km'], -h['rating'], h['rs']))
-    rest = [h for h in ok if h['rs'] <= .9 * close['rs'] and h['away']['km'] > close['away']['km']]
-    if rest: return close, min(rest, key=lambda h: (h['rs'], h['away']['km'])), 'saves'
+    When the closest is also the cheapest, the other one is the best rated. None when there is no real choice.
+    With fewer than two distances: the hotel in the bill (now: its name), else the best value, and one that saves, else one that is rated better."""
+    good = [h for h in hotels if (h['rating'] or 0) >= 7 and band[0] <= h['rs'] <= band[1]]
+    ok = [h for h in good if h['away']]
+    if len(ok) >= 2:
+        close = min(ok, key=lambda h: (h['away']['km'], -h['rating'], h['rs']))
+        rest = [h for h in ok if h['rs'] <= .9 * close['rs'] and h['away']['km'] > close['away']['km']]
+        if rest: return close, min(rest, key=lambda h: (h['rs'], h['away']['km'])), 'saves'
+    elif len(good) >= 2: ok, close = good, next((h for h in good if h['name'] == now), None) or min(good, key=worth)
+    else: return None
+    if len([h for h in good if h['away']]) < 2:
+        rest = [h for h in ok if h['rs'] <= .9 * close['rs']]
+        if rest: return close, min(rest, key=worth), 'saves'
     rest = [h for h in ok if h['rating'] > close['rating']]
     return (close, max(rest, key=lambda h: (h['rating'], -h['rs'])), 'rated') if rest else None
 
