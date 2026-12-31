@@ -104,7 +104,7 @@ r = T.say(st, 'by train'); ok('and that is said', 'no train fare' in r['text'] a
 RAIL = False; B.MEMO.clear()
 st = T.start(D.date(2026, 12, 29)); st['first'] = True
 for line in ('Goa', 'from Delhi', '15 to 18 January', '2 people', '5000'): r = T.say(st, line)
-ok('a budget that is far too small is said at once, without a question about the kind of trip', '5,000 is not enough' in r['text'] and r['question'] is None and st['trip']['style'] == 'saving')
+ok('a budget that is far too small is said at once, without a question about the kind of trip', 'over your budget of ₹5,000' in r['text'] and r['question'] is None and st['trip']['style'] == 'saving')
 RAIL = True; B.MEMO.clear(); r = T.say(st, 'make it cheaper'); RAIL = False; ok('then the closest plan, and what it takes', 'The closest I get to ₹5,000' in r['text'] and r['cheaper'][0]['gives'] and r['cheaper'][0]['total'] == r['bill']['total']['likely'] - sum(g['saves'] for g in r['cheaper'][0]['gives']))
 r = T.say(st, '90000'); r = r if r['question'] == 'aim' else T.say(st, 'my budget is 90000'); ok('a new budget opens the kind of trip again', r['question'] == 'aim' and st['trip']['style'] == 'usual')
 RAIL = True; B.MEMO.clear()
