@@ -125,6 +125,7 @@ for b in (30000, 20000, 12000, 9000, 6000):
     ok(('what changes adds up to the saving', b), was_ - sum(g['saves'] for g in o['gives']) == o['total'])
     ok(('it says honestly how near it is', b), o['level'] == (0 if o['total'] + o['plan'] <= b else 1 if o['total'] <= b else 2))
     k = st['offers'][0]['apply']; ok(('no single night after a day in a train', b), 'by' not in k or 'go' not in k or (k['back'] - k['go']).days >= 2)
+    ok(('no empty saving', b), all('₹0' not in g['less'] for g in o['gives']))
     r = T.say(st, 'Take this plan'); ok(('the plan costs what was said', b), r['bill']['total']['likely'] == o['total'])
 st, r = talk(LOW + '6000', 'make it cheaper'); ok('make it cheaper finds the way too', r['cheaper'][0].get('gives'))
 r = T.say(st, 'my dates are fixed'); ok('fixed dates stay', r['keep'] == ['dates'] and r['cheaper'] and 'go' not in st['offers'][0]['apply'])

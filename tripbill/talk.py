@@ -906,7 +906,7 @@ def _cheaper(state, make, find=False):
         c['closest'] = keep; o = cheaper.closest(make, t, now, state['today'], t['budget'], keep, missed, must, gentle)
         if o:
             c['seen'].append(cheaper.key(o['apply']))
-            for g in o['gives']: g['less'] = f"{_rs(abs(g['saves']))} {'less' if g['saves'] > 0 else 'more'}" if g['saves'] else f"about {_rs(abs(g['guess']))} less in our estimate"
+            for g in o['gives']: g['less'] = f"{_rs(abs(g['saves']))} {'less' if g['saves'] > 0 else 'more'}" if g['saves'] else f"about {_rs(g['guess'])} less in our estimate" if g['guess'] > 0 else 'same price'
             state['gap'] = _gap(t, missed); state['offers'] = [o]; state['waiting'], state['q'] = 'cheaper', 'Shall I take this plan?'
             start_ = f"There is a way for {_rs(t['budget'])}" if o['level'] == 0 else f"Travel and room fit {_rs(t['budget'])}, and food and rides come on top, about {_rs(o['plan'])}" if o['level'] == 1 else f"The closest I get to {_rs(t['budget'])} is {_rs(o['total'])}"
             words = f"{start_}. What changes: " + '; '.join(f"{g['what']}{' (' + g['more'] + ')' if g['more'] else ''}, {g['less']}" for g in o['gives']) + f". Total {_rs(o['total'])}, now {_rs(now['total']['likely'])}."
