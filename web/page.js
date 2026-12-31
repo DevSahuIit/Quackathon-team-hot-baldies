@@ -240,8 +240,10 @@ const button = (cls, text, f, ...kids) => { const b = el('button', cls, text, ..
 // At most two short sentences of the reply. All of it stands under "More".
 function short(text) { return text.replace(/^\d\. .*$/gm, '').trim().split(/(?<=[.!?])\s+(?=[A-Z\u20b9])/).slice(0, 2).join(' '); }
 
-function weekends() {  // the next four long weekends that are at least six days away
-  const d = new Date(); d.setHours(12); d.setDate(d.getDate() + 6); while (d.getDay() !== 5) d.setDate(d.getDate() + 1);
+function weekends(month) {  // the next four long weekends that are at least six days away, or those of one month
+  const d = new Date(); d.setHours(12); d.setDate(d.getDate() + 6);
+  if (month && month !== d.getMonth() + 1) { d.setFullYear(d.getFullYear() + (month < d.getMonth() + 1), month - 1, 1); }
+  while (d.getDay() !== 5) d.setDate(d.getDate() + 1);
   return [0, 1, 2, 3].map(() => { const a = new Date(d), b = new Date(d); b.setDate(b.getDate() + 3); d.setDate(d.getDate() + 7);
     const m = x => x.toLocaleDateString('en-GB', { month: 'long' }); return `${a.getDate()}${m(a) === m(b) ? '' : ' ' + m(a)} to ${b.getDate()} ${m(b)}`; });
 }
@@ -249,7 +251,7 @@ function weekends() {  // the next four long weekends that are at least six days
 const ASKS = {
   to: { q: 'Where do you want to go?', a: () => [], hint: 'Goa, Tokyo, Ooty', full: x => 'to ' + x },
   from: { q: 'Where do you start?', a: () => ['Delhi', 'Mumbai', 'Bengaluru', 'Hyderabad'].filter(x => x !== known?.to).map(x => [x, 'from ' + x]), hint: 'or type your city', full: x => /\bfrom\b/i.test(x) ? x : 'from ' + x },
-  dates: { q: 'When?', a: () => weekends().map(x => [x, x]), hint: 'or type your dates', full: x => x },
+  dates: { q: 'When?', a: m => weekends(m).map(x => [x, x]), hint: 'or type your dates', full: x => x },
   people: { q: 'Who is going?', a: () => ['Just me', 'A couple', '3 friends', 'Family of 4'].map(x => [x, x]), hint: 'or type how many', full: x => /^\d+$/.test(x) ? `We are ${x}` : x },
   budget: { q: 'What can you spend in all?', a: () => [50000, 80000, 150000].map(x => [rs(x), String(x)]).concat([['Not sure', 'Not sure']]), hint: 'or type an amount', full: x => /^[\d,. ]+$/.test(x) ? 'My budget is ' + x : x },
   elder: { q: 'Is an elder with you?', a: () => [['Yes', 'Yes'], ['No', 'No']], hint: 'or type it', full: x => x },
@@ -263,7 +265,7 @@ function ask(key, lead, r) {
   if (key === 'aim' && r?.choices?.length) { t.classList.add('wide'); t.replaceChildren(...r.choices.filter(x => !x.same_as).map(kind)); }
   else if (key === 'hotel') { t.classList.add('wide'); t.replaceChildren(...r.pair.map(stay), button('plain', 'No preference', () => send('No preference'))); }
   else if (key === 'aim') t.replaceChildren(...['Best value', 'Cheapest', 'Comfort', 'Luxury'].map(x => button('', x, () => send(x))));
-  else t.replaceChildren(...k.a().map(([x, words]) => button('', x, () => send(words))));
+  else t.replaceChildren(...k.a(r?.month).map(([x, words]) => button('', x, () => send(words))));
 }
 function kind(x) {
   return button('card', '', () => send(x.name), el('b', '', x.name[0].toUpperCase() + x.name.slice(1)), el('span', 'price', x.total === null ? '' : rs(x.total)),
@@ -301,10 +303,11 @@ async function hero(to) {
 // The answer: one number, one line, three rows, two buttons.
 function result() {
   const { total, plan } = totals(), b = bill.budget, left = b ? b.amount - total.likely - plan.likely : 0, at = id => bill.lines.filter(l => id.test(l.id));
+  const from = l => { if (!l || !/^https/.test(l.source || '')) return null; const d = /read (\d{4}-\d\d-\d\d)/.exec(l.note); return el('small', 'page', link(new URL(l.source).hostname.replace('www.', ''), l.source), d ? `, read ${day(d[1])}` : ''); };
   const part = (name, ls, small) => {
     if (!ls.length) return null;
     const none = ls.some(l => l.likely === null), sum = ls.reduce((a, l) => a + (l.likely || 0), 0), guess = ls.some(l => l.label === 'assumed');
-    return el('div', 'part', el('span', 'name', name, small ? el('small', '', small) : null), el('span', 'num', none ? 'no price found' : rs(sum), guess && !none ? el('small', '', 'our estimate') : null));
+    return el('div', 'part', el('span', 'name', name, small ? el('small', '', small) : null, name === 'Tax' ? null : from(ls.find(l => l.source))), el('span', 'num', none ? 'no price found' : rs(sum), guess && !none ? el('small', '', 'our estimate') : null));
   };
   const room = at(/^room$/)[0], ground = at(/^ride_(out|back)_/), date = room && /^\d{4}-/.test(room.nearby || '') ? `, price of ${day(room.nearby)}` : room?.nearby ? ', prices of other nights' : '';
   const fit = bill.missing.length ? 'A price is missing, so this is not the whole trip' : !b ? '' : total.likely > b.amount ? `${rs(b.amount)} is not enough for this trip` : left < 0 ? `${rs(-left)} over your budget of ${rs(b.amount)}` : `${unsure ? 'Would fit' : 'Fits'} your budget, ${rs(left)} left`;
@@ -312,7 +315,7 @@ function result() {
   $('result').replaceChildren(
     el('p', total.likely ? 'sum' : 'sum none', total.likely ? rs(total.likely) : 'No price found'), fit ? el('p', 'fits' + (left < 0 || bill.missing.length ? ' over' : ''), fit) : '',
     el('div', 'parts', part('Flights', at(/^flight_/)), ground.length ? part(ground[0].name.split(',')[0], ground, 'lowest fares, without a date') : null, room ? part('Room', [room], room.name + date) : null, room && bill.hotels?.all.length > 1 ? button('plain others', `See ${bill.hotels.all.length} hotels`, () => { draw('room'); show('full'); $('bill').querySelector('.hotels')?.scrollIntoView({ block: 'center' }); }) : null, part('Tax', at(/^room_tax$/))),
-    el('p', 'small', `Food and rides are our estimate, about ${rs(plan.likely)}, and not in this price.${bag}`),
+    el('p', 'small', `Food and rides are our estimate, about ${rs(plan.likely)}, and not in this price.${bag} Prices move, so open the page before you book.`),
     el('div', 'acts', saver && total.likely ? button('main', 'Make it cheaper', () => send('Can we make it cheaper?')) : null, button('', 'See every price', () => show('full'))),
     b && total.likely > b.amount ? el('div', 'acts less-room', button('plain', 'Another place', () => ask('to')), button('plain', 'Change the budget', () => ask('budget'))) : bill.trip.road ? '' : button('plain', 'Any wish?', () => ask('wish')));
 }
@@ -337,7 +340,7 @@ async function send(text) {
   if (!text || busy) return;
   const from = view(), key = asking, note = picked, less = !!bill && /cheap|expensive|less money|save/i.test(text) && !note; picked = '';
   if (key && bill) text = ASKS[key].full(text);  // a value that is changed later: "Mumbai" becomes "from Mumbai"
-  busy = true; document.body.classList.add('busy'); $('text').value = ''; $('text').readOnly = true; $('form').querySelector('button').disabled = true; log('me', text);
+  busy = true; document.body.classList.add('busy'); $('text').value = ''; $('text').readOnly = true; $('send').disabled = true; log('me', text);
   const wait = setTimeout(() => { if (from !== 'full') { show('wait'); $('ask').textContent = less ? 'Looking for savings' : 'Looking for real prices'; $('lead').textContent = less ? 'Looking at other days, trains, buses and rooms' : 'on ticket and hotel pages, through Produck'; } Bot.set('look'); }, 350);
   const poll = setInterval(async () => {
     try { const p = await (await fetch('/progress?chat=' + chat)).json(); if (busy && p.services.length) { if (from !== 'full' && !less) $('lead').textContent = progress(p.services); Bot.write(p.services.reduce((a, x) => a + x.answered, 0) / 3); steps($('steps'), p.steps); } } catch { /* the answer itself will say what is wrong */ }
@@ -348,7 +351,7 @@ async function send(text) {
     if (res.ok) r = await res.json();
   } catch { /* told below */ }
   clearTimeout(wait); clearInterval(poll);
-  busy = false; document.body.classList.remove('busy'); $('text').readOnly = false; $('form').querySelector('button').disabled = false;
+  busy = false; document.body.classList.remove('busy'); $('text').readOnly = false; $('send').disabled = false;
   if (!r) {
     Bot.set('worry'); $('log').lastChild.remove(); $('text').value = text;
     if (from !== 'full') { show(from === 'start' ? 'start' : 'ask'); $('ask').textContent = key ? ASKS[key].q : 'That did not work'; }
@@ -364,7 +367,7 @@ async function send(text) {
   found(r.found || []); row();
   $('work').textContent = r.no_credits ? 'Produck says the credits are used up, so some prices could not be searched.' : done(r) || 'Prices found through Produck';
   const q = r.question; document.body.classList.toggle('low', !!r.bill);
-  if (!r.bill) { ask(ASKS[q] ? q : 'to', q === key && key || !ASKS[q] ? short(r.text) : '', r); if (known?.to && !was) $('ask').textContent = `${known.to}, nice. ${$('ask').textContent}`; }
+  if (!r.bill) { ask(ASKS[q] ? q : 'to', r.month ? '' : q === key && key || !ASKS[q] ? short(r.text) : '', r); if (known?.to && !was) $('ask').textContent = `${known.to}, nice. ${$('ask').textContent}`; }
   else if (q === 'cheaper' && r.cheaper) ways(r);
   else if (q === 'aim' || q === 'elder' || q === 'people' && !told.includes('people')) ask(q, '', r);
   else if (q === 'hotel' && r.pair?.length && key === 'wish') ask('hotel', '', r);
@@ -379,6 +382,20 @@ async function ideas() {
   const all = (await Promise.all(['Goa', 'Jaipur', 'Srinagar', 'Kochi'].map(async to => [to, (await look(to)).see[0]]))).filter(x => x[1]);
   for (const [to, c] of all) { const b = button('pic', '', () => send(`I'm planning ${to}`), picture(c, c.img, () => { b.hidden = false; }), el('span', '', to)); b.hidden = true; $('ideas').append(b); }
   $('ideas').append(el('p', 'credit', 'Pictures from Wikimedia Commons: ', ...all.flatMap(([, c]) => [link(c.author, c.file), ', ']).slice(0, -1)));
+}
+// Speaking. The browser turns the voice into text. The text stays in the field, so that a wrong word is seen before it is sent.
+const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (Speech) {
+  const mic = $('mic'); let ear = null; mic.hidden = false; mic.title = 'Speak. Your browser turns it into text; in Chrome, Google does this.';
+  mic.onclick = () => {
+    if (ear) { ear.stop(); return; }
+    if (busy) return;
+    const hint = $('text').placeholder; ear = new Speech(); ear.lang = 'en-IN'; ear.interimResults = true;
+    ear.onresult = e => { $('text').value = [...e.results].map(r => r[0].transcript).join(' ').trim(); };
+    ear.onerror = e => { $('lead').textContent = e.error === 'not-allowed' ? 'The browser does not allow the microphone here. You can type instead.' : e.error === 'no-speech' ? 'I heard nothing. Press the microphone and speak.' : 'Speaking does not work now. You can type instead.'; };
+    ear.onend = () => { ear = null; mic.classList.remove('on'); mic.setAttribute('aria-label', 'Speak'); $('text').placeholder = hint; $('text').focus({ preventScroll: true }); };
+    mic.classList.add('on'); mic.setAttribute('aria-label', 'Stop'); $('text').value = ''; $('text').placeholder = 'Listening'; ear.start();
+  };
 }
 $('form').onsubmit = e => { e.preventDefault(); send($('text').value); };
 $('close').onclick = () => answer('');

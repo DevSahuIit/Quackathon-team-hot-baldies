@@ -21,7 +21,8 @@
     <form id="form">
       <label for="text" class="hide">Your message</label>
       <input id="text" autocomplete="off" maxlength="300" placeholder="Where do you want to go?">
-      <button aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+      <button id="mic" type="button" aria-label="Speak" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4"/></svg></button>
+      <button id="send" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
     </form>
     <div id="ideas" class="ideas"></div>
     <details id="more" class="more-text" hidden><summary>Read the full answer</summary><div id="log" class="log" role="log"></div></details>

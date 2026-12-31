@@ -6,7 +6,7 @@ Try it: python3 -m tripbill.talk"""
 import copy
 import datetime as D
 import re
-from . import ask, freeter, bill as B, hotels as H, places, rooms, services as S, world, sights
+from . import bare as bare_, ask, freeter, bill as B, hotels as H, places, rooms, services as S, world, sights
 from . import cheaper, choices
 from .fares import CITY, M, _M
 
@@ -948,6 +948,9 @@ def _ask(state, words):
 def _say(state, text, choice=None, given=None):
     """choice: what the person ticked on the page since the last message. given: places already found, {'to': 'Dubai'}."""
     x = re.sub(r'\s+', ' ', text.lower().replace('’', "'")).strip()
+    if state['waiting'] in bare_.HINT and not state['bill'] and not given and not state.get('open'):
+        x, left = bare_.write(state['waiting'], x, state['today'], S.rate)
+        if left: return dict(_ask(state, ''), text=left[0], month=left[1])
     x = ask.words(x)
     x = re.sub(rf"\b(?:{'|'.join(SHORT)})\b", lambda m: SHORT[m[0]], x)
     x = re.sub(r'\b(to|from|in|visit) la(?=\W*$|[,.!?]| (?:for|from|in|on|with|next|to)\b| \d)', r'\1 los angeles', x)  # not La Paz
@@ -1161,7 +1164,7 @@ def _say(state, text, choice=None, given=None):
         if words: state['open'] = ('to', text, more) if more else None; return _ask(state, words)
         unknown = re.search(r"(?:planning|to|visit)\s+([A-Za-z]+)", text) if not state['trip']['to'] else None
         if not state['trip']['to'] and (not unknown or unknown[1].lower() in COMMON): return dict(text=ask.no_place(x) or 'Where do you want to go? Name a city, for example Goa, Dubai or Hanoi.', question='to', bill=None, changed=[], calls=0)
-        return dict(text=(f'I do not know "{unknown[1]}" yet. ' if unknown else 'I did not understand that. ') + HELP + ask_again, question=waiting, bill=state['bill'], changed=[], calls=0)
+        return dict(text=(f'I do not know "{unknown[1]}" yet. ' if unknown else 'I did not understand that. ') + (bare_.HINT[waiting] if waiting in bare_.HINT and not state['bill'] else HELP + ask_again), question=waiting, bill=state['bill'], changed=[], calls=0)
     if not t['to']:
         state['trip'], state['told'] = t, state['told'] | told
         return dict(text=ask.no_place(x) or 'Where do you want to go?', question='to', bill=None, changed=[], calls=0)

@@ -248,3 +248,11 @@ h1, .lead, .small { text-wrap: balance; }
 #credit a { color: inherit; }
 .tips .small { margin: 6px 0 0; text-align: center; }
 .less-room { margin-top: 6px !important; }
+#mic { margin-right: 4px; background: none; }
+#mic svg { stroke: var(--soft); stroke-width: 1.8; }
+#mic:hover { background: var(--grey); }
+#mic.on { background: var(--blue); animation: hear 1.2s ease-in-out infinite; }
+#mic.on svg { stroke: #fff; }
+@keyframes hear { 50% { box-shadow: 0 0 0 7px #1a63d626; } }
+.part .page { margin-top: 2px; }
+.part .page a { color: var(--blue); }
