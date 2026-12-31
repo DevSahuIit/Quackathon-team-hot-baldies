@@ -1,5 +1,5 @@
 {
- "when": "2026-12-31T14:04:26+00:00",
+ "when": "2026-12-31T14:57:07+00:00",
  "passed": true,
  "trips": [
   {
@@ -10,8 +10,8 @@
     "2027-01-12",
     2
    ],
-   "seconds": 11.4,
-   "calls": 11,
+   "seconds": 22.2,
+   "calls": 19,
    "failed_calls": 0,
    "problems": [],
    "bill": {
@@ -37,11 +37,11 @@
       "id": "flight_out",
       "group": "must pay",
       "name": "Flight Delhi to Goa",
-      "low": 17650,
+      "low": 16040,
       "likely": 18338,
-      "high": 18876,
+      "high": 18338,
       "label": "found",
-      "note": "9,169 a person, read as one way, exact day. 3 seller(s). Delhi (DEL) to Goa Dabolim (GOI, south). From a stored copy of the page read 2026-12-31, which gives no date for its prices. Prices move.",
+      "note": "9,169 a person, read as one way, exact day. 5 seller(s). Delhi (DEL) to Goa Dabolim (GOI, south). From a stored copy of the page read 2026-12-31, which gives no date for its prices. Prices move. This is the fare of IndiGo 6E 2150, 17:10 Delhi (DEL) to 19:45 Goa Dabolim (GOI, south). The cheapest we found that day: 8,020 at easemytrip.com.",
       "source": "https://exa.ai/library/flights/trip/DEL,DXN,HDO-GOI,GOX?date=2027-01-08",
       "date": "2027-01-08",
       "quote": "6E 2150 DEL → GOI $98",
@@ -52,7 +52,51 @@
        "go"
       ],
       "included": true,
-      "nearby": null
+      "nearby": null,
+      "deal": "This flight: ₹9,169 a person at Exa flights. Cheapest we found: ₹8,020 a person at EaseMyTrip, the dearest of 5 sellers is ₹9,169. The usual fare on this route in these weeks is ₹7,401, so this is an ordinary day. On 11 January: ₹6,979.",
+      "offers": [
+       {
+        "seller": "easemytrip.com",
+        "rs": 8020,
+        "url": "https://www.easemytrip.com/flights/delhi-del-to-goa-goi/",
+        "quote": "Jan 8 ₹8,020",
+        "day": "2027-01-08"
+       },
+       {
+        "seller": "makemytrip.com",
+        "rs": 8256,
+        "url": "https://www.makemytrip.com/flights/new_delhi-goa-flight-schedule.html",
+        "quote": "₹ 8,256 Oneway fare on 8 January",
+        "day": "2027-01-08"
+       },
+       {
+        "seller": "airindiaexpress.com",
+        "rs": 8661,
+        "url": "https://flights.airindiaexpress.com/en/delhi-to-goa-flights",
+        "quote": "(DEL)to Goa (GOX) Depart: Fri, Jan 08 2027 One Way / Economy From ₹8,661",
+        "day": "2027-01-08"
+       },
+       {
+        "seller": "ixigo.com",
+        "rs": 8825,
+        "url": "https://www.ixigo.com/cheap-flights/new-delhi-goa-del-gox",
+        "quote": "Fri, 08 Jan ₹8,825",
+        "day": "2027-01-08"
+       },
+       {
+        "seller": "exa.ai",
+        "rs": 9169,
+        "url": "https://exa.ai/library/flights/trip/DEL,DXN,HDO-GOI,GOX?date=2027-01-08",
+        "quote": "6E 2150 DEL → GOI $98",
+        "day": "2027-01-08"
+       }
+      ],
+      "chosen": {
+       "flight": "6E 2150",
+       "rs": 9169,
+       "url": "https://exa.ai/library/flights/trip/DEL,DXN,HDO-GOI,GOX?date=2027-01-08",
+       "quote": "6E 2150 DEL → GOI $98"
+      }
      },
      {
       "id": "flight_back",
@@ -73,17 +117,35 @@
        "back"
       ],
       "included": true,
-      "nearby": null
+      "nearby": null,
+      "deal": "Cheapest we found: ₹7,965 a person at ixigo, the dearest of 2 sellers is ₹8,184. The usual fare on this route in these weeks is ₹7,939, so this is an ordinary day. On 14 January: ₹7,389.",
+      "offers": [
+       {
+        "seller": "ixigo.com",
+        "rs": 7965,
+        "url": "https://www.ixigo.com/flight-schedule/goa-new-delhi-goi-del",
+        "quote": "Tue, 12 Jan ₹7,965",
+        "day": "2027-01-12"
+       },
+       {
+        "seller": "airindiaexpress.com",
+        "rs": 8184,
+        "url": "https://www.airindiaexpress.com/en/book-flights/goa-to-delhi-flights",
+        "quote": "GOI–DEL, Tue, Jan 12 2027: From ₹8,184",
+        "day": "2027-01-12"
+       }
+      ],
+      "chosen": null
      },
      {
       "id": "bag",
-      "group": "must pay",
-      "name": "One 15 kg bag for two, both ways",
-      "low": 0,
-      "likely": 2500,
-      "high": 6000,
-      "label": "assumed",
-      "note": "Low: the fare includes a bag. High: a bag each. The cheapest fares are often cabin bag only.",
+      "group": "on the way",
+      "name": "A 15 kg bag",
+      "low": null,
+      "likely": null,
+      "high": null,
+      "label": "not found",
+      "note": "Not in the total. Some of the cheapest fares are cabin bag only, others include 15 kg, and the pages with the prices do not say which. Look at the fare before you book.",
       "source": null,
       "date": null,
       "quote": null,
@@ -95,7 +157,7 @@
      },
      {
       "id": "booking",
-      "group": "must pay",
+      "group": "on the way",
       "name": "Booking fee",
       "low": 0,
       "likely": 700,
@@ -113,7 +175,7 @@
      },
      {
       "id": "ride_there",
-      "group": "must pay",
+      "group": "on the way",
       "name": "Airport rides at the destination",
       "low": 1572,
       "likely": 2004,
@@ -134,7 +196,7 @@
      },
      {
       "id": "ride_home",
-      "group": "must pay",
+      "group": "on the way",
       "name": "Airport rides at home",
       "low": 260,
       "likely": 1000,
@@ -154,15 +216,15 @@
      {
       "id": "room",
       "group": "must pay",
-      "name": "Room in Calangute, 4 nights",
-      "low": 19600,
-      "likely": 21080,
-      "high": 24000,
+      "name": "ibis Styles Goa Calangute Hotel, 4 nights",
+      "low": 16200,
+      "likely": 16200,
+      "high": 20248,
       "label": "calculated",
-      "note": "5,270 a room and night before tax, 1 room(s). Middle of 4 dated prices on your nights. Rooms of 1,000 to 7,500 only.",
-      "source": "https://www.expedia.co.in/4Star-Calangute-Hotels.s40-0-d6084566.Travel-Guide-Filter-Hotels",
-      "date": "2027-01-10",
-      "quote": "price is ₹5,500 ₹5,500 ₹5,775 total includes taxes & fees 10 Jan - 11 Jan 2027",
+      "note": "4,050 a room and night before tax, 1 room(s). The best value from price, rating and distance of the hotels here that we can name, rated 7 or better, from 1,000 to 7,500 a night. Guests rate it 8.2 out of 10 on Expedia. Your nights can cost more: the high end adds a quarter, our own allowance.",
+      "source": "https://www.expedia.co.in/Calangute-Hotels-Ibis-Styles-Goa-Calangute-Hotel.h13117984.Hotel-Information",
+      "date": "2027-01-06",
+      "quote": "price is ₹4,050 ₹4,253 total includes taxes & fees 6 Jan - 7 Jan 2027",
       "depends_on": [
        "people",
        "to",
@@ -171,15 +233,25 @@
        "style"
       ],
       "included": true,
-      "nearby": null
+      "nearby": "2027-01-06",
+      "offers": [
+       {
+        "seller": "expedia.co.in",
+        "rs": 4050,
+        "url": "https://www.expedia.co.in/Calangute-Hotels-Ibis-Styles-Goa-Calangute-Hotel.h13117984.Hotel-Information",
+        "quote": "price is ₹4,050 ₹4,253 total includes taxes & fees 6 Jan - 7 Jan 2027",
+        "day": "2027-01-06"
+       }
+      ],
+      "deal": "Rated 8.2 out of 10, 0.7 km from Calangute Beach."
      },
      {
       "id": "room_tax",
       "group": "must pay",
       "name": "Room tax (GST)",
-      "low": 980,
-      "likely": 1054,
-      "high": 1200,
+      "low": 810,
+      "likely": 810,
+      "high": 1012,
       "label": "calculated",
       "note": "None up to 1,000 a night, 5% up to 7,500, 18% above.",
       "source": "https://goa-tourism.com/stay/calangute-residency/",
@@ -290,40 +362,20 @@
       ],
       "included": false,
       "nearby": null
-     },
-     {
-      "id": "reserve",
-      "group": "reserve",
-      "name": "Reserve, 10%",
-      "low": 6339,
-      "likely": 7871,
-      "high": 10717,
-      "label": "assumed",
-      "note": "A tenth of everything above, for delays and surprises.",
-      "source": null,
-      "date": null,
-      "quote": null,
-      "depends_on": [
-       "people",
-       "from",
-       "to",
-       "go",
-       "back"
-      ],
-      "included": true,
-      "nearby": null
      }
     ],
     "total": {
-     "low": 69731,
-     "likely": 86577,
-     "high": 117883
+     "low": 48980,
+     "likely": 51278,
+     "high": 55966
     },
     "missing": [],
-    "unpriced": [],
+    "unpriced": [
+     "bag"
+    ],
     "coin": null,
-    "complete": true,
-    "flights_and_room": 55348,
+    "complete": false,
+    "flights_and_room": 50468,
     "budget": null,
     "not_checked": [
      "Trains: not checked",
@@ -338,7 +390,10 @@
        "lands": "07:35",
        "takes": "2h 35m",
        "frm": "DEL",
-       "to": "GOI"
+       "to": "GOI",
+       "rs": 10385,
+       "quote": "6E 5341 DEL → GOI $111",
+       "url": "https://exa.ai/library/flights/trip/DEL,DXN,HDO-GOI,GOX?date=2027-01-08"
       },
       {
        "flight": "IX 1049",
@@ -347,7 +402,10 @@
        "lands": "08:20",
        "takes": "2h 45m",
        "frm": "DEL",
-       "to": "GOX"
+       "to": "GOX",
+       "rs": 10198,
+       "quote": "IX 1049 DEL → GOX $109",
+       "url": "https://exa.ai/library/flights/trip/DEL,DXN,HDO-GOI,GOX?date=2027-01-08"
       },
       {
        "flight": "6E 2265",
@@ -356,7 +414,10 @@
        "lands": "08:40",
        "takes": "2h 20m",
        "frm": "DEL",
-       "to": "GOX"
+       "to": "GOX",
+       "rs": 9730,
+       "quote": "6E 2265 DEL → GOX $104",
+       "url": "https://exa.ai/library/flights/trip/DEL,DXN,HDO-GOI,GOX?date=2027-01-08"
       },
       {
        "flight": "QP 1813",
@@ -365,7 +426,10 @@
        "lands": "11:10",
        "takes": "2h 40m",
        "frm": "DEL",
-       "to": "GOX"
+       "to": "GOX",
+       "rs": 15718,
+       "quote": "QP 1813 DEL → GOX $168",
+       "url": "https://exa.ai/library/flights/trip/DEL,DXN,HDO-GOI,GOX?date=2027-01-08"
       },
       {
        "flight": "6E 2277",
@@ -374,7 +438,10 @@
        "lands": "13:05",
        "takes": "2h 40m",
        "frm": "DEL",
-       "to": "GOI"
+       "to": "GOI",
+       "rs": 15157,
+       "quote": "6E 2277 DEL → GOI $162",
+       "url": "https://exa.ai/library/flights/trip/DEL,DXN,HDO-GOI,GOX?date=2027-01-08"
       }
      ],
      "back": [
@@ -443,8 +510,36 @@
       },
       {
        "leg": "Delhi to Goa",
-       "stopped": "3 sellers have this day",
-       "searches": 2,
+       "service": "Exa",
+       "asked": "the cheapest days on five ticket sites",
+       "found": "the exact day, 4 sellers so far",
+       "answered": true
+      },
+      {
+       "leg": "Delhi to Goa",
+       "service": "Exa",
+       "asked": "the airline's own page",
+       "found": "the exact day, but no new seller",
+       "answered": true
+      },
+      {
+       "leg": "Delhi to Goa",
+       "service": "Tavily",
+       "asked": "the calendars of six sellers",
+       "found": "the exact day, 5 sellers so far",
+       "answered": true
+      },
+      {
+       "leg": "Delhi to Goa",
+       "service": "Tavily",
+       "asked": "fares for that month",
+       "found": "the exact day, but no new seller",
+       "answered": true
+      },
+      {
+       "leg": "Delhi to Goa",
+       "stopped": "all searches used, cheapest of 5 sellers",
+       "searches": 6,
        "of": 6
       }
      ],
@@ -465,8 +560,36 @@
       },
       {
        "leg": "Goa to Delhi",
-       "stopped": "2 sellers have this day",
-       "searches": 2,
+       "service": "Exa",
+       "asked": "the cheapest days on five ticket sites",
+       "found": "the exact day, but no new seller",
+       "answered": true
+      },
+      {
+       "leg": "Goa to Delhi",
+       "service": "Exa",
+       "asked": "the airline's own page",
+       "found": "the exact day, but no new seller",
+       "answered": true
+      },
+      {
+       "leg": "Goa to Delhi",
+       "service": "Tavily",
+       "asked": "the calendars of six sellers",
+       "found": "no fare near that day",
+       "answered": true
+      },
+      {
+       "leg": "Goa to Delhi",
+       "service": "Tavily",
+       "asked": "fares for that month",
+       "found": "only a nearby day, 2027-01-13",
+       "answered": true
+      },
+      {
+       "leg": "Goa to Delhi",
+       "stopped": "all searches used, cheapest of 2 sellers",
+       "searches": 6,
        "of": 6
       }
      ]
@@ -557,44 +680,44 @@
        }
       },
       {
-       "name": "Le Méridien Goa, Calangute",
-       "rs": 10000,
-       "day": "2027-01-19",
-       "url": "https://www.expedia.co.in/Calangute-Hotels-Le-Meridien-Goa.h19218418.Hotel-Information",
-       "quote": "price is ₹10,000 ₹11,800 total includes taxes & fees 19 Jan - 20 Jan 2027",
+       "name": "Novotel Goa Candolim Hotel",
+       "rs": 9500,
+       "day": "2027-01-07",
+       "url": "https://www.expedia.co.in/Candolim-Hotels-Novotel-Goa-Candolim-Hotel.h6603432.Hotel-Information",
+       "quote": "price is ₹9,500 ₹11,210 total includes taxes & fees 7 Jan - 8 Jan 2027",
        "tax": 0.17999999999999994,
        "rating": 8.0,
        "near": {
+        "Candolim Beach": {
+         "minutes": 5,
+         "by": "drive",
+         "km": 1.8
+        },
         "Calangute Beach": {
-         "minutes": 20,
-         "by": "walk",
-         "km": 1.7
+         "minutes": 6,
+         "by": "drive",
+         "km": 2.4
         },
         "St. Anthony's Chapel": {
-         "minutes": 8,
+         "minutes": 16,
          "by": "walk",
-         "km": 0.7
+         "km": 1.4
         },
         "St. Alex Church": {
-         "minutes": 19,
-         "by": "walk",
-         "km": 1.6
+         "minutes": 5,
+         "by": "drive",
+         "km": 2.4
         },
         "Poriat Football Ground": {
-         "minutes": 19,
-         "by": "walk",
-         "km": 1.6
-        },
-        "Calangute Market": {
-         "minutes": 4,
+         "minutes": 6,
          "by": "drive",
-         "km": 2.1
+         "km": 2.4
         }
        },
        "away": {
-        "minutes": 20,
-        "by": "walk",
-        "km": 1.7
+        "minutes": 6,
+        "by": "drive",
+        "km": 2.4
        }
       },
       {
@@ -640,8 +763,61 @@
       }
      ]
     },
-    "fit": null,
-    "made": "2026-12-31T14:04:01+00:00"
+    "fit": {
+     "sooner": {
+      "flight": "6E 2265",
+      "airline": "IndiGo",
+      "leaves": "06:20",
+      "lands": "08:40",
+      "extra": 561,
+      "hours": 11
+     },
+     "who": "the best value",
+     "unmet": [],
+     "out": {
+      "flight": "6E 2150",
+      "airline": "IndiGo",
+      "leaves": "17:10",
+      "lands": "19:45",
+      "takes": "2h 35m",
+      "frm": "DEL",
+      "to": "GOI",
+      "rs": 9169,
+      "quote": "6E 2150 DEL → GOI $98",
+      "url": "https://exa.ai/library/flights/trip/DEL,DXN,HDO-GOI,GOX?date=2027-01-08",
+      "name": "IndiGo 6E 2150, 17:10 Delhi (DEL) to 19:45 Goa Dabolim (GOI, south)",
+      "why": [
+       "the airport with the shorter drive, 27 km and not 34"
+      ],
+      "of": 19
+     },
+     "back": {
+      "flight": "6E 2152",
+      "airline": "IndiGo",
+      "leaves": "20:35",
+      "lands": "23:10",
+      "takes": "2h 35m",
+      "frm": "GOI",
+      "to": "DEL",
+      "name": "IndiGo 6E 2152, 20:35 Goa Dabolim (GOI, south) to 23:10 Delhi (DEL)",
+      "why": [
+       "but it lands late, at 23:10",
+       "the airport with the shorter drive, 27 km and not 34"
+      ],
+      "of": 20
+     },
+     "same_airport": true,
+     "ask": [
+      "The bill has the fare of the flight there. For the way back it has the cheapest fare of the day, and the flight named here can cost more."
+     ]
+    },
+    "made": "2026-12-31T14:56:32+00:00",
+    "plan": {
+     "low": 9232,
+     "likely": 19804,
+     "high": 40722
+    },
+    "covers": "flights, room and tax"
    }
   },
   {
@@ -652,8 +828,8 @@
     "2027-01-25",
     2
    ],
-   "seconds": 11.0,
-   "calls": 11,
+   "seconds": 20.3,
+   "calls": 16,
    "failed_calls": 0,
    "problems": [],
    "bill": {
@@ -683,7 +859,7 @@
       "likely": 8734,
       "high": 11778,
       "label": "found",
-      "note": "4,367 a person, read as one way, exact day. 2 seller(s). BLR to Goa Dabolim (GOI, south). From a stored copy of the page read 2026-12-31, which says: its prices are from 31 Dec 2026. Prices move. The airports are from the address of the page.",
+      "note": "4,367 a person, read as one way, exact day. 3 seller(s). BLR to Goa Dabolim (GOI, south). From a stored copy of the page read 2026-12-31, which says: its prices are from 31 Dec 2026. Prices move. The airports are from the address of the page.",
       "source": "https://www.ixigo.com/flights/bengaluru-blr-to-goa-goi-distance",
       "date": "2027-01-22",
       "quote": "Fri, 22 Jan ₹4,367",
@@ -694,7 +870,32 @@
        "go"
       ],
       "included": true,
-      "nearby": null
+      "nearby": null,
+      "deal": "Cheapest we found: ₹4,367 a person at ixigo, the dearest of 3 sellers is ₹5,889. The usual fare on this route in these weeks is ₹3,000, so this is a dear day. On 19 January: ₹2,500.",
+      "offers": [
+       {
+        "seller": "ixigo.com",
+        "rs": 4367,
+        "url": "https://www.ixigo.com/flights/bengaluru-blr-to-goa-goi-distance",
+        "quote": "Fri, 22 Jan ₹4,367",
+        "day": "2027-01-22"
+       },
+       {
+        "seller": "easemytrip.com",
+        "rs": 5499,
+        "url": "https://www.easemytrip.com/flights/bangalore-blr-to-goa-gox/",
+        "quote": "Jan 22 ₹5,499",
+        "day": "2027-01-22"
+       },
+       {
+        "seller": "airindiaexpress.com",
+        "rs": 5889,
+        "url": "https://www.airindiaexpress.com/en/book-flights/bengaluru-to-goa-flights",
+        "quote": "BLR–GOI, Fri, Jan 22 2027: From ₹5,889",
+        "day": "2027-01-22"
+       }
+      ],
+      "chosen": null
      },
      {
       "id": "flight_back",
@@ -715,17 +916,42 @@
        "back"
       ],
       "included": true,
-      "nearby": null
+      "nearby": null,
+      "deal": "Cheapest we found: ₹3,500 a person at ixigo, the dearest of 3 sellers is ₹5,147. The usual fare on this route in these weeks is ₹4,001, so this is a cheap day. On 22 January: ₹2,500.",
+      "offers": [
+       {
+        "seller": "ixigo.com",
+        "rs": 3500,
+        "url": "https://www.ixigo.com/flight-schedule/goa-bengaluru-goi-blr",
+        "quote": "Mon, 25 Jan ₹3,500",
+        "day": "2027-01-25"
+       },
+       {
+        "seller": "easemytrip.com",
+        "rs": 3500,
+        "url": "https://www.easemytrip.com/flights/goa-goi-to-bangalore-blr/",
+        "quote": "Jan 25 ₹3,500",
+        "day": "2027-01-25"
+       },
+       {
+        "seller": "airindiaexpress.com",
+        "rs": 5147,
+        "url": "https://www.airindiaexpress.com/en-in/book-flights/goa-to-bengaluru-flights",
+        "quote": "(GOI) to Bengaluru (BLR) Depart: Mon, Jan 25 2027 One Way Economy From ₹5,147",
+        "day": "2027-01-25"
+       }
+      ],
+      "chosen": null
      },
      {
       "id": "bag",
-      "group": "must pay",
-      "name": "One 15 kg bag for two, both ways",
-      "low": 0,
-      "likely": 2500,
-      "high": 6000,
-      "label": "assumed",
-      "note": "Low: the fare includes a bag. High: a bag each. The cheapest fares are often cabin bag only.",
+      "group": "on the way",
+      "name": "A 15 kg bag",
+      "low": null,
+      "likely": null,
+      "high": null,
+      "label": "not found",
+      "note": "Not in the total. Some of the cheapest fares are cabin bag only, others include 15 kg, and the pages with the prices do not say which. Look at the fare before you book.",
       "source": null,
       "date": null,
       "quote": null,
@@ -737,7 +963,7 @@
      },
      {
       "id": "booking",
-      "group": "must pay",
+      "group": "on the way",
       "name": "Booking fee",
       "low": 0,
       "likely": 700,
@@ -755,7 +981,7 @@
      },
      {
       "id": "ride_there",
-      "group": "must pay",
+      "group": "on the way",
       "name": "Airport rides at the destination",
       "low": 1572,
       "likely": 2004,
@@ -776,7 +1002,7 @@
      },
      {
       "id": "ride_home",
-      "group": "must pay",
+      "group": "on the way",
       "name": "Airport rides at home",
       "low": 260,
       "likely": 1000,
@@ -796,15 +1022,15 @@
      {
       "id": "room",
       "group": "must pay",
-      "name": "Room in Calangute, 3 nights",
-      "low": 8484,
-      "likely": 14025,
-      "high": 19500,
+      "name": "Bloom Hotel – Calangute, 3 nights",
+      "low": 9870,
+      "likely": 9870,
+      "high": 12336,
       "label": "calculated",
-      "note": "4,675 a room and night before tax, 1 room(s). Middle of 15 NEARBY DATE prices, within a week. Rooms of 1,000 to 7,500 only.",
-      "source": "https://www.expedia.co.in/Calangute-Hotels-Hotel-With-Free-Parking.0-0-d6084566-thotelwithfreeparking.Travel-Guide-Filter-Hotels",
-      "date": "2027-01-17",
-      "quote": "price is ₹4,675 ₹4,909 total includes taxes & fees 17 Jan - 18 Jan 2027",
+      "note": "3,290 a room and night before tax, 1 room(s). The best value from price, rating and distance of the hotels here that we can name, rated 7 or better, from 1,000 to 7,500 a night. Guests rate it 8 out of 10 on Expedia. Your nights can cost more: the high end adds a quarter, our own allowance.",
+      "source": "https://www.expedia.co.in/Calangute-Hotels-Bloomrooms-Calangute.h19756067.Hotel-Information",
+      "date": "2027-01-20",
+      "quote": "price is ₹3,290 ₹3,455 total includes taxes & fees 20 Jan - 21 Jan 2027",
       "depends_on": [
        "people",
        "to",
@@ -813,15 +1039,25 @@
        "style"
       ],
       "included": true,
-      "nearby": "within a week"
+      "nearby": "2027-01-20",
+      "offers": [
+       {
+        "seller": "expedia.co.in",
+        "rs": 3290,
+        "url": "https://www.expedia.co.in/Calangute-Hotels-Bloomrooms-Calangute.h19756067.Hotel-Information",
+        "quote": "price is ₹3,290 ₹3,455 total includes taxes & fees 20 Jan - 21 Jan 2027",
+        "day": "2027-01-20"
+       }
+      ],
+      "deal": "Rated 8 out of 10, 0.8 km from Calangute Beach."
      },
      {
       "id": "room_tax",
       "group": "must pay",
       "name": "Room tax (GST)",
-      "low": 424,
-      "likely": 701,
-      "high": 975,
+      "low": 494,
+      "likely": 494,
+      "high": 617,
       "label": "calculated",
       "note": "None up to 1,000 a night, 5% up to 7,500, 18% above.",
       "source": "https://goa-tourism.com/stay/calangute-residency/",
@@ -932,40 +1168,20 @@
       ],
       "included": false,
       "nearby": null
-     },
-     {
-      "id": "reserve",
-      "group": "reserve",
-      "name": "Reserve, 10%",
-      "low": 3207,
-      "likely": 4946,
-      "high": 8267,
-      "label": "assumed",
-      "note": "A tenth of everything above, for delays and surprises.",
-      "source": null,
-      "date": null,
-      "quote": null,
-      "depends_on": [
-       "people",
-       "from",
-       "to",
-       "go",
-       "back"
-      ],
-      "included": true,
-      "nearby": null
      }
     ],
     "total": {
-     "low": 35281,
-     "likely": 54410,
-     "high": 90936
+     "low": 26098,
+     "likely": 26098,
+     "high": 35025
     },
     "missing": [],
-    "unpriced": [],
+    "unpriced": [
+     "bag"
+    ],
     "coin": null,
-    "complete": true,
-    "flights_and_room": 29759,
+    "complete": false,
+    "flights_and_room": 25604,
     "budget": null,
     "not_checked": [
      "Trains: not checked",
@@ -1085,8 +1301,36 @@
       },
       {
        "leg": "Bengaluru to Goa",
-       "stopped": "2 sellers have this day",
-       "searches": 2,
+       "service": "Exa",
+       "asked": "the cheapest days on five ticket sites",
+       "found": "the exact day, 3 sellers so far",
+       "answered": true
+      },
+      {
+       "leg": "Bengaluru to Goa",
+       "service": "Exa",
+       "asked": "the airline's own page",
+       "found": "the exact day, but no new seller",
+       "answered": true
+      },
+      {
+       "leg": "Bengaluru to Goa",
+       "service": "Tavily",
+       "asked": "the calendars of six sellers",
+       "found": "no fare near that day",
+       "answered": true
+      },
+      {
+       "leg": "Bengaluru to Goa",
+       "service": "Tavily",
+       "asked": "fares for that month",
+       "found": "only a nearby day, 2027-01-19",
+       "answered": true
+      },
+      {
+       "leg": "Bengaluru to Goa",
+       "stopped": "all searches used, cheapest of 3 sellers",
+       "searches": 6,
        "of": 6
       }
      ],
@@ -1102,13 +1346,20 @@
        "leg": "Goa to Bengaluru",
        "service": "Exa",
        "asked": "pages about that day",
+       "found": "the exact day, 2 sellers so far",
+       "answered": true
+      },
+      {
+       "leg": "Goa to Bengaluru",
+       "service": "Exa",
+       "asked": "the cheapest days on five ticket sites",
        "found": "the exact day, 3 sellers so far",
        "answered": true
       },
       {
        "leg": "Goa to Bengaluru",
-       "stopped": "3 sellers have this day",
-       "searches": 2,
+       "stopped": "the two cheapest sellers have the same price for this day",
+       "searches": 3,
        "of": 6
       }
      ]
@@ -1283,7 +1534,13 @@
      ]
     },
     "fit": null,
-    "made": "2026-12-31T14:04:12+00:00"
+    "made": "2026-12-31T14:56:53+00:00",
+    "plan": {
+     "low": 7432,
+     "likely": 16504,
+     "high": 34122
+    },
+    "covers": "flights, room and tax"
    }
   },
   {
@@ -1294,7 +1551,7 @@
     "2027-01-17",
     2
    ],
-   "seconds": 13.5,
+   "seconds": 14.0,
    "calls": 13,
    "failed_calls": 0,
    "problems": [],
@@ -1336,7 +1593,25 @@
        "go"
       ],
       "included": true,
-      "nearby": null
+      "nearby": null,
+      "deal": "Cheapest we found: ₹5,870 a person at ixigo. The usual fare on this route in these weeks is ₹5,870, so this is an ordinary day.",
+      "offers": [
+       {
+        "seller": "ixigo.com",
+        "rs": 5870,
+        "url": "https://www.ixigo.com/cheap-flights/mumbai-udaipur-bom-udr",
+        "quote": "Thu, 14 Jan ₹5,870",
+        "day": "2027-01-14"
+       },
+       {
+        "seller": "easemytrip.com",
+        "rs": 5870,
+        "url": "https://www.easemytrip.com/flights/mumbai-bom-to-udaipur-udr/",
+        "quote": "Jan 14 ₹5,870",
+        "day": "2027-01-14"
+       }
+      ],
+      "chosen": null
      },
      {
       "id": "flight_back",
@@ -1357,17 +1632,35 @@
        "back"
       ],
       "included": true,
-      "nearby": null
+      "nearby": null,
+      "deal": "Cheapest we found: ₹5,953 a person at ixigo. The usual fare on this route in these weeks is ₹5,953, so this is an ordinary day.",
+      "offers": [
+       {
+        "seller": "ixigo.com",
+        "rs": 5953,
+        "url": "https://www.ixigo.com/flights/udaipur-udr-to-navi-mumbai-nmi-distance",
+        "quote": "Sun, 17 Jan ₹5,953",
+        "day": "2027-01-17"
+       },
+       {
+        "seller": "easemytrip.com",
+        "rs": 5953,
+        "url": "https://www.easemytrip.com/flights/udaipur-udr-to-mumbai-bom/",
+        "quote": "Jan 17 ₹5,953",
+        "day": "2027-01-17"
+       }
+      ],
+      "chosen": null
      },
      {
       "id": "bag",
-      "group": "must pay",
-      "name": "One 15 kg bag for two, both ways",
-      "low": 0,
-      "likely": 2500,
-      "high": 6000,
-      "label": "assumed",
-      "note": "Low: the fare includes a bag. High: a bag each. The cheapest fares are often cabin bag only.",
+      "group": "on the way",
+      "name": "A 15 kg bag",
+      "low": null,
+      "likely": null,
+      "high": null,
+      "label": "not found",
+      "note": "Not in the total. Some of the cheapest fares are cabin bag only, others include 15 kg, and the pages with the prices do not say which. Look at the fare before you book.",
       "source": null,
       "date": null,
       "quote": null,
@@ -1379,7 +1672,7 @@
      },
      {
       "id": "booking",
-      "group": "must pay",
+      "group": "on the way",
       "name": "Booking fee",
       "low": 0,
       "likely": 700,
@@ -1397,7 +1690,7 @@
      },
      {
       "id": "ride_there",
-      "group": "must pay",
+      "group": "on the way",
       "name": "Airport rides at the destination",
       "low": 1500,
       "likely": 1900,
@@ -1418,7 +1711,7 @@
      },
      {
       "id": "ride_home",
-      "group": "must pay",
+      "group": "on the way",
       "name": "Airport rides at home",
       "low": 260,
       "likely": 1000,
@@ -1440,13 +1733,13 @@
       "group": "must pay",
       "name": "Room in Udaipur, 3 nights",
       "low": 11070,
-      "likely": 14250,
-      "high": 19920,
+      "likely": 13980,
+      "high": 19488,
       "label": "calculated",
-      "note": "4,750 a room and night before tax, 1 room(s). Middle of 21 NEARBY DATE prices, within a week. Rooms of 1,000 to 7,500 only.",
-      "source": "https://www.expedia.co.in/Udaipur-City-Centre-Udaipur-Hotels-Spa-Hotels.0-n6052927-0-tSpaHotels.Travel-Guide-Filter-Hotels",
-      "date": "2027-01-17",
-      "quote": "price is ₹4,750 ₹4,988 total includes taxes & fees 17 Jan - 18 Jan 2027",
+      "note": "4,660 a room and night before tax, 1 room(s). Middle of 18 NEARBY DATE prices, within a week. Rooms of 1,000 to 7,500 only.",
+      "source": "https://www.expedia.co.in/Udaipur-City-Centre-Udaipur-Hotels-Hotels-With-WiFi.0-n6052927-0-tHotelswithWiFi.Travel-Guide-Filter-Hotels",
+      "date": "2027-01-18",
+      "quote": "price is ₹4,680 ₹4,914 total includes taxes & fees 18 Jan - 19 Jan 2027",
       "depends_on": [
        "people",
        "to",
@@ -1462,8 +1755,8 @@
       "group": "must pay",
       "name": "Room tax (GST)",
       "low": 554,
-      "likely": 712,
-      "high": 996,
+      "likely": 699,
+      "high": 974,
       "label": "calculated",
       "note": "None up to 1,000 a night, 5% up to 7,500, 18% above.",
       "source": "https://goa-tourism.com/stay/calangute-residency/",
@@ -1574,40 +1867,20 @@
       ],
       "included": false,
       "nearby": null
-     },
-     {
-      "id": "reserve",
-      "group": "reserve",
-      "name": "Reserve, 10%",
-      "low": 4263,
-      "likely": 5751,
-      "high": 8451,
-      "label": "assumed",
-      "note": "A tenth of everything above, for delays and surprises.",
-      "source": null,
-      "date": null,
-      "quote": null,
-      "depends_on": [
-       "people",
-       "from",
-       "to",
-       "go",
-       "back"
-      ],
-      "included": true,
-      "nearby": null
      }
     ],
     "total": {
-     "low": 46893,
-     "likely": 63259,
-     "high": 92963
+     "low": 35270,
+     "likely": 38325,
+     "high": 44108
     },
     "missing": [],
-    "unpriced": [],
+    "unpriced": [
+     "bag"
+    ],
     "coin": null,
-    "complete": true,
-    "flights_and_room": 37896,
+    "complete": false,
+    "flights_and_room": 37626,
     "budget": null,
     "not_checked": [
      "Trains: not checked",
@@ -1734,7 +2007,7 @@
       },
       {
        "leg": "Mumbai to Udaipur",
-       "stopped": "2 sellers have this day",
+       "stopped": "the two cheapest sellers have the same price for this day",
        "searches": 3,
        "of": 6
       }
@@ -1763,7 +2036,7 @@
       },
       {
        "leg": "Udaipur to Mumbai",
-       "stopped": "2 sellers have this day",
+       "stopped": "the two cheapest sellers have the same price for this day",
        "searches": 3,
        "of": 6
       }
@@ -1772,47 +2045,6 @@
     "hotels": {
      "sight": "Lake Pichola",
      "all": [
-      {
-       "name": "Mewar Haveli",
-       "rs": 4200,
-       "day": "2027-01-11",
-       "url": "https://www.expedia.co.in/Udaipur-District-Hotels-Mewar-Haveli.h9396837.Hotel-Information",
-       "quote": "price is ₹4,200 ₹4,410 total includes taxes & fees 11 Jan - 12 Jan 2027",
-       "tax": 0.050000000000000044,
-       "rating": 8.4,
-       "near": {
-        "Gangaur Ghat": {
-         "minutes": 1,
-         "by": "walk",
-         "km": 0.1
-        },
-        "Lake Pichola": {
-         "minutes": 1,
-         "by": "walk",
-         "km": 0.1
-        },
-        "Jagdish Temple": {
-         "minutes": 2,
-         "by": "walk",
-         "km": 0.2
-        },
-        "City Palace": {
-         "minutes": 11,
-         "by": "walk",
-         "km": 0.9
-        },
-        "Bagore-ki-Haveli Museum": {
-         "minutes": 1,
-         "by": "walk",
-         "km": 0.0
-        }
-       },
-       "away": {
-        "minutes": 1,
-        "by": "walk",
-        "km": 0.1
-       }
-      },
       {
        "name": "Trident, Udaipur",
        "rs": 13050,
@@ -1857,7 +2089,13 @@
      ]
     },
     "fit": null,
-    "made": "2026-12-31T14:04:26+00:00"
+    "made": "2026-12-31T14:57:07+00:00",
+    "plan": {
+     "low": 7360,
+     "likely": 16400,
+     "high": 33950
+    },
+    "covers": "flights, room and tax"
    }
   }
  ]
