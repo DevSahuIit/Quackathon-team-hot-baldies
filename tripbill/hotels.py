@@ -47,14 +47,29 @@ def measure(hotels, near=None):
     return sight, [dict(h, away=h['near'].get(sight)) for h in hotels]
 
 
-def cheapest(hotels, band, go, back, names, near=None):
-    """The room in the bill: the cheapest hotel we can name, rated 7 or better by its guests, with a price on the trip nights, else within a week.
-    The limit was chosen before any result was seen. Its address must name the place, or its page must say that it is within 4 km of the area that was asked for."""
+def search_luxury(place, go, country=''):
+    """Only when somebody asks for luxury: the other searches bring ordinary hotels."""
+    return S.exa(f"5 star luxury hotels {place}{country} {go:%B %Y} price per night, reviews, what's nearby", 8, 4300, ['expedia.co.in'])
+
+
+def worth(h):
+    """The price of a night, corrected by what you get for it (our own rule, fixed before any result was seen): every point of rating above 7 is worth
+    a fifth more money, every kilometre from the main sight a twentieth less. The hotel with the lowest number is the best value."""
+    return h['rs'] * (1 + .05 * (h['away']['km'] if h['away'] else 3)) / (1 + .2 * (h['rating'] - 7))
+
+
+HOW = {'saving': lambda h: (h['rs'], -h['rating']), 'luxury': lambda h: (-h['rating'], h['away']['km'] if h['away'] else 99, h['rs'])}  # all others: worth
+
+
+def room(hotels, band, go, back, names, near=None, style='usual'):
+    """The hotel in the bill, and the cheapest one beside it: the best value, for a saving trip the cheapest, for luxury the best rated.
+    Rated 7 or better by its guests, with a price on the trip nights, else within a week. Its address must name the place, or its page must say that it is within 4 km of the area that was asked for."""
     ok = [h for h in hotels if (h['rating'] or 0) >= 7 and band[0] <= h['rs'] <= band[1] and (h['away'] and h['away']['km'] <= 4 if near else rooms.about(h['url'], names))]
     gap = lambda h: max((go - D.date.fromisoformat(h['day'])).days, (D.date.fromisoformat(h['day']) - back).days + 1, 0)
     for most in (0, 7):
         hit = [h for h in ok if gap(h) <= most]
-        if hit: return min(hit, key=lambda h: (h['rs'], -h['rating']))
+        if hit: return min(hit, key=HOW.get(style, worth)), min(hit, key=HOW['saving'])
+    return None, None
 
 
 def two(hotels, band):

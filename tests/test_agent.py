@@ -40,6 +40,9 @@ ok('a line that is not counted says so', any(l.get('counted') is False for l in 
 ok('the lines that count add up', all(sum(l.get(k, 0) for l in b['lines'] if l.get('counted', True) and (l['label'] == 'assumed') == est) == b[part][k] for part, est in (('total', False), ('plan', True)) for k in ('low', 'likely', 'high')) and b['plan']['likely'] > 0)
 ok('with an unknown price the budget is not judged', json.loads(call(**TRIP, budget=500000)['content'][0]['text'])['budget']['fits'] is None)
 
+ok('an agent can say wishes', not call(**TRIP, wishes='no early morning flight')['isError'])
+ok('wishes that are not understood are refused', call(**TRIP, wishes='purple elephants')['isError'] and 'did not understand' in call(**TRIP, wishes='purple elephants')['content'][0]['text'])
+ok('wishes must be text', call(**TRIP, wishes=5)['isError'])
 from tripbill import find
 find.LOG[:] = [dict(need=find.NEEDS[k]['say'], service=s, state='chosen', why='w', seconds=1) for k, s in (('road', 'R'), ('rate', 'M'))]
 ok('the agent learns who gave the rate, and nothing about a road that this trip does not use', [x['service'] for x in A.trip_bill(TRIP)['services_found']] == ['M'])

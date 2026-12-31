@@ -694,7 +694,8 @@ def _plan(b):
     """Our own estimates, always beside the total and never in it."""
     names = dict(road_out='the car', road_back='the car', booking='booking fee', ride_there='rides', ride_home='rides', food='food', local='local travel', activities='activities', insurance='insurance', seats='seats', room='the room', room_tax='tax')
     w = list(dict.fromkeys(names.get(l['id'], l['name']) for l in b['lines'] if l['included'] and l['likely'] and l['label'] == 'assumed'))
-    return f"Also plan for about {_rs(b['plan']['likely'])}, our own estimate: {_and(w)}." if w else ''
+    few = [x for x in w if x in ('the car', 'the room', 'tax', 'food', 'rides')]
+    return f"Plan about {_rs(b['plan']['likely'])} more for {_and(few + ['extras'] * (len(w) > len(few)))}, our own estimate." if w else ''
 
 
 def _rs(v):
