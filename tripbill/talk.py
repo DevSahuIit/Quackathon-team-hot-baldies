@@ -1157,6 +1157,11 @@ def _say(state, text, choice=None, given=None):
     old, before = state['bill'], len(S.CALLS)
     if waiting and (waiting in told or skip): state['told'].add(waiting)
     state['trip'], state['told'] = t, state['told'] | told | ({'from'} if frm else set())
+    if state.get('first') and not old:  # the page asks these four before it searches, so one search is enough and no answer has to wait
+        left = [k for k in ('from', 'dates', 'people', 'budget') if k not in state['told']]
+        if left:
+            state['waiting'], state['q'] = left[0], {**QUESTIONS, 'from': 'Which city do you start from?'}[left[0]]
+            return dict(text=' '.join(said + [state['q']]), question=left[0], bill=None, changed=[], calls=0)
     make = lambda style, **k: B.make(t['from'], t['to'], t['go'], t['back'], t['people'], t['budget'], state['choice'], style, t['elder'], t['near'], **{'wish': t['wish'], 'by': t['by'], 'hotel': t['hotel'], **k})
     if not old and not {'budget', 'dates'} <= state['told']: state['early'] = f"Cool, {t['to']}. {QUESTIONS['budget']}" if 'budget' not in state['told'] else None  # the page shows this while the search runs
     new = make(t['style'])

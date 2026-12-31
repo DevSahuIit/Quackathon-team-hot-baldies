@@ -1,38 +1,31 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>The real trip bill</title>
-<link rel="stylesheet" href="style.css">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='5' y='2' width='22' height='28' rx='4' fill='%231a66d6'/><path d='M10 10h12M10 16h12M10 22h7' stroke='white' stroke-width='2.5' stroke-linecap='round'/></svg>">
-</head>
-<body class="start">
+<body data-view="start">
+<header id="known" class="known" aria-label="Your trip"></header>
 <main>
-  <section class="chat" aria-label="Conversation">
-    <div class="who"><button id="bot" type="button" aria-label="Bill, the trip bill. Press for a fact about your trip."></button><p id="says" class="says" role="status"></p></div>
-    <h1>What will the trip really cost?</h1>
-    <p class="lead">Say where and when. We look up real prices while you wait, and show the page behind each one.</p>
-    <div id="log" class="log" role="log" aria-live="polite"></div>
-    <div class="ask">
-      <p id="work" class="work" role="status"></p>
-      <div id="tips" class="tips"></div>
-      <form id="form">
-        <label for="text" class="hide">Your message</label>
-        <input id="text" autocomplete="off" maxlength="300" placeholder="Where do you want to go?">
-        <button aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
-      </form>
-      <p class="lead by">Prices found through Produck</p>
-      <div id="ideas" class="ideas"></div>
-      <details id="found" class="services found" hidden></details>
-      <details class="services">
-        <summary>Services</summary>
-        <div id="services"></div>
-        <p>Turn one off to see what the others still find.</p>
-      </details>
-    </div>
+  <section id="stage" class="stage" aria-label="Your trip, step by step">
+    <figure id="hero" class="hero" hidden></figure>
+    <button id="bot" type="button" aria-label="Bill, the trip bill. Press for a fact about your trip."></button>
+    <p id="says" class="says" role="status"></p>
+    <h1 id="ask">What will the trip really cost?</h1>
+    <p id="lead" class="lead" aria-live="polite">Say where. We look up real prices and show the page behind each one.</p>
+    <div id="result"></div>
+    <div id="tips" class="tips"></div>
+    <form id="form">
+      <label for="text" class="hide">Your message</label>
+      <input id="text" autocomplete="off" maxlength="300" placeholder="Where do you want to go?">
+      <button aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+    </form>
+    <div id="ideas" class="ideas"></div>
+    <details id="more" class="more-text" hidden><summary>More</summary><div id="log" class="log" role="log"></div></details>
+    <p id="work" class="work" role="status">Prices found through Produck</p>
   </section>
-  <section class="side" aria-label="Your bill"><div id="sights"></div><article id="bill"></article></section>
+  <section id="full" class="full" aria-label="Every price">
+    <button id="close" class="plain" type="button">‹ Back</button>
+    <article id="bill"></article>
+    <h3>How we found the prices</h3>
+    <div id="steps"></div>
+    <details id="found" class="services found" hidden></details>
+    <details class="services"><summary>Services</summary><div id="services"></div><p>Turn one off to see what the others still find.</p></details>
+  </section>
 </main>
 <dialog id="view" aria-label="Picture"></dialog>
 <script src="bot.js"></script>

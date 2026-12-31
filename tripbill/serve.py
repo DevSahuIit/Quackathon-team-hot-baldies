@@ -36,6 +36,7 @@ def answer(m):
             if len(CHATS) > 200:
                 CHATS.pop(next(iter(CHATS)))
             CHATS[chat] = talk.start()
+        CHATS[chat]['first'] = m.get('first') is True  # ask before the search
         S.CALLS.clear(); loop.NOW.clear()
         try:
             choice = m.get('choice')
@@ -47,6 +48,8 @@ def answer(m):
         r['services'], r['steps'] = tally(), list(loop.NOW)
         open_ = CHATS[chat].get('open')
         r['found'] = find.used(r['bill'] and r['bill']['trip'], bool(open_) and isinstance(open_[2], list) and any(o.get('by') for o in open_[2]))  # which services were found for a need, tried or refused, and why
+        t = CHATS[chat]['trip']
+        r['known'] = {k: str(t[k]) if k in ('go', 'back') else t[k] for k in ('from', 'to', 'go', 'back', 'people', 'budget', 'style')}; r['told'] = sorted(CHATS[chat]['told'])
         r['choice'], r['unsure'] = CHATS[chat]['choice'], CHATS[chat]['unsure']
         r['saved'] = S.mode() == 'saved'
         r['no_credits'] = S.no_credits()
