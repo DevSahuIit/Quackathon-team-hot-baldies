@@ -1007,7 +1007,7 @@ def _say(state, text, choice=None, given=None):
     other = bool(re.search(CANCEL, x)) and not hotel
     keep = t['hotel'] if dates and not (to or near or style or other or hotel) else None  # other nights: the same hotel, when it has a price for them
     if keep: t['hotel'] = None
-    if t['hotel'] and (to or dates or near or style or other) and not hotel: t['hotel'] = None; said.append('The room is the one from before again, not one hotel.')
+    if t['hotel'] and (to or dates or near or style or other) and not hotel: t['hotel'] = None; said.append('The hotel you chose no longer counts, so the room is chosen again.')
     if other: state['asked'] = [q for q in state['asked'] if q != 'hotel']
     if hotel: t['hotel'] = hotel
     if to or dates or near: state['looked'], state['asked'] = False, [q for q in state['asked'] if q != 'hotel']
