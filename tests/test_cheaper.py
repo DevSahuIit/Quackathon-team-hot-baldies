@@ -69,7 +69,7 @@ st, r = talk(*GO); seen, last = [], None
 for i in range(9):
     n = len(asked); r = T.say(st, 'cheaper' if i else 'can we make it cheaper?')
     ok(('never the same way twice', i), not set(x['label'] for x in r['cheaper']) & set(seen)); seen += [x['label'] for x in r['cheaper']]
-    ok(('it always answers', i), 'did not understand' not in r['text'] and all(x['saves'] > 0 for x in r['cheaper']))
+    ok(('it always answers', i), 'did not understand' not in r['text'] and 'not sure what you mean' not in r['text'] and all(x['saves'] > 0 for x in r['cheaper']))
 ok('at the end it searches another month, and says so', 'so I searched' in r['text'] and 'I found no full price' in r['text'] and len(asked) > n)
 ok('a trip without a room price is never a saving', r['cheaper'] == [])
 r = T.say(st, 'what if we are 3?'); ok('after another change it starts again', T.say(st, 'cheaper')['cheaper'] != [])
@@ -151,5 +151,9 @@ st, r = talk(LOW + '12000', 'i have an exam on 16 january', 'cheaper', 'cheaper'
 st, r = talk('Goa from Delhi 14 to 18 January, my mother and me, budget 9000', 'find a way'); ok('with a mother: no bus and no train without AC', r['cheaper'] and st['offers'][0]['apply'].get('by') in (None, 'train'))
 r = T.say(st, 'cheaper'); r = T.say(st, 'cheaper'); ok('and not in the other ways', all(o['apply'].get('by') in (None, 'train') for o in st['offers']))
 st, r = talk(LOW + '9000', 'find a way', 'i have an exam on 16 january'); ok('the day named after the plan: a new plan', r['cheaper'] and r['cheaper'][0].get('gives') and r['must'] == '2027-01-16')
+st, r = talk(LOW + '40000', '4 nights'); st['pair'] = st['pair'][:1]; r = T.say(st, 'cheaper'); ok('cheaper is about the trip, not about the one hotel', r['question'] == 'cheaper' and r['cheaper'])
+st, r = talk(LOW + '40000', 'children cannot do long train'); ok('children keep the plane', 'way' in r['keep'] and all('rain' not in o['label'] for o in r['cheaper']))
+for yes in ('ok I will take that', 'take it', "let's do this", 'fine take that', 'ok do it', 'great, book it'):
+    st, r = talk(LOW + '9000', 'find a way'); o = r['cheaper'][0]; r = T.say(st, yes); ok((yes, 'takes the plan that was offered'), r['bill']['total']['likely'] == o['total'])
 st, r = talk(LOW + '9000', 'find a way', 'Take this plan', 'i have to go by plane'); ok('by plane is not "find a way"', any(l['id'] == 'flight_out' for l in r['bill']['lines']))
 print('cheaper tests: ' + ('all passed' if not bad else f'{len(bad)} failed')); sys.exit(bool(bad))

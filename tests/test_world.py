@@ -21,6 +21,7 @@ def call(route, a, timeout=20):
         t = ' '.join(f'The price is ₹{base + i:,} ₹{round((base + i) * tax):,} total includes taxes & fees {d:%-d %b} - {d + D.timedelta(1):%-d %b %Y}' for i, d in enumerate(days))
         return {'results': [{'url': f'https://www.expedia.co.in/{city}-Hotels', 'text': t, 'content': t}]}
     m = re.search(r'(?:flights from )?(.+?) to (.+?) flight', q.replace('cheap flights from ', '')) or re.search(r'from (.+?) to (.+?) (?:January|February|March)', q)
+    if not m: return {'results': []}  # trains and buses: no page here
     u, v = (x.split(',')[0].lower().replace(' ', '-') for x in m.groups())
     t = ' '.join(f'{d:%-d %b} ₹21,000' for d in days)
     return {'results': [{'url': f'https://www.ixigo.com/{u}-{v}-flights', 'text': t, 'content': t}]}

@@ -223,7 +223,7 @@ TRAIL = re.compile(r"(?:\W*\b(?:it is|instead|then|now|please|cheaper|better|cos
 MOVES = re.compile(r"\b(?:(?:switch|change|move)(?: it| that| the trip)? to|replace \w+ (?:with|by)|same trip but)\b|\binstead\W*$")
 
 
-_THEIR = r"(?:friends?|brother|sister|cousin|uncle|aunt|son|daughter|parents?|mother|father|mom|dad|family|office|boss|relatives?)"
+_THEIR = r"(?:friends?|brother|sister|cousin|uncle|aunt|son|daughter|parents?|mother|father|mom|dad|family|office|boss|relatives?|girl|guy|colleague|buddy)"
 
 
 def corrected(x):
@@ -821,9 +821,118 @@ AFRESH = r'\W*(?:start (?:over|again|afresh|from (?:scratch|the beginning))|rest
 
 def say(state, text, choice=None):
     """One message. Every reply carries the cheaper ways that are open now, also after "undo"."""
-    r = _message(state, text, choice)
+    text = bare_.plain(text, '|'.join(f'(?:{p.pattern})' for p in CITY.values()), not state['trip']['to'], state['waiting'] == 'from')
+    if re.search(r'weekend|\bafter\b', text.lower()): text = bare_.weekend(text.lower(), state['today'])
+    r = _small(state, text) or _message(state, text, choice)
+    if state['bill'] and r['text'].startswith('I did not understand'):
+        r = _topic(state, text) or dict(r, text='I am not sure what you mean. Do you want it cheaper, on other days, or with another hotel? You can also change the people, the budget or the way you travel.' + (' ' + state['q'] if state['waiting'] and not state.get('open') else ''))
     if note := state.pop('note', ''): r = dict(r, text=f"{note} {r['text']}")
     return dict(r, must=str(state['must'][1]) if state.get('must') else None, keep=sorted(state.get('keep') or ()), gap=state.get('gap', '') if state['waiting'] == 'cheaper' else '', cheaper=[{k: o[k] for k in ('label', 'total', 'saves', 'note', 'brief', 'say', 'gives', 'level', 'plan', 'over') if k in o} for o in (state.get('offers') or []) if state['waiting'] == 'cheaper'])
+
+
+def _small(state, text):
+    """Changes and questions that need the trip as it is: fewer friends, another month, the whole bill, and what we cannot know."""
+    x, b, t = re.sub(r'\s+', ' ', text.lower().replace('’', "'")).strip(), state['bill'], state['trip']
+    if not b: return None
+    if m := re.search(rf'\b({NUM}|one|two|three) (?:of (?:them|us|my friends|the group)|friends?|people) (?:might |may |will |are |have )?(?:drop\w*|back\w* out|cancel\w*|not com\w+|can(?:\'?t|not| not) (?:come|join|make it)|leav\w+|bail\w*)', x):
+        n = t['people'] - _n(m[1])
+        return _message(state, f'we are {n} people') if n >= 1 else None
+    names = '|'.join(f'{a}|{a[:3]}' for a in bare_.MONTHS)
+    if (m := re.fullmatch(rf"\W*(?:(?:can|could|what if|should) (?:i|we) (?:go|do it|travel) |(?:what|how) about |and |maybe |or )?(?:in |during )?({names})(?: instead| then| maybe)?\W*", x)):
+        k = next(i for i, a in enumerate(bare_.MONTHS, 1) if a.startswith(m[1]))
+        state['waiting'], state['offers'], state['q'] = 'dates', [], f'Which days in {bare_.MONTHS[k - 1].title()}?'
+        return dict(text=state['q'], question='dates', bill=b, changed=[], calls=0, month=k)
+    if re.fullmatch(r"\W*(?:(?:can|could|please|pls) )?(?:you )?(?:(?:send|show|share|give|see|open|confirm|tell|what is|what's)(?: me)? )?(?:the |a |my |full |whole |complete |detailed |cost |price )*(?:break ?up|break ?down|bill|details?|split|itemi[sz]ed bill|every price|all prices|(?:final )?(?:total|amount|price)|quotation|quote|estimate)(?: please| pls)?\W*", x):
+        return dict(text='Here is every price, each with its page.', question=state['waiting'], bill=b, changed=[], calls=0, view='full')
+    if re.fullmatch(rf"\W*(?:(?:how much|what)(?: is it| does it cost| is the (?:price|cost|total))?|price|cost) (?:for|per) (?:one|1|a|each|every|single)(?: single)? ?(?:person|people|head|of us)?\W*", x): return _message(state, 'how much per person')
+    if (m := re.fullmatch(r"\W*(?:no|not|sorry)\W+(\d\d?)(?: people)?\W*", x)) and state['past'] and state['past'][-1]['trip']['people'] != t['people']: return _message(state, f'we are {m[1]} people')
+    if m := re.fullmatch(r"\W*(?:and |also |but )?(?:from )?(?:the )?(\d\d?)(?:st|nd|rd|th)? ?(?:-|to|till|until) ?(?:the )?(\d\d?)(?:st|nd|rd|th)?\W*", x):  # only the days: the month of the trip stays
+        if 1 <= int(m[1]) < int(m[2]) <= 31: return _message(state, f"{m[1]} to {m[2]} {t['go']:%B}")
+    if m := re.search(r"\b(?:cut|reduce|lower|less|cheaper|down|save|bring)\b.*?\b(\d\d?) ?(?:%|percent)", x):
+        whole = round((b['total']['likely'] + b['plan']['likely']) * (100 - int(m[1])) / 100) if b['total'].get('likely') else 0
+        if whole:
+            _message(state, f'budget {whole}'); state['note'] = f"{m[1]}% less for the whole trip, with food and rides, is {_rs(whole)}."
+            return _message(state, 'find a way')
+    if state.get('offers') and re.fullmatch(r"\W*(?:(?:ok|okay|yes|fine|great|good|sure|alright|cool)\W+)*(?:(?:i|we)(?: will|'ll|'d like to| want to| would like to)? |let's |lets )?(?:take|do|book|go with|go for|choose|accept|have) (?:it|this|that)(?: one| plan| option)?(?: then| please)?\W*", x): return _message(state, state['offers'][0]['say'])  # what lies on the table, never the old plan
+    if m := re.search(rf"\b(?:extend|add|stay|longer|more)\b.*?\b{NUM} (?:more |extra )?(?:day|night)s?\b", x):
+        if re.search(r'\b(?:extend|add|more|extra|longer)\b', x): return _message(state, f"{t['go']:%-d %B %Y} to {t['back'] + D.timedelta(_n(m[1])):%-d %B %Y}")
+    if state['waiting'] == 'hotel' and len(state.get('pair') or ()) < 2 and re.fullmatch(CHEAPER, x): state['waiting'] = None; return _message(state, 'make it cheaper')  # one hotel on the table: cheaper means the trip
+    if re.search(r"\b(?:can'?t|cannot|can not|won'?t|hates?|(?:do|does)(?:n'?t| not) (?:like|want|do))\b.*\b(?:train|bus|journeys?|rides?)\b", x) and re.search(r'\b(?:kids?|child\w*|son|daughter|baby|mother|father|mom|mum|dad|parents?|wife|husband|grand\w+|long)\b', x) and not t.get('by'):
+        state['note'] = 'Then I keep the plane, the shortest way.'; return _message(state, 'keep the flight')
+    if re.search(r'\b(?:train|bus)\b.*\bone way\b|\bone way\b.*\b(?:train|bus)\b', x): return _ask(state, 'I price the same way there and back. Say "by train" for both ways, and compare it with the plane on the bill.')
+    if re.fullmatch(r"\W*(?:what|which|show|list)\b(?: \w+){0,3} (?:assumptions|guesses|estimates)\b.*", x): return _message(state, 'how sure are you')
+    if re.search(r'\bcheapest (?:days?|dates?|time)\b', x): return _message(state, 'make it cheaper')
+    if re.fullmatch(r"\W*(?:not|no|i (?:don't|do not) (?:like|want)) (?:that|this|the) hotel\W*", x): return _message(state, 'another hotel')
+    if re.search(r"\b(?:[45]|four|five)[ -]?stars?\b", x) and re.search(r'\b(?:below|less|under|least|only|minimum|above|want|need|not)\b', x): state['note'] = 'I do not read star ratings, so I take the class of rooms from 7,500 a night.'; return _message(state, 'comfort')
+    if m := re.fullmatch(r"\W*(?:the |a )?(bus|train) (?:is|would be|will be) (?:ok|okay|fine|good|alright|possible)\b.*", x): return _message(state, f'by {m[1]}')
+    if state.get('offers') and re.fullmatch(r"\W*(?:i |we )?(?:want to |would like to |will )?(?:stay|keep) (?:for )?(?:all|every|the full|all the|all \d+) ?(?:nights?|days?)\W*", x) and (o := next((o for o in state['offers'] if o['label'].lower().startswith('stay all')), None)): return _message(state, o.get('say') or o['label'])
+    if re.search(r'\bvisa\b', x) and places.country(t['from']) == places.country(t['to']): return _ask(state, f"From {t['from']} to {t['to']} is a trip inside one country, so I count no visa. If you come from another country, check the visa for entering India yourself." if places.country(t['to']) == 'IN' else 'This trip stays inside one country, so I count no visa.')
+    if re.fullmatch(r"\W*(?:(?:what|which)(?:'?s| is| are)? )?(?:the )?best (?:rated )?hotels?(?: there| here| is best)?\W*|\W*which hotel is (?:the )?best\W*", x): return _message(state, 'sort hotels by rating')
+    if re.search(r"\bwheel ?chairs?\b|\b(?:is|are) (?:it|this|that|goa|the \w+) safe\b|\bsafe for\b|\bdisabled\b|\bwomen safety\b", x):
+        return _ask(state, 'I compare prices, so I cannot promise that. Ask the hotel and the airline before you pay; both answer such questions by phone.')
+    if re.fullmatch(r"\W*(?:ok(?:ay)? )?(?:thanks?|thank you|thx|shukriya|dhanyavaad|bye)\b.{0,30}", x):
+        state['waiting'], state['offers'] = None, []
+        return dict(text=f"You are welcome. The total is {_rs(b['total']['likely'])}. Open each page once more before you book.", question=None, bill=b, changed=[], calls=0)
+    if re.search(r'\b(?:trust|reliable|real|fake|genuine)\b.*\b(?:rating|review)s?\b', x): return _ask(state, 'The ratings are from guests on Expedia, out of 10. I show them as they stand there, and I say it when a hotel has none.')
+    if m := re.search(rf"\b(?:one|a|an|my|our|1|2|two|some)(?: of (?:us|them|my friends))? ?(?:\w+ )?(?:{_THEIR}|person|people)? (?:is|are|will be|will|would)? ?(?:coming|come|flying|fly|joining|join|travelling|starting|start)\w* from ({_KNOWN})\b", x):
+        if not re.search(r'\bwe\b', x) and m[1] != t['from'].lower(): return _ask(state, f"In this bill everyone starts from {t['from']}. For somebody who starts from {m[1].title()}, open a second trip with that city, and add the two totals.")
+    if m := re.fullmatch(r'\W*(?:what if |and if |if |can )?(?:we|i) (?:leave|start|go|fly|travel|depart)(?: out)?(?: on)? (?:the )?(\d\d?)(?:st|nd|rd|th)?(?: instead)?\W*', x):  # the day alone: the month and the nights stay
+        try: go = t['go'].replace(day=int(m[1]))
+        except ValueError: go = None
+        if go and go > state['today']: return _message(state, f"{go:%-d %B %Y} to {go + (t['back'] - t['go']):%-d %B %Y}")
+    if re.search(r"\b(?:separate|single|own|different) (?:bed ?)?rooms?\b|\b(?:would|will|can|could|want to|to)? ?share\b(?! (?:the |a )?(?:bill|quot\w+|link|details?|plan|trip))|\bsingles\b", x): return _ask(state, 'I count one room for two people and cannot change that yet. Every room more costs the room price on the bill again.')
+    if re.search(r"\b(?:late|delay\w*|cancel\w*|miss(?:es|ed)?)\b", x) and re.search(r'\b(?:train|flight|bus|plane)\b', x): return _ask(state, 'I do not know about delays. If one day matters, arrive a day before it: say for example "exam on 6 January", and I keep that day.')
+    if re.fullmatch(r"\W*(?:i|we) (?:can'?t|cannot|can not|must not) miss (?:it|this|that|(?:the|my|our|her|his) \w+)\W*|\W*(?:it is|it's|its|this is) (?:very |really |so )?(?:important|urgent)\W*", x):
+        if not state.get('must'): return _ask(state, 'On which day must you be there? Say for example "exam on 6 January".')
+        state['note'] = f"Noted: you are there the day before {state['must'][1]:%-d %B}, and I keep that day."
+        return _message(state, 'find a way') if t['budget'] and b['total']['likely'] > t['budget'] else _ask(state, '')
+    return None
+
+
+def _topic(state, text):
+    """What no rule reads, after there is a price: say what it is about, and do the useful next thing. None when even that is open."""
+    x, b, t = re.sub(r'\s+', ' ', text.lower().replace('’', "'")).strip(), state['bill'], state['trip']
+    has = lambda p: re.search(rf'\b(?:{p})\b', x)
+    over = bool(t['budget'] and b['total']['likely'] and b['total']['likely'] + b['plan']['likely'] > t['budget'])
+
+    def then(words, note=''):
+        if note: state['note'] = note
+        return _message(state, words)
+    if has(r'(?:arrive|reach|be there|get there|come|land)\w*') and has(r'(?:day|evening|night) before|(?:a|one) day (?:early|earlier)') and t['go'] - D.timedelta(1) > state['today']:
+        return then(f"{t['go'] - D.timedelta(1):%-d %B %Y} to {t['back']:%-d %B %Y}", 'You arrive one day earlier.')
+    if has(r'food|eat\w*|meals?') and has(r'how much|cost|spend|price'): return then('how much is food')
+    if has(r'(?:january|february|march|april|may|june|july|august|september|october|november|december)') and has(r'better|cheaper|than|or'): return _ask(state, 'I price only the days that you name. Say other dates, and I tell you what they cost.')
+    if has(r'half ticket|child(?:ren)? ticket|kids? ticket|discount for'): return _ask(state, 'I count every traveller at the full fare. Children can cost less on a train: the railway page shows it when you book.')
+    if m := has(r'(?:near|around|close to|in|at) ([a-z]+)$') or has(r'(?:near|around|close to) ([a-z]+)'): return then(f'hotel near {m[1]}') if m[1] not in ('here', 'there', 'it', 'the', 'me', 'us') and not has('from|to') else None
+    if has(r'land|arrive|reach') and (m := has(r'(?:before|by) (noon|\d\d?(?::\d\d)? ?(?:am|pm)?)')): return _ask(state, 'I can choose by the time a flight leaves, not by when it lands. Say for example "flight before 9 am".')
+    if has(r'(?:skip|drop|avoid|without|instead of) (?:the |a |any )?(?:flights?|plane|flying)'): return then('by train')
+    if has(r'pain|pregnant|ill|illness|fever|weak|vomit\w*|sick'): return then('keep the flight', 'Then I keep the plane, the shortest way.') if not t.get('by') else _ask(state, 'The plane is the shortest way I price. Say "by plane" to go back to it.')
+    if has(r'(?:no|not|don\'?t have|nahi)(?: \w+){0,2} money|money nahi|poor|broke'): return then('find a way' if over else 'make it cheaper')
+    if has(r'quiet|peaceful|calm|lonely|clean|good|nice|aesthetic|romantic') and has(r'place|hotel|room|stay|area'): return then('sort hotels by rating', 'I cannot check that, but I can show what guests rate best.')
+    if has(r'(?:prices?|rates?|fares?)') and has(r'today|now|current|live|latest|old|fresh|real'): return then('how sure are you')
+    if has(r'how (?:long|many hours)') and has(r'take|journey|travel|trip|reach|get there'):
+        leg = next((l for l in b['lines'] if l['id'] in ('road_out', 'flight_out')), None)
+        return _ask(state, f"{leg['name']}: " + (f"{leg['note']}" if leg.get('note') and re.search('hour', leg['note']) else 'I read the price and not the hours. The page of that line shows them.')) if leg else None
+    if has(r'far|distance|how near') and has(r'airport|station|beach'): return then('sort hotels by distance')
+    if has(r'prove|proof|evidence|believe|correct|accurate|true'): return then('how sure are you')
+    if has(r'robot|bot|human|who (?:are|made) you|your name|ai|chatgpt'): return _ask(state, 'I am Bill, a program that reads prices from web pages and adds them up. No person answers here.')
+    if has(r'god bless|bless you|love (?:it|this)|great|awesome|wow|good job|nice'): return _ask(state, f"Thank you. Your total is {_rs(b['total']['likely'])}.")
+    if has(r'(?:hates?|tired|tiring|cannot|can\'?t|long|sick) (?:\w+ )?(?:journeys?|travel\w*|rides?|hours|drives?|sitting)'):
+        return then('keep the flight') if not t.get('by') else _ask(state, 'The plane is the shortest way I price. Say "by plane" to go back to it.')
+    if has(r'fast(?:est|er)?|quick(?:est|er)?|shortest'): return _ask(state, 'The plane is the fastest way I price.' + (' You have it now.' if not t.get('by') else ' Say "by plane" to take it.'))
+    if m := has(r'evening|afternoon|morning|night|noon'):
+        if has(r'fly\w*|flights?|return\w*|back|leav\w*|depart\w*'): return then(f"{m[0]} flight{' back' if has('back|return') else ''}") if not state.get('asked') else None
+    if has(r'refund\w*|cancel\w*|breakfast|meals?|pool|gym|wi-?fi|lift|elevator|stairs?|parking|view|balcony|pets?|smoking|check-?in|check-?out|weather|rain|crowd\w*|seats?|luggage|passport|safe\w*|climb|walk'):
+        return _ask(state, 'The pages I read do not tell me that. Every line of the bill has its page: look there, or ask the hotel or the airline before you pay.')
+    if has(r'gst|tax(?:es)?|hidden|extra charges?'): return _ask(state, 'The room tax (GST) is its own line in the total. Flight prices are as their page shows them; a checked bag can cost extra.')
+    if has(r'lots?|too much|high|expensive|costly|steep|pricey|less|lower|reduce|down|discounts?|save|saving|afford|kam|sasta|mehnga|cheap\w*|budget|tight|bargain') and not has(r'how much|food|eat\w*'): return then('find a way' if over else 'make it cheaper')
+    if has(r'would you|should (?:i|we)|recommend\w*|suggest\w*|advi[cs]e|opinion|good (?:price|deal|plan|idea)|fair|worth(?: it)?|right price|which (?:one|is better)|better'):
+        if over: return then('find a way', 'I would first bring it into your budget.')
+        return _ask(state, f"I would take this plan: {_rs(b['total']['likely'])} is the best value among the pages I read. I have no prices from past seasons, so I cannot say if it is low for this time of year.")
+    if re.fullmatch(r"\W*(?:(?:ok|okay|yes|chalo|haan|alright|fine|whatever)\W+)*(?:(?:i |we )?(?:will |'ll )?(?:take|book|want|go with|choose) (?:it|this|that)(?: one)?|(?:the )?(?:first|second|third|last|this|that) one|(?:theek|thik) (?:hai|h)\b.*|yeh? wala|yes|done|deal|(?:whatever )?final\w*|(?:sick|great|nice|cool|super|perfect|awesome)?\W*(?:do|take|book) (?:it|that|this))\W*", x):
+        state['waiting'] = None
+        return _ask(state, f"Then this is your plan: {_rs(b['total']['likely'])}. I do not book and take no money: open the page of each line, look at the price once more, and book there.")
+    return None
 
 
 def _message(state, text, choice=None):
@@ -857,13 +966,15 @@ CHEAPER = re.compile(r"\W*(?:(?:any|even|still|more|much|a bit|bit|lot|something
                      r"|\W*(?:it is |it's |its |this is |that is |that's |the (?:trip|price|total) is )?(?:still |a bit |way )*(?:(?:too|very|so) )?(?:expensive|costly)(?: for (?:me|us))?\W*")
 SASTA = r"(?!.*\b(?:sabse|hotel|room)\b).*\b(?:sasta|saste|sasti)\b.*|.*\b(?:kam karo|kam kar do|mehnga|mehenga|mahanga)\b.*"  # "thoda sasta karo", "isse sasta?", "bahut mehnga hai"
 FIND = r".*\b(?:find|see|show|is there|any|look for)\b.*\bways?\b.*|.*\b(?:make|get|have) it (?:fit|work|possible|happen)\b.*|.*\b(?:i|we) (?:still |really |just )?(?:have to|must|need to) (?:go|be there|travel|reach)\b(?!.*(?:\d|\b(?:by|plane|train|bus|car|fly|flight)\b)).*"
-EVENT = r'(?P<what>exams?|tests?|interview|wedding|marriage|shaadi|meeting|appointment|function|event|conference|funeral|ceremony|match|concert|party|hearing|surgery|operation|deadline|admission|joining|reporting)'
+EVENT = r'(?P<what>exams?|tests?|interview|wedding|marriage|shaadi|meeting|appointment|function|event|conference|funeral|ceremony|match|concert|party|hearing|surgery|operation|deadline|admission|joining|reporting|engagement|reception|birthday|anniversary)'
 AT = rf'(?P<day>(?:\d\d?)(?:st|nd|rd|th)? (?:of )?{MONTH}|{MONTH} (?:\d\d?)(?:st|nd|rd|th)?)(?! ?(?:to|till|until|-|–))'
 
 
 def read_event(x, today):
     """Something important on one day: "I have an exam on 5 january". (what, day, the words of the day) or None."""
     m = re.search(rf'\b{EVENT}\b(?: \w+){{0,4}}? {AT}', x)
+    if not m:  # "in Goa on 6 January for an interview"
+        m = re.search(rf'(?:\bon |\bby |^|, ){AT} for (?:an? |my |the |our |his |her )?(?:\w+ )?{EVENT}\b', x)
     if not m: return None
     got = read_dates(m['day'], dict(go=today, back=today + D.timedelta(1)), today)
     return (m['what'], got[0], m['day']) if got else None

@@ -392,9 +392,10 @@ async function send(text) {
   if (!r.bill) { ask(ASKS[q] ? q : 'to', r.month ? '' : q === key && key || !ASKS[q] ? short(r.text) : '', r); if (known?.to && !was) $('ask').textContent = `${known.to}, nice. ${$('ask').textContent}`; }
   else if (q === 'cheaper' && (r.cheaper[0]?.gives || !r.cheaper.length)) plan(r);
   else if (q === 'cheaper') ways(r);
+  else if (r.month) ask('dates', '', r);
   else if (q === 'aim' || q === 'elder' || q === 'people' && !told.includes('people')) ask(q, '', r);
   else if (q === 'hotel' && r.pair?.length && key === 'wish') ask('hotel', '', r);
-  else if (from === 'full') show('full');
+  else if (from === 'full' || r.view === 'full') show('full');
   else if (note) { answer(''); $('result').querySelector('.parts').after(el('p', 'small', cap(note) + '.')); }
   else answer(bill.missing.length || !was || key && key !== 'wish' ? '' : short(r.text));
   $('text').focus({ preventScroll: true });
