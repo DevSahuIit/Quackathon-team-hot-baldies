@@ -1,4 +1,9 @@
-"""Airports we know: city -> codes, other names, position of the first airport, and what the airport is called."""
+"""Airports we know: city -> codes, other names, position of the first airport, and what the airport is called.
+
+The list below is checked by hand, for India. learn() adds any other place in the world to the same tables, from world.py."""
+import re
+from . import world
+
 AIR = {
     'Delhi': ('DEL DXN HDO', 'new delhi|new_delhi|new-delhi|delhi'), 'Goa': ('GOI GOX', 'goa'), 'Mumbai': ('BOM NMI', 'navi mumbai|mumbai'),
     'Jaipur': ('JAI', 'jaipur'), 'Srinagar': ('SXR', 'srinagar'), 'Chennai': ('MAA', 'chennai'), 'Kochi': ('COK', 'kochi|cochin'),
@@ -21,6 +26,53 @@ SPOT = {'DEL': (28.556, 77.100), 'DXN': (28.176, 77.610), 'HDO': (28.708, 77.358
 NAME = {'GOI': 'Goa Dabolim (GOI, south)', 'GOX': 'Goa Mopa (GOX, north)', 'DEL': 'Delhi (DEL)', 'DXN': 'Noida (DXN)', 'BOM': 'Mumbai (BOM)', 'NMI': 'Navi Mumbai (NMI)'}
 GATE = {'Munnar': 'Kochi', 'Gangtok': 'Bagdogra', 'Darjeeling': 'Bagdogra', 'Gulmarg': 'Srinagar', 'Pahalgam': 'Srinagar', 'Rishikesh': 'Dehradun', 'Mussoorie': 'Dehradun'}
 STAY = {'Goa': 'Calangute'}  # the area we price the room and the ride for, when a place is a whole state
+
+FIXED = frozenset({*AIR, *GATE})  # the names a message may use anywhere. Learned names count only where a place is expected: Nice is also a word
+LAND, WHERE = {}, {}  # learned places: country code, position
+VERSION = [0]  # goes up when a place is learned, so that the readers in fares.py know the new name
+
+
+def country(place):
+    return LAND.get(place, 'IN')
+
+
+def level(place):
+    """How dear a country is next to India, from the World Bank, and the year. None when it is not known."""
+    here, india = world.LAND[country(place)], world.LAND['IN']
+    return (here[3] / india[3], here[4]) if here[3] else None
+
+
+def _words(*names):
+    return '|'.join(re.escape(w).replace(r'\ ', '[ _-]') for w in sorted({w for n in names for w in (n.lower(), world.plain(n))} - {''}, key=len, reverse=True))
+
+
+def _add(city, codes_, words, land, spot):
+    AIR[city], LAND[city], WHERE[city] = (' '.join(codes_), words), land, spot
+    for c in codes_:
+        a = world.PORT[c]
+        SPOT.setdefault(c, (a['lat'], a['lon'])); NAME.setdefault(c, f"{a['name'].replace(' International', '').replace(' Airport', '')} ({c})")
+
+
+def learn(p):
+    """Put a place from world.look() into the tables. Returns its name here, or None when no airport with scheduled flights is near."""
+    if not p['airports']: return None
+    name = p['asked'].title() if world.plain(p['asked']) == p['asked'].lower() else p['name']
+    if p.get('shared'): name += f", {p['region'] if p['code'] == 'US' and p['region'] else p['country']}"  # Birmingham, Alabama
+    if name in FIXED or name in LAND: return name
+    words = _words(p['asked'], p['name'])
+    if p['own']: _add(name, p['airports'], words, p['code'], p['spot'])
+    else:  # no airport of its own: the city of the nearest big one
+        city = next((n for n, v in AIR.items() if p['airports'][0] in v[0].split()), None)
+        if not city:
+            a = world.PORT[p['airports'][0]]
+            city = re.split(r'[(,/]', a['city'] or a['name'])[0].strip()
+            if city in AIR: city += f' ({a["code"]})'
+            spot = (a['lat'], a['lon'])
+            more, own = world.ports(city, spot, a['country'])
+            _add(city, more if own else p['airports'], _words(city), p['code'], spot)
+        GATE[name], LAND[name], WHERE[name] = city, p['code'], p['spot']
+    VERSION[0] += 1
+    return name
 
 
 def codes(city):

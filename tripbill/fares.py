@@ -4,7 +4,7 @@ Only row layouts we have seen are read. Each price belongs to one date. The dire
 else from the last "X to Y" before it, else from the address of the page."""
 import datetime as D
 import re
-from . import services as S
+from . import places, services as S
 from .places import AIR, codes
 
 OLDEST = 14  # days: older copies of a page are refused
@@ -15,12 +15,24 @@ _M = r'(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*'
 _Y = r"(?:,?\s+(?:20\d\d(?!\d)|2[5-9](?![\d,:])))?"
 DATE = rf'(?:\b{_W},?\s+)?(?:(?<!\d)\d{{1,2}}(?:st|nd|rd|th)?\s+{_M}\b{_Y}|\b{_M}\.?\s+\d{{1,2}}(?!\d){_Y})(?:,\s*{_W})?'
 PRICE = r'(?:₹|\bRs\.?|\bINR)\s?\d[\d,]*(?:\.\d+)?'
-CITY = {n: re.compile(rf'(?<![a-z])(?:{v[1]})(?![a-z])', re.I) for n, v in AIR.items()}
-CODE = {c: n for n, v in AIR.items() for c in v[0].split()}
-_any = '|'.join(v[1] for v in AIR.values())
-PAIR = re.compile(rf'(?<![a-z])({_any})\s*(?:\([^)]{{2,12}}\))?\s*(?:to|→|–|->|-)\s*({_any})(?![a-z])', re.I)
-# a route with a place we do not know: "Delhi - Dubai", "Frankfurt to Goa". Ordinary words before or after "to" are not places.
-OTHER = re.compile(rf'(?<![A-Za-z])((?i:{_any}))\s*(?:\([^)]{{2,12}}\))?\s+(?:to|-|–)\s+([A-Z][a-z]+)|(?<![A-Za-z])([A-Z][a-z]+)\s+(?:to|-|–)\s+((?i:{_any}))(?![a-z])')
+CITY, CODE, _built = {}, {}, [None]
+
+
+def names():
+    """The patterns for every place in the tables, made again when places.learn() added one."""
+    global _any, PAIR, OTHER
+    if _built[0] == places.VERSION[0]: return
+    CITY.update({n: re.compile(rf'(?<![a-z])(?:{v[1]})(?![a-z])', re.I) for n, v in AIR.items() if n not in CITY})
+    for n, v in AIR.items():
+        for c in v[0].split(): CODE.setdefault(c, n)
+    _any = '|'.join(v[1] for v in AIR.values())
+    PAIR = re.compile(rf'(?<![a-z])({_any})\s*(?:\([^)]{{2,12}}\))?\s*(?:to|→|–|->|-)\s*({_any})(?![a-z])', re.I)
+    # a route with a place we do not know: "Delhi - Dubai", "Frankfurt to Goa". Ordinary words before or after "to" are not places.
+    OTHER = re.compile(rf'(?<![A-Za-z])((?i:{_any}))\s*(?:\([^)]{{2,12}}\))?\s+(?:to|-|–)\s+([A-Z][a-z]+)|(?<![A-Za-z])([A-Z][a-z]+)\s+(?:to|-|–)\s+((?i:{_any}))(?![a-z])')
+    _built[0] = places.VERSION[0]
+
+
+names()
 NO_PLACE = set('Flight Flights Fly Flying Welcome Travel Trip Trips Back Cheap Cheapest Guide Fare Fares Ticket Tickets Return Book Booking How Way Distance Route Routes '
                'Airport Airlines Air India Express Indi Indigo Akasa Time Schedule Status Non Direct One Best Hotels Search Find View Check Next Get Search Holiday Compare '
                'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec January February March April June July August September October November December Mon Tue Wed Thu Fri Sat Sun'.split())
@@ -130,6 +142,8 @@ def other_routes(text):
 def page_fares(url, text, a, b, want, today=None):
     """Every fare on a seller's page that clearly runs from a to b."""
     today = today or D.date.today()
+    names()
+    least, most = (1200, 60000) if places.country(a) == places.country(b) == 'IN' else (1500, 400000)  # outside this it is a fee, a discount or a group
     if re.search(r'round-?trip|return-flight', url, re.I) or old_page(url, text, want, today):
         return []
     text = MENU.sub(lambda m: ' ' * len(m[0]), text)
@@ -156,7 +170,7 @@ def page_fares(url, text, a, b, want, today=None):
             return
         used.append(m.span())
         d, v = read_date(day, want), rupees(price)
-        if d and 1200 <= v <= 60000 and (own or way(m.start())) == (a, b) and not NOT_A_FARE.search(near_words(text, *m.span())) \
+        if d and least <= v <= most and (own or way(m.start())) == (a, b) and not NOT_A_FARE.search(near_words(text, *m.span())) \
                 and (own or not under_bad_heading(m.start())):
             ago = re.search(r'^\W*Seen:\s*(\w+ \w+ ago)', text[m.end():m.end() + 40], re.I)
             out.append(dict(rs=v, day=d, airport=airport or from_url, by_address=not airport and bool(from_url), quote=m[0][:140], seen=f'"Seen: {ago[1]}"' if ago else None))
