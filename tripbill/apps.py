@@ -8,6 +8,7 @@ from . import services as S
 
 PROGRAM = Path(os.environ.get('PRODUCK_HOME') or '~/.produck').expanduser() / 'bin' / 'produck'
 ON = [False]  # the page turns it on. A test never does, so it cannot spend anything
+FAILED = {}  # service: (time, whether the account is empty) of its last failed call. So "nothing found" and "could not look" stay two different things
 _lock, _wait, _it, _n = threading.Lock(), {}, [None], [0]
 
 
@@ -58,6 +59,16 @@ def start():
 def _file(tool, args): return S.SAVED / ('app-' + hashlib.sha256(json.dumps([tool, args], sort_keys=True).encode()).hexdigest()[:20] + '.json')
 
 
+def empty():
+    """The linked account had no credits in the last two minutes. Produck asks not to try again at once."""
+    return any(hard and time.time() - at < 120 for at, hard in FAILED.values())
+
+
+def down(service):
+    """This service could not be asked just now: 'google', 'ignav', 'serpapi'."""
+    return empty() or service in FAILED and time.time() - FAILED[service][0] < 40
+
+
 def whole(text):
     """The data in an answer. Produck cuts a long one at 50,000 characters: then the entries of its first list that arrived complete, marked as cut."""
     read = json.JSONDecoder().raw_decode
@@ -80,7 +91,7 @@ def run(tool, args, seconds=9):
     file = _file(tool, args)
     if S.mode() == 'mix' and file.exists(): return json.loads(file.read_text())['answer']
     if S.mode() == 'saved' and (file.exists() or not (tool.startswith('GOOGLE_MAPS') and S.asks())): return json.loads(file.read_text())['answer'] if file.exists() else None  # TRIPBILL_ASK=live: places are asked for, prices are not
-    if not ON[0]: return None
+    if not ON[0] or empty(): return None
     t0, out, why = time.time(), None, None
     try:
         p = _program(seconds)
@@ -90,6 +101,8 @@ def run(tool, args, seconds=9):
         if text.startswith('Produck ran ') and '{' in text: out = whole(text[text.index('{'):])
         else: why = text[:200] or 'no answer in time'
     except (OSError, ValueError) as e: why = type(e).__name__
+    if out is None: FAILED[tool.split('_')[0].lower()] = (time.time(), 'out of credits' in (why or '').lower())
+    else: FAILED.pop(tool.split('_')[0].lower(), None)
     with S._lock: S.CALLS.append(dict(service=tool.split('_')[0].lower(), seconds=round(time.time() - t0, 1), ok=out is not None, status=200 if out is not None else 0, why=why))
     if out is not None and S.mode() in ('save', 'mix') or out is not None and tool.startswith('GOOGLE_MAPS') and S.mode() == 'saved': S.SAVED.mkdir(exist_ok=True); file.write_text(json.dumps(dict(tool=tool, asked=args, at=time.strftime('%Y-%m-%d %H:%M'), answer=out), ensure_ascii=False))
     return out

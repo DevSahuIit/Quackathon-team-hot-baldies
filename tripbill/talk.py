@@ -344,7 +344,7 @@ def read_dates(x, trip, today):
     if m:
         a = _date({'e': 5, 's': 5, 'b': 5, 'm': 15, 'l': 25}[m[1][0]] if m[1] != 'end of' else 25, m[2], None, today)
         return a, a + D.timedelta(nights)
-    day, year = r'(\d{1,2})(?:st|nd|rd|th)?', r'(?:,?\s+(20\d\d))?'
+    day, year = r'(\d{1,2})(?:st|nd|rd|th)?', r'(?:,?\s+(20\d\d)(?![\d,]*\d))?'
     til = r'\s*(?:to|-|–|until|till|and)\s*'
     stay = re.search(rf'\b{NUM}\s+nights?\b', x)
     two = re.search(rf'\b{day}\s+{MONTH}{year}{til}{day}\s+{MONTH}{year}', x)
@@ -395,7 +395,7 @@ LONG = 'January February March April May June July August September October Nove
 
 def bad_day(x, today):
     """'31 February' when a day is named that does not exist, else None."""
-    day, year = r'(\d{1,2})(?:st|nd|rd|th)?', r'(?:,?\s+(20\d\d))?'
+    day, year = r'(\d{1,2})(?:st|nd|rd|th)?', r'(?:,?\s+(20\d\d)(?![\d,]*\d))?'
     til = r'\s*(?:to|-|–|until|till|and)\s*'
     named = [(d, m[3], m[4]) for m in re.finditer(rf'\b(?:{day}{til})?{day}\s+(?:of\s+)?{MONTH}\b{year}', x) for d in (m[1], m[2]) if d]
     named += [(d, m[1], m[4]) for m in re.finditer(rf'\b{MONTH}\s+{day}(?!\d)(?:{til}{day}(?!\d)(?!\s+{MONTH}))?{year}', x) for d in (m[2], m[3]) if d]
@@ -494,7 +494,7 @@ def read_budget(x, waiting):
     if ask.seen(x) or ask.nightly(x): return None
     if waiting == 'budget' and re.fullmatch(r"\W*(?:no|none|nope|not really|no (?:budget|idea|limit)|skip|(?:i am |i'm )?(?:not sure|flexible)(?: yet)?|(?:i )?(?:don't|do not) (?:know|have one)(?: yet)?|any(?:thing)?|open|whatever|what (?:do|would) you (?:suggest|recommend|think)|you (?:choose|decide))\W*", x):
         return False
-    m = re.search(r'(₹|\brs\.?|\binr|budget|under|below|within|at most|max(?:imum)?)\D{0,12}(\d[\d,]*(?:\.\d+)?)\s*(k\b|thousand|lakhs?|lacs?|l\b)?(?!\s*(?:people|night|day|person|adult))', x) \
+    m = re.search(r'(₹|\brs\.?|\binr|budget|under|below|within|at most|max(?:imum)?|(?:i|we) (?:only |just )?have (?:only |just |got )?(?:about |around )?(?=\d[\d,]{3,}))\D{0,12}(\d[\d,]*(?:\.\d+)?)\s*(k\b|thousand|lakhs?|lacs?|l\b)?(?!\s*(?:people|night|day|person|adult))', x) \
         or (re.search(r'()(\d[\d,]*(?:\.\d+)?)\s*(k\b|thousand|lakhs?|lacs?|rupees|rs\b)', x)) or re.search(r'()(\d[\d,]{3,})()\s*(?:each|per person|per head|a head|a person|pp)\b', x) \
         or (waiting == 'budget' and (re.fullmatch(r'()\W*(\d[\d,]*(?:\.\d+)?)()\W*', x) or re.search(r'()\b(?!20\d\d\b)(\d[\d,]{3,})()\b', x)))
     if not m:
@@ -838,16 +838,49 @@ def say(state, text, choice=None):
     text = bare_.plain(text, '|'.join(f'(?:{p.pattern})' for p in CITY.values()), not state['trip']['to'], state['waiting'] == 'from')
     if re.search(r'weekend|\bafter\b', text.lower()): text = bare_.weekend(text.lower(), state['today'])
     from . import wants  # it needs this file too
+    if not state['bill']:
+        text = wants.tidy(text.lower()) if wants.tidy(text.lower()) != text.lower() else text
+        if not state['trip']['to'] and re.search(wants.IDEA, text.lower()) and not read_places(re.sub(r'\b(?:near|around|close to|from) [a-z ]+', ' ', text.lower()))[1] and (r := _ideas(state, text)): return r
     better, r = wants.read(state, text)
-    asked = state['waiting'] == 'budget' and not state['bill'] and not state.get('open')
+    held = state['bill']; was = state['bill'] and (state['bill']['trip']['from'], state['bill']['trip']['to'])
+    asked = state['waiting'] if not state['bill'] and not state.get('open') else None
     r = dict(_ask(state, ''), **r) if r else _small(state, better or text) or _message(state, better or text, choice)
-    if asked and state['waiting'] == 'budget' and not state['bill'] and not state.get('open') and not re.search(r'\d|\b(?:yes|yeah|yep|sure|ok|okay|i do)\b', text.lower()) and read_people(text.lower(), 'people') is None and not re.search(rf'\b(?:{NUM})\b', text.lower()):  # no budget in the answer: the question is not put twice, the price comes without one
+    one = state.get('open')
+    if one and isinstance(one[2], list) and len(one[2]) == 1 and r['text'].endswith('Do you mean that one?') and 'India' in one[2][0]['label'] and one[2][0]['label'].split(' (')[0].split(',')[0].lower() in text.lower():  # only one place in the country has this name: take it, and say so
+        state['note'] = f"I take {one[2][0]['label']}."; r = _message(state, 'yes')
+    if asked == state['waiting'] == 'people' and not state['bill'] and not state.get('open') and not re.search(rf'\d|\b(?:{NUM}|yes|family|friends|group|parents|kids|children|wife|husband|partner)\b', text.lower()):  # the same for the people: two, and it is said
+        state['note'] = 'I plan for 2 people. Say so if you are more or fewer.'; r = _message(state, '2 people'); state['waiting'] = r['question']
+    elif asked == state['waiting'] == 'budget' and not state['bill'] and not state.get('open') and not re.search(r'\d|\b(?:yes|yeah|yep|sure|ok|okay|i do)\b', text.lower()) and read_people(text.lower(), 'people') is None and not re.search(rf'\b(?:{NUM})\b', text.lower()):  # no budget in the answer: the question is not put twice, the price comes without one
         r = _message(state, 'not sure')
+    if state['bill'] and re.match('I do not check hostels', r['text']) and (m := wants.last(state, text)): r = {**_ask(dict(state, waiting=None), ''), 'question': state['waiting'], **m}
     if state['bill'] and r['text'].startswith('I did not understand'):
         x = text.lower()
-        r = _about(state, text) or _topic(state, text) or (_web(state, text) if re.search(guide.ASKED, x) and len(x.split()) > 2 and not re.search(guide.NOT, x) else None) or dict(r, text=_nearest(state, text) + (' ' + state['q'] if state['waiting'] and not state.get('open') else ''))
+        r = _about(state, text) or _topic(state, text) or ((m := wants.last(state, text)) and {**_ask(dict(state, waiting=None), ''), 'question': state['waiting'], **m}) or (_web(state, text) if re.search(guide.ASKED, x) and len(x.split()) > 2 and not re.search(guide.NOT, x) else None) or dict(r, text=_nearest(state, text) + (' ' + state['q'] if state['waiting'] and not state.get('open') else ''))
+    t = state['trip']  # no flight to this place: nobody is left with a hole in the plan, when a train or a bus goes there, also with a change
+    from . import apps as apps_
+    if r['bill'] and {'flight_out', 'flight_back'} <= set(r['bill']['missing']) and was != (t['from'], t['to']) and not t['by'] and places.country(t['from']) == places.country(t['to']) == 'IN':
+        way = min((g for g in (B.ground.fare(k, t['from'], t['to'], B.memo) for k in ('train', 'bus')) if g), key=lambda g: g['likely'] * (1 if (g['hours'] or 0) <= 24 else 1.3), default=None)
+        if way:
+            state['note'] = f"{'I cannot check flights just now' if apps_.down('ignav') else 'I find no flight'} from {t['from']} to {t['to']}{'' if apps_.down('ignav') else ' for these days'}, so I plan this way."
+            waiting = state['waiting']; r = dict(_message(state, 'by bus' if way['kind'] == 'bus' else 'by AC train'), choices=r.get('choices')); state['waiting'] = r['question'] = state['waiting'] or waiting
+    g, h = ((b or {}).get('trip', {}).get('ground') or {} for b in (r['bill'], held))
+    if g.get('tight') and g['tight'] != h.get('tight'): state['note'] = f"{state.get('note', '')} {g['tight']}".strip()
     if note := state.pop('note', ''): r = dict(r, text=f"{note} {r['text']}")
     return dict(r, must=str(state['must'][1]) if state.get('must') else None, keep=sorted(state.get('keep') or ()), gap=state.get('gap', '') if state['waiting'] == 'cheaper' else '', cheaper=[{k: o[k] for k in ('label', 'total', 'saves', 'note', 'brief', 'say', 'gives', 'level', 'plan', 'over') if k in o} for o in (state.get('offers') or []) if state['waiting'] == 'cheaper'])
+
+
+def _ideas(state, text):
+    """No place is named: four that fit, to choose from. The rest of the sentence is kept."""
+    from . import wants
+    x = text.lower(); frm = next((c for m in [re.search(r'\b(?:near|around|close to|from) (?P<c>[a-z ]+)', x)] if m for c in [read_places('from ' + m['c'])[0]] if c), None)
+    names = wants.ideas(text, frm, state['trip']['go'])
+    if len(names) < 2: return None
+    rest = re.sub(wants.IDEA, ' ', re.sub(r'\b(?:near|around|close to) (?=[a-z])', 'from ', x)); _message(state, rest if frm else rest + ' ')
+    if 'weekend' in x and 'dates' not in state['told']:
+        day = state['today'] + D.timedelta(3); state['trip']['go'] = day + D.timedelta((4 - day.weekday()) % 7); state['trip']['back'] = state['trip']['go'] + D.timedelta(2); state['told'].add('dates')
+    if frm: state['trip']['from'] = frm; state['told'].add('from')
+    state.update(waiting='to', q='Which one do you like?', open=None)
+    return dict(text=f"These would fit: {', '.join(names)}. Which one do you like? You can also name another place.", question='to', bill=None, changed=[], calls=1, ideas=names, must=None, keep=[], gap='', cheaper=[])
 
 
 def _small(state, text):
@@ -946,6 +979,9 @@ def _own(state, x):
         k = next((g for g in m.groups() if g), 'a'); k = 1 if k in ('a', 'one') else _n(k); back = t['back'] - D.timedelta(k)
         return _message(state, f"{t['go']:%-d %B %Y} to {back:%-d %B %Y}") if back > t['go'] else _ask(state, 'One night is the shortest stay I price.')
     if has(rf"(?:not (?:to )?|(?:bored|tired|sick) of ){t['to'].lower()}\W*$|(?:somewhere|some ?place|anywhere|another place|other place|different place) (?:else|cold\w*|warm\w*|hot|cheap\w*|near\w*|quiet\w*|different|other)|(?:another|other|different) (?:place|city|destination)") and not has('hotel|room') and not has(rf"(?:but|to|go) (?!{t['to'].lower()})({_KNOWN})"):
+        from . import wants
+        names = [n for n in wants.ideas(f"{x}, but not {t['to']}", t['from'], t['go']) if n != t['to']] if S.asks() else []
+        if len(names) > 1: return _ask(state, f"These would fit: {', '.join(names)}. Say \"to {names[0]}\", and I price it with the same days and people.")
         return _ask(state, f"Then name the place, for example \"to Manali\", and I price it with the same days and people. I do not choose places myself.")
     if m := re.fullmatch(r"\W*(?:can you |could you |please )?(?:do|make|get|manage|fit|finish|bring|keep)(?: it| this| that| everything)? (?:in|for|within|under|to) (\d\d?\d?)(?: ?k)?(?: only| max| please)?\W*", x):
         if (t['budget'] or 0) >= 1000: state['note'] = f'I read {m[1]} as {_rs(int(m[1]) * 1000)}.'; _message(state, f'budget {int(m[1]) * 1000}'); return _message(state, 'find a way')
@@ -1448,7 +1484,7 @@ def _say(state, text, choice=None, given=None):
         if pair and not frm and not to and all(bare(w) for w in pair.groups()): seen += [(r, bare(w).title()) for r, w in zip(('from', 'to'), pair.groups())]  # "Dubai to Bangkok": neither is on our list
         if not seen and not frm and not to and not state['bill'] and bare(x): seen = [('to?', bare(x).title())]
         for role, name in seen:
-            sure, role = role != 'to?' or (None if not state['bill'] and bare(x) == name.lower() and len(name) > 5 else False), role.strip('?')  # None: only a name was typed, so a near spelling is offered
+            sure, role = role != 'to?' or waiting == 'to' and bare(x) == name.lower() or (None if not state['bill'] and bare(x) == name.lower() and len(name) > 5 else False), role.strip('?')  # None: only a name was typed, so a near spelling is offered
             if role in given or state['bill'] and sights.where(name, state['trip']['to']): continue
             got, words, more = find(name, x, sure=sure)
             if got: given[role] = got; continue

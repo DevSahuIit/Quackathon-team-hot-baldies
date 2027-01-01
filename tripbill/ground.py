@@ -4,7 +4,7 @@ A page says what a class costs on this route, not what is free on one day, so th
 import re
 from statistics import median_low
 
-from . import fares, places, services as S
+from . import change, fares, places, services as S
 
 KINDS = {'train': ('AC train (3A)', ('3A', 'CC')), 'second': ('AC train, 2 tier (2A)', ('2A',)), 'first': ('AC train, first class (1A)', ('1A',)), 'sleeper': ('Sleeper train, no AC (SL)', ('SL',)), 'bus': ('Bus', ())}
 RUPEE = r'(?:₹|Rs\.?|INR)\s?'
@@ -52,6 +52,13 @@ def query(kind, a, b):
 
 
 def fare(kind, a, b, memo):
+    """The direct way, or the best one with a change when no page sells a direct one."""
+    found = direct(kind, a, b, memo)
+    if found or places.country(a) != 'IN' or places.country(b) != 'IN': return found
+    return memo(('change', kind, a, b), lambda: change.fare(kind, a, b, lambda k, x, y: direct(k, x, y, memo)))
+
+
+def direct(kind, a, b, memo):
     """{likely, low, high, sites, hours, url, quote}. None when no page has a fare, or for another country."""
     if places.country(a) != 'IN' or places.country(b) != 'IN': return None
     pages = memo(('ground', kind == 'bus', a, b), lambda: S.exa(query(kind, a, b), 5, 6000))

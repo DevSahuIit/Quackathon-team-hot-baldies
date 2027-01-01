@@ -396,3 +396,5 @@ h1, .lead, .small { text-wrap: balance; }
 @keyframes fresh { 0% { background: #f6e3b0; transform: translateX(-8px); } 25% { transform: none; } 100% { background: #f6e3b000; } }
 .whole { display: flex; justify-content: space-between; align-items: baseline; margin-top: 10px; padding-top: 12px; border-top: 2px solid #21409a; }
 .whole span { font-size: 14px; color: var(--soft); } .whole b { font-size: 25px; font-weight: 700; }
+.place.first { flex-wrap: wrap; } .place .day { flex: 0 0 100%; padding-top: 10px; color: #21409a; } .place.first .name { flex: 1; }
+.hint.warn { color: #8a2440; margin-inline: 0; max-width: none; text-align: left; }

@@ -52,7 +52,7 @@ def answer(m):
         r['known'] = {k: str(t[k]) if k in ('go', 'back') else t[k] for k in ('from', 'to', 'go', 'back', 'people', 'budget', 'style')}; r['told'] = sorted(CHATS[chat]['told'])
         r['choice'], r['unsure'] = CHATS[chat]['choice'], CHATS[chat]['unsure']
         r['saved'] = S.mode() == 'saved'
-        r['no_credits'] = S.no_credits()
+        r['no_credits'] = S.no_credits() or apps.empty()
         return r
 
 

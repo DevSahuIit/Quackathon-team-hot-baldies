@@ -38,7 +38,7 @@ def ways(state, lock):
         known = mine and all(l['likely'] is not None for l in mine)
         if not known and kind != now: continue
         g = new['trip']['ground'] or {}; l = mine[0]; fit = new.get('fit')
-        out.append(dict(kind=kind, icon=ICON.get(kind, 'train'), name=name, rs=2 * round((300 + new['trip']['road'] * B.KM_CAR[0]) * -(-t['people'] // 4)) if kind == 'road' else sum(x['likely'] for x in mine) if known else None, hours=g.get('hours'), total=new['total']['likely'] if not new['missing'] else None, guess=l['label'] == 'assumed', now=kind == now, say=say,
+        out.append(dict(kind=kind, icon=ICON.get(kind, 'train'), name=name if not g.get('via') else g['name'], via=g.get('via'), rs=2 * round((300 + new['trip']['road'] * B.KM_CAR[0]) * -(-t['people'] // 4)) if kind == 'road' else sum(x['likely'] for x in mine) if known else None, hours=g.get('hours'), total=new['total']['likely'] if not new['missing'] else None, guess=l['label'] == 'assumed', now=kind == now, say=say,
                         page=l['source'] if str(l['source']).startswith('http') else None, quote=l['quote'], km=new['trip']['road'] or None, flights=[_flight(fit[k]) for k in ('out', 'back')] if kind == 'plane' and fit else []))
     return out
 
@@ -50,11 +50,11 @@ def _search(text, n):
     return [p for p in (apps.run(guide.MAPS, dict(textQuery=text, maxResultCount=n, fieldMask=guide.FIELDS), 6) or {}).get('places') or [] if 'latitude' in (p.get('location') or {}) and (p.get('displayName') or {}).get('text')]
 
 
-def near(state, kind, own=''):
+def near(state, kind, own='', most=6, hotel=True):
     """own: words of the person instead of one of our kinds. {from, places, map}: places of one kind near the hotel, with rating, hours on the first day, distance and a link for the route. map: the same search on the map, which always works."""
     b = state.get('bill')
     if not b or kind not in NEAR and not own: return dict(places=[])
-    to, (words, reach), h = b['trip']['to'], NEAR.get(kind) or (own, 60), cheaper.named(b)
+    to, (words, reach), h = b['trip']['to'], NEAR.get(kind) or (own, 60), hotel and cheaper.named(b)
     city, land = guide.middle(to), ', India' if places.country(to) == 'IN' else ''
     spot = lambda p: (p['location']['latitude'], p['location']['longitude'])
     base, name = city, to
@@ -66,10 +66,11 @@ def near(state, kind, own=''):
     out = dict(start=name, places=[], map=link('search', query=f'{words} near {place}'))
     if not base: return out  # without a middle we could not tell a place in another country
     day = D.date.fromisoformat(b['trip']['go'])
-    for p in B.memo(('near', own or kind, place), lambda: _search(f'{words} near {place}', 14)) or []:
+    for p in B.memo(('near', own or kind, place), lambda: _search(f'{words} near {place}', 20)) or []:
         km, hours, n = B.road_km(base, spot(p)), guide._open(p, day), p['displayName']['text']
         if km > reach or p.get('businessStatus', 'OPERATIONAL') != 'OPERATIONAL' or p.get('rating', 0) < 3.9 or p.get('userRatingCount', 0) < 40 or h and n == h['name']: continue
-        out['places'].append(dict(name=re.sub(r'[^\w\s.,&\'’()/:+!-]', '', n).strip() or n, rating=p['rating'], votes=p['userRatingCount'], km=km, hours='' if not hours else 'always open' if hours[1] - hours[0] >= 24 else f'{guide._clock(hours[0])} to {guide._clock(hours[1])}',
+        out['places'].append(dict(name=re.sub(r'[^\w\s.,&\'’()/:+!-]', '', n).strip() or n, at=spot(p), rating=p['rating'], votes=p['userRatingCount'], km=km, hours='' if not hours else 'always open' if hours[1] - hours[0] >= 24 else f'{guide._clock(hours[0])} to {guide._clock(hours[1])}',
                                   url=p['googleMapsUri'] if str(p.get('googleMapsUri', '')).startswith('https://maps.google.com/') else None, route=link('dir', origin=place, destination=f"{n}, {to}", travelmode='walking' if km <= 1 else 'driving')))
-    out['places'] = (out['places'] if own else sorted(out['places'], key=lambda p: .25 * min(p['km'], 20) - p['rating']))[:6]  # a well rated place near by first: four kilometres weigh as much as one star
+    if own and h and not out['places'] and name != to: return near(state, kind, own, most, False)  # nothing round the hotel: round the middle of the town
+    out['places'] = (out['places'] if own else sorted(out['places'], key=lambda p: .25 * min(p['km'], 20) - p['rating']))[:most]  # a well rated place near by first: four kilometres weigh as much as one star
     return out

@@ -53,7 +53,7 @@ r = T.say(s, 'What if we go a week later?'); ok('a week later searches again', r
 r = T.say(s, 'budget 50000 per person'); ok('budget per person', r['bill']['budget']['amount'], 100000); ok('it says the sum', '₹1,00,000 for all' in r['text'])
 r = T.say(s, 'what if we are 3?'); ok('budget per person grows', r['bill']['budget']['amount'], 150000); T.say(s, '2 people')
 r = T.say(s, 'we are 2 adults and 1 child'); ok('it repeats what it heard', 'Now 3 people.' in r['text'] and 'priced as adults' in r['text'])
-r = T.say(s, 'what about the train?'); ok('trains', 'not checked' in r['text'] and r['calls'] == 0)
+r = T.say(s, 'what about the train?'); ok('trains', 'no train fare' in r['text'] and 'Instead' in r['text'])
 for said, name in (('Bangalore to Singapore', 'Singapore'), ('Trip to Paris from Delhi', 'Paris'), ('from Paris to Goa', 'Paris'), ('Goa to Paris', 'Paris'), ('I want to go to Dubai 8 to 12 January', 'Dubai'), ('Plan a trip to New York for 2 people', 'New York'), ('Dubai from Mumbai 8 to 12 January', 'Dubai'), ('take me to Vietnam', 'Vietnam')):
     q = T.start(TODAY); r = T.say(q, said); ok(f'{said}: named, and no other trip', name in r['text'] and r['bill'] is None and r['calls'] == 0)
 q = T.start(TODAY); one = T.say(q, 'planning Goa'); r = T.say(q, 'what about going to Thailand instead'); ok('the trip on the page stays', 'Thailand' in r['text'] and r['bill'] is one['bill'] and 'kept the trip' in r['text'])

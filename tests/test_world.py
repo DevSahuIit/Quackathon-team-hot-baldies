@@ -122,16 +122,17 @@ if __name__ == '__main__':
     r = one('amarnath'); ok('Amarnath is no suburb of Mumbai', r['kind'] == 'which' and 'Ladakh' in r['options'][0]['label'] and len(r['options']) == 2)
     ok('Periyar is not simply Erode', one('periyar')['kind'] == 'which'); ok('a place on the equator', one('galapagos')['kind'] != 'failed')
     s, r = chat('Delhi to Zion National Park ' + DATES); ok('Zion National Park is not Jerusalem', r['bill'] is None and 'Utah' in r['text']); r = T.say(s, 'yes'); ok('and yes plans it', r['bill'] and 'Zion' in s['trip']['to'])
-    for q, land in (('Machu Picchu', 'Peru'), ('Auli', 'India'), ('Cappadocia', 'Turkey')):
+    for q, land in (('Machu Picchu', 'Peru'), ('Cappadocia', 'Turkey')):
         s, r = chat(f'Delhi to {q} ' + DATES); ok(f'{q} is asked, in {land}', r['bill'] is None and 'Do you mean that one' in r['text'] and land in r['text'] and 'Antarctica' not in r['text'] and 'Norway' not in r['text'])
         r = T.say(s, 'yes'); ok(f'and yes plans {q}', r['bill'] and r['bill']['trip']['place_by'] == 'Wikipedia' and P.country(s['trip']['to']) == {'Peru': 'PE', 'India': 'IN', 'Turkey': 'TR'}[land])
+    s, r = chat('Delhi to Auli ' + DATES); ok('Auli, the only one in India, is taken at once and said', r['bill'] and r['text'].startswith('I take Auli') and r['bill']['trip']['place_by'] == 'Wikipedia')
     for q, w in (('Green Park Kanpur', 'Kanpur'), ('Old Town Prague', 'Prague'), ('Queen Victoria Market Melbourne', 'Melbourne')):
         s, r = chat(f'trip to {q} ' + DATES); ok(f'{q}: the city is asked', r['bill'] is None and f'I know {w}' in r['text']); r = T.say(s, 'yes'); ok(f'and yes plans {w}', r['bill'] and s['trip']['to'].startswith(w))
     s, r = chat('Delhi to Golden Gate Bridge ' + DATES + ' for 2'); ok('Golden Gate Bridge is not the town Golden Gate', r['bill'] is None)
     s, r = chat('Delhi to Goa ' + DATES + ' for 2', 'go to bed early'); ok('going to bed is no trip', s['trip']['to'] == 'Goa' and 'Bed' not in r['text'])
     s, r = chat('trip to New York Marathon ' + DATES); ok('the city at the beginning is asked too', r['bill'] is None and 'I know New York' in r['text'])
     for q, w in (('Nalanda', 'Bihar'), ('Gateway of India', 'Mumbai'), ('Great Barrier Reef', 'Queensland')):
-        s, r = chat(f'Delhi to {q} ' + DATES); ok(f'{q} is offered first', r['bill'] is None and w in r['text'].split('2. ')[0])
+        s, r = chat(f'Delhi to {q} ' + DATES); ok(f'{q} is taken, and that is said, when only one place in India has this name; else it is offered first', (r['text'].startswith('I take ') or r['bill'] is None) and w in r['text'].split('2. ')[0])
     ok('LA is Los Angeles', chat('Delhi to LA ' + DATES)[0]['trip']['to'] == 'Los Angeles'); ok('but La Paz is not', 'Los Angeles' not in str(chat('Delhi to La Paz ' + DATES)[0]['trip']['to']))
     s, r = chat('Delhi to Goa ' + DATES + ' for 2', 'go to school'); ok('school is no trip', s['trip']['to'] == 'Goa' and 'Missouri' not in r['text'])
     for q in ('what about mathura from delhi?', 'how about mathura from delhi', 'and mathura from delhi?', 'lets do mathura, from delhi', 'what about mathura from delhi for 2', 'actually, mathura from delhi'):

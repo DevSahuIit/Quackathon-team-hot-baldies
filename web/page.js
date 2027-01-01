@@ -382,7 +382,7 @@ function travel() {
       const end = el('span', 'num', x.rs === null ? '' : (x.guess ? 'about ' : '') + rs(x.rs), x.rs === null ? null : el('small', '', bill.trip.people === 1 ? 'there and back' : `all ${bill.trip.people}, there and back`));
       const row = el('div', 'class' + (x.now ? ' on' : ''), name, end, x.now ? el('span', 'mine', 'In your plan') : button('take', 'Choose', () => send(x.say)));
       return row;
-    }), el('p', 'hint', shown === 'plane' ? button('plain', 'Other flight times', () => ask('wish')) : shown === 'car' ? 'Our own rate for a car with driver. ' : shown === 'bus' ? 'The lowest fare, for no fixed day. Seats are not checked. ' : 'The usual fare, for no fixed day. Seats are not checked. ',
+    }), shown === now && bill.trip.ground?.tight ? el('p', 'hint warn', bill.trip.ground.tight) : '', el('p', 'hint', shown === 'plane' ? button('plain', 'Other flight times', () => ask('wish')) : shown === 'car' ? 'Our own rate for a car with driver. ' : shown === 'bus' ? 'The lowest fare, for no fixed day. Seats are not checked. ' : 'The usual fare, for no fixed day. Seats are not checked. ',
       ((x = by(shown).find(x => x.now) || by(shown)[0]) => x?.page && !x.guess ? why('How we know', x.page, x.quote, shown === 'plane' && ls.length > 1 && ls[1].quote && ls[1].quote !== x.quote ? 'Back: ' + ls[1].quote : '') : null)()));
   };
   draw(); box.append(tabs, list);
@@ -403,7 +403,7 @@ function around() {
     if (r.start && r.start !== mine.trip.to) h.textContent = `Near ${r.start}`;
     const dishes = k === 'food' ? c.eat.slice(0, 4).map(x => x.name) : [], sightsHere = !r.places?.length && k === 'sights' ? c.see.slice(0, 5) : [];
     list.replaceChildren(dishes.length ? el('p', 'dishes', 'Try ', el('b', '', dishes.join(', '))) : '',
-      ...(r.places || []).map(p => el('div', 'place', el('span', 'name', p.url ? link(p.name, p.url) : el('b', '', p.name), el('small', '', [p.hours, `rated ${p.rating}`].filter(Boolean).join(', '))), el('a', 'route', p.km < 1 ? 'Next door' : `${p.km} km`, el('small', '', 'Route')))).map((d, i) => { const a = d.querySelector('.route'); a.href = r.places[i].route; a.target = '_blank'; a.rel = 'noopener noreferrer'; return d; }),
+      ...(r.places || []).map((p, i, all) => el('div', 'place' + (p.day && p.day !== all[i - 1]?.day ? ' first' : ''), p.day && p.day !== all[i - 1]?.day ? el('b', 'day', p.day) : null, el('span', 'name', p.url ? link(p.name, p.url) : el('b', '', p.name), el('small', '', [p.eat ? 'to eat' : '', p.hours, `rated ${p.rating}`].filter(Boolean).join(', '))), el('a', 'route', p.km < 1 ? 'Next door' : `${p.km} km`, el('small', '', 'Route')))).map((d, i) => { const a = d.querySelector('.route'); a.href = r.places[i].route; a.target = '_blank'; a.rel = 'noopener noreferrer'; return d; }),
       ...sightsHere.map(x => el('div', 'place', el('span', 'name', el('b', '', x.name), el('small', '', x.what)))),
       r.map ? el('p', 'hint', r.places?.length ? '' : 'No list came back just now. ', link('See all on the map', r.map)) : '');
   };
@@ -506,7 +506,8 @@ async function send(text) {
   // Over the budget: nobody has to press for a way. The page looks for one itself, once for each trip.
   const trip = JSON.stringify([known?.from, known?.to, known?.go, known?.back, known?.people, known?.budget]);
   if (r.bill?.budget && !r.bill.missing.length && r.bill.total.likely > r.bill.budget.amount && from !== 'ways' && from !== 'full' && q !== 'cheaper' && !tried.has(trip)) { tried.add(trip); return send(`Find a way for ${rs(r.bill.budget.amount)}`); }
-  if (!r.bill) { ask(ASKS[q] ? q : 'to', r.month ? '' : q === key && key || !ASKS[q] ? short(r.text) : '', r); if (known?.to && !was) $('ask').textContent = `${known.to}, nice. ${$('ask').textContent}`; }
+  if (!r.bill && r.ideas) { ask('to', r.text, r); $('ask').textContent = 'How about one of these?'; $('tips').replaceChildren(...r.ideas.map(x => button('', x, () => send(x)))); }
+  else if (!r.bill) { ask(ASKS[q] ? q : 'to', r.month ? '' : q === key && key || !ASKS[q] ? short(r.text) : '', r); if (known?.to && !was) $('ask').textContent = `${known.to}, nice. ${$('ask').textContent}`; }
   else if (r.near || r.mode || r.go) {  // a question the map or the list of classes answers: the page moves to that part
     if (r.list) { ownList = r.list; } if (r.near) placeTab = r.near; if (r.mode) modeTab = r.mode; result(); answer(''); $('lead').replaceChildren(r.text, r.go ? ' ' : '', r.go ? link('Open the route', r.go) : '');
     const part = $('result').querySelector(r.near ? '.around' : r.mode ? '.travel' : '.sum'); setTimeout(() => part?.scrollIntoView({ block: r.mode ? 'center' : 'start', behavior: 'smooth' }), 80); modeTab = null;

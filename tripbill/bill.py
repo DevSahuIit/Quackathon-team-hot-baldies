@@ -56,6 +56,14 @@ def memo(key, f, keep=lambda v: True):
     return v
 
 
+def tight(hours, go, back, to):
+    """What to say when the way eats the trip: 45 hours each way for three nights. Empty when it is fine; a night on a bus for a weekend is."""
+    whole = (back - go).days * 24; left = whole - 2 * (hours or 0)
+    if not hours or not (left < 24 and hours >= 10 or hours >= 18 and left < .6 * whole): return ''
+    later = back + D.timedelta(-(-2 * hours // 24)); day = f'{later:%-d %B}'
+    return f"{hours:g} hours each way leaves {'no time' if left < 6 else 'less than a day' if left < 24 else f'only about {left // 24:g} day' + 's' * (left >= 48)} in {to}. Coming back on {day} would give you the full stay."
+
+
 def road_km(a, b):
     """Straight distance times 1.35. Honest enough for a taxi range, and it cannot be out of credits."""
     x, y = map(math.radians, a), map(math.radians, b)
@@ -294,7 +302,7 @@ def make(frm, to, go, back, people, budget=None, choice=None, style='usual', eld
     for k, a, b in (('out', frm, to), ('back', to, frm)) if ride else ():
         word = 'bus' if by == 'bus' else 'train'
         L.append(line('ride_' + k + '_' + word, must, f"{ride['name']}, {a} to {b}, " + ('lowest fare, no date' if word == 'bus' else 'fare without a date'), [ride[x] * n for x in ('low', 'likely', 'high')], 'found',
-                      f"{ride['likely']:,} a person, one way. " + ('The lowest fare on the page of the middle site; a better bus costs more. ' if word == 'bus' else 'The usual fare of this class. ') + (f"About {ride['hours']} hours. " if ride['hours'] else '')
+                      f"{ride['likely']:,} a person, one way. " + ('The lowest fare on the page of the middle site; a better bus costs more. ' if word == 'bus' else 'The usual fare of this class. ') + (f"About {ride['hours']} hours. " if ride['hours'] else '') + (f"With a change in {ride['via']}, two hours counted for it; I do not match the times of the two parts. " if ride.get('via') else '')
                       + ('The page is for the way there, and I use the same fare back. ' if k == 'back' else '') + 'The fare is not for one day, and free seats are not checked. Trains fill up early.' .replace('Trains', 'Buses' if word == 'bus' else 'Trains'), ['people', 'from', 'to'], ride['url'], today, quote=ride['quote']))
         L[-1].update(offers=ride['offers'], deal=f"{ride['sites']} site{'s' if ride['sites'] > 1 else ''}: ₹{ride['low']:,} to ₹{ride['high']:,} a person." if ride['sites'] > 1 else '')
     if (road or ride) and not border: pass  # no flight: no bag to pay, no airport
@@ -376,7 +384,7 @@ def make(frm, to, go, back, people, budget=None, choice=None, style='usual', eld
         if l['group'] == must and l['label'] not in PRICED and l['id'] not in ('flight_out', 'flight_back', 'room', 'room_tax') or l['id'].startswith('road'): l['group'] = 'on the way'
     unpriced = [x['id'] for x in L if x['likely'] is None and (border and x['id'] in ('visa', 'insurance') or x['id'] in ('bag', 'ferry'))]  # known to be open, we have no price for them
     missing = [x['id'] for x in L if x['likely'] is None and x['id'] not in unpriced]
-    return add_up(dict(trip=dict({'from': frm, 'to': to}, go=str(trip['go']), back=str(trip['back']), people=n, nights=nights, rooms=n_rooms, road=road, ground=ride and dict(kind=by, name=ride['name'], hours=ride['hours'], rs=ride['likely']), way_by=trip['way_by'], place_by=places.BY.get(to) or places.BY.get(frm), by=by, style=style, elder=elder, near=near, hotel=hotel and not ours and hotel['name'] or None),
+    return add_up(dict(trip=dict({'from': frm, 'to': to}, go=str(trip['go']), back=str(trip['back']), people=n, nights=nights, rooms=n_rooms, road=road, ground=ride and dict(kind=by, name=ride['name'], hours=ride['hours'], rs=ride['likely'], via=ride.get('via'), parts=ride.get('parts'), tight=tight(ride['hours'], trip['go'], trip['back'], to)), way_by=trip['way_by'], place_by=places.BY.get(to) or places.BY.get(frm), by=by, style=style, elder=elder, near=near, hotel=hotel and not ours and hotel['name'] or None),
                 lines=L, total=None, missing=missing, unpriced=unpriced, coin=got['coin'], complete=not missing and not unpriced, flights_and_room=sum(x['likely'] or 0 for x in L if x['id'].startswith('ride_out_') or x['id'].startswith('ride_back_') or x['id'] in ('flight_out', 'flight_back', 'road_out', 'road_back', 'room')),
                 budget=None if budget is None else dict(amount=budget),
                 not_checked=['Free seats: not checked'] if ride else ['Trains and buses: times and tickets not checked'] if road else ['Trains: not checked', 'Seats left on a flight: not checked'],
