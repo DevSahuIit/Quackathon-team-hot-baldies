@@ -84,41 +84,55 @@ h2 { margin: 0; font-size: 16px; font-weight: 400; color: var(--soft); }
 
 h2 b { font-weight: 600; color: var(--text); }
 
-/* Bille, the royal paper bill: crown, monocle, seal */
-#bot { flex: none; width: 104px; padding: 0; border: 0; background: none; cursor: pointer; }
+/* Bille, the butler of the bill. Joints turn in bot.js; here are his colours and the small things that never stop */
+#bot { flex: none; width: 150px; padding: 0; border: 0; background: none; cursor: pointer; }
 #bot svg { display: block; width: 100%; overflow: visible; }
-#bot .paper { fill: #21409a; transition: fill .3s; }
-#bot .trim { fill: none; stroke: #e3b94f; stroke-width: 1.3; }
-#bot .gold { fill: #e3b94f; stroke: #a87a1c; stroke-width: .9; stroke-linejoin: round; }
-#bot .band { fill: none; stroke: #a87a1c; stroke-width: 1.6; }
-#bot .gem { fill: #c22f4c; }
-#bot .crown { transform: rotate(-7deg); transform-origin: 50px 7px; transition: transform .3s; }
-#bot .seal path { fill: none; stroke: #7a5510; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
-#bot .glass { fill: #cfe3ff30; stroke: #e3b94f; stroke-width: 2.8; }
-#bot .glint { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; }
-#bot .chain { fill: none; stroke: #e3b94f; stroke-width: 1.6; stroke-dasharray: 2.6 1.5; }
-#bot .brow { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; transition: transform .25s; }
-#bot[data-mood=look] .brow, #bot:hover .brow { transform: translateY(-3px); }
-#bot[data-mood=happy] .crown { transform: rotate(0deg); }
-#bot[data-mood=worry] .crown { transform: rotate(-15deg); }
-#bot .white { fill: #fff; }
-#bot .pupils { fill: var(--text); transition: transform .12s ease-out; }
-#bot .mouth { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; }
-#bot .shade { fill: #1c1d2018; transform-origin: 50px 107px; }
-#bot .ink path { fill: none; stroke: #ffffffa8; stroke-width: 3.4; stroke-linecap: round; stroke-dasharray: 40; stroke-dashoffset: 40; transition: stroke-dashoffset .5s; }
+#bot svg * { transform-box: view-box; }
+#bot .body, #bot .head, #bot .up, #bot .low { transition: transform .32s cubic-bezier(.4, 0, .2, 1); }
+#bot[data-act=clap] .up, #bot[data-act=clap] .low { transition-duration: .16s; }
+#bot[data-act=bow] .body, #bot[data-act=bow] .head, #bot[data-act=show] .up, #bot[data-act=show] .low { transition-duration: .5s; }
+#bot .body { transform-origin: 50px 104px; }
+#bot .head { transform-origin: 50px 54px; }
+#bot .coat { fill: #20263a; }
+#bot .legs { fill: #151a28; }
+#bot .bow { stroke: #21409a; stroke-width: 2.6; stroke-linecap: round; }
+#bot .lapel { fill: #2f3853; }
+#bot .vest { fill: #21409a; transition: fill .4s; }
+#bot[data-mood=worry] .vest { fill: #8a2440; }
+#bot .shirt, #bot .white, #bot .glove { fill: #fff; }
+#bot .glove { stroke: #a9b2c2; stroke-width: 1; stroke-linejoin: round; }
+#bot .sleeve { fill: none; stroke: #2b334b; stroke-width: 9; stroke-linecap: round; }
+#bot .cuff { fill: none; stroke: #e3b94f; stroke-width: 2; }
+#bot .tie { fill: #f3f5fa; stroke: #a9b2c2; stroke-width: .8; stroke-linejoin: round; }
+#bot .gold { fill: #e3b94f; stroke: #a87a1c; stroke-width: .6; }
+#bot .hair { fill: #c6cdd9; stroke: #8c96a8; stroke-width: 1; stroke-linejoin: round; }
+#bot .strand { fill: none; stroke: #98a2b4; stroke-width: 1; stroke-linecap: round; }
+#bot .skin { fill: #f1d3bd; stroke: #b98f78; stroke-width: .8; }
+#bot .flat { stroke: none; }
+#bot .iris { fill: #3f7fd0; }
+#bot .dot { fill: #14203a; }
+#bot .lash { stroke: #4a4f5e; stroke-width: 1.5; }
+#bot .lid { animation: blink 5.2s infinite; }
+#bot .brow { fill: none; stroke: #8c96a8; stroke-width: 2; stroke-linecap: round; transition: transform .4s; }
+#bot[data-mood=look] .brow, #bot[data-mood=happy] .brow.right, #bot:hover .brow.right { transform: translateY(-1.4px); }
+#bot[data-mood=worry] .brow { transform: translateY(1px); }
+#bot .mouth { fill: none; stroke: #7d4d3e; stroke-width: 1.5; stroke-linecap: round; transition: d .4s; }
+#bot .line { fill: none; stroke: #c79f88; stroke-width: 1; stroke-linecap: round; }
+#bot .glass { fill: #cfe3ff22; stroke: #d6a83a; stroke-width: 1.7; }
+#bot .glint { fill: none; stroke: #fff; stroke-width: 1.3; stroke-linecap: round; }
+#bot .chain { fill: none; stroke: #d6a83a; stroke-width: 1; }
+#bot .pupils { transition: transform .18s ease-out; }
+#bot[data-mood=look]:not([data-act]) .pupils { animation: read 1.5s ease-in-out infinite alternate; }
+#bot .shade { fill: #1c1d2018; }
+#bot .note { opacity: 0; transition: opacity .25s; }
+#bot[data-mood=look] .note { opacity: 1; }
+#bot .paper { fill: #fffdf6; stroke: #a9b2c2; stroke-width: .9; stroke-linejoin: round; }
+#bot .ink path { fill: none; stroke: #21409a; stroke-width: 1.6; stroke-linecap: round; stroke-dasharray: 13; stroke-dashoffset: 13; transition: stroke-dashoffset .5s; }
 #bot .ink .on { stroke-dashoffset: 0; }
-#bot .body { transform-origin: 50px 100px; animation: breathe 3.6s ease-in-out infinite; }
-#bot .lids { transform-origin: 50px 33px; animation: blink 5s infinite; }
-#bot[data-mood=look] .pupils { animation: read 1.1s ease-in-out infinite alternate; }
-#bot[data-mood=look] .body { animation: lean 1.1s ease-in-out infinite alternate; }
-#bot[data-mood=worry] .paper { fill: #8a2440; }
-#bot:hover .body { animation-duration: 1.4s; }
-#bot.hop svg { animation: hop .5s cubic-bezier(.3, 0, .3, 1); }
-@keyframes breathe { 50% { transform: scale(1.02, .975); } }
-@keyframes blink { 0%, 95%, 100% { transform: none; } 97.5% { transform: scaleY(.08); } }
-@keyframes read { from { transform: translate(-3.5px, 2px); } to { transform: translate(3.5px, 2px); } }
-@keyframes lean { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
-@keyframes hop { 25% { transform: scale(1.08, .9); } 55% { transform: translateY(-16px) scale(.96, 1.05); } }
+#bot svg { transform-origin: 50% 96%; animation: breathe 4.4s ease-in-out infinite; }
+@keyframes breathe { 50% { transform: scale(1.006, .988); } }
+@keyframes blink { 0%, 95%, 100% { transform: none; } 97.5% { transform: translateY(7px); } }
+@keyframes read { from { transform: translate(.6px, 2.3px); } to { transform: translate(3.2px, 2.3px); } }
 
 /* pictures */
 .pic { position: relative; padding: 0; border: 0; border-radius: 16px; overflow: hidden; background: var(--line); cursor: pointer; }
@@ -185,12 +199,12 @@ h1:empty, .lead:empty { display: none; }
 .known button { padding: 6px 14px 4px; border: 0; border-radius: 99px; background: var(--grey); color: var(--soft); font-size: 15px; cursor: pointer; }
 .known button:hover { background: var(--pale); color: var(--text); }
 .busy .known button { cursor: default; }
-.hero { position: relative; width: 100%; height: min(34vh, 300px); margin: 0 0 -58px; border-radius: 28px; overflow: hidden; animation: come .5s ease-out both; }
+.hero { position: relative; width: 100%; height: min(34vh, 300px); margin: 0 0 -92px; border-radius: 28px; overflow: hidden; animation: come .5s ease-out both; }
 .hero img { width: 100%; height: 100%; object-fit: cover; display: block; }
 #bot { position: relative; }
-@media (max-width: 520px) { .hero[hidden] + #bot { margin-top: 20px; } }  /* room for the crown below two rows of buttons */
-.hero:not([hidden]) + #bot { width: 92px; }
-.says { position: absolute; z-index: 2; margin-top: -150px; max-width: 320px; padding: 9px 16px 7px; border-radius: 16px; background: #fff; box-shadow: 0 2px 14px #0002; font-size: 15px; line-height: 1.4; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.hero:not([hidden]) + #bot { width: 140px; }
+.says { position: absolute; z-index: 2; margin-top: -8px; max-width: 320px; padding: 9px 16px 7px; border-radius: 16px; background: #fff; box-shadow: 0 2px 14px #0002; font-size: 15px; line-height: 1.4; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.hero[hidden] ~ .says { margin-top: -60px; }
 .says.on { opacity: 1; }
 .tips { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; max-width: 480px; margin-top: 28px; }
 .tips:empty { display: none; }
@@ -228,8 +242,8 @@ body:not(.low) .more-text, [data-view=wait] .more-text, [data-view=wait] form, [
 h1, .lead, .small { text-wrap: balance; }
 .hero, .hero img { transition: height .35s ease; }
 .low .hero { height: 136px; }
-.low .hero:not([hidden]) + #bot { width: 76px; }
-.low .hero { margin-bottom: -46px; }
+.low .hero:not([hidden]) + #bot { width: 128px; }
+.low .hero { margin-bottom: -84px; }
 .low main { padding-top: 8px; }
 .low h1 { margin-top: 8px; font-size: clamp(28px, 5vw, 36px); }
 .low .tips { margin-top: 18px; }

@@ -335,7 +335,7 @@ function answer(text) { show('result'); asking = null; $('ask').textContent = ''
 const STAY = { dates: ['My dates', 'My dates are fixed', 'My dates can change'], nights: ['The nights', 'Keep the nights', 'The nights can change'], way: ['The flight', 'Keep the flight', 'The flight can change'], room: ['The hotel', 'Keep the hotel', 'The hotel can change'] };
 function plan(r) {
   asking = null; show('ways'); const x = r.cheaper[0], t = $('tips'), b = rs(bill.budget.amount), now = rs(totals().total.likely);
-  $('ask').textContent = !x ? `${now} is the lowest with these fixed` : x.level === 2 ? `The closest I get to ${b}` : x.level === 1 ? `Travel and room fit ${b}` : `A way for ${b}`; Bot.set(x && x.level < 2 ? 'happy' : 'worry');
+  $('ask').textContent = !x ? `${now} is the lowest with these fixed` : x.level === 2 ? `The closest I get to ${b}` : x.level === 1 ? `Travel and room fit ${b}` : `A way for ${b}`; Bot.set(x && x.level < 2 ? 'happy' : 'worry'); Bot.act(x && x.level < 2 ? 'clap' : 'bow');
   $('lead').textContent = !x ? 'What could change?' : x.level === 1 ? `Food and rides come on top, about ${rs(x.plan)}, our estimate.` : `Now it is ${now}.`;
   if (r.must) $('lead').textContent += ` You are there on ${day(r.must)}.`;
   $('text').placeholder = 'or say what must stay'; t.className = 'tips wide';
@@ -381,11 +381,11 @@ async function send(text) {
   clearTimeout(wait); clearInterval(poll);
   busy = false; document.body.classList.remove('busy'); $('text').readOnly = false; $('send').disabled = false;
   if (!r) {
-    Bot.set('worry'); $('log').lastChild.remove(); $('text').value = text;
+    Bot.set('worry'); Bot.act('bow'); $('log').lastChild.remove(); $('text').value = text;
     if (from !== 'full') { show(from === 'start' ? 'start' : 'ask'); $('ask').textContent = key ? ASKS[key].q : 'That did not work'; }
     $('lead').textContent = 'The answer did not arrive. Check that the program is running, then send it again.'; return;
   }
-  reply = r.text; log('it', r.text); last = r; const was = known?.to;
+  reply = r.text; log('it', r.text); last = r; const was = known?.to, before = bill && JSON.stringify(totals().total);
   known = r.known; told = r.told; choice = r.choice; unsure = r.unsure; saver = Array.isArray(r.cheaper); changed = new Set(r.changed.map(c => c.id));
   if (r.afresh) { bill = null; choice = {}; known = null; heroOf = null; $('hero').hidden = true; $('credit').replaceChildren(); $('bill').replaceChildren(); }
   if (known?.to) hero(known.to);
@@ -394,6 +394,8 @@ async function send(text) {
   if (r.services.length) rows(r.services);
   found(r.found || []); row();
   $('work').textContent = r.no_credits ? 'Produck says the credits are used up, so some prices could not be searched.' : done(r) || 'Prices found through Produck';
+  const whole = r.bill && !r.bill.missing.length && JSON.stringify(totals().total) !== before;
+  Bot.act(was && known?.to && was !== known.to ? 'show' : whole ? Bot.mood === 'worry' ? 'bow' : 'clap' : 'nod');  // another place, a new price, or just an answer
   const q = r.question; document.body.classList.toggle('low', !!r.bill);
   // Over the budget: nobody has to press for a way. The page looks for one itself, once for each trip.
   const trip = JSON.stringify([known?.from, known?.to, known?.go, known?.back, known?.people, known?.budget]);
