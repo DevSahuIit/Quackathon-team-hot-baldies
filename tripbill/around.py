@@ -6,7 +6,7 @@ import re
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 
-from . import apps, bill as B, cheaper, ground, guide, places, services as S, talk
+from . import apps, bill as B, cheaper, ground, guide, places, services as S, sights, talk
 
 WAYS = (('plane', None, 'by plane'), ('sleeper', 'Sleeper, no AC', 'by sleeper train'), ('train', 'AC 3 tier', 'by AC train'), ('second', 'AC 2 tier', 'by 2A train'), ('first', 'AC first class', 'by 1A train'), ('bus', 'Bus', 'by bus'), ('road', 'Car with driver', 'by car'))
 ICON = {'plane': 'plane', 'bus': 'bus', 'road': 'car'}
@@ -74,3 +74,9 @@ def near(state, kind, own='', most=6, hotel=True):
     if own and h and not out['places'] and name != to: return near(state, kind, own, most, False)  # nothing round the hotel: round the middle of the town
     out['places'] = (out['places'] if own else sorted(out['places'], key=lambda p: .25 * min(p['km'], 20) - p['rating']))[:most]  # a well rated place near by first: four kilometres weigh as much as one star
     return out
+
+
+def ours(to):
+    """The places of our own cards, when the map cannot be asked. They have a position, but no rating and no hours."""
+    return [dict(name=c['name'], what=c['what'][:1].upper() + c['what'][1:], at=(float(c['lat']), float(c['lon'])), rating=None, km=None, hours='', url=None,
+                 route='https://www.google.com/maps/dir/?' + urllib.parse.urlencode(dict(api=1, destination=f"{c['name']}, {to}"))) for c in (sights.CARDS.get(to) or {}).get('see', []) if c['lat']]

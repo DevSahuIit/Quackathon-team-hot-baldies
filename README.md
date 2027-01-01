@@ -35,7 +35,7 @@ In the first try of that morning Produck gave errors for the Srinagar trip, and 
 - Train and bus fares have no date, free seats are not checked, and with one change the times of the two parts are not matched.
 - Prices come from stored copies of pages, up to 14 days old. We say "cheapest we found", never "best price". Look again before you book.
 - It works best inside India. Abroad a fare is often not found.
-- The microphone on the page is not reliable yet.
+- Speaking needs Chrome or Edge on `localhost` or a safe address, and is not tested with a real microphone yet.
 - It does not book anything.
 
 More in [docs/DETAILS.md](docs/DETAILS.md).

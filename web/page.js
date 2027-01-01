@@ -228,15 +228,8 @@ function done(r) {
 
 
 // ---- One thing at a time. A view is one screen: start, ask, wait, result, ways or full.
-// The curtain: Bille draws it while the prices are looked up, and opens it when there is something to see.
-const Curtain = (() => {
-  const c = $('curtain'), still = matchMedia('(prefers-reduced-motion: reduce)'); let since = 0;
-  return {
-    shut() { if (since || still.matches) return; since = Date.now(); c.style.bottom = $('form').offsetHeight + 46 + 'px'; c.classList.add('shut'); document.body.classList.add('veiled'); Bot.act('shut'); },
-    async down() { if (since) await new Promise(r => setTimeout(r, Math.max(0, 640 - (Date.now() - since)))); },  // wait until it hangs
-    open() { if (!since) return false; since = 0; c.classList.remove('shut'); document.body.classList.remove('veiled'); return true; },
-  };
-})();
+// The small curtain: while it is closed the page behind it changes, so one screen becomes the next.
+const Curtain = { now: null, swap(change) { document.body.classList.add('dim'); this.now = Bot.swap(() => { change(); document.body.classList.remove('dim'); }).finally(() => { this.now = null; }); return this.now; } };
 const view = () => document.body.dataset.view;
 const tried = new Set();
 let picked = '';  // the note of the saving that was chosen, shown with the new total
@@ -308,30 +301,66 @@ function row() {
 
 // The trip as Bille builds it, beside the conversation: the way on a small drawing, and a line for everything that is known. A press on a line: he asks what should change.
 const KIND = { usual: 'Best value', saving: 'Cheapest', comfort: 'Comfort', luxury: 'Luxury', business: 'Business' };
-let wrote = {};
+let wrote = {}, picks = [];  // picks: places the person wants to see, or the plan for the days. They stand on the same list
+const cross = (label, f) => { const b = button('cross', '×', () => { if (!busy) f(); }); b.setAttribute('aria-label', label); b.title = label; return b; };
+// Write on the line itself. Enter takes it, Escape leaves it. The words go the same way as spoken ones.
+function write(at, key, value) {
+  if (busy) return; const i = el('input', 'write'); i.value = value ?? ''; i.setAttribute('aria-label', ASKS[key].q); i.placeholder = ASKS[key].hint; let done = false;
+  const end = ok => { if (done) return; done = true; const x = i.value.trim(); i.replaceWith(at); if (ok && x && x !== String(value ?? '')) { asking = null; send(ASKS[key].full(x)); } };
+  i.onkeydown = e => { if (e.key === 'Enter') end(true); if (e.key === 'Escape') end(false); }; i.onblur = () => end(true); at.replaceWith(i); i.focus(); i.select();
+}
+function choose(d, list, on) { if (d.querySelector('.pills')) return d.querySelector('.pills').remove(); d.append(el('div', 'pills', ...list.map(x => button(x === on ? 'on' : '', x, () => { if (x !== on) { asking = null; send(x); } })))); }
+function count(d, n) {
+  if (d.querySelector('.pills')) return d.querySelector('.pills').remove(); let now = n; const b = el('b', '', n), ok = button('on', 'Change', () => { if (now !== n) { asking = null; send(`We are ${now}`); } });
+  d.append(el('div', 'pills', button('', '−', () => { b.textContent = now = Math.max(1, now - 1); }), b, button('', '+', () => { b.textContent = now = Math.min(9, now + 1); }), ok));
+}
+function dates(d, k) {
+  if (d.querySelector('.pills')) return d.querySelector('.pills').remove(); const [a, b] = [k.go, k.back].map((v, i) => { const x = el('input'); x.type = 'date'; x.value = v; x.min = new Date().toISOString().slice(0, 10); x.setAttribute('aria-label', i ? 'Back on' : 'There on'); return x; });
+  a.onchange = () => { b.min = a.value; if (b.value <= a.value) { const n = new Date(a.value); n.setDate(n.getDate() + Math.max(1, Math.round((new Date(k.back) - new Date(k.go)) / 864e5))); b.value = n.toISOString().slice(0, 10); } };
+  d.append(el('div', 'pills', a, b, button('on', 'Change', () => { if (a.value && b.value > a.value && (a.value !== k.go || b.value !== k.back)) { asking = null; send(`${day(a.value)} ${a.value.slice(0, 4)} to ${day(b.value)} ${b.value.slice(0, 4)}`); } })));
+}
+// "Add Fort Aguada" and "take out Fort Aguada" change the list of places. Everything else goes to the program. True when it was about the list.
+let near = [];  // the places that were shown last
+const plain = x => x.toLowerCase().replace(/\([^)]*\)/g, '').replace(/[^a-z0-9 ]/g, '').replace(/\b(the|to|my|our|list|plan|please|from|trip|a|an)\b/g, ' ').replace(/ +/g, ' ').trim();
+const same = (name, words) => { const a = plain(name), b = plain(words); return b.length > 3 && (a.includes(b) || b.includes(a)); };
+function pick(p) { if (!picks.some(x => x.to === known.to && x.name === p.name)) picks.push({ ...p, to: known.to, fresh: true }); sheet(); Bot.act('nod'); }
+function local(text) {
+  const m = text.match(/^\W*(?:(?:please|can you|and|also|ok|okay|no|yes|then) )*(add|put|include|keep|remove|drop|delete|skip|take out|leave out) (.+)$/i); if (!m || !known?.to || busy) return false;
+  const out = /remove|drop|delete|skip|out/i.test(m[1]), p = (out ? picks.filter(x => x.to === known.to) : near).find(p => same(p.name, m[2])); if (!p) return false;
+  log('me', text); if (out) { picks = picks.filter(x => x !== p); sheet(); Bot.act('bow'); } else pick(p);
+  $('lead').textContent = out ? `${p.name} is off your list.` : `${p.name} is on your list.`; log('it', $('lead').textContent); $('text').value = ''; Voice.reply($('lead').textContent); return true;
+}
 function sheet() {
   const k = known, box = $('sheet'), has = x => told.includes(x) || !!bill; box.hidden = !k?.to; document.body.classList.toggle('planned', !!k?.to); if (!k?.to) { wrote = {}; return; }
   const g = bill?.trip.ground?.kind, mode = bill?.trip.road ? 'car' : g ? g === 'bus' ? 'bus' : 'train' : 'plane', ls = bill ? bill.lines.filter(l => /^(flight|ride_(out|back)|road)_/.test(l.id)) : [], room = bill?.lines.find(l => l.id === 'room'), tax = bill?.lines.find(l => l.id === 'room_tax');
   const t = bill && totals(), sum = ls.length && ls.every(l => l.likely !== null) ? ls.reduce((a, l) => a + l.likely, 0) : null, nights = has('dates') ? Math.round((new Date(k.back) - new Date(k.go)) / 864e5) : 0, high = mode === 'plane' ? 4 : 40;
-  const change = (key, words) => () => { if (!busy) { ask(key, words, last); Bot.act('nod'); $('text').focus({ preventScroll: true }); } };
   const part = where => () => { if (!busy) { asking = null; show('result'); $('tips').replaceChildren(); $('ask').textContent = ''; $('lead').textContent = 'Choose another way, and I add it up again.'; $('result').querySelector(where)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); } };
+  // id, name, value, price, what a press does: 'text' writes on the line itself, a list shows the choices, a function opens the part; then the value to begin with, and what × sends
   const rows = [
-    ['dates', 'Dates', has('dates') ? `${k.go.slice(0, 7) === k.back.slice(0, 7) ? +k.go.slice(8) : day(k.go)} to ${day(k.back)}` : '', nights ? `${nights} ${nights === 1 ? 'night' : 'nights'}` : '', change('dates', 'Other dates? I look at the prices for them again.')],
-    ['people', 'People', has('people') ? k.people === 1 ? 'Just you' : `${k.people} people` : '', '', change('people', 'Is somebody joining, or staying at home?')],
-    ['budget', 'Budget', k.budget ? rs(k.budget) : told.includes('budget') || bill ? 'Open' : '', t && k.budget && t.total.likely ? (left => `${rs(Math.abs(left))} ${left < 0 ? 'over' : 'left'}`)(k.budget - t.total.likely - t.plan.likely) : '', change('budget', 'Tell me a new amount, up or down.')],
-    bill && ['aim', 'Kind of trip', KIND[bill.trip.style] || 'Best value', '', change('aim', '')],
-    ['way', { plane: 'Flights', train: 'Train', bus: 'Bus', car: 'Car' }[mode], bill ? (g !== 'bus' && bill.trip.ground?.name?.replace(/^AC train, /, 'AC, ').replace(/ \([^)]*\)$/, '')) || [...new Set([bill.fit?.out?.airline, bill.fit?.back?.airline].filter(Boolean))].join(', ') || (mode === 'car' ? 'With driver' : 'There and back') : '', sum !== null && bill ? (ls[0].label === 'assumed' ? 'about ' : '') + rs(sum) : mode === 'car' ? 'our estimate' : bill ? 'no price' : '', bill && part('.travel')],
-    ['room', 'Room', room ? room.name.replace(/, \d+ nights?.*$/, '') : '', room?.likely ? `${room.label === 'assumed' ? 'about ' : ''}${rs(room.likely + (room.label === 'assumed' ? 0 : tax?.likely || 0))}` : '', bill && (bill.hotels?.all.length > 1 ? () => { if (!busy) { draw('room'); show('full'); $('bill').querySelector('.hotels')?.scrollIntoView({ block: 'center' }); } } : part('.room'))],
+    has('dates') && ['dates', 'Dates', `${k.go.slice(0, 7) === k.back.slice(0, 7) ? +k.go.slice(8) : day(k.go)} to ${day(k.back)}`, `${nights} ${nights === 1 ? 'night' : 'nights'}`, 'dates'],
+    has('people') && ['people', 'People', k.people === 1 ? 'Just you' : `${k.people} people`, '', 'people'],
+    (k.budget || bill) && ['budget', 'Budget', k.budget ? rs(k.budget) : 'Open', t && k.budget && t.total.likely ? (left => `${rs(Math.abs(left))} ${left < 0 ? 'over' : 'left'}`)(k.budget - t.total.likely - t.plan.likely) : '', 'text', k.budget || '', k.budget ? 'No budget' : ''],
+    bill && ['aim', 'Kind of trip', KIND[bill.trip.style] || 'Best value', '', ['Best value', 'Cheapest', 'Comfort', 'Luxury']],
+    bill && ['way', { plane: 'Flights', train: 'Train', bus: 'Bus', car: 'Car' }[mode], (g !== 'bus' && bill.trip.ground?.name?.replace(/^AC train, /, 'AC, ').replace(/ \([^)]*\)$/, '')) || [...new Set([bill.fit?.out?.airline, bill.fit?.back?.airline].filter(Boolean))].join(', ') || (mode === 'car' ? 'With driver' : 'There and back'), sum !== null ? (ls[0].label === 'assumed' ? 'about ' : '') + rs(sum) : mode === 'car' ? 'our estimate' : 'no price', part('.travel')],
+    room && ['room', 'Room', room.name.replace(/, \d+ nights?.*$/, ''), room.likely ? `${room.label === 'assumed' ? 'about ' : ''}${rs(room.likely + (room.label === 'assumed' ? 0 : tax?.likely || 0))}` : '', bill.hotels?.all.length > 1 ? () => { if (!busy) { draw('room'); show('full'); $('bill').querySelector('.hotels')?.scrollIntoView({ block: 'center' }); } } : part('.room')],
     t && ['extra', 'Food and rides', 'Our estimate', `about ${rs(t.plan.likely)}`, null],
   ].filter(Boolean);
   const now = Object.fromEntries(rows.map(([id, , v, p]) => [id, v + p])), fresh = id => now[id] && wrote[id] !== undefined && wrote[id] !== now[id] ? ' fresh' : now[id] && !wrote[id] ? ' fresh' : '';
   const way = el('div', 'route-map' + (has('from') ? ' set' : '') + (bill ? ' priced' : '')); way.innerHTML = `<svg viewBox="0 0 280 74" aria-hidden="true"><path class="path" d="M16 58Q140 ${high} 264 58"/><circle cx="16" cy="58" r="5"/><circle cx="264" cy="58" r="5"/><g class="rider" style="offset-path:path('M16 58Q140 ${high} 264 58')"><circle r="15"/><path transform="translate(-10 -10) scale(.83)" d="${ICONS[mode]}"/></g></svg>`;
-  const ends = el('div', 'ends', button('', has('from') ? k.from : 'From where?', change('from', 'So I can look for your way there.')), button('', k.to, change('to', 'Another place? I keep the rest as it is.')));
+  const ends = el('div', 'ends', ...[['from', has('from') ? k.from : 'From where?'], ['to', k.to]].map(([key, text]) => { const b = button('', text, () => write(b, key, has(key) || key === 'to' ? text : '')); b.title = 'Change it'; return b; }));
   const modes = el('div', 'quick'), mine = bill;
   if (bill && !bill.missing.includes('x')) fetched('/ways').then(r => { if (bill !== mine) return; const all = Object.keys(MODE).filter(m => r.some(x => x.icon === m)); if (all.length > 1) modes.replaceChildren(...all.map(m => { const b = button(m === mode ? 'on' : '', '', () => { if (m !== mode) send((r.find(x => x.icon === m && x.kind === 'train') || r.find(x => x.icon === m)).say); }, icon(m)); b.title = b.ariaLabel = `${MODE[m]}${m === mode ? ', in your plan' : ''}`; return b; })); });
-  box.replaceChildren(way, ends, modes, el('div', 'list', ...rows.map(([id, name, v, p, f]) => { const b = f ? button('', '', f) : el('div'); b.className = 'item' + (v ? '' : ' open') + fresh(id); b.append(el('span', 'label', name), el('span', 'value', v || 'not yet'), el('span', 'price', p)); return b; })),
-    t?.total.likely ? el('div', 'whole', el('span', '', cap(bill.covers)), el('b', '', rs(t.total.likely))) : '');
-  wrote = now;
+  const line = ([id, name, v, p, f, from, off]) => {
+    const d = el('div', 'item' + fresh(id)), value = f ? button('value', v, () => { if (busy) return; if (typeof f === 'function') f(); else if (Array.isArray(f)) choose(d, f, v); else if (f === 'dates') dates(d, k); else if (f === 'people') count(d, k.people); else write(value, id, from); }) : el('span', 'value', v);
+    if (f) value.title = 'Change it'; d.append(el('span', 'label', name), value, el('span', 'price', p)); if (off) d.append(cross(`Take out the ${name.toLowerCase()}`, () => send(off))); return d;
+  };
+  const mine_ = picks.filter(p => p.to === k.to), days = [...new Set(mine_.map(p => p.day || ''))];
+  const extra = el('input', 'more-in'); extra.placeholder = bill ? 'Add a wish or a place' : 'Add your dates, people or budget'; extra.maxLength = 200; extra.setAttribute('aria-label', extra.placeholder); extra.onkeydown = e => { if (e.key === 'Enter' && extra.value.trim()) { const x = extra.value.trim(); extra.value = ''; if (!local('add ' + x)) { asking = null; send(x); } } };
+  box.replaceChildren(way, ends, modes, el('div', 'list', ...rows.map(line)),
+    t?.total.likely ? el('div', 'whole', el('span', '', cap(bill.covers)), el('b', '', rs(t.total.likely))) : '',
+    mine_.length ? el('div', 'list days', ...days.flatMap(d => [el('p', 'label', d || `To see in ${k.to}`), ...mine_.filter(p => (p.day || '') === d).map(p => { const r = el('div', 'item pick' + (p.fresh ? ' fresh' : '')); p.fresh = false; r.append(p.route ? link(p.name, p.route) : el('span', '', p.name), el('span', 'price', p.eat ? 'to eat' : ''), cross(`Take out ${p.name}`, () => { picks = picks.filter(x => x !== p); sheet(); })); return r; })])) : '',
+    el('label', 'item add', el('span', 'plus', '+'), extra));
+  wrote = now; marks();
 }
 
 // The large picture of the place.
@@ -393,6 +422,8 @@ function travel() {
 // Near the hotel, from Google Maps: what to see, eat and buy, with the way there.
 const PLACES = { food: 'Food', sights: 'Sights', cafes: 'Cafes', shops: 'Shops' };
 let placeTab = 'food', modeTab = null, ownList = null;  // ownList: what the person asked for in their own words
+const listed = name => picks.some(x => x.to === known?.to && x.name === name), marks = () => { for (const b of document.querySelectorAll('button.plus')) { const on = listed(b.dataset.name); b.textContent = on ? '✓' : '+'; b.title = on ? 'Take it off the list' : 'Add to the list'; b.setAttribute('aria-label', `${b.title}: ${b.dataset.name}`); } };
+const plus = p => { const b = button('plus', '+', () => { if (listed(p.name)) { picks = picks.filter(x => x.to !== known.to || x.name !== p.name); sheet(); } else pick(p); }); b.dataset.name = p.name; setTimeout(marks); return b; };
 function around() {
   if (placeTab === 'own' && ownList?.to !== bill.trip.to) placeTab = 'food';
   const mine = bill, h = el('h2', '', `Around ${bill.trip.to}`), tabs = el('div', 'tabs'), list = el('div', 'places'), box = el('section', 'around', h, tabs, list);
@@ -402,9 +433,10 @@ function around() {
     const [r, c] = await Promise.all([k === 'own' ? ownList : fetched('/around?kind=' + k), look(mine.trip.to)]); if (bill !== mine || k !== placeTab) return;
     if (r.start && r.start !== mine.trip.to) h.textContent = `Near ${r.start}`;
     const dishes = k === 'food' ? c.eat.slice(0, 4).map(x => x.name) : [], sightsHere = !r.places?.length && k === 'sights' ? c.see.slice(0, 5) : [];
+    near = [...(r.places || []), ...sightsHere.map(x => ({ name: x.name }))];
     list.replaceChildren(dishes.length ? el('p', 'dishes', 'Try ', el('b', '', dishes.join(', '))) : '',
-      ...(r.places || []).map((p, i, all) => el('div', 'place' + (p.day && p.day !== all[i - 1]?.day ? ' first' : ''), p.day && p.day !== all[i - 1]?.day ? el('b', 'day', p.day) : null, el('span', 'name', p.url ? link(p.name, p.url) : el('b', '', p.name), el('small', '', [p.eat ? 'to eat' : '', p.hours, `rated ${p.rating}`].filter(Boolean).join(', '))), el('a', 'route', p.km < 1 ? 'Next door' : `${p.km} km`, el('small', '', 'Route')))).map((d, i) => { const a = d.querySelector('.route'); a.href = r.places[i].route; a.target = '_blank'; a.rel = 'noopener noreferrer'; return d; }),
-      ...sightsHere.map(x => el('div', 'place', el('span', 'name', el('b', '', x.name), el('small', '', x.what)))),
+      ...(r.places || []).map((p, i, all) => el('div', 'place' + (p.day && p.day !== all[i - 1]?.day ? ' first' : ''), p.day && p.day !== all[i - 1]?.day ? el('b', 'day', p.day) : null, el('span', 'name', p.url ? link(p.name, p.url) : el('b', '', p.name), el('small', '', [p.eat ? 'to eat' : '', p.hours, p.rating ? `rated ${p.rating}` : p.what].filter(Boolean).join(', '))), el('a', 'route', p.km === null ? '' : p.km < 1 ? 'Next door' : `${p.km} km`, el('small', '', 'Route')), plus(p))).map((d, i) => { const a = d.querySelector('.route'); a.href = r.places[i].route; a.target = '_blank'; a.rel = 'noopener noreferrer'; return d; }),
+      ...sightsHere.map(x => el('div', 'place', el('span', 'name', el('b', '', x.name), el('small', '', x.what)), plus({ name: x.name }))),
       r.map ? el('p', 'hint', r.places?.length ? '' : 'No list came back just now. ', link('See all on the map', r.map)) : '');
   };
   draw(); return box;
@@ -470,11 +502,12 @@ function ways(r) {
 function log(cls, text) { const p = el('p', cls, text); $('log').append(p); $('more').hidden = false; return p; }
 async function send(text) {
   text = text.trim();
-  if (!text || busy) return;
+  if (!text || busy || local(text)) return;
   const from = view(), key = asking, note = picked, less = !!bill && /cheap|find a way|fixed|keep the|can change|expensive|less money|save/i.test(text) && !note; picked = '';
   if (key && bill) text = ASKS[key].full(text);  // a value that is changed later: "Mumbai" becomes "from Mumbai"
-  busy = true; document.body.classList.add('busy'); $('text').value = ''; $('text').readOnly = true; $('send').disabled = true; log('me', text); if (from === 'start') Curtain.shut();
-  const wait = setTimeout(() => { if (from !== 'full') { show('wait'); $('ask').textContent = less && bill.budget && totals().total.likely > bill.budget.amount ? `Looking for a way for ${rs(bill.budget.amount)}` : less ? 'Looking for savings' : 'Looking for real prices'; $('lead').textContent = less ? 'Looking at other days, trains, buses and rooms' : 'on ticket and hotel pages, through Produck'; } Bot.set('look'); if (!less) Curtain.shut(); }, 350);
+  busy = true; document.body.classList.add('busy'); $('text').value = ''; $('text').readOnly = true; $('send').disabled = true; log('me', text);
+  const look_ = () => { if (!busy) return; if (from !== 'full') { show('wait'); $('ask').textContent = less && bill.budget && totals().total.likely > bill.budget.amount ? `Looking for a way for ${rs(bill.budget.amount)}` : less ? 'Looking for savings' : 'Looking for real prices'; $('lead').textContent = less ? 'Looking at other days, trains, buses and rooms' : 'on ticket and hotel pages, through Produck'; } Bot.set('look'); };
+  const wait = from === 'start' ? Curtain.swap(look_) && 0 : setTimeout(() => { if (less || from === 'full') look_(); else Curtain.swap(look_); }, 350);
   const poll = setInterval(async () => {
     try { const p = await (await fetch('/progress?chat=' + chat)).json(); if (busy && p.services.length) { if (from !== 'full' && !less) $('lead').textContent = progress(p.services); Bot.write(p.services.reduce((a, x) => a + x.answered, 0) / 3); steps($('steps'), p.steps); } } catch { /* the answer itself will say what is wrong */ }
   }, 700);
@@ -483,10 +516,10 @@ async function send(text) {
     const res = await fetch('/say', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ chat, text, off: [...off], choice, first: true }) });
     if (res.ok) r = await res.json();
   } catch { /* told below */ }
-  clearTimeout(wait); clearInterval(poll); await Curtain.down();
+  clearTimeout(wait); clearInterval(poll); await Curtain.now;
   busy = false; document.body.classList.remove('busy'); $('text').readOnly = false; $('send').disabled = false;
   if (!r) {
-    Curtain.open(); Bot.set('worry'); Bot.act('bow'); $('log').lastChild.remove(); $('text').value = text;
+    Bot.set('worry'); Bot.act('bow'); $('log').lastChild.remove(); $('text').value = text;
     if (from !== 'full') { show(from === 'start' ? 'start' : 'ask'); $('ask').textContent = key ? ASKS[key].q : 'That did not work'; }
     $('lead').textContent = 'The answer did not arrive. Check that the program is running, then send it again.'; return;
   }
@@ -501,7 +534,6 @@ async function send(text) {
   $('work').textContent = r.no_credits ? 'Produck says the credits are used up, so some prices could not be searched.' : 'Prices found through Produck';
   const whole = r.bill && !r.bill.missing.length && JSON.stringify(totals().total) !== before;
   Bot.act(was && known?.to && was !== known.to ? 'show' : whole ? Bot.mood === 'worry' ? 'bow' : 'clap' : 'nod');  // another place, a new price, or just an answer
-  if (Curtain.open() && !whole) Bot.act('open');
   const q = r.question; document.body.classList.toggle('low', !!r.bill);
   // Over the budget: nobody has to press for a way. The page looks for one itself, once for each trip.
   const trip = JSON.stringify([known?.from, known?.to, known?.go, known?.back, known?.people, known?.budget]);
@@ -509,7 +541,7 @@ async function send(text) {
   if (!r.bill && r.ideas) { ask('to', r.text, r); $('ask').textContent = 'How about one of these?'; $('tips').replaceChildren(...r.ideas.map(x => button('', x, () => send(x)))); }
   else if (!r.bill) { ask(ASKS[q] ? q : 'to', r.month ? '' : q === key && key || !ASKS[q] ? short(r.text) : '', r); if (known?.to && !was) $('ask').textContent = `${known.to}, nice. ${$('ask').textContent}`; }
   else if (r.near || r.mode || r.go) {  // a question the map or the list of classes answers: the page moves to that part
-    if (r.list) { ownList = r.list; } if (r.near) placeTab = r.near; if (r.mode) modeTab = r.mode; result(); answer(''); $('lead').replaceChildren(r.text, r.go ? ' ' : '', r.go ? link('Open the route', r.go) : '');
+    if (r.list) { ownList = r.list; if (r.list.places.some(p => p.day)) { picks = [...picks.filter(p => p.to !== known.to), ...r.list.places.map(p => ({ ...p, to: known.to, fresh: true }))]; sheet(); } } if (r.near) placeTab = r.near; if (r.mode) modeTab = r.mode; result(); answer(''); $('lead').replaceChildren(r.text, r.go ? ' ' : '', r.go ? link('Open the route', r.go) : '');
     const part = $('result').querySelector(r.near ? '.around' : r.mode ? '.travel' : '.sum'); setTimeout(() => part?.scrollIntoView({ block: r.mode ? 'center' : 'start', behavior: 'smooth' }), 80); modeTab = null;
   }
   else if (r.guide) guide(r);
@@ -522,7 +554,7 @@ async function send(text) {
   else if (from === 'full' || r.view === 'full') show('full');
   else if (note) answer(cap(note) + '.');
   else answer(bill.missing.length || !was || key && key !== 'wish' ? '' : short(r.text));
-  $('text').focus({ preventScroll: true });
+  Voice.reply(aloud()); if (!matchMedia('(pointer: coarse)').matches) $('text').focus({ preventScroll: true });
 }
 
 // Four places to begin with, each with its own picture.
@@ -531,20 +563,55 @@ async function ideas() {
   for (const [to, c] of all) { const b = button('pic', '', () => send(`I'm planning ${to}`), picture(c, c.img, () => { b.hidden = false; }), el('span', '', to)); b.hidden = true; $('ideas').append(b); }
   $('ideas').append(el('p', 'credit', 'Pictures from Wikimedia Commons: ', ...all.flatMap(([, c]) => [link(c.author, c.file), ', ']).slice(0, -1)));
 }
-// Speaking. The browser turns the voice into text. The text stays in the field, so that a wrong word is seen before it is sent.
+// Speaking. One press begins a conversation: Bille listens, answers aloud and listens again, until the next press or "thank you, that is all".
+// The browser turns the voice into text, and the text stands in the field for a moment before it is sent.
 const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
-if (Speech) {
-  const mic = $('mic'); let ear = null; mic.hidden = false; mic.title = 'Speak. Your browser turns it into text; in Chrome, Google does this.';
-  mic.onclick = () => {
-    if (ear) { ear.stop(); return; }
-    if (busy) return;
-    const hint = $('text').placeholder; ear = new Speech(); ear.lang = 'en-IN'; ear.interimResults = true;
-    ear.onresult = e => { $('text').value = [...e.results].map(r => r[0].transcript).join(' ').trim(); };
-    ear.onerror = e => { $('lead').textContent = e.error === 'not-allowed' ? 'The browser does not allow the microphone here. You can type instead.' : e.error === 'no-speech' ? 'I heard nothing. Press the microphone and speak.' : 'Speaking does not work now. You can type instead.'; };
-    ear.onend = () => { ear = null; mic.classList.remove('on'); mic.setAttribute('aria-label', 'Speak'); $('text').placeholder = hint; $('text').focus({ preventScroll: true }); };
-    mic.classList.add('on'); mic.setAttribute('aria-label', 'Stop'); $('text').value = ''; $('text').placeholder = 'Listening'; ear.start();
-  };
+const Voice = (() => {
+  const mic = $('mic'); let on = false, ear = null, level = null, hint = '', quiet = 0, timer = 0;
+  const say = text => new Promise(done => {
+    if (!window.speechSynthesis?.getVoices().length || !text) return setTimeout(done, 300); const u = new SpeechSynthesisUtterance(text.replace(/₹\s?(\d[\d,]*\d|\d)/g, (m, n) => n.replace(/,/g, '') + ' rupees').replace(/\bkm\b/g, 'kilometres')), all = speechSynthesis.getVoices();
+    u.voice = ['Google UK English Male', 'Microsoft Ryan', 'Microsoft George', 'Daniel'].map(n => all.find(v => v.name.startsWith(n))).find(Boolean) || all.find(v => v.lang === 'en-GB') || null; u.lang = 'en-GB'; u.rate = 1.05;
+    const end = setTimeout(done, 2500 + text.length * 90); u.onend = u.onerror = () => { clearTimeout(end); done(); }; speechSynthesis.cancel(); speechSynthesis.speak(u);
+  });
+  const tell = text => { $('lead').textContent = text; };
+  async function meter() {  // shows that a sound arrives, and says so when none does
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true }); if (!on) { stream.getTracks().forEach(t => t.stop()); return; }
+      const ctx = new AudioContext(), a = ctx.createAnalyser(), d = new Uint8Array(a.fftSize = 512); ctx.createMediaStreamSource(stream).connect(a); let top = 0; const t0 = Date.now(), name = stream.getAudioTracks()[0]?.label || 'the microphone';
+      const run = setInterval(() => { a.getByteTimeDomainData(d); const v = Math.max(...d.map(x => Math.abs(x - 128))) / 128; top = Math.max(top, v); mic.style.setProperty('--level', Math.min(1, v * 3).toFixed(2)); if (top < .012 && Date.now() - t0 > 5000) { top = 1; tell(`No sound comes from ${name}. Choose another microphone at the left of the address bar, or type.`); } }, 80);
+      level = () => { clearInterval(run); stream.getTracks().forEach(t => t.stop()); ctx.close(); level = null; };
+    } catch { /* the ear says what is wrong */ }
+  }
+  function listen() {
+    if (!on || ear || busy) return; let heard = '', wrong = ''; ear = new Speech(); ear.lang = 'en-IN'; ear.interimResults = true; mic.classList.add('on'); $('text').value = ''; $('text').placeholder = 'Listening';
+    let guard = 0; const watch = ms => { clearTimeout(guard); guard = setTimeout(() => { const e = ear; wrong = heard ? '' : 'silent'; try { e?.abort(); } catch { /* it ended by itself */ } setTimeout(() => { if (ear === e) e?.onend(); }, 400); }, ms); }; watch(9000);  // some browsers never answer: nobody waits for ever
+    ear.onresult = e => { watch(4000); heard = [...e.results].map(r => r[0].transcript).join(' ').trim(); $('text').value = heard; };
+    ear.onerror = e => { wrong = e.error; };
+    ear.onend = () => {
+      if (!ear) return; clearTimeout(guard); ear = null; mic.classList.remove('on'); $('text').placeholder = hint; if (!on) return;
+      if (heard) { quiet = 0; timer = setTimeout(() => { if (/^\W*(?:ok |okay |no )*(?:thank you|thanks|that is all|that's all|stop|goodbye|bye)\b.{0,25}$/i.test(heard)) { $('text').value = ''; stop(); tell('My pleasure. Your list stays here.'); Bot.act('bow'); say('My pleasure.'); } else send(heard); }, 650); return; }
+      if ((wrong === 'no-speech' || !wrong) && quiet++ < 1) return listen();
+      stop(); tell({ 'not-allowed': 'The browser does not allow the microphone here. Press the sign at the left of the address bar to allow it.', 'audio-capture': 'I find no microphone on this computer.', network: 'The browser could not reach its speech service. You can type instead.', silent: 'This browser gives me no words back. Chrome or Edge on this computer should, or type and I go on.' }[wrong] || 'I heard nothing. Press the microphone when you want to speak.');
+    };
+    try { ear.start(); } catch { ear = null; stop(); }
+  }
+  function start() {
+    if (!isSecureContext) return tell(`Browsers allow the microphone only on a safe address. On this computer, open http://localhost:${location.port || 80}`);
+    if (!Speech) return tell('This browser cannot turn a voice into text. Chrome and Edge can.');
+    on = true; quiet = 0; hint = $('text').placeholder; mic.setAttribute('aria-label', 'Stop the conversation'); document.body.classList.add('talking'); meter(); listen();
+  }
+  function stop() { on = false; clearTimeout(timer); level?.(); ear?.stop(); window.speechSynthesis?.cancel(); mic.classList.remove('on'); mic.style.removeProperty('--level'); document.body.classList.remove('talking'); mic.setAttribute('aria-label', 'Speak with Bille'); }
+  mic.hidden = false; mic.title = 'Speak with Bille. Your browser turns the voice into text; in Chrome, Google does this.'; mic.setAttribute('aria-label', 'Speak with Bille'); mic.onclick = () => on ? stop() : start(); window.speechSynthesis?.getVoices();
+  return { get on() { return on; }, async reply(text) { if (!on || busy) return; await say(text); hint = $('text').placeholder; listen(); } };
+})();
+// What Bille says aloud: what stands on the page, in two sentences.
+function aloud() {
+  const v = view(), a = $('ask').textContent, b = $('lead').textContent, sum = $('tips').querySelector('.plan .sum')?.textContent, gives = [...$('tips').querySelectorAll('.plan .part .name')].map(x => x.firstChild.textContent).join(', ');
+  const m = bill && reply.match(/New total: about (₹[\d,]*\d)(?:, (₹[\d,]*\d (?:less|more)))?/), b0 = bill?.budget, left = b0 ? b0.amount - totals().total.likely - totals().plan.likely : 0, first = reply.slice(0, reply.indexOf('New total')).split(/(?<=[.!?]) /)[0];
+  if (v === 'result' && m) return `${first.length < 70 ? first : ''} ${m[1]} now${m[2] ? `, ${m[2]}` : ''}. ${!b0 ? '' : left >= 0 ? 'It fits your budget.' : totals().total.likely <= b0.amount ? `With food and rides it is about ${rs(Math.round(-left / 100) * 100)} over.` : 'It is over your budget.'}`.trim();
+  return v === 'result' ? short(reply) : last?.guide ? b.split(/(?<=[.!?])\s+(?=[A-Z])/)[0] : sum ? `${a}: ${sum}. ${gives}.` : [b, a].filter(Boolean).join(' ');
 }
+Bot.pulled(() => { if ($('text').value.trim()) send($('text').value); else Curtain.swap(() => { $('ask').textContent = $('ask').textContent === 'Where do you want to go?' ? 'What will the trip really cost?' : 'Where do you want to go?'; Bot.act('sip'); }); });
 $('form').onsubmit = e => { e.preventDefault(); send($('text').value); };
 $('close').onclick = () => answer('');
 ideas();

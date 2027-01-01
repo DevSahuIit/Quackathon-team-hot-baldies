@@ -142,6 +142,7 @@ DAYS = r"\b(?:plan|make|give|show|suggest|create|need|want)\b.*\b(?:my|our|the|a
 def days(state):
     """What to see on each full day: places near each other, the best rated first, and somewhere to eat."""
     sights_, food = around.near(state, 'sights', most=14), around.near(state, 'food', most=8)['places']; left = list(sights_['places'])
+    if len(left) < 2: sights_ = dict(sights_, places=around.ours(state['trip']['to'])); left = list(sights_['places'])
     if len(left) < 2: return pages(state, 'plan for the days, with places near each other,')
     t, out = state['trip'], []; full = min(max((t['back'] - t['go']).days - 1, 1), 5); each = min(3, max(1, len(left) // full))
     far = lambda p, q: B.road_km(tuple(p['at']), tuple(q['at']))
@@ -155,7 +156,7 @@ def days(state):
         if food: q = min(food, key=lambda p: far(day[-1], p)); food.remove(q); day.append(dict(q, eat=True))
         on = t['go'] + B.D.timedelta(n + 1 if (t['back'] - t['go']).days > 1 else 0)
         out += [dict(p, day=f'{on:%A, %-d %B}') for p in day]
-    return dict(text=f"{'A day' if full == 1 else f'{full} days'} with places near each other, and somewhere to eat at the end. Tell me what you like more, and I change it.", near='own', list=dict(sights_, places=out, words='your days', to=t['to']))
+    return dict(text=f"{'A day' if full == 1 else f'{full} days'} with places near each other{', and somewhere to eat at the end' if any(p.get('eat') for p in out) else ''}. Tell me what you like more, and I change it.", near='own', list=dict(sights_, places=out, words='your days', to=t['to']))
 
 
 def last(state, text):

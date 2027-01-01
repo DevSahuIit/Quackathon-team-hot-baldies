@@ -6,6 +6,8 @@ const Bot = (() => {
     <g class="face"><clipPath id="cutL"><rect/></clipPath><clipPath id="cutR"><rect/></clipPath><g clip-path="url(#cutL)"><ellipse class="eye"/><ellipse class="pupil"/></g><g clip-path="url(#cutR)"><ellipse class="eye"/><ellipse class="pupil"/></g><path class="lid"/><path class="lid"/><g class="lens"><circle r="9.800"/><path d="M7 7q4.500 6 1.500 12"/></g><path class="brow"/><path class="brow"/><path class="tache"/></g>
     <path class="tie" d="M0 0l-8-4.600q-2-.6-2 1.400v6.400q0 2 2 1.400zM0 0l8-4.600q2-.6 2 1.400v6.400q0 2-2 1.400z"/></g>
     <g class="dots"><circle r="3"/><circle r="3"/><circle r="3"/></g><g class="cup"><path class="steam" d="M-2-8q-2-3 0-5.500t0-5.500M3-8q-2-3 0-5.500t0-5.500"/><path class="ear" d="M6.500-3.500q5-.5 4 3t-5.500 2.500"/><path class="china" d="M-7-5.500H7.500q0 9-4.500 10.500h-5.500q-4.500-1.500-4.500-10.500z"/><path class="rim" d="M-7-5.500H7.500"/></g><ellipse class="glove" rx="3.300" ry="4.300"/><ellipse class="glove" rx="3.300" ry="4.300"/></svg>`;
+  // His own small curtain, on a golden rod, with a cord to pull as on a lamp. It hangs in front of him and is as large as he is.
+  box.insertAdjacentHTML('beforeend', `<svg class="drape" viewBox="0 0 100 112" aria-hidden="true"><defs><linearGradient id="fold"><stop offset="0" stop-color="#14296b"/><stop offset=".45" stop-color="#3156bf"/><stop offset="1" stop-color="#182f78"/></linearGradient></defs>${'<path class="cloth"/>'.repeat(10)}<path class="hem"/><path class="hem"/><path class="band"/><path class="band"/><path class="rod" d="M-19-9H119"/><circle class="knob" cx="-21" cy="-9" r="3.600"/><circle class="knob" cx="121" cy="-9" r="3.600"/><g class="cord"><path class="reach" d="M0-8V60"/><path class="string"/><path class="tassel" d="M-2.600 0h5.200l1.800 10.500h-8.800z"/><circle class="knob" r="3"/></g></svg>`);
   const $ = q => box.querySelector(q), $$ = q => [...box.querySelectorAll(q)], skin = $('.skin'), all = $('.all'), eyes = $$('.eye'), pupils = $$('.pupil'), brows = $$('.brow'), lids = $$('.lid'), cuts = $$('clipPath rect'), tache = $('.tache'), lens = $('.lens'), tie = $('.tie'), dots = $$('.dots circle'), gloves = $$('.glove'), cup = $('.cup');
   // The forms, each as points around the middle
   const round = (a, b, n) => t => { const r = (Math.abs(Math.cos(t) / a) ** n + Math.abs(Math.sin(t) / b) ** n) ** (-1 / n); return [r * Math.cos(t), r * Math.sin(t)]; };
@@ -37,6 +39,30 @@ const Bot = (() => {
   const S = Object.fromEntries(['x', 'y', 'turn', 'wide', 'tall', 'ex', 'ey', 'open', 'tilt', 'tie', 'brow', 'one', 'sad', 'curl', 'long', 'cup', 'lid'].map(k => [k, spring(BASE[k], k === 'ex' || k === 'ey' ? 130 : 190, k === 'ex' || k === 'ey' ? 17 : 15)]));
   const P = FORM.bill.map(([x, y], i) => [spring(x, 150 + 45 * Math.sin(i * .9), 13), spring(y, 150 + 45 * Math.cos(i * .7), 13)]);  // a different stiffness around the edge makes it flow
   const H = AT.map(([x, y]) => [spring(x, 260, 21), spring(y, 260, 21), spring(0, 240, 20)]);
+  const cloth = $$('.cloth'), hems = $$('.hem'), bands = $$('.band'), cord = $('.cord'), string = $('.string'), tassel = $('.tassel'), ring = $('.cord .knob'), drape = $('.drape');
+  const D = spring(0, 95, 15), pull = spring(0, 210, 13), sway = spring(0, 60, 3.2); let held = null, onpull = () => {}, hung = null;
+  function hang(t) {  // f: 0 open and tied at the sides, 1 closed
+    const f = Math.max(0, Math.min(1.04, D.v)), at = (a, b) => a + (b - a) * f, wave = calm.matches ? 0 : Math.max(-1.6, Math.min(1.6, D.s * .5)), rows = [[-8, at(.5, 1)], [at(58, 62), at(.2, 1)], [at(112, 115), at(.36, 1)]];
+    for (const side of [0, 1]) {
+      const X = (k, w) => side ? 117 - k * 67.500 * w : -17 + k * 67.500 * w, line = k => rows.map(([y, w], i) => [X(k, w) + (side ? 1 : -1) * wave * i * 1.6, y + (i === 2 ? 2.2 * Math.sin(k * 15.7) : 0)]), q = ([a, b, c], go) => `${go}${a[0].toFixed(1)} ${a[1].toFixed(1)}C${a[0].toFixed(1)} ${(a[1] + 30).toFixed(1)} ${b[0].toFixed(1)} ${(b[1] - 26).toFixed(1)} ${b[0].toFixed(1)} ${b[1].toFixed(1)}S${c[0].toFixed(1)} ${(c[1] - 24).toFixed(1)} ${c[0].toFixed(1)} ${c[1].toFixed(1)}`, foot = [];
+      for (let i = 0; i < 5; i++) { const l = line(i / 5), r = line((i + 1) / 5 + .012); cloth[side * 5 + i].setAttribute('d', q(l, 'M') + q([...r].reverse().map((p, j, a) => p), 'L').replace(/^L(\S+) (\S+)C(\S+) (\S+) (\S+) (\S+) (\S+) (\S+)S(\S+) (\S+) (\S+) (\S+)$/, (m, x1, y1, a, b, c, d, x2, y2, e, g, x3, y3) => `L${x1} ${y1}C${x1} ${(+y1 - 24).toFixed(1)} ${x2} ${(+y2 + 26).toFixed(1)} ${x2} ${y2}S${x3} ${(+y3 + 30).toFixed(1)} ${x3} ${y3}z`)); foot.push(l[2], r[2]); }
+      hems[side].setAttribute('d', 'M' + foot.map(p => `${p[0].toFixed(1)} ${(p[1] - .8).toFixed(1)}`).join('L'));
+      const b = line(0)[1], e = line(1)[1]; bands[side].setAttribute('d', `M${b[0].toFixed(1)} ${(b[1] - 2).toFixed(1)}Q${((b[0] + e[0]) / 2).toFixed(1)} ${b[1] + 4} ${e[0].toFixed(1)} ${(b[1] - 1).toFixed(1)}`); bands[side].style.opacity = Math.max(0, 1 - f * 3.5);
+    }
+    const y = 44 + pull.v; cord.setAttribute('transform', `translate(111 -7) rotate(${(sway.v + (calm.matches ? 0 : Math.sin(t * 1.3) * .8)).toFixed(2)})`); string.setAttribute('d', `M0 0V${y.toFixed(1)}`); tassel.setAttribute('transform', `translate(0 ${(y + 2).toFixed(1)})`); ring.setAttribute('cy', y.toFixed(1));
+  }
+  // Pull the cord, close, change what is behind, and open again. Whoever watches sees one room become the next.
+  async function swap(change) {
+    const nap = n => new Promise(r => setTimeout(r, n)); if (hung) await hung;
+    hung = (async () => {
+      if (calm.matches) return change(); drape.classList.add('on'); pull.to = 17; await nap(170); pull.to = 0; sway.s += 26; D.to = 1; await nap(520);
+      change(); await nap(small ? 430 : 120); D.to = 0; await nap(620); if (small) drape.classList.remove('on');
+    })(); const mine = hung; await mine; if (hung === mine) hung = null;
+  }
+  const grip = e => { held = e.clientY; box.setPointerCapture(e.pointerId); e.preventDefault(); }, scale = () => 100 / (box.getBoundingClientRect().width || 100); let pulled = false;
+  cord.addEventListener('pointerdown', grip);
+  box.addEventListener('pointermove', e => { if (held !== null) { pull.v = pull.to = Math.max(0, Math.min(24, (e.clientY - held) * scale())); } });
+  for (const k of ['pointerup', 'pointercancel']) box.addEventListener(k, () => { if (held === null) return; held = null; pulled = true; setTimeout(() => { pulled = false; }, 60); pull.to = 0; sway.s += 20; onpull(); });
   let small = false, mood = 'idle', facts = () => [], n = 0, timer = 0, next = 0, busy = false, seen = 0, done = 0, t0 = 0, orbit = 0, blink = 2, still = 0, roam = [0, 0], px = 0, py = 0;
   function want(w = {}) {
     const q = { ...BASE, ...MOOD[mood], ...(w.hand && !w.cup ? { cup: 0 } : {}), ...w };
@@ -67,6 +93,7 @@ const Bot = (() => {
     tache.setAttribute('transform', `translate(${ex * .9} ${ey + 17.5 - shut * .6})`);
     tie.setAttribute('transform', `translate(${S.ex.v * .3} 21) scale(${Math.max(0, S.tie.v)})`);
     H.forEach((h, i) => gloves[i].setAttribute('transform', `translate(${50 + S.x.v + h[0].v} ${60 + S.y.v + h[1].v}) rotate(${i ? -18 : 18}) scale(${Math.max(0, h[2].v)})`));
+    hang(t);
     dots.forEach((d, i) => { const a = orbit + i * 2.094, r = 43; d.setAttribute('cx', 50 + Math.cos(a) * r); d.setAttribute('cy', 60 + Math.sin(a) * r * .98); });
     cup.setAttribute('transform', `translate(${50 + S.x.v + H[1][0].v - 8} ${60 + S.y.v + H[1][1].v - 1}) rotate(${Math.min(0, H[1][1].v - 20) * 1.6}) scale(${Math.max(0, S.cup.v) * 1.1})`);
   }
@@ -74,7 +101,7 @@ const Bot = (() => {
     requestAnimationFrame(frame); if (calm.matches || document.hidden) { t0 = ms; return; }
     const dt = Math.min(.05, (ms - t0) / 1000); t0 = ms; orbit += dt * 1.9; blink -= dt; if (blink < 0) blink = Math.random() < .2 ? .34 : 2.2 + Math.random() * 3;  // now and then twice
     if ((still -= dt) < 0) { still = .9 + Math.random() * 2.2; roam = Math.random() < .35 ? [0, 0] : [Math.random() * 1.8 - .9, Math.random() * 1.1 - .5]; }  // nobody moves the pointer: the eyes wander
-    for (let i = 0; i < 3; i++) for (const p of [...Object.values(S), ...P.flat(), ...H.flat()]) run(p, dt / 3);
+    for (let i = 0; i < 3; i++) for (const p of [...Object.values(S), ...P.flat(), ...H.flat(), D, sway, ...(held === null ? [pull] : [])]) run(p, dt / 3);
     draw(ms / 1000);
   }
   function act(name) {  // a new gesture takes over from the one before, from wherever the shape is now
@@ -100,8 +127,9 @@ const Bot = (() => {
     const p = document.getElementById('says'); p.textContent = text; p.classList.add('on');
     clearTimeout(timer); timer = setTimeout(() => p.classList.remove('on'), 6000);
   }
-  box.onclick = () => { act((small ? ['hop', 'nod', 'aside'] : ['bow', 'sip', 'lens'])[n % 3]); const f = facts(); if (f.length) tell(f[n % f.length]); n++; };
+  box.onclick = () => { if (pulled) return; act((small ? ['hop', 'nod', 'aside'] : ['bow', 'sip', 'lens'])[n % 3]); const f = facts(); if (f.length) tell(f[n % f.length]); n++; };
   setInterval(() => { if (!busy && mood !== 'look' && !document.hidden && !calm.matches) act((small ? ['aside', 'nod', 'aside', 'hop'] : ['sip', 'aside', 'sip', 'lens'])[done++ % 4]); }, 7000);  // left alone, it looks around
   set('idle'); draw(0); requestAnimationFrame(t => { t0 = t; frame(t); }); setTimeout(() => { if (!busy && mood === 'idle') act('bow'); }, 700);
-  return { set, act, size: v => { if (small === v) return; small = v; box.dataset.small = v; if (!busy) want(); }, write: k => write(Math.min(3, k)), facts: f => { facts = f; n = 0; }, get mood() { return mood; } };
+  drape.classList.add('on');
+  return { set, act, swap, pulled: f => { onpull = f; }, size: v => { if (small === v) return; small = v; box.dataset.small = v; if (!busy) want(); }, write: k => write(Math.min(3, k)), facts: f => { facts = f; n = 0; }, get mood() { return mood; } };
 })();

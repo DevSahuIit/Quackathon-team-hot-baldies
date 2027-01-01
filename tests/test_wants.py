@@ -50,6 +50,8 @@ r = T.say(new(), 'river rafting?'); ok('anything else is looked up too', 'Live F
 S.answer = lambda q, *a, **k: None; _apps.FAILED['google'] = (time.time(), True)
 r = T.say(new(), 'is there a hostel'); ok('not reached is not the same as not there', 'cannot reach the map' in r['text'] and 'I find no' not in r['text']); ok('an empty account is not asked again at once', _apps.down('ignav'))
 _apps.FAILED.clear(); r = T.say(new(), 'is there a hostel'); ok('looked and not there', 'I find no well rated hostel' in r['text'])
+S.answer = lambda q, *a, **k: None; s = new(); s['trip']['to'] = 'Goa'; s['bill'] = {**bill, 'trip': {**bill['trip'], 'to': 'Goa'}}; r = T.say(s, 'plan my days')
+ok('without the map the days come from our own list', len(r['list']['places']) > 2 and all(p['day'] and p['route'] for p in r['list']['places']) and 'to eat' not in r['text'])
 A._search, S.asks, S.answer = held, asks, answer
 d = lambda n: D.date(2027, 1, n)
 ok('45 hours for 3 nights is said, with the dates that work', 'no time in Goa' in B.tight(45, d(8), d(11), 'Goa') and '15 January' in B.tight(45, d(8), d(11), 'Goa')); ok('a night on a bus is fine', not B.tight(12, d(8), d(11), 'Manali') and not B.tight(30, d(8), d(20), 'Goa') and not B.tight(None, d(8), d(11), 'Goa'))
