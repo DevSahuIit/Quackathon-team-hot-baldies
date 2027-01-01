@@ -110,7 +110,7 @@ function draw(open) {
   Bot.facts(() => facts(total, plan, left));
 }
 
-// What Bill says when he is pressed: only things that stand in the bill.
+// What Bille says when pressed: only things that stand in the bill.
 function facts(total, plan, left) {
   const t = bill.trip, nights = Math.round((new Date(t.back) - new Date(t.go)) / 864e5), top = bill.lines.filter(l => taken(l) && l.likely && l.label !== 'assumed').sort((a, b) => b.likely - a.likely)[0];
   return [

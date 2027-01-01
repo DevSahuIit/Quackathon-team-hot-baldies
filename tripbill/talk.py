@@ -1103,7 +1103,7 @@ def _topic(state, text):
         return _ask(state, f"{leg['name']}: " + (f"{leg['note']}" if leg.get('note') and re.search('hour', leg['note']) else 'I read the price and not the hours. The page of that line shows them.')) if leg else None
     if has(r'far|distance|how near') and has(r'airport|station|beach'): return then('sort hotels by distance')
     if has(r'prove|proof|evidence|believe|correct|accurate|true'): return then('how sure are you')
-    if has(r'robot|bot|human|who (?:are|made) you|your name|ai|chatgpt'): return _ask(state, 'I am Bill, a program that reads prices from web pages and adds them up. No person answers here.')
+    if has(r'robot|bot|human|who (?:are|made) you|your name|ai|chatgpt'): return _ask(state, 'I am Bille, a program that reads prices from web pages and adds them up. No person answers here.')
     if has(r'god bless|bless you|love (?:it|this)|great|awesome|wow|good job|nice'): return _ask(state, f"Thank you. Your total is {_rs(b['total']['likely'])}.")
     if has(r'(?:hates?|tired|tiring|cannot|can\'?t|long|sick) (?:\w+ )?(?:journeys?|travel\w*|rides?|hours|drives?|sitting)'):
         return then('keep the flight') if not t.get('by') else _ask(state, 'The plane is the shortest way I price. Say "by plane" to go back to it.')
