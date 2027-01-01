@@ -50,11 +50,11 @@ def _search(text, n):
     return [p for p in (apps.run(guide.MAPS, dict(textQuery=text, maxResultCount=n, fieldMask=guide.FIELDS), 6) or {}).get('places') or [] if 'latitude' in (p.get('location') or {}) and (p.get('displayName') or {}).get('text')]
 
 
-def near(state, kind):
-    """{from, places, map}: places of one kind near the hotel, with rating, hours on the first day, distance and a link for the route. map: the same search on the map, which always works."""
+def near(state, kind, own=''):
+    """own: words of the person instead of one of our kinds. {from, places, map}: places of one kind near the hotel, with rating, hours on the first day, distance and a link for the route. map: the same search on the map, which always works."""
     b = state.get('bill')
-    if not b or kind not in NEAR: return dict(places=[])
-    to, (words, reach), h = b['trip']['to'], NEAR[kind], cheaper.named(b)
+    if not b or kind not in NEAR and not own: return dict(places=[])
+    to, (words, reach), h = b['trip']['to'], NEAR.get(kind) or (own, 60), cheaper.named(b)
     city, land = guide.middle(to), ', India' if places.country(to) == 'IN' else ''
     spot = lambda p: (p['location']['latitude'], p['location']['longitude'])
     base, name = city, to
@@ -66,7 +66,7 @@ def near(state, kind):
     out = dict(start=name, places=[], map=link('search', query=f'{words} near {place}'))
     if not base: return out  # without a middle we could not tell a place in another country
     day = D.date.fromisoformat(b['trip']['go'])
-    for p in B.memo(('near', kind, place), lambda: _search(f'{words} near {place}', 14)) or []:
+    for p in B.memo(('near', own or kind, place), lambda: _search(f'{words} near {place}', 14)) or []:
         km, hours, n = B.road_km(base, spot(p)), guide._open(p, day), p['displayName']['text']
         if km > reach or p.get('businessStatus', 'OPERATIONAL') != 'OPERATIONAL' or p.get('rating', 0) < 3.9 or p.get('userRatingCount', 0) < 40 or h and n == h['name']: continue
         out['places'].append(dict(name=re.sub(r'[^\w\s.,&\'’()/:+!-]', '', n).strip() or n, rating=p['rating'], votes=p['userRatingCount'], km=km, hours='' if not hours else 'always open' if hours[1] - hours[0] >= 24 else f'{guide._clock(hours[0])} to {guide._clock(hours[1])}',

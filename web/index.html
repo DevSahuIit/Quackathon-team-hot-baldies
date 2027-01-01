@@ -10,8 +10,10 @@
 <body data-view="start">
 <header id="known" class="known" aria-label="Your trip"></header>
 <main>
+  <aside id="sheet" class="sheet" aria-label="Your trip so far" hidden></aside>
   <section id="stage" class="stage" aria-label="Your trip, step by step">
     <figure id="hero" class="hero" hidden></figure>
+    <button id="bot" type="button" aria-label="Bille, your trip butler. Press for a fact about your trip."></button>
     <h1 id="ask">What will the trip really cost?</h1>
     <div id="result"></div>
     <div id="tips" class="tips"></div>
@@ -32,9 +34,8 @@
 </main>
 <div id="curtain" class="curtain" aria-hidden="true"><i></i><i></i></div>
 <footer id="dock" class="dock">
-  <div class="seat">
-    <button id="bot" type="button" aria-label="Bille, your trip butler. Press for a fact about your trip."></button>
-    <div class="speech"><p id="says" class="says" role="status"></p><p id="lead" class="lead" aria-live="polite">Good day. Tell me where you want to go, and I find the real price.</p></div>
+  <div id="seat" class="seat">
+    <div class="speech"><p id="says" class="says" role="status"></p><p id="lead" class="lead" aria-live="polite"></p></div>
   </div>
   <form id="form">
     <label for="text" class="hide">Your message</label>

@@ -364,6 +364,14 @@ def read_dates(x, trip, today):
         a = _date(single[1], single[2], single[3], today) if single[1].isdigit() else _date(single[2], single[1], single[3], today)
         if a and not stay and re.search(r'\b(?:till|until|back|return\w*|leave|end)\b[a-z ]*$', x[:single.start()]):
             return trip['go'], a  # only the way back was named
+        if a and not stay:  # the way back stands apart: "20 january from chennai, back on 21st", "return the next day", "20 january to 21st"
+            rest = x[single.end():]; home = r'\b(?:back|return\w*|home|till|until|leav\w+ (?:there|again))\b[a-z ,]{0,24}?'
+            if re.search(home + r'\b(?:the )?(?:next|following) day\b|\b(?:the )?(?:next|following) day\b[a-z ]{0,12}\b(?:back|return|home)\b', rest): return a, a + D.timedelta(1)
+            if re.search(r'\bsame day\b', rest): return a, a
+            if end := re.search(rf'{home}\b{day}(?:\s+(?:of\s+)?{MONTH}{year})?(?!\s*(?:{NUM}|people|persons?|nights?|days?|pm|am|[:,.]\d))\b', rest) or re.match(rf'\s*(?:to|-|–)\s*(?:the )?(\d{{1,2}})(?:st|nd|rd|th)\b()()', rest):
+                b = _date(end[1], end[2], end[3] or str(a.year), today) if end[2] else next((d for i in range(1, 32) if (d := a + D.timedelta(i)).day == int(end[1])), None)
+                if b and b < a and end[2] and not end[3]: b = _date(end[1], end[2], str(a.year + 1), today)
+                if b and b >= a: return a, b
         return (a, a + D.timedelta(_n(stay[1]) if stay else nights)) if a else None
     more = re.search(rf'\b{NUM}\s+(?:more|extra)\s+(?:night|day)s?|\b{NUM}\s+(?:night|day)s?\s+(?:more|longer)', x)
     if more:
@@ -700,6 +708,9 @@ def _area(name, to):
     if b and not near(B.MEMO.get(('spot', name))):
         a = sights.where(name, to) or (S.locate(name, b) if places.country(to) == 'IN' else S.locate(name, b, places.country(to)))
         if near(a): B.MEMO[('spot', name)] = a
+        else:  # a lake or a temple that the list of places does not know: the map does
+            from . import wants
+            if a := wants.look(name, to): B.MEMO[('spot', name)] = a[:2]
     return near(B.MEMO.get(('spot', name)))
 
 
@@ -826,7 +837,12 @@ def say(state, text, choice=None):
     """One message. Every reply carries the cheaper ways that are open now, also after "undo"."""
     text = bare_.plain(text, '|'.join(f'(?:{p.pattern})' for p in CITY.values()), not state['trip']['to'], state['waiting'] == 'from')
     if re.search(r'weekend|\bafter\b', text.lower()): text = bare_.weekend(text.lower(), state['today'])
-    r = _small(state, text) or _message(state, text, choice)
+    from . import wants  # it needs this file too
+    better, r = wants.read(state, text)
+    asked = state['waiting'] == 'budget' and not state['bill'] and not state.get('open')
+    r = dict(_ask(state, ''), **r) if r else _small(state, better or text) or _message(state, better or text, choice)
+    if asked and state['waiting'] == 'budget' and not state['bill'] and not state.get('open') and not re.search(r'\d|\b(?:yes|yeah|yep|sure|ok|okay|i do)\b', text.lower()) and read_people(text.lower(), 'people') is None and not re.search(rf'\b(?:{NUM})\b', text.lower()):  # no budget in the answer: the question is not put twice, the price comes without one
+        r = _message(state, 'not sure')
     if state['bill'] and r['text'].startswith('I did not understand'):
         x = text.lower()
         r = _about(state, text) or _topic(state, text) or (_web(state, text) if re.search(guide.ASKED, x) and len(x.split()) > 2 and not re.search(guide.NOT, x) else None) or dict(r, text=_nearest(state, text) + (' ' + state['q'] if state['waiting'] and not state.get('open') else ''))

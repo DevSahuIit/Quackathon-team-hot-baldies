@@ -1,25 +1,24 @@
-// Bille: one soft shape with two eyes, straight brows, a monocle, a small moustache and a bow tie. It sits on the field where the person writes, and drinks tea. It flows from form to form: a bill at rest, a drop while it looks for prices, a seal when the price is ready.
+// Bille: one soft shape with two eyes, straight brows, a monocle, a small moustache and a bow tie. Large above the first question, with tea; then small and plain, only the face, on the field where the person writes. It flows from form to form: a soft block at rest, a drop while it looks for prices, a seal when the price is ready.
 // Manners of a butler: it nods, bows, claps and shows the way, and hardly shows a feeling: only the brows and the tips of the moustache move. What it says comes from the bill on the page. It decides nothing and asks nobody.
 const Bot = (() => {
   const box = document.getElementById('bot'), N = 72, calm = matchMedia('(prefers-reduced-motion: reduce)');
   box.innerHTML = `<svg viewBox="0 0 100 112" aria-hidden="true"><g class="all"><path class="skin"/>
-    <g class="face"><clipPath id="cutL"><rect/></clipPath><clipPath id="cutR"><rect/></clipPath><g clip-path="url(#cutL)"><ellipse class="eye"/><ellipse class="pupil"/></g><g clip-path="url(#cutR)"><ellipse class="eye"/><ellipse class="pupil"/></g><path class="lid"/><path class="lid"/><g class="lens"><circle r="12.500"/><path d="M8.800 8.800q6 9 1 18"/></g><path class="brow"/><path class="brow"/><path class="tache"/></g>
+    <g class="face"><clipPath id="cutL"><rect/></clipPath><clipPath id="cutR"><rect/></clipPath><g clip-path="url(#cutL)"><ellipse class="eye"/><ellipse class="pupil"/></g><g clip-path="url(#cutR)"><ellipse class="eye"/><ellipse class="pupil"/></g><path class="lid"/><path class="lid"/><g class="lens"><circle r="9.800"/><path d="M7 7q4.500 6 1.500 12"/></g><path class="brow"/><path class="brow"/><path class="tache"/></g>
     <path class="tie" d="M0 0l-8-4.600q-2-.6-2 1.400v6.400q0 2 2 1.400zM0 0l8-4.600q2-.6 2 1.400v6.400q0 2-2 1.400z"/></g>
-    <g class="dots"><circle r="3"/><circle r="3"/><circle r="3"/></g><g class="legs"><path/><path/></g><g class="cup"><path class="steam" d="M-2-8q-2-3 0-5.500t0-5.500M3-8q-2-3 0-5.500t0-5.500"/><path class="ear" d="M6.500-3.500q5-.5 4 3t-5.500 2.500"/><path class="china" d="M-7-5.500H7.500q0 9-4.500 10.500h-5.500q-4.500-1.500-4.500-10.500z"/><path class="rim" d="M-7-5.500H7.500"/></g><ellipse class="glove" rx="4.4" ry="6.6"/><ellipse class="glove" rx="4.4" ry="6.6"/></svg>`;
-  const $ = q => box.querySelector(q), $$ = q => [...box.querySelectorAll(q)], skin = $('.skin'), all = $('.all'), eyes = $$('.eye'), pupils = $$('.pupil'), brows = $$('.brow'), lids = $$('.lid'), cuts = $$('clipPath rect'), tache = $('.tache'), lens = $('.lens'), tie = $('.tie'), dots = $$('.dots circle'), gloves = $$('.glove'), legs = $$('.legs path'), cup = $('.cup');
+    <g class="dots"><circle r="3"/><circle r="3"/><circle r="3"/></g><g class="cup"><path class="steam" d="M-2-8q-2-3 0-5.500t0-5.500M3-8q-2-3 0-5.500t0-5.500"/><path class="ear" d="M6.500-3.500q5-.5 4 3t-5.500 2.500"/><path class="china" d="M-7-5.500H7.500q0 9-4.500 10.500h-5.500q-4.500-1.500-4.500-10.500z"/><path class="rim" d="M-7-5.500H7.500"/></g><ellipse class="glove" rx="3.300" ry="4.300"/><ellipse class="glove" rx="3.300" ry="4.300"/></svg>`;
+  const $ = q => box.querySelector(q), $$ = q => [...box.querySelectorAll(q)], skin = $('.skin'), all = $('.all'), eyes = $$('.eye'), pupils = $$('.pupil'), brows = $$('.brow'), lids = $$('.lid'), cuts = $$('clipPath rect'), tache = $('.tache'), lens = $('.lens'), tie = $('.tie'), dots = $$('.dots circle'), gloves = $$('.glove'), cup = $('.cup');
   // The forms, each as points around the middle
   const round = (a, b, n) => t => { const r = (Math.abs(Math.cos(t) / a) ** n + Math.abs(Math.sin(t) / b) ** n) ** (-1 / n); return [r * Math.cos(t), r * Math.sin(t)]; };
-  const torn = (f, b) => t => { const [x, y] = f(t); return [x, y + Math.max(0, y / b) ** 6 * 4 * Math.cos(x / 27 * Math.PI * 3)]; };  // the lower edge of a paper bill
   const FORM = {
-    bill: torn(round(29, 38, 6), 38), low: torn(round(33, 32, 5), 32), drop: round(31, 31, 2), way: t => { const [x, y] = round(36, 27, 2.6)(t); return [x + (x > 0 ? 7 * (1 - (y / 27) ** 2) : 0), y]; },
+    bill: t => { const [x, y] = round(31, 36, 3.4)(t); return [x * (1 + y / 36 * .05), y]; }, chibi: round(33, 29, 2.7), low: round(34, 31, 3), drop: round(31, 31, 2), way: t => { const [x, y] = round(36, 27, 2.6)(t); return [x + (x > 0 ? 7 * (1 - (y / 27) ** 2) : 0), y]; },
     seal: t => { const r = 33 + 2.6 * Math.cos(10 * t); return [r * Math.cos(t), r * Math.sin(t)]; },
   };
   for (const k in FORM) FORM[k] = Array.from({ length: N }, (_, i) => FORM[k](i / N * 2 * Math.PI));
   // What each mood and each gesture wants. x, y: where; turn: degrees; wide, tall: stretch; ex, ey: the face; open: height of the eyes; tilt: of the eyes; hand: [x, y] of each glove, from the middle.
-  // cup: the tea is in the right glove; leg: the legs hang over the edge
+  // cup: the tea is in the right glove
   // brow: both up, one: the right one up alone, sad: inner ends up; curl: tips of the moustache up, long: its half width
-  const BASE = { form: 'bill', x: 0, y: 0, turn: 0, wide: 1, tall: 1, ex: 0, ey: -11, open: 17, tilt: 0, tie: 1, hand: null, brow: 0, one: 1.5, sad: 0, curl: 1.5, long: 10, cup: 0, leg: 1, lid: .4 };
-  const MOOD = { idle: { cup: 1, hand: [[-15, 27], [25, 19]] }, happy: { cup: 1, hand: [[-15, 27], [25, 19]], open: 17, lid: .45, brow: 1.5, curl: 5, long: 11.5 }, worry: { form: 'low', y: 6, open: 16, tilt: 9, ey: -8, brow: .5, one: 0, sad: 13, lid: .34, curl: -3.5, long: 9 }, look: { form: 'drop', open: 16, ey: 1, tie: 0, leg: 0, lid: .26, brow: -.5, one: 1.5, curl: 0, long: 8 } };
+  const BASE = { form: 'bill', x: 0, y: 0, turn: 0, wide: 1, tall: 1, ex: 0, ey: -11, open: 17, tilt: 0, tie: 1, hand: null, brow: 0, one: 1.5, sad: 0, curl: 1.5, long: 10, cup: 0, lid: .4 };
+  const MOOD = { idle: { cup: 1, hand: [[-15, 27], [25, 19]] }, happy: { cup: 1, hand: [[-15, 27], [25, 19]], open: 17, lid: .45, brow: 1.5, curl: 5, long: 11.5 }, worry: { form: 'low', y: 6, open: 16, tilt: 9, ey: -8, brow: .5, one: 0, sad: 13, lid: .34, curl: -3.5, long: 9 }, look: { form: 'drop', open: 16, ey: 1, tie: 0, lid: .26, brow: -.5, one: 1.5, curl: 0, long: 8 } };
   const AT = [[-22, 16], [22, 16]], apart = [[-15, 23], [15, 23]], shut = [[-4.2, 25], [4.2, 25]];
   const ACT = {
     nod: [[{ y: 5, ey: -6, tall: .95, wide: 1.03, brow: 2, long: 11 }, 200], [{}, 260]],
@@ -35,12 +34,13 @@ const Bot = (() => {
   };
   // Springs: every value runs after its wish and swings a little, so nothing ever jumps
   const spring = (v, k, c) => ({ v, to: v, s: 0, k, c }), run = (p, dt) => { p.s += ((p.to - p.v) * p.k - p.s * p.c) * dt; p.v += p.s * dt; return p.v; };
-  const S = Object.fromEntries(['x', 'y', 'turn', 'wide', 'tall', 'ex', 'ey', 'open', 'tilt', 'tie', 'brow', 'one', 'sad', 'curl', 'long', 'cup', 'leg', 'lid'].map(k => [k, spring(BASE[k], k === 'ex' || k === 'ey' ? 130 : 190, k === 'ex' || k === 'ey' ? 17 : 15)]));
+  const S = Object.fromEntries(['x', 'y', 'turn', 'wide', 'tall', 'ex', 'ey', 'open', 'tilt', 'tie', 'brow', 'one', 'sad', 'curl', 'long', 'cup', 'lid'].map(k => [k, spring(BASE[k], k === 'ex' || k === 'ey' ? 130 : 190, k === 'ex' || k === 'ey' ? 17 : 15)]));
   const P = FORM.bill.map(([x, y], i) => [spring(x, 150 + 45 * Math.sin(i * .9), 13), spring(y, 150 + 45 * Math.cos(i * .7), 13)]);  // a different stiffness around the edge makes it flow
   const H = AT.map(([x, y]) => [spring(x, 260, 21), spring(y, 260, 21), spring(0, 240, 20)]);
-  let mood = 'idle', facts = () => [], n = 0, timer = 0, next = 0, busy = false, seen = 0, done = 0, t0 = 0, orbit = 0, blink = 2, still = 0, roam = [0, 0], px = 0, py = 0;
+  let small = false, mood = 'idle', facts = () => [], n = 0, timer = 0, next = 0, busy = false, seen = 0, done = 0, t0 = 0, orbit = 0, blink = 2, still = 0, roam = [0, 0], px = 0, py = 0;
   function want(w = {}) {
     const q = { ...BASE, ...MOOD[mood], ...(w.hand && !w.cup ? { cup: 0 } : {}), ...w };
+    if (small) Object.assign(q, { form: q.form === 'bill' || q.form === 'low' ? 'chibi' : q.form, hand: null, tie: 0, cup: 0, ey: q.ey + 9, open: q.open + 2 });  // only the face
     for (const k in S) S[k].to = q[k];
     FORM[q.form].forEach(([x, y], i) => { P[i][0].to = x; P[i][1].to = y; });
     H.forEach((h, i) => { const [x, y] = (q.hand || AT)[i]; h[0].to = x; h[1].to = y; h[2].to = q.hand ? 1 : 0; });
@@ -54,22 +54,21 @@ const Bot = (() => {
     all.setAttribute('transform', `translate(${50 + S.x.v} ${60 + S.y.v - breath * .7}) rotate(${S.turn.v}) scale(${S.wide.v} ${S.tall.v * (1 + breath * .008)})`);
     const ex = S.ex.v + px * 3.5, ey = S.ey.v + py * 2.5, shut = blink < .3 && live ? Math.sin(blink / .3 * Math.PI) ** 2 : 0, shutter = 1 - shut;  // closes and opens softly
     eyes.forEach((e, i) => {  // heavy lids: a flat line cuts the eye, and the pupil hangs from it. Blinking is the same line coming down
-      const side = i ? 1 : -1, ry = S.open.v / 2 * (i ? 1.06 : 1), cx = ex + side * (11 - Math.abs(ex) * .1), rx = (i ? 9.4 : 8.8) * (1 - side * ex * .01), put = (o, a) => { for (const k in a) o.setAttribute(k, a[k]); };
+      const side = i ? 1 : -1, ry = S.open.v / 2, cx = ex + side * (11 - Math.abs(ex) * .1), rx = 8.8 * (1 - side * ex * .01), put = (o, a) => { for (const k in a) o.setAttribute(k, a[k]); };
       const low = S.lid.v + (1.02 - S.lid.v) * shut, top = ey - ry + 2 * ry * low, half = rx * Math.sqrt(Math.max(.25, 1 - ((top - ey) / ry) ** 2)) + .9, turn = `rotate(${side * (S.tilt.v - 5)} ${cx} ${top})`;
       put(e, { cx, cy: ey, rx, ry }); put(cuts[i], { x: cx - 14, y: top, width: 28, height: 30, transform: turn });
       put(pupils[i], { cx: cx + Math.max(-4, Math.min(4, px * 3.8 + S.ex.v * .4)), cy: Math.max(ey - ry * .1, ey - ry + 2 * ry * S.lid.v + 1.2) + Math.max(-1, Math.min(2.4, py * 2.6)), rx: 4.7, ry: 4.7 });
       put(lids[i], { d: `M${cx - half} ${top}h${2 * half}`, transform: turn });
       if (i) put(lens, { transform: `translate(${cx} ${ey})` });
     });
-    brows.forEach((b, i) => { const side = i ? 1 : -1, cx = ex + side * (i ? 11.5 : 12), y = ey - (i ? 16.2 + S.one.v : 11.8) - S.brow.v + shut * 1.6 - py * .8; b.setAttribute('d', `M${cx - 6} ${y}h12`); b.setAttribute('transform', `rotate(${side * S.sad.v} ${cx} ${y})`); });
+    brows.forEach((b, i) => { const side = i ? 1 : -1, cx = ex + side * (i ? 11.5 : 12), y = ey - (i ? 13.4 + S.one.v : 11.8) - S.brow.v + shut * 1.6 - py * .8; b.setAttribute('d', `M${cx - 6} ${y}h12`); b.setAttribute('transform', `rotate(${side * S.sad.v} ${cx} ${y})`); });
     const w = S.long.v, c = S.curl.v + live * Math.sin(t * 2.3) * .35, half = k => `C${k * w * .25} -3 ${k * w * .55} -1.8 ${k * w * .74} ${-.1 - c * .2}Q${k * w * .9} ${-c * .5} ${k * w} ${-c}`, back = k => `Q${k * w * .85} ${2.6 - c * .5} ${k * w * .5} 2.3Q${k * w * .2} 2.7 0 .6`;
     tache.setAttribute('d', `M0 -1.4${half(1)}${back(1)}${back(-1).replace(/^Q(\S+) (\S+) (\S+) (\S+)Q(\S+) (\S+) 0 .6$/, `Q$5 $6 $3 $4Q$1 $2 ${-w} ${-c}`)}Q${-w * .9} ${-c * .5} ${-w * .74} ${-.1 - c * .2}C${-w * .55} -1.8 ${-w * .25} -3 0 -1.4z`);
     tache.setAttribute('transform', `translate(${ex * .9} ${ey + 17.5 - shut * .6})`);
     tie.setAttribute('transform', `translate(${S.ex.v * .3} 21) scale(${Math.max(0, S.tie.v)})`);
     H.forEach((h, i) => gloves[i].setAttribute('transform', `translate(${50 + S.x.v + h[0].v} ${60 + S.y.v + h[1].v}) rotate(${i ? -18 : 18}) scale(${Math.max(0, h[2].v)})`));
     dots.forEach((d, i) => { const a = orbit + i * 2.094, r = 43; d.setAttribute('cx', 50 + Math.cos(a) * r); d.setAttribute('cy', 60 + Math.sin(a) * r * .98); });
-    legs.forEach((l, i) => { const x = 50 + S.x.v + (i ? 10 : -10), y = 94 + S.y.v * .4, k = Math.max(0, S.leg.v), s = live * Math.sin(t * 1.7 + i * 2) * 2.5; l.setAttribute('d', `M${x} ${y}q${s * .3} ${4 * k} ${s} ${8 * k}l${(i ? 4.5 : -4.5) * k} ${.6 * k}`); l.style.opacity = k > .05 ? 1 : 0; });
-    cup.setAttribute('transform', `translate(${50 + S.x.v + H[1][0].v - 9.5} ${60 + S.y.v + H[1][1].v - 1}) rotate(${Math.min(0, H[1][1].v - 20) * 1.6}) scale(${Math.max(0, S.cup.v) * 1.35})`);
+    cup.setAttribute('transform', `translate(${50 + S.x.v + H[1][0].v - 8} ${60 + S.y.v + H[1][1].v - 1}) rotate(${Math.min(0, H[1][1].v - 20) * 1.6}) scale(${Math.max(0, S.cup.v) * 1.1})`);
   }
   function frame(ms) {
     requestAnimationFrame(frame); if (calm.matches || document.hidden) { t0 = ms; return; }
@@ -101,8 +100,8 @@ const Bot = (() => {
     const p = document.getElementById('says'); p.textContent = text; p.classList.add('on');
     clearTimeout(timer); timer = setTimeout(() => p.classList.remove('on'), 6000);
   }
-  box.onclick = () => { act(['bow', 'sip', 'lens'][n % 3]); const f = facts(); if (f.length) tell(f[n % f.length]); n++; };
-  setInterval(() => { if (!busy && mood !== 'look' && !document.hidden && !calm.matches) act(['sip', 'aside', 'sip', 'lens'][done++ % 4]); }, 7000);  // left alone, it looks around
+  box.onclick = () => { act((small ? ['hop', 'nod', 'aside'] : ['bow', 'sip', 'lens'])[n % 3]); const f = facts(); if (f.length) tell(f[n % f.length]); n++; };
+  setInterval(() => { if (!busy && mood !== 'look' && !document.hidden && !calm.matches) act((small ? ['aside', 'nod', 'aside', 'hop'] : ['sip', 'aside', 'sip', 'lens'])[done++ % 4]); }, 7000);  // left alone, it looks around
   set('idle'); draw(0); requestAnimationFrame(t => { t0 = t; frame(t); }); setTimeout(() => { if (!busy && mood === 'idle') act('bow'); }, 700);
-  return { set, act, write: k => write(Math.min(3, k)), facts: f => { facts = f; n = 0; }, get mood() { return mood; } };
+  return { set, act, size: v => { if (small === v) return; small = v; box.dataset.small = v; if (!busy) want(); }, write: k => write(Math.min(3, k)), facts: f => { facts = f; n = 0; }, get mood() { return mood; } };
 })();

@@ -232,7 +232,7 @@ function done(r) {
 const Curtain = (() => {
   const c = $('curtain'), still = matchMedia('(prefers-reduced-motion: reduce)'); let since = 0;
   return {
-    shut() { if (since || still.matches) return; since = Date.now(); c.style.bottom = $('dock').querySelector('.seat').offsetHeight + $('form').offsetHeight + 4 + 'px'; c.classList.add('shut'); document.body.classList.add('veiled'); Bot.act('shut'); },
+    shut() { if (since || still.matches) return; since = Date.now(); c.style.bottom = $('form').offsetHeight + 46 + 'px'; c.classList.add('shut'); document.body.classList.add('veiled'); Bot.act('shut'); },
     async down() { if (since) await new Promise(r => setTimeout(r, Math.max(0, 640 - (Date.now() - since)))); },  // wait until it hangs
     open() { if (!since) return false; since = 0; c.classList.remove('shut'); document.body.classList.remove('veiled'); return true; },
   };
@@ -244,7 +244,13 @@ const cap = x => x && x[0].toUpperCase() + x.slice(1);
 let asking = null, known = null, told = [], last = null, reply = '';
 function show(v) {
   if (view() !== v && v !== 'full' && view() !== 'full') { const s = $('stage'); s.classList.remove('in'); void s.offsetWidth; s.classList.add('in'); }
-  document.body.dataset.view = v; $('result').hidden = v !== 'result'; scrollTo(0, 0);
+  document.body.dataset.view = v; $('result').hidden = v !== 'result'; scrollTo(0, 0); seat(v !== 'start');
+}
+// Bille stands large above the first question. Then he glides to the field where the person writes, and stays there, small.
+function seat(small) {
+  const b = $('bot'), from = b.getBoundingClientRect(); if ((b.parentNode === $('seat')) === small) return;
+  small ? $('seat').prepend(b) : $('ask').before(b); Bot.size(small);
+  const to = b.getBoundingClientRect(); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) b.animate([{ transformOrigin: '0 0', transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})` }, { transformOrigin: '0 0', transform: 'none' }], { duration: 620, easing: 'cubic-bezier(.3, 0, .15, 1)' });
 }
 const button = (cls, text, f, ...kids) => { const b = el('button', cls, text, ...kids); b.type = 'button'; b.onclick = f; return b; };
 // At most two short sentences of the reply. All of it stands under "More".
@@ -261,7 +267,7 @@ function weekends(month) {  // the next four long weekends that are at least six
 const ASKS = {
   to: { q: 'Where do you want to go?', a: () => [], hint: 'Goa, Tokyo, Ooty', full: x => 'to ' + x },
   from: { q: 'Where do you start?', a: () => ['Delhi', 'Mumbai', 'Bengaluru', 'Hyderabad'].filter(x => x !== known?.to).map(x => [x, 'from ' + x]), hint: 'or type your city', full: x => /\bfrom\b/i.test(x) ? x : 'from ' + x },
-  dates: { q: 'When?', a: m => weekends(m).map(x => [x, x]), hint: 'or type your dates', full: x => x },
+  dates: { q: 'When?', a: m => weekends(m).filter(x => !known || !told.includes('dates') || !x.startsWith(`${+known.go.slice(8)} to ${+known.back.slice(8)} `)).map(x => [x, x]), hint: 'or type your dates', full: x => x },
   people: { q: 'Who is going?', a: () => ['Just me', 'A couple', '3 friends', 'Family of 4'].map(x => [x, x]), hint: 'or type how many', full: x => /^\d+$/.test(x) ? `We are ${x}` : x },
   budget: { q: 'What can you spend in all?', a: () => [50000, 80000, 150000].map(x => [rs(x), String(x)]).concat([['Not sure', 'Not sure']]), hint: 'or type an amount', full: x => /^[\d,. ]+$/.test(x) ? 'My budget is ' + x : x },
   elder: { q: 'Is an elder with you?', a: () => [['Yes', 'Yes'], ['No', 'No']], hint: 'or type it', full: x => x },
@@ -271,7 +277,7 @@ const ASKS = {
 };
 function ask(key, lead, r) {
   asking = key; const k = ASKS[key], t = $('tips'); show('ask');
-  $('ask').textContent = k.q; $('lead').textContent = lead || ({ to: 'A city, a beach, a mountain. I price it.', from: 'So I can look for your way there.', dates: 'A day either way can change the price.', people: 'I count rooms and seats for you.', budget: 'For everything together. A rough number is fine.', wish: 'Tell me what matters, and I look again.' })[key] || (key === 'aim' ? `For ${bill?.covers || 'flights, room and tax'}` : key === 'hotel' ? 'A night, before tax' : ''); $('text').placeholder = k.hint; t.className = 'tips';
+  $('ask').textContent = k.q; $('lead').textContent = lead || ({ to: 'A city, a beach, a mountain. I price it.', from: 'So I can look for your way there.', dates: 'A day either way can change the price.', people: 'I count rooms and seats for you.', budget: 'For everything together. A rough number is fine.', wish: 'Tell me what matters, and I look again.' })[key] || (key === 'aim' ? `Which one suits you? The prices are for ${bill?.covers || 'flights, room and tax'}` : key === 'hotel' ? 'A night, before tax' : ''); $('text').placeholder = k.hint; t.className = 'tips';
   if (key === 'aim' && r?.choices?.length) { t.classList.add('wide'); t.replaceChildren(...r.choices.filter(x => !x.same_as).map(kind)); }
   else if (key === 'hotel') { t.classList.add('wide'); t.replaceChildren(...r.pair.map(stay), button('plain', 'No preference', () => send('No preference'))); }
   else if (key === 'aim') t.replaceChildren(...['Best value', 'Cheapest', 'Comfort', 'Luxury'].map(x => button('', x, () => send(x))));
@@ -298,6 +304,34 @@ function row() {
     if (k.budget) chips.push(['budget', rs(k.budget)]);
   }
   $('known').replaceChildren(...chips.map(([key, text]) => { const b = button('', text, () => { if (!busy) ask(key, '', last); }); b.setAttribute('aria-label', `${text}. Change it`); return b; }));
+}
+
+// The trip as Bille builds it, beside the conversation: the way on a small drawing, and a line for everything that is known. A press on a line: he asks what should change.
+const KIND = { usual: 'Best value', saving: 'Cheapest', comfort: 'Comfort', luxury: 'Luxury', business: 'Business' };
+let wrote = {};
+function sheet() {
+  const k = known, box = $('sheet'), has = x => told.includes(x) || !!bill; box.hidden = !k?.to; document.body.classList.toggle('planned', !!k?.to); if (!k?.to) { wrote = {}; return; }
+  const g = bill?.trip.ground?.kind, mode = bill?.trip.road ? 'car' : g ? g === 'bus' ? 'bus' : 'train' : 'plane', ls = bill ? bill.lines.filter(l => /^(flight|ride_(out|back)|road)_/.test(l.id)) : [], room = bill?.lines.find(l => l.id === 'room'), tax = bill?.lines.find(l => l.id === 'room_tax');
+  const t = bill && totals(), sum = ls.length && ls.every(l => l.likely !== null) ? ls.reduce((a, l) => a + l.likely, 0) : null, nights = has('dates') ? Math.round((new Date(k.back) - new Date(k.go)) / 864e5) : 0, high = mode === 'plane' ? 4 : 40;
+  const change = (key, words) => () => { if (!busy) { ask(key, words, last); Bot.act('nod'); $('text').focus({ preventScroll: true }); } };
+  const part = where => () => { if (!busy) { asking = null; show('result'); $('tips').replaceChildren(); $('ask').textContent = ''; $('lead').textContent = 'Choose another way, and I add it up again.'; $('result').querySelector(where)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); } };
+  const rows = [
+    ['dates', 'Dates', has('dates') ? `${k.go.slice(0, 7) === k.back.slice(0, 7) ? +k.go.slice(8) : day(k.go)} to ${day(k.back)}` : '', nights ? `${nights} ${nights === 1 ? 'night' : 'nights'}` : '', change('dates', 'Other dates? I look at the prices for them again.')],
+    ['people', 'People', has('people') ? k.people === 1 ? 'Just you' : `${k.people} people` : '', '', change('people', 'Is somebody joining, or staying at home?')],
+    ['budget', 'Budget', k.budget ? rs(k.budget) : told.includes('budget') || bill ? 'Open' : '', t && k.budget && t.total.likely ? (left => `${rs(Math.abs(left))} ${left < 0 ? 'over' : 'left'}`)(k.budget - t.total.likely - t.plan.likely) : '', change('budget', 'Tell me a new amount, up or down.')],
+    bill && ['aim', 'Kind of trip', KIND[bill.trip.style] || 'Best value', '', change('aim', '')],
+    ['way', { plane: 'Flights', train: 'Train', bus: 'Bus', car: 'Car' }[mode], bill ? (g !== 'bus' && bill.trip.ground?.name?.replace(/^AC train, /, 'AC, ').replace(/ \([^)]*\)$/, '')) || [...new Set([bill.fit?.out?.airline, bill.fit?.back?.airline].filter(Boolean))].join(', ') || (mode === 'car' ? 'With driver' : 'There and back') : '', sum !== null && bill ? (ls[0].label === 'assumed' ? 'about ' : '') + rs(sum) : mode === 'car' ? 'our estimate' : bill ? 'no price' : '', bill && part('.travel')],
+    ['room', 'Room', room ? room.name.replace(/, \d+ nights?.*$/, '') : '', room?.likely ? `${room.label === 'assumed' ? 'about ' : ''}${rs(room.likely + (room.label === 'assumed' ? 0 : tax?.likely || 0))}` : '', bill && (bill.hotels?.all.length > 1 ? () => { if (!busy) { draw('room'); show('full'); $('bill').querySelector('.hotels')?.scrollIntoView({ block: 'center' }); } } : part('.room'))],
+    t && ['extra', 'Food and rides', 'Our estimate', `about ${rs(t.plan.likely)}`, null],
+  ].filter(Boolean);
+  const now = Object.fromEntries(rows.map(([id, , v, p]) => [id, v + p])), fresh = id => now[id] && wrote[id] !== undefined && wrote[id] !== now[id] ? ' fresh' : now[id] && !wrote[id] ? ' fresh' : '';
+  const way = el('div', 'route-map' + (has('from') ? ' set' : '') + (bill ? ' priced' : '')); way.innerHTML = `<svg viewBox="0 0 280 74" aria-hidden="true"><path class="path" d="M16 58Q140 ${high} 264 58"/><circle cx="16" cy="58" r="5"/><circle cx="264" cy="58" r="5"/><g class="rider" style="offset-path:path('M16 58Q140 ${high} 264 58')"><circle r="15"/><path transform="translate(-10 -10) scale(.83)" d="${ICONS[mode]}"/></g></svg>`;
+  const ends = el('div', 'ends', button('', has('from') ? k.from : 'From where?', change('from', 'So I can look for your way there.')), button('', k.to, change('to', 'Another place? I keep the rest as it is.')));
+  const modes = el('div', 'quick'), mine = bill;
+  if (bill && !bill.missing.includes('x')) fetched('/ways').then(r => { if (bill !== mine) return; const all = Object.keys(MODE).filter(m => r.some(x => x.icon === m)); if (all.length > 1) modes.replaceChildren(...all.map(m => { const b = button(m === mode ? 'on' : '', '', () => { if (m !== mode) send((r.find(x => x.icon === m && x.kind === 'train') || r.find(x => x.icon === m)).say); }, icon(m)); b.title = b.ariaLabel = `${MODE[m]}${m === mode ? ', in your plan' : ''}`; return b; })); });
+  box.replaceChildren(way, ends, modes, el('div', 'list', ...rows.map(([id, name, v, p, f]) => { const b = f ? button('', '', f) : el('div'); b.className = 'item' + (v ? '' : ' open') + fresh(id); b.append(el('span', 'label', name), el('span', 'value', v || 'not yet'), el('span', 'price', p)); return b; })),
+    t?.total.likely ? el('div', 'whole', el('span', '', cap(bill.covers)), el('b', '', rs(t.total.likely))) : '');
+  wrote = now;
 }
 
 // The large picture of the place.
@@ -339,7 +373,7 @@ function fetched(path) {
 function travel() {
   const box = el('div', 'travel'), tabs = el('div', 'modes'), list = el('div', 'classes'), mine = bill, at = id => bill.lines.filter(l => id.test(l.id));
   const now = bill.trip.road ? 'car' : bill.trip.ground ? (bill.trip.ground.kind === 'bus' ? 'bus' : 'train') : 'plane', ls = at(/^(flight|ride_(out|back)|road)_/), sum = ls.every(l => l.likely !== null) ? ls.reduce((a, l) => a + l.likely, 0) : null;
-  let all = [{ kind: bill.trip.ground?.kind || now, icon: now, name: bill.trip.ground?.name || null, rs: sum, now: true, page: /^http/.test(ls[0]?.source || '') ? ls[0].source : null, quote: ls[0]?.quote, guess: now === 'car', hours: bill.trip.ground?.hours, flights: bill.fit && now === 'plane' ? [bill.fit.out, bill.fit.back] : [], first: true }], shown = now;
+  let all = [{ kind: bill.trip.ground?.kind || now, icon: now, name: bill.trip.ground?.name || null, rs: sum, now: true, page: /^http/.test(ls[0]?.source || '') ? ls[0].source : null, quote: ls[0]?.quote, guess: now === 'car', hours: bill.trip.ground?.hours, flights: bill.fit && now === 'plane' ? [bill.fit.out, bill.fit.back] : [], first: true }], shown = modeTab || now;
   const draw = () => {
     const by = m => all.filter(x => x.icon === m), price = m => { const v = by(m).filter(x => x.rs !== null).map(x => x.rs), on = by(m).find(x => x.now); return on ? on.rs === null ? 'no price' : rs(on.rs) : v.length ? (v.length > 1 ? 'from ' : '') + rs(Math.min(...v)) : ''; };
     tabs.replaceChildren(...Object.keys(MODE).filter(m => by(m).length).map(m => { const b = button('mode' + (m === shown ? ' on' : ''), '', () => { shown = m; draw(); }, icon(m), el('b', '', MODE[m]), el('span', '', price(m))); b.setAttribute('aria-pressed', m === shown); return b; }));
@@ -352,19 +386,20 @@ function travel() {
       ((x = by(shown).find(x => x.now) || by(shown)[0]) => x?.page && !x.guess ? why('How we know', x.page, x.quote, shown === 'plane' && ls.length > 1 && ls[1].quote && ls[1].quote !== x.quote ? 'Back: ' + ls[1].quote : '') : null)()));
   };
   draw(); box.append(tabs, list);
-  fetched('/ways').then(r => { if (bill !== mine || !r.length) return; all = r; draw(); });
+  fetched('/ways').then(r => { if (bill !== mine || !r.length) return; all = r; if (!r.some(x => x.icon === shown)) shown = now; draw(); });
   return box;
 }
 
 // Near the hotel, from Google Maps: what to see, eat and buy, with the way there.
 const PLACES = { food: 'Food', sights: 'Sights', cafes: 'Cafes', shops: 'Shops' };
-let placeTab = 'food';
+let placeTab = 'food', modeTab = null, ownList = null;  // ownList: what the person asked for in their own words
 function around() {
+  if (placeTab === 'own' && ownList?.to !== bill.trip.to) placeTab = 'food';
   const mine = bill, h = el('h2', '', `Around ${bill.trip.to}`), tabs = el('div', 'tabs'), list = el('div', 'places'), box = el('section', 'around', h, tabs, list);
   const draw = async () => {
-    tabs.replaceChildren(...Object.entries(PLACES).map(([k, n]) => { const b = button(k === placeTab ? 'on' : '', n, () => { placeTab = k; draw(); }); b.setAttribute('aria-pressed', k === placeTab); return b; }));
+    tabs.replaceChildren(...Object.entries(ownList && ownList.to === mine.trip.to ? { own: cap(ownList.words), ...PLACES } : PLACES).map(([k, n]) => { const b = button(k === placeTab ? 'on' : '', n, () => { placeTab = k; draw(); }); b.setAttribute('aria-pressed', k === placeTab); return b; }));
     const k = placeTab; list.replaceChildren(el('p', 'small', 'Looking on the map'));
-    const [r, c] = await Promise.all([fetched('/around?kind=' + k), look(mine.trip.to)]); if (bill !== mine || k !== placeTab) return;
+    const [r, c] = await Promise.all([k === 'own' ? ownList : fetched('/around?kind=' + k), look(mine.trip.to)]); if (bill !== mine || k !== placeTab) return;
     if (r.start && r.start !== mine.trip.to) h.textContent = `Near ${r.start}`;
     const dishes = k === 'food' ? c.eat.slice(0, 4).map(x => x.name) : [], sightsHere = !r.places?.length && k === 'sights' ? c.see.slice(0, 5) : [];
     list.replaceChildren(dishes.length ? el('p', 'dishes', 'Try ', el('b', '', dishes.join(', '))) : '',
@@ -462,8 +497,8 @@ async function send(text) {
   if (r.sort) order = r.sort;
   if (r.bill) { bill = r.bill; if (r.steps.length) steps($('steps'), r.steps); draw(r.sort ? 'room' : undefined); sights(bill.trip.to); } else Bot.set('idle');
   if (r.services.length) rows(r.services);
-  found(r.found || []); row();
-  $('work').textContent = r.no_credits ? 'Produck says the credits are used up, so some prices could not be searched.' : done(r) || 'Prices found through Produck';
+  found(r.found || []); row(); sheet();
+  $('work').textContent = r.no_credits ? 'Produck says the credits are used up, so some prices could not be searched.' : 'Prices found through Produck';
   const whole = r.bill && !r.bill.missing.length && JSON.stringify(totals().total) !== before;
   Bot.act(was && known?.to && was !== known.to ? 'show' : whole ? Bot.mood === 'worry' ? 'bow' : 'clap' : 'nod');  // another place, a new price, or just an answer
   if (Curtain.open() && !whole) Bot.act('open');
@@ -472,10 +507,15 @@ async function send(text) {
   const trip = JSON.stringify([known?.from, known?.to, known?.go, known?.back, known?.people, known?.budget]);
   if (r.bill?.budget && !r.bill.missing.length && r.bill.total.likely > r.bill.budget.amount && from !== 'ways' && from !== 'full' && q !== 'cheaper' && !tried.has(trip)) { tried.add(trip); return send(`Find a way for ${rs(r.bill.budget.amount)}`); }
   if (!r.bill) { ask(ASKS[q] ? q : 'to', r.month ? '' : q === key && key || !ASKS[q] ? short(r.text) : '', r); if (known?.to && !was) $('ask').textContent = `${known.to}, nice. ${$('ask').textContent}`; }
+  else if (r.near || r.mode || r.go) {  // a question the map or the list of classes answers: the page moves to that part
+    if (r.list) { ownList = r.list; } if (r.near) placeTab = r.near; if (r.mode) modeTab = r.mode; result(); answer(''); $('lead').replaceChildren(r.text, r.go ? ' ' : '', r.go ? link('Open the route', r.go) : '');
+    const part = $('result').querySelector(r.near ? '.around' : r.mode ? '.travel' : '.sum'); setTimeout(() => part?.scrollIntoView({ block: r.mode ? 'center' : 'start', behavior: 'smooth' }), 80); modeTab = null;
+  }
   else if (r.guide) guide(r);
   else if (q === 'cheaper' && (r.cheaper[0]?.gives || !r.cheaper.length)) plan(r);
   else if (q === 'cheaper') ways(r);
   else if (r.month) ask('dates', '', r);
+  else if (q === 'aim' && r.choices?.length && r.choices.filter(x => x.total !== null).length < 2) answer('');  // nothing to choose between
   else if (q === 'aim' || q === 'elder' || q === 'people' && !told.includes('people')) ask(q, '', r);
   else if (q === 'hotel' && r.pair?.length && key === 'wish') ask('hotel', '', r);
   else if (from === 'full' || r.view === 'full') show('full');
