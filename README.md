@@ -1,6 +1,6 @@
 # The real trip bill
 
-Say where you want to go and what you can spend. Bille, our small butler, finds the best value for it, and every price in the total has its page. Team Hot Baldies, IIT Jammu, for the Produck Quackathon.
+Say where you want to go and what you can spend. Bille, our Royal butler, finds the best value for it, and every price in the total has its page. Team Hot Baldies, IIT Jammu, for the Produck Quackathon.
 
 <img src="media/page.gif" width="820" alt="Delhi to Goa for 20,000 rupees: the flight is over the budget, Bille finds a train that fits and a place to eat">
 
@@ -75,4 +75,4 @@ claude mcp add trip-bill -e PRODUCK_API_KEY=$PRODUCK_API_KEY -e PYTHONPATH=$PWD 
 
 Cities from [GeoNames](https://www.geonames.org/) (CC BY 4.0), airports from OurAirports, price levels from the World Bank (CC BY 4.0), roads © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, places from Wikipedia, Wikivoyage and Wikidata. Pictures are from Wikimedia Commons, each with its author on the page. In the recording: Vagator Beach by Vyacheslav Argenberg (CC BY 4.0), Hawa Mahal by Chainwit. (CC BY-SA 4.0), Dal Lake by Basharat Shah (CC BY 2.0), Dutch Palace by Ranjith Siji (CC BY-SA 4.0). Font: Anek Latin by Ek Type (SIL Open Font License).
 
-The code began on 31 December 2026, after kickoff. AI coding agents wrote it with us.
+The code began on 31 December 2026, after kickoff.
