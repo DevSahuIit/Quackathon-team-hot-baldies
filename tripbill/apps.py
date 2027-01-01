@@ -61,6 +61,7 @@ def _file(tool, args): return S.SAVED / ('app-' + hashlib.sha256(json.dumps([too
 def run(tool, args, seconds=9):
     """The answer of a tool as data, or None."""
     file = _file(tool, args)
+    if S.mode() == 'mix' and file.exists(): return json.loads(file.read_text())['answer']
     if S.mode() == 'saved' and (file.exists() or not (tool.startswith('GOOGLE_MAPS') and S.asks())): return json.loads(file.read_text())['answer'] if file.exists() else None  # TRIPBILL_ASK=live: places are asked for, prices are not
     if not ON[0]: return None
     t0, out, why = time.time(), None, None
@@ -73,5 +74,5 @@ def run(tool, args, seconds=9):
         else: why = text[:200] or 'no answer in time'
     except (OSError, ValueError) as e: why = type(e).__name__
     with S._lock: S.CALLS.append(dict(service=tool.split('_')[0].lower(), seconds=round(time.time() - t0, 1), ok=out is not None, status=200 if out is not None else 0, why=why))
-    if out is not None and S.mode() == 'save': S.SAVED.mkdir(exist_ok=True); file.write_text(json.dumps(dict(tool=tool, asked=args, at=time.strftime('%Y-%m-%d %H:%M'), answer=out), ensure_ascii=False))
+    if out is not None and S.mode() in ('save', 'mix') or out is not None and tool.startswith('GOOGLE_MAPS') and S.mode() == 'saved': S.SAVED.mkdir(exist_ok=True); file.write_text(json.dumps(dict(tool=tool, asked=args, at=time.strftime('%Y-%m-%d %H:%M'), answer=out), ensure_ascii=False))
     return out

@@ -1509,10 +1509,10 @@ def _say(state, text, choice=None, given=None):
     by = 'road' if re.search(r"\bby (?:car|road|cab|taxi)\b|\b(?:we|i|to|can|will|want to|would) drive\b|\bdriving there\b|\bown car\b|\btake (?:a|the|our|my) (?:car|cab|taxi)\b", x) else 'plane' if re.search(r"\bby (?:plane|flight|air)\b|\b(?:rather|prefer to|want to|can we|let'?s) fly\b(?! to| from)|\btake (?:a|the) flight\b", x) else None
     if by and re.search(r"\b(?:not|no|don't|without)\b[^.]{0,12}\b(?:car|road|cab|taxi|drive|plane|flight|air|fly)\b", x): by = {'road': 'plane', 'plane': 'road'}[by]
     if frm or to: t['by'] = None
-    rail = re.search(r"\b(?:by|take|with|use|go on|catch|via|on) (?:an? |the )?(?:ac |sleeper |night |overnight )?(train|rail|bus)\b|^\W*(?:the |an? )?(?:ac |sleeper )?(?P<w>train|bus)\W*$", x)
+    rail = re.search(r"\b(?:by|take|with|use|go on|catch|via|on) (?:an? |the )?(?:ac |sleeper |night |overnight |[123]a )?(train|rail|bus)\b|^\W*(?:the |an? )?(?:ac |sleeper |[123]a )?(?P<w>train|bus)\W*$", x)
     if state['bill'] and (state['bill']['trip'].get('ground')) and not by and re.search(r"\b(?:fly|flights?|planes?|air)\b|\b(?:no|not|without|cancel|drop) (?:the |a )?(?:bus|train|rail)\b", x) and not (frm or to or dates or people): by = 'road' if B.by_road(t['from'], t['to']) else 'plane'; rail = None
     if rail and t['to'] and not by and not re.search(r"\b(?:not|no|don't|without)\b[^.]{0,12}\b(?:trains?|bus|rail)\b", x):
-        word = rail[1] or rail['w']; by = 'bus' if word == 'bus' else 'sleeper' if 'sleeper' in rail[0] else 'train'
+        word = rail[1] or rail['w']; by = 'bus' if word == 'bus' else 'sleeper' if 'sleeper' in rail[0] else 'second' if '2a' in rail[0] else 'first' if '1a' in rail[0] else 'train'
         g = B.ground.fare(by, t['from'], t['to'], B.memo)
         if not g and not state['bill']: said.append(f"I found no {word.replace('rail', 'train')} fare from {t['from']} to {t['to']}, so this is another way."); by = None
         elif not g: return _ask(state, f"I found no {word.replace('rail', 'train')} fare from {t['from']} to {t['to']}.")

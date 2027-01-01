@@ -9,7 +9,7 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
-from . import apps, bill, find, loop, services as S, sights, talk
+from . import apps, around, bill, find, loop, services as S, sights, talk
 
 WEB = Path(__file__).parent.parent / 'web'
 CHATS, OFF, one_at_a_time = {}, set(), threading.Lock()
@@ -84,6 +84,11 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split('?')[0]
         if path == '/progress':
             return self.send(200, dict(services=tally(), steps=list(loop.NOW), early=(CHATS.get(parse_qs(urlsplit(self.path).query).get('chat', [''])[0]) or {}).get('early')))
+        if path in ('/ways', '/around'):  # after the bill: other ways to travel, and what is near the hotel
+            q = parse_qs(urlsplit(self.path).query); state = CHATS.get(q.get('chat', [''])[0])
+            if not state: return self.send(200, [])
+            try: return self.send(200, around.ways(dict(state), one_at_a_time) if path == '/ways' else around.near(dict(state), q.get('kind', [''])[0]))
+            except (KeyError, TypeError, ValueError, AttributeError): return self.send(200, [])  # the bill stands without them
         if path == '/sights':
             to = parse_qs(urlsplit(self.path).query).get('to', [''])[0][:60]
             return self.send(200, sights.look(to))

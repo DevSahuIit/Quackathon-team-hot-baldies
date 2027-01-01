@@ -6,7 +6,7 @@ from statistics import median_low
 
 from . import fares, places, services as S
 
-KINDS = {'train': ('AC train (3A)', ('3A', 'CC')), 'sleeper': ('Sleeper train, no AC (SL)', ('SL',)), 'bus': ('Bus', ())}
+KINDS = {'train': ('AC train (3A)', ('3A', 'CC')), 'second': ('AC train, 2 tier (2A)', ('2A',)), 'first': ('AC train, first class (1A)', ('1A',)), 'sleeper': ('Sleeper train, no AC (SL)', ('SL',)), 'bus': ('Bus', ())}
 RUPEE = r'(?:₹|Rs\.?|INR)\s?'
 CLASS = re.compile(rf'\b(1A|2A|3A|3E|SL|CC|EC|2S)\s*[:|]?\s*{RUPEE}(\d[\d,]*)')
 START = re.compile(rf'(?:\bfrom|\bstarts?(?: at| from| @)?|\bstarting(?: at| from| price)?|cheapest bus ticket price)\s*[|:]?\s*{RUPEE}(\d[\d,]*)', re.I)
@@ -37,7 +37,7 @@ def read(kind, pages, a, b):
             for cls in KINDS[kind][1]:  # a chair car only when no train on the page has a 3A coach
                 hits = [(int(m[2].replace(',', '')), m.start(), m.end()) for m in CLASS.finditer(text) if m[1] == cls and not re.search(r'tatkal\W*$', text[max(0, m.start() - 12):m.start()], re.I)]
                 if hits: break
-        hits = [h for h in hits if 90 <= h[0] <= 6000]
+        hits = [h for h in hits if 90 <= h[0] <= (9000 if kind == 'first' else 6000)]
         if not hits: continue
         rs = median_low([h[0] for h in hits])  # the page also has slower and shorter trains: the middle one is the usual fare
         _, s, e = next(h for h in hits if h[0] == rs)

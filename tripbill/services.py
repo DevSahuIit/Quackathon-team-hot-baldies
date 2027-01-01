@@ -6,7 +6,7 @@ BASE = 'https://agentic.tryproduck.com/api/v1/'
 KEY_FILE = Path('~/.config/agent-secrets/produck_key').expanduser()
 CALLS = []  # one entry per call: service, seconds, ok. The page shows it live, the gate counts it.
 SAVED = Path(__file__).parent.parent / 'saved'  # stays on this computer, not in the repo
-# TRIPBILL=save keeps every good answer. TRIPBILL=saved reads only those and calls nobody. Anything else is live.
+# TRIPBILL=save keeps every good answer. TRIPBILL=saved reads only those and calls nobody. TRIPBILL=mix reads what is kept and asks for the rest. Anything else is live.
 _lock, _kept = threading.Lock(), set()
 
 
@@ -82,7 +82,7 @@ def call(route, args, timeout=12):
     A search normally takes 2 to 6 seconds. On a bad evening of the service, 20 seconds a try made a bill of 69 seconds."""
     body = json.dumps({'route_id': route, **args}).encode()
     file = SAVED / (hashlib.sha256(body).hexdigest()[:20] + '.json')
-    if mode() == 'saved':
+    if mode() == 'saved' or mode() == 'mix' and file.exists():
         out = json.loads(file.read_text())['answer'] if file.exists() else None
         with _lock:
             CALLS.append(dict(service=route.split(':')[0], seconds=0, ok=out is not None, status=0, why='saved answer' if out is not None else 'not saved'))
@@ -107,7 +107,7 @@ def call(route, args, timeout=12):
     good = status == 200 and isinstance(out, (dict, list))
     with _lock:
         CALLS.append(dict(service=route.split(':')[0], seconds=round(time.time() - t0, 1), ok=good, status=status, why=None if good else why))
-    if good and mode() == 'save' and file.name not in _kept:  # the first answer of a run stays, so the first trip can be shown again exactly
+    if good and mode() in ('save', 'mix') and file.name not in _kept:  # the first answer of a run stays, so the first trip can be shown again exactly
         _kept.add(file.name)
         SAVED.mkdir(exist_ok=True)
         file.write_text(json.dumps(dict(route=route, asked=args, at=time.strftime('%Y-%m-%d %H:%M'), answer=out), ensure_ascii=False))
@@ -144,7 +144,7 @@ def exa(query, n=5, chars=6000, domains=None):
 
 def asks():
     """May questions about the place go out? Yes when live; on saved prices only with TRIPBILL_ASK=live."""
-    return mode() == 'live' or os.environ.get('TRIPBILL_ASK') == 'live'
+    return mode() in ('live', 'mix') or os.environ.get('TRIPBILL_ASK') == 'live'
 
 
 def answer(question):
@@ -187,7 +187,7 @@ def rate(cur):
     Frankfurter, our own choice, because without a rate we would lose every fare in dollars. About 3 seconds for each of the two steps at most."""
     from . import find
     route, args, file = 'frankfurter:get:/rate/{base}/{quote}', {'path_params': {'base': cur, 'quote': 'INR'}}, SAVED / f'rate-{cur}.json'
-    if mode() == 'saved': return json.loads(file.read_text()) if file.exists() else (call(route, args) or {}).get('rate')
+    if mode() == 'saved' or mode() == 'mix' and file.exists(): return json.loads(file.read_text()) if file.exists() else (call(route, args) or {}).get('rate')
     out = (find.agreed('rate', cur) or {}).get('rate')
     if not out:
         t0 = time.time(); r = once(route, args, 3); out = r.get('rate') if isinstance(r, dict) else None
@@ -199,7 +199,7 @@ def rate(cur):
         if old:
             out, RATE_FROM[cur] = old
             find._log('rate', 'Our last good rate', 'fallback', f'1 {cur} was {out:.4g} rupees, from {old[1]}; nobody answered now')
-    if out and mode() == 'save': SAVED.mkdir(exist_ok=True); file.write_text(json.dumps(out))
+    if out and mode() in ('save', 'mix'): SAVED.mkdir(exist_ok=True); file.write_text(json.dumps(out))
     return out
 
 
@@ -214,7 +214,7 @@ def road(a, b, name=''):
     from . import find
     path = f'{a[1]:.3f},{a[0]:.3f};{b[1]:.3f},{b[0]:.3f}?overview=false&steps=true'
     file = SAVED / ('road-' + hashlib.sha256(path.encode()).hexdigest()[:20] + '.json')
-    if mode() == 'saved': return json.loads(file.read_text()) if file.exists() else None
+    if mode() == 'saved' or mode() == 'mix' and file.exists(): return json.loads(file.read_text()) if file.exists() else None
     out = find.best('road', (a, b), name)
     if out: out.pop('ends', None)
     t0, found = time.time(), out
@@ -229,7 +229,7 @@ def road(a, b, name=''):
     if not found: find._log('road', 'OpenStreetMap roads', 'fallback' if out else 'failed', f"{name + ': ' if name else ''}{out['km']} km by road{' and ' + str(out['ferry']) + ' km by ferry' if out['ferry'] else ''}; our own choice, not found through Produck" if out else (name + ': ' if name else '') + 'no answer', time.time() - t0)
     if not found:
         with _lock: CALLS.append(dict(service='osrm', seconds=round(time.time() - t0, 1), ok=out is not None, status=200 if out else 0, why=None if out else 'no answer'))
-    if out and mode() == 'save': SAVED.mkdir(exist_ok=True); file.write_text(json.dumps(out))
+    if out and mode() in ('save', 'mix'): SAVED.mkdir(exist_ok=True); file.write_text(json.dumps(out))
     return out
 
 
@@ -238,7 +238,7 @@ def famous(name):
     First a service found through Produck. When that gives nothing, Wikipedia directly, our own choice: many questions in a short time are refused there."""
     from . import find
     title = urllib.parse.quote(name.strip().replace(' ', '_'), safe=''); file = SAVED / ('place-' + hashlib.sha256(title.lower().encode()).hexdigest()[:20] + '.json')
-    if mode() == 'saved': return json.loads(file.read_text()) if file.exists() else None
+    if mode() == 'saved' or mode() == 'mix' and file.exists(): return json.loads(file.read_text()) if file.exists() else None
     out = find.best('place', name, name)
     if not out:
         t0, r = time.time(), None
@@ -247,7 +247,7 @@ def famous(name):
         except (OSError, ValueError): pass
         out = find.read_place(r)
         if out: out['service'] = 'Wikipedia'; find._log('place', 'Wikipedia', 'fallback', f"{name}: {out['name']}; asked directly, not through Produck", time.time() - t0)
-    if out and mode() == 'save': SAVED.mkdir(exist_ok=True); file.write_text(json.dumps(out, ensure_ascii=False))
+    if out and mode() in ('save', 'mix'): SAVED.mkdir(exist_ok=True); file.write_text(json.dumps(out, ensure_ascii=False))
     return out
 
 

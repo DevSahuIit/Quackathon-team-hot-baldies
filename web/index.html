@@ -12,18 +12,9 @@
 <main>
   <section id="stage" class="stage" aria-label="Your trip, step by step">
     <figure id="hero" class="hero" hidden></figure>
-    <button id="bot" type="button" aria-label="Bille, the trip bill. Press for a fact about your trip."></button>
-    <p id="says" class="says" role="status"></p>
     <h1 id="ask">What will the trip really cost?</h1>
-    <p id="lead" class="lead" aria-live="polite">Say where. We look up real prices and show the page behind each one.</p>
     <div id="result"></div>
     <div id="tips" class="tips"></div>
-    <form id="form">
-      <label for="text" class="hide">Your message</label>
-      <input id="text" autocomplete="off" maxlength="300" placeholder="Where do you want to go?">
-      <button id="mic" type="button" aria-label="Speak" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4"/></svg></button>
-      <button id="send" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
-    </form>
     <div id="ideas" class="ideas"></div>
     <details id="more" class="more-text" hidden><summary>Read the full answer</summary><div id="log" class="log" role="log"></div></details>
     <p id="work" class="work" role="status">Prices found through Produck</p>
@@ -32,12 +23,26 @@
   <section id="full" class="full" aria-label="Every price">
     <button id="close" class="plain" type="button">‹ Back</button>
     <article id="bill"></article>
-    <h3>How we found the prices</h3>
-    <div id="steps"></div>
-    <details id="found" class="services found" hidden></details>
-    <details class="services"><summary>Services</summary><div id="services"></div><p>Turn one off to see what the others still find.</p></details>
+    <details class="know"><summary>How we know these prices</summary>
+      <div id="steps"></div>
+      <details id="found" class="services found" hidden></details>
+      <div class="services"><div id="services"></div><p>Turn one off to see what the others still find.</p></div>
+    </details>
   </section>
 </main>
+<div id="curtain" class="curtain" aria-hidden="true"><i></i><i></i></div>
+<footer id="dock" class="dock">
+  <div class="seat">
+    <button id="bot" type="button" aria-label="Bille, your trip butler. Press for a fact about your trip."></button>
+    <div class="speech"><p id="says" class="says" role="status"></p><p id="lead" class="lead" aria-live="polite">Good day. Tell me where you want to go, and I find the real price.</p></div>
+  </div>
+  <form id="form">
+    <label for="text" class="hide">Your message</label>
+    <input id="text" autocomplete="off" maxlength="300" placeholder="Where do you want to go?">
+    <button id="mic" type="button" aria-label="Speak" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4"/></svg></button>
+    <button id="send" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+  </form>
+</footer>
 <dialog id="view" aria-label="Picture"></dialog>
 <script src="bot.js"></script>
 <script src="page.js"></script>
