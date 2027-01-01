@@ -31,7 +31,7 @@ p = lambda n, lat=26.92, lon=75.80: dict(displayName=dict(text=n), location=dict
 apps.run = lambda tool, args, seconds=9: (asked.append(args['textQuery']), dict(places=[p('Hawa Mahal')] if 'hawa' in args['textQuery'] else [p('Paris Cafe', 48.8, 2.3)] if 'eiffel' in args['textQuery'] else [p('Good One'), p('Good Two')]))[1]
 for words, kind in (('shops near the hotel', 'shops'), ('we love street food where should we go', 'food'), ('cafe with wifi near my hotel', 'cafes'), ('best places to visit', 'sights'), ('good restaurants nearby?', 'food')):
     r = T.say(new(), words); ok(words, r.get('near') == kind and 'Good One' in r['text'] and not r['changed'])
-for words, want in (('any nice tea garden to visit', 'tea garden'), ('where can i buy spices', 'buy spices'), ('is there a temple nearby', 'temple'), ('where to do scuba diving', 'do scuba diving')):
+for words, want in (('any nice tea garden to visit', 'tea garden'), ('where can i buy spices', 'spices'), ('is there a temple nearby', 'temple'), ('where to do scuba diving', 'scuba diving'), ('where can i eat ramen', 'ramen')):
     ok('own words: ' + words, W.own(words) == want); r = T.say(new(), words); ok('a list for it: ' + words, r.get('near') == 'own' and r['list']['places'] and want in asked[-1])
 for words in ('is there a cheaper hotel nearby', 'any other dates', 'is there a train to go', 'which places to visit', 'is there a way to go cheaper', 'where do we stay'): ok('not own words: ' + words, W.own(words) is None)
 s = new(); s['waiting'], s['q'] = 'hotel', 'Shall I take it?'; s['pair'] = [dict(name='Some Hotel', rs=9000, rating=8, away=None, day=str(go), url='https://x.y/z')]

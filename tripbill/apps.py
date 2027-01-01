@@ -2,7 +2,7 @@
 
 They are not open to an API key, only to the Produck program on a computer that is linked to an account. So all of this is an extra:
 without the program, or when it does not answer in time, run() gives None and the bill is made as it is without it."""
-import atexit, hashlib, json, os, queue, subprocess, threading, time
+import atexit, hashlib, json, os, queue, re, subprocess, threading, time
 from pathlib import Path
 from . import services as S
 
@@ -58,6 +58,23 @@ def start():
 def _file(tool, args): return S.SAVED / ('app-' + hashlib.sha256(json.dumps([tool, args], sort_keys=True).encode()).hexdigest()[:20] + '.json')
 
 
+def whole(text):
+    """The data in an answer. Produck cuts a long one at 50,000 characters: then the entries of its first list that arrived complete, marked as cut."""
+    read = json.JSONDecoder().raw_decode
+    try: return read(text)[0]
+    except ValueError:
+        m = re.search(r'"(\w+)":\s*\[(?=\s*\{)', text)
+        if not m or 'cut this result' not in text[-200:]: raise
+        rows, i = [], m.end()
+        while True:
+            while text[i:i + 1] in (' ', ',', '\n'): i += 1
+            try: row, i = read(text, i)
+            except ValueError: break
+            rows.append(row)
+        if not rows: raise
+        return {m[1]: rows, 'cut': True}
+
+
 def run(tool, args, seconds=9):
     """The answer of a tool as data, or None."""
     file = _file(tool, args)
@@ -70,7 +87,7 @@ def run(tool, args, seconds=9):
         if not p: return None  # nobody was asked
         r = _send(p, 'tools/call', dict(name='produck_run_app_tool', arguments=dict(tool=tool, arguments=args)), seconds - (time.time() - t0))
         text = ''.join(c.get('text', '') for c in ((r or {}).get('result') or {}).get('content', []))
-        if text.startswith('Produck ran ') and '{' in text: out = json.JSONDecoder().raw_decode(text[text.index('{'):])[0]
+        if text.startswith('Produck ran ') and '{' in text: out = whole(text[text.index('{'):])
         else: why = text[:200] or 'no answer in time'
     except (OSError, ValueError) as e: why = type(e).__name__
     with S._lock: S.CALLS.append(dict(service=tool.split('_')[0].lower(), seconds=round(time.time() - t0, 1), ok=out is not None, status=200 if out is not None else 0, why=why))

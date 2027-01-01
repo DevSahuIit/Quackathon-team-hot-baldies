@@ -57,7 +57,7 @@ OWN = r"\W*(?:(?:is|are) there |do you know |can you (?:find|suggest|recommend) 
 
 def own(x):
     m = re.fullmatch(OWN, x); words = m and (m['a'] or m['b'])
-    return None if not words or re.search(r'\b(?:hotels?|rooms?|flights?|trains?|bus(?:es)?|days?|dates?|time|way|ways|cheaper|price|thing|things|places?|monuments?|ones?|money|refund)\b', words) else re.sub(r'^(?:nice|good|best|famous|more) ', '', words)
+    return None if not words or re.search(r'\b(?:hotels?|rooms?|flights?|trains?|bus(?:es)?|days?|dates?|time|way|ways|cheaper|price|thing|things|places?|monuments?|ones?|money|refund)\b', words) else re.sub(r'^(?:eat|have|buy|get|find|see|do|try|drink|taste|shop for) |^(?:nice|good|best|famous|more) ', '', words)
 
 
 def _and(names): return names[0] if len(names) == 1 else ', '.join(names[:-1]) + ' and ' + names[-1]

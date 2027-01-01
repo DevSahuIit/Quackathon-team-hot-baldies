@@ -71,5 +71,5 @@ def near(state, kind, own=''):
         if km > reach or p.get('businessStatus', 'OPERATIONAL') != 'OPERATIONAL' or p.get('rating', 0) < 3.9 or p.get('userRatingCount', 0) < 40 or h and n == h['name']: continue
         out['places'].append(dict(name=re.sub(r'[^\w\s.,&\'’()/:+!-]', '', n).strip() or n, rating=p['rating'], votes=p['userRatingCount'], km=km, hours='' if not hours else 'always open' if hours[1] - hours[0] >= 24 else f'{guide._clock(hours[0])} to {guide._clock(hours[1])}',
                                   url=p['googleMapsUri'] if str(p.get('googleMapsUri', '')).startswith('https://maps.google.com/') else None, route=link('dir', origin=place, destination=f"{n}, {to}", travelmode='walking' if km <= 1 else 'driving')))
-    out['places'] = sorted(out['places'], key=lambda p: .25 * min(p['km'], 20) - p['rating'])[:6]  # a well rated place near by first: four kilometres weigh as much as one star
+    out['places'] = (out['places'] if own else sorted(out['places'], key=lambda p: .25 * min(p['km'], 20) - p['rating']))[:6]  # a well rated place near by first: four kilometres weigh as much as one star
     return out

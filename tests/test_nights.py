@@ -33,4 +33,10 @@ ok('it says where the rating is from, and that the tax is added', '8.2 out of 10
 k = len(asked); ok('the cheapest', room('saving')['name'].startswith('Cheap Stay')); ok('comfort', room('comfort')['name'].startswith('Grand Stay')); ok('asked once for all kinds', len(asked) == k)
 names = [h['name'] for h in B.make('Delhi', 'Indore', go, back, 2)['hotels']['all']]; ok('no price that does not add up, and no other city', not {'Odd Sum', 'Far Stay'} & set(names))
 apps.run = lambda *a: None; B.MEMO.clear(); ok('no answer: the bill stands', B.make('Delhi', 'Indore', go, back, 2)['lines'])
+import json
+full = json.dumps(dict(day='x', itineraries=[dict(a=dict(b=[1, 2]), n=i) for i in range(5)]))
+ok('a whole answer', len(apps.whole(full)['itineraries']) == 5 and 'cut' not in apps.whole(full))
+ok('an answer that was cut keeps its complete entries', [r['n'] for r in apps.whole(full[:-20] + '\n[Produck cut this result at 50,000 characters.]')['itineraries']] == [0, 1, 2, 3])
+try: apps.whole(full[:-20]); ok('broken without the mark is no answer', False)
+except ValueError: pass
 print(len(bad), 'wrong'); sys.exit(bool(bad))
