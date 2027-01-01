@@ -29,7 +29,9 @@ What happened, 31 Dec:
 14. 8 calls at once and not 3, two rounds of flight searches and not three: 6 to 21 seconds a trip in three runs. In note 4 more calls at once were refused, because
    Produck held the credits of open calls. That did not happen now, and a refused call waits and tries again. At 21:11 IST the gate failed 2 of 3:
    seven calls got no answer, 69 seconds. A try now waits 12 seconds at most, a position 4. Two minutes later 3 of 3.
-15. Hotels also from the cards of a list. The gate passed 3 of 3 at 23:55 IST on commit 5df16cf. Afterwards only the choice between two hotels in the chat changed."""
+15. Hotels also from the cards of a list. The gate passed 3 of 3 at 23:55 IST on commit 5df16cf. Afterwards only the choice between two hotels in the chat changed.
+16. 1 January 2027, 08:09 IST, with ways to travel, hotels for the exact nights and one change: 3 of 3, 6 to 10 seconds, no failed call. The four other trips: first 18 of 19 calls
+   failed for Srinagar, because Produck answered with error pages. A few minutes later 4 of 4. Two of these bills have no named hotel, and the gate lets that pass."""
 import datetime as D, json, os, sys, time
 from tripbill import bill, services as S
 from tripbill.__main__ import show
