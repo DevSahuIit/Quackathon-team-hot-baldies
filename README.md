@@ -2,7 +2,7 @@
 
 Say where you want to go and what you can spend. Bille, our Royal butler, finds the best value for it, and every price in the total has its page. Team Hot Baldies, IIT Jammu, for the Produck Quackathon.
 
-<img src="media/page.gif" width="820" alt="Delhi to Goa for 20,000 rupees: the flight is over the budget, Bille finds a train that fits and a place to eat">
+<img src="media/page.gif" width="820" alt="Delhi to Goa for 30,000 rupees: Bille finds a cheaper room, compares the bus, plans three days, and adds a friend">
 
 Goa for ₹20,000: the flight does not fit, so Bille looks for a way that does. The waiting is cut, the prices are real answers of earlier searches.
 
