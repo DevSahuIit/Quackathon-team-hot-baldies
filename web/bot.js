@@ -1,82 +1,95 @@
-// Bille, the butler of the bill: silver hair, a monocle, white gloves. His face hardly moves, his manners do the talking.
-// He reads along while prices are looked up, and bows, claps or shows the way at the moments that count. What he says comes from the bill on the page. He decides nothing and asks nobody.
+// Bille: one soft shape with two eyes, a monocle and a bow tie. It flows from form to form: a bill at rest, a drop while it looks for prices, a seal when the price is ready.
+// Manners of a butler: it nods, bows, claps and shows the way, and hardly shows a feeling. What it says comes from the bill on the page. It decides nothing and asks nobody.
 const Bot = (() => {
-  const box = document.getElementById('bot');
-  const arm = (side, x, held = '') => `<g class="up ${side}" style="transform-origin:${x}px 65px"><path class="sleeve" d="M${x} 65L${x < 50 ? 27 : 73} 80"/><g class="low" style="transform-origin:${x < 50 ? 27 : 73}px 80px"><path class="sleeve" d="M${x < 50 ? 27 : 73} 80L${x < 50 ? 29 : 71} 91"/><path class="cuff" d="M${x < 50 ? 26 : 74} 92L${x < 50 ? 32.5 : 67.5} 91"/>${held}<path class="glove" d="M${x < 50 ? 26.5 : 73.5} 93.500q${x < 50 ? '-1 7 3.500 8q5 0 3-8.500z' : '1 7 -3.500 8q-5 0 -3-8.500z'}"/></g></g>`;
-  box.innerHTML = `<svg viewBox="0 0 100 112" aria-hidden="true">
-    <defs><clipPath id="eyeL"><ellipse cx="41" cy="35.5" rx="5.6" ry="5.4"/></clipPath><clipPath id="eyeR"><ellipse cx="59" cy="35.5" rx="5.6" ry="5.4"/></clipPath></defs>
-    <ellipse class="shade" cx="50" cy="108" rx="25" ry="3"/>
-    <g class="body">
-      <path class="legs" d="M41 90h18v17h-7.500v-8h-3v8H41z"/>
-      <path class="coat" d="M37 58q13-5 26 0q8 2 9 11l3 36q-8 3-14 0l-4-9h-14l-4 9q-6 3-14 0l3-36q1-9 9-11z"/>
-      <path class="vest" d="M42 59h16l2 30-10 7-10-7z"/>
-      <path class="shirt" d="M43 57h14l-7 17z"/>
-      <path class="lapel" d="M42 57l-5 4 1.500 12 9 11zM58 57l5 4-1.500 12-9 11z"/>
-      <path class="tie" d="M50 62l-7-3.500v7zM50 62l7-3.500v7z"/><circle class="gold" cx="50" cy="62" r="2.1"/>
-      <circle class="gold" cx="50" cy="80" r="1.1"/><circle class="gold" cx="50" cy="86" r="1.1"/>
-      <path class="chain" d="M50 83q6 5 10 0"/>
-      <g class="head"><path class="hair" d="M68 47q7 6 3 15q-6-3-7-10z"/><path class="bow" d="M66 48l6 3"/>
-        <path class="hair" d="M27 36q-4-29 23-30q27 1 23 30l-3 13h-40z"/>
-        <ellipse class="skin" cx="28.500" cy="38" rx="3" ry="4.5"/><ellipse class="skin" cx="71.500" cy="38" rx="3" ry="4.5"/>
-        <path class="skin" d="M30 30q0-10 20-10t20 10v9q-1 12-12 16q-8 3-16 0q-11-4-12-16z"/>
-        <path class="hair" d="M28 32q0-22 23-23q21 1 21 23q-3-8-9-11q-5 3-13 3q4-2 6-4q-14 1-20 4q-5 2-8 8z"/>
-        <path class="strand" d="M34 21q6-8 17-8M45 21q9-1 14-5M66 20q-2-4-6-6"/>
-        ${[['L', 41], ['R', 59]].map(([n, x]) => `<g clip-path="url(#eye${n})"><ellipse class="white" cx="${x}" cy="35.5" rx="5.6" ry="5.4"/><g class="pupils"><circle class="iris" cx="${x}" cy="36.5" r="3.5"/><circle class="dot" cx="${x}" cy="36.5" r="1.7"/><circle class="white" cx="${x + 1.2}" cy="35.2" r=".8"/></g><g class="lid"><path class="skin flat" d="M${x - 7} 21h14v11.400h-14z"/><path class="lash" d="M${x - 6} 32.400h12"/></g></g>`).join('')}
-        <path class="brow left" d="M35.500 27.300q4.500-2.800 9.500-.9"/><path class="brow right" d="M55 26.400q5-1.900 9.500 .9"/>
-        <circle class="glass" cx="59" cy="35.5" r="7.8"/><path class="glint" d="M54.500 33q1-3 3.500-3.800"/><path class="chain" d="M66 39.500q5 9 0 17"/>
-        <path class="line" d="M49.500 40q1.500 1.500 2.500 0M36 43l2.500 1.200M64 43l-2.500 1.200"/>
-        <path class="hair" d="M50 44.200q-4.500-1.800-8.500 2q4.500 1.200 8.500-.4q4 1.600 8.500 .4q-4-3.800-8.500-2z"/>
-        <path class="mouth" d="M46.500 49.400q3.500 .7 7 0"/>
-      </g>
-      ${arm('right', 34)}
-      ${arm('left', 66, `<g class="note" transform="rotate(-128 71 95)"><path class="paper" d="M62 72h18v24l-3-2.200-3 2.200-3-2.200-3 2.200-3-2.200-3 2.200z"/><g class="ink"><path d="M65 77h12"/><path d="M65 82h10"/><path d="M65 87h6"/></g></g>`)}
-    </g></svg>`;
-  const $ = q => box.querySelector(q), pupils = [...box.querySelectorAll('.pupils')], ink = [...box.querySelectorAll('.ink path')], calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const part = { body: $('.body'), head: $('.head'), ru: $('.up.right'), rl: $('.up.right .low'), lu: $('.up.left'), ll: $('.up.left .low') };
-  const MOUTH = { idle: 'M46.500 49.400q3.500 .7 7 0', look: 'M47 49.400h6', happy: 'M46 48.800q4.500 2.400 8.500 -.6', worry: 'M46.500 49.800q3.500 -1.200 7 0' };
-  // A pose is the turn of each joint in degrees: body, head, right and left arm (from his side), upper and lower. "dip" moves the head down, "eyes" says where he looks.
-  const REST = { idle: { ll: 84, lu: 10 }, happy: { ll: 84, lu: 10 }, worry: { ll: 84, lu: 10, head: 3 }, look: { lu: 6, ll: 128, ru: -6, rl: -92, head: 2, eyes: [2.2, 2.4] } };
-  const TURN = {
-    nod: [[{ dip: 3 }, 260], [{}, 300]],
-    bow: [[{ body: 7, head: 5, dip: 7, ru: -8, rl: -112, lu: -42, ll: -18, eyes: [0, 2.5] }, 1100], [{}, 300]],
-    clap: [[{ ru: -14, rl: -78, lu: 14, ll: 78 }, 320], ...[0, 1, 2].flatMap(() => [[{ ru: -18, rl: -101, lu: 18, ll: 101, dip: .8 }, 170], [{ ru: -14, rl: -80, lu: 14, ll: 80 }, 190]]), [{ ru: -8, rl: -112, lu: 10, ll: 84, dip: 4 }, 700], [{}, 300]],
-    show: [[{ lu: -44, ll: -52, body: -3, head: 4, eyes: [3, .5] }, 1300], [{ dip: 3 }, 320], [{}, 300]],
-    lens: [[{ lu: -99, ll: -150, head: -2, eyes: [0, 0] }, 900], [{}, 300]],
-    aside: [[{ head: -2, eyes: [-3, .4] }, 1100], [{ head: 1, eyes: [2.5, 0] }, 900], [{}, 300]],
+  const box = document.getElementById('bot'), N = 72, calm = matchMedia('(prefers-reduced-motion: reduce)');
+  box.innerHTML = `<svg viewBox="0 0 100 112" aria-hidden="true"><ellipse class="shade" cx="50" cy="106" rx="22" ry="2.6"/><g class="all"><path class="skin"/>
+    <g class="face"><ellipse class="eye"/><ellipse class="eye"/><ellipse class="pupil"/><ellipse class="pupil"/><g class="lens"><circle r="12.500"/><path d="M8.800 8.800q6 9 1 18"/></g></g>
+    <path class="tie" d="M0 0l-8-4.600q-2-.6-2 1.400v6.400q0 2 2 1.400zM0 0l8-4.600q2-.6 2 1.400v6.400q0 2-2 1.400z"/></g>
+    <g class="dots"><circle r="3"/><circle r="3"/><circle r="3"/></g><ellipse class="glove" rx="4.4" ry="6.6"/><ellipse class="glove" rx="4.4" ry="6.6"/></svg>`;
+  const $ = q => box.querySelector(q), $$ = q => [...box.querySelectorAll(q)], skin = $('.skin'), all = $('.all'), eyes = $$('.eye'), pupils = $$('.pupil'), lens = $('.lens'), tie = $('.tie'), dots = $$('.dots circle'), gloves = $$('.glove'), shade = $('.shade');
+  // The forms, each as points around the middle
+  const round = (a, b, n) => t => { const r = (Math.abs(Math.cos(t) / a) ** n + Math.abs(Math.sin(t) / b) ** n) ** (-1 / n); return [r * Math.cos(t), r * Math.sin(t)]; };
+  const torn = (f, b) => t => { const [x, y] = f(t); return [x, y + Math.max(0, y / b) ** 6 * 4 * Math.cos(x / 27 * Math.PI * 3)]; };  // the lower edge of a paper bill
+  const FORM = {
+    bill: torn(round(29, 38, 6), 38), low: torn(round(33, 32, 5), 32), drop: round(31, 31, 2), way: t => { const [x, y] = round(36, 27, 2.6)(t); return [x + (x > 0 ? 7 * (1 - (y / 27) ** 2) : 0), y]; },
+    seal: t => { const r = 33 + 2.6 * Math.cos(10 * t); return [r * Math.cos(t), r * Math.sin(t)]; },
   };
-  let mood = 'idle', facts = () => [], n = 0, timer = 0, step = 0, busy = false, seen = 0;
-  const look = (x, y) => pupils.forEach(p => { p.style.transform = `translate(${x}px,${y}px)`; });
-  function pose(p) {
-    const q = { body: 0, head: 0, ru: 0, rl: 0, lu: 0, ll: 0, dip: 0, ...REST[mood], ...p };
-    for (const k in part) part[k].style.transform = (k === 'head' ? `translateY(${q.dip}px) ` : '') + `rotate(${q[k]}deg)`;
-    if (q.eyes) look(...q.eyes); else if (busy) look(0, 0);
+  for (const k in FORM) FORM[k] = Array.from({ length: N }, (_, i) => FORM[k](i / N * 2 * Math.PI));
+  // What each mood and each gesture wants. x, y: where; turn: degrees; wide, tall: stretch; ex, ey: the face; open: height of the eyes; tilt: of the eyes; hand: [x, y] of each glove, from the middle
+  const BASE = { form: 'bill', x: 0, y: 0, turn: 0, wide: 1, tall: 1, ex: 0, ey: -11, open: 15, tilt: 0, tie: 1, hand: null };
+  const MOOD = { idle: {}, happy: { open: 13.5 }, worry: { form: 'low', y: 6, open: 14, tilt: 8, ey: -8 }, look: { form: 'drop', open: 18, ey: -3, tie: 0 } };
+  const AT = [[-22, 16], [22, 16]], apart = [[-15, 20], [15, 20]], shut = [[-4.2, 20], [4.2, 20]];
+  const ACT = {
+    nod: [[{ y: 5, ey: -5, tall: .95, wide: 1.03 }, 200], [{}, 260]],
+    bow: [[{ turn: 13, y: 8, x: 3, ey: -2, ex: 3, open: 10, tall: .92, hand: [[-13, 17], [37, 20]] }, 950], [{}, 420]],
+    clap: [[{ form: 'seal', tie: 0, hand: apart }, 380], ...[0, 1, 2].flatMap(() => [[{ form: 'seal', hand: shut, tall: .97, wide: 1.03, tie: 0, open: 13 }, 150], [{ form: 'seal', tie: 0, hand: apart }, 190]]), [{ y: 5, ey: -4, open: 11, hand: [[-13, 17], [24, 22]] }, 620], [{}, 300]],
+    show: [[{ form: 'way', x: 4, turn: -4, ex: 6, hand: [[-20, 16], [51, -3]] }, 1050], [{ y: 4, ey: -6 }, 240], [{}, 300]],
+    lens: [[{ hand: [AT[0], [21, -4]], ex: -2, turn: -3 }, 420], [{ hand: [AT[0], [21, -7]], ex: -1, ey: -13 }, 480], [{}, 300]],
+    aside: [[{ ex: -6, turn: -2 }, 900], [{ ex: 6, turn: 2 }, 800], [{}, 300]],
+    hop: [[{ y: 7, tall: .84, wide: 1.1 }, 130], [{ y: -12, tall: 1.08, wide: .95 }, 190], [{}, 300]],
+  };
+  // Springs: every value runs after its wish and swings a little, so nothing ever jumps
+  const spring = (v, k, c) => ({ v, to: v, s: 0, k, c }), run = (p, dt) => { p.s += ((p.to - p.v) * p.k - p.s * p.c) * dt; p.v += p.s * dt; return p.v; };
+  const S = Object.fromEntries(['x', 'y', 'turn', 'wide', 'tall', 'ex', 'ey', 'open', 'tilt', 'tie'].map(k => [k, spring(BASE[k], k === 'ex' || k === 'ey' ? 130 : 190, k === 'ex' || k === 'ey' ? 17 : 15)]));
+  const P = FORM.bill.map(([x, y], i) => [spring(x, 150 + 45 * Math.sin(i * .9), 13), spring(y, 150 + 45 * Math.cos(i * .7), 13)]);  // a different stiffness around the edge makes it flow
+  const H = AT.map(([x, y]) => [spring(x, 260, 21), spring(y, 260, 21), spring(0, 240, 20)]);
+  let mood = 'idle', facts = () => [], n = 0, timer = 0, next = 0, busy = false, seen = 0, done = 0, t0 = 0, orbit = 0, blink = 2, px = 0, py = 0;
+  function want(w = {}) {
+    const q = { ...BASE, ...MOOD[mood], ...w };
+    for (const k in S) S[k].to = q[k];
+    FORM[q.form].forEach(([x, y], i) => { P[i][0].to = x; P[i][1].to = y; });
+    H.forEach((h, i) => { const [x, y] = (q.hand || AT)[i]; h[0].to = x; h[1].to = y; h[2].to = q.hand ? 1 : 0; });
+    if (calm.matches) { [...Object.values(S), ...P.flat(), ...H.flat()].forEach(p => { p.v = p.to; p.s = 0; }); draw(0); }
   }
-  function act(name) {  // a new gesture takes over from the one before
-    clearTimeout(step); if (calm.matches) return pose({});
-    const turns = [...TURN[name]]; busy = true; box.dataset.act = name;
-    (function next() { const t = turns.shift(); if (!t) { busy = false; delete box.dataset.act; return pose({}); } pose(t[0]); step = setTimeout(next, t[1]); })();
+  function draw(t) {
+    const live = calm.matches ? 0 : 1, breath = live * Math.sin(t * 1.5), stir = live * (mood === 'look' ? 2.4 : .35);
+    const pts = P.map(([x, y], i) => { const a = i / N * 2 * Math.PI, r = 1 + stir * (Math.sin(3 * a + t * 2.6) + .7 * Math.sin(2 * a - t * 1.9)) / 45; return [x.v * r, y.v * r]; });
+    const mid = (a, b) => `${((a[0] + b[0]) / 2).toFixed(2)} ${((a[1] + b[1]) / 2).toFixed(2)}`;
+    skin.setAttribute('d', `M${mid(pts[N - 1], pts[0])}` + pts.map((p, i) => `Q${p[0].toFixed(2)} ${p[1].toFixed(2)} ${mid(p, pts[(i + 1) % N])}`).join('') + 'z');
+    all.setAttribute('transform', `translate(${50 + S.x.v} ${60 + S.y.v - breath * .7}) rotate(${S.turn.v}) scale(${S.wide.v} ${S.tall.v * (1 + breath * .008)})`);
+    const ex = S.ex.v + px * 3.5, ey = S.ey.v + py * 2.5, shutter = blink < .16 && live ? Math.abs(blink / .08 - 1) : 1;
+    eyes.forEach((e, i) => {  // white eyes with dark pupils: the face glides a little, the pupils further
+      const side = i ? 1 : -1, ry = Math.max(.9, S.open.v / 2 * (i ? 1.06 : 1) * shutter), cx = ex + side * (11 - Math.abs(ex) * .1), rx = (i ? 9.3 : 8.5) * (1 - side * ex * .01), put = (o, a) => { for (const k in a) o.setAttribute(k, a[k]); };
+      put(e, { cx, cy: ey, rx, ry, transform: `rotate(${side * S.tilt.v} ${cx} ${ey})` });
+      put(pupils[i], { cx: cx + Math.max(-3.8, Math.min(3.8, px * 3.6 + S.ex.v * .4)), cy: ey + Math.max(-ry * .4, Math.min(ry * .4, py * 3.4 + (S.ey.v + 11) * .25)), rx: 4.4, ry: Math.min(4.4, ry * .82) });
+      if (i) put(lens, { transform: `translate(${cx} ${ey})` });
+    });
+    tie.setAttribute('transform', `translate(${S.ex.v * .3} 17) scale(${Math.max(0, S.tie.v)})`);
+    H.forEach((h, i) => gloves[i].setAttribute('transform', `translate(${50 + S.x.v + h[0].v} ${60 + S.y.v + h[1].v}) rotate(${i ? -18 : 18}) scale(${Math.max(0, h[2].v)})`));
+    dots.forEach((d, i) => { const a = orbit + i * 2.094, r = 43; d.setAttribute('cx', 50 + Math.cos(a) * r); d.setAttribute('cy', 60 + Math.sin(a) * r * .98); });
+    shade.setAttribute('rx', 22 + S.y.v * .5);
+  }
+  function frame(ms) {
+    requestAnimationFrame(frame); if (calm.matches || document.hidden) { t0 = ms; return; }
+    const dt = Math.min(.05, (ms - t0) / 1000); t0 = ms; orbit += dt * 1.9; blink -= dt; if (blink < 0) blink = 2.5 + Math.random() * 3.5;
+    for (let i = 0; i < 3; i++) for (const p of [...Object.values(S), ...P.flat(), ...H.flat()]) run(p, dt / 3);
+    draw(ms / 1000);
+  }
+  function act(name) {  // a new gesture takes over from the one before, from wherever the shape is now
+    clearTimeout(next); if (calm.matches) return want();
+    const turns = [...ACT[name]]; busy = true; box.dataset.act = name;
+    (function go() { const t = turns.shift(); if (!t) { busy = false; delete box.dataset.act; return want(); } want(t[0]); next = setTimeout(go, t[1]); })();
   }
   addEventListener('pointermove', e => {
-    if (mood === 'look' || busy || calm.matches) return;
-    const r = box.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height * .32, d = Math.hypot(x, y) || 1, k = Math.min(1, d / 120);
-    look(x / d * k * 3, y / d * k * 2.4); part.head.style.transform = `translateY(0px) rotate(${x / d * k * 2.5}deg)`;
+    const r = box.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height * .45, d = Math.hypot(x, y) || 1, k = Math.min(1, d / 160);
+    aim = [x / d * k, y / d * k];
   }, { passive: true });
+  let aim = [0, 0]; setInterval(() => { const on = mood !== 'look' && !busy && !calm.matches, g = on ? aim : mood === 'look' && !calm.matches ? [Math.cos(orbit) * .8, Math.sin(orbit) * .7] : [0, 0]; px += (g[0] - px) * .16; py += (g[1] - py) * .16; }, 16);  // the eyes follow the pointer, or the dots while it looks for prices
   function set(m) {
-    if (m === 'look' || mood === 'look') { clearTimeout(step); busy = false; delete box.dataset.act; }
-    mood = m; box.dataset.mood = m; $('.mouth').setAttribute('d', MOUTH[m]); write(m === 'look' ? 0 : 3); if (!busy) pose({});
+    if (m === 'look' || mood === 'look') { clearTimeout(next); busy = false; delete box.dataset.act; }
+    mood = m; box.dataset.mood = m; write(0); if (!busy) want();
   }
   function write(k) {
-    k = Math.floor(k); ink.forEach((p, i) => p.classList.toggle('on', i < k));
+    k = Math.floor(k); dots.forEach((d, i) => d.classList.toggle('on', i < k));
     if (mood === 'look' && k > seen && !busy) act('nod');  // an answer came in
-    seen = mood === 'look' ? k : 0;
+    seen = k;
   }
   function tell(text) {
     const p = document.getElementById('says'); p.textContent = text; p.classList.add('on');
     clearTimeout(timer); timer = setTimeout(() => p.classList.remove('on'), 6000);
   }
-  box.onclick = () => { act(n % 2 ? 'lens' : 'bow'); const f = facts(); if (f.length) tell(f[n % f.length]); n++; };
-  // Left alone, he looks around or puts his monocle right now and then
-  let last = 0; setInterval(() => { if (!busy && mood !== 'look' && !document.hidden && !calm.matches) act(['aside', 'lens', 'aside'][last++ % 3]); }, 11000);
-  set('idle'); setTimeout(() => { if (!busy && mood === 'idle') act('bow'); }, 700);
+  box.onclick = () => { act(['hop', 'bow', 'lens'][n % 3]); const f = facts(); if (f.length) tell(f[n % f.length]); n++; };
+  setInterval(() => { if (!busy && mood !== 'look' && !document.hidden && !calm.matches) act(['aside', 'lens', 'aside', 'hop'][done++ % 4]); }, 11000);  // left alone, it looks around
+  set('idle'); draw(0); requestAnimationFrame(t => { t0 = t; frame(t); }); setTimeout(() => { if (!busy && mood === 'idle') act('bow'); }, 700);
   return { set, act, write: k => write(Math.min(3, k)), facts: f => { facts = f; n = 0; }, get mood() { return mood; } };
 })();
