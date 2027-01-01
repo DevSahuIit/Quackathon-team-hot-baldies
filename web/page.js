@@ -358,7 +358,7 @@ function sheet() {
   const mine_ = picks.filter(p => p.to === k.to), days = [...new Set(mine_.map(p => p.day || ''))];
   const extra = el('input', 'more-in'); extra.placeholder = bill ? 'Add a wish or a place' : 'Add your dates, people or budget'; extra.maxLength = 200; extra.setAttribute('aria-label', extra.placeholder); extra.onkeydown = e => { if (e.key === 'Enter' && extra.value.trim()) { const x = extra.value.trim(); extra.value = ''; if (!local('add ' + x)) { asking = null; send(x); } } };
   box.replaceChildren(way, ends, modes, el('div', 'list', ...rows.map(line)),
-    t?.total.likely ? el('div', 'whole', el('span', '', cap(bill.covers)), el('b', '', rs(t.total.likely))) : '',
+    t?.total.likely ? el('div', 'whole', el('span', '', 'Whole trip, about'), el('b', '', rs(t.total.likely + t.plan.likely)), el('small', '', `${rs(t.total.likely)} has a page with the price, the rest is our estimate`)) : '',
     mine_.length ? el('div', 'list days', ...days.flatMap(d => [el('p', 'label', d || `To see in ${k.to}`), ...mine_.filter(p => (p.day || '') === d).map(p => { const r = el('div', 'item pick' + (p.fresh ? ' fresh' : '')); p.fresh = false; r.append(p.route ? link(p.name, p.route) : el('span', '', p.name), el('span', 'price', p.eat ? 'to eat' : ''), cross(`Take out ${p.name}`, () => { picks = picks.filter(x => x !== p); sheet(); })); return r; })])) : '',
     el('label', 'item add', el('span', 'plus', '+'), extra));
   wrote = now; marks();
@@ -451,7 +451,7 @@ function result() {
   const fit = bill.missing.length ? noFlight ? 'No flight price for these days. Look at the other ways below.' : 'A price is missing, so this is not the whole trip' : !b ? '' : total.likely > b.amount ? `${rs(total.likely - b.amount)} over your ${rs(b.amount)}` : left < 0 ? `${rs(b.amount - total.likely)} left for food and rides, about ${rs(plan.likely)} needed` : `${unsure ? 'Would fit' : 'Fits'} your budget, ${rs(left)} left`;
   const hotel = bill.hotels?.all.find(h => room && room.name.startsWith(h.name)), facts = hotel ? [hotel.rating ? `rated ${hotel.rating} of 10` : '', hotel.away ? `${hotel.away.km} km from ${bill.hotels.sight}` : '', date].filter(Boolean).join(', ') : date;
   $('result').replaceChildren(
-    el('p', total.likely ? 'sum' : 'sum none', total.likely ? rs(total.likely) : 'Choose how to travel'), el('p', 'covers', total.likely ? `For ${bill.covers}, ${bill.trip.people} ${bill.trip.people === 1 ? 'person' : 'people'}` : ''), fit ? el('p', 'fits' + (left < 0 || bill.missing.length ? ' over' : ''), fit) : '',
+    el('p', total.likely ? 'sum' : 'sum none', total.likely ? rs(total.likely) : 'Choose how to travel'), el('p', 'covers', total.likely ? `For ${bill.covers}, ${bill.trip.people} ${bill.trip.people === 1 ? 'person' : 'people'}. About ${rs(total.likely + plan.likely)} with food and rides` : ''), fit ? el('p', 'fits' + (left < 0 || bill.missing.length ? ' over' : ''), fit) : '',
     travel(),
     room ? el('div', 'room', el('span', 'name', el('b', '', room.name), facts ? el('small', '', facts) : null, el('span', 'hint', room.source && !guess ? why('How we know', room.source, room.quote, '') : null, bill.hotels?.all.length > 1 ? button('plain', `See ${bill.hotels.all.length} hotels`, () => { draw('room'); show('full'); $('bill').querySelector('.hotels')?.scrollIntoView({ block: 'center' }); }) : null)),
       el('span', 'num', room.likely === null ? 'no price' : (guess ? 'about ' : '') + rs(room.likely), el('small', '', guess ? 'our estimate' : tax?.likely ? `and ${rs(tax.likely)} tax` : ''))) : '',

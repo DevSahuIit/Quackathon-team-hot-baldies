@@ -40,11 +40,11 @@ const Bot = (() => {
   const P = FORM.bill.map(([x, y], i) => [spring(x, 150 + 45 * Math.sin(i * .9), 13), spring(y, 150 + 45 * Math.cos(i * .7), 13)]);  // a different stiffness around the edge makes it flow
   const H = AT.map(([x, y]) => [spring(x, 260, 21), spring(y, 260, 21), spring(0, 240, 20)]);
   const cloth = $$('.cloth'), hems = $$('.hem'), bands = $$('.band'), cord = $('.cord'), string = $('.string'), tassel = $('.tassel'), ring = $('.cord .knob'), drape = $('.drape');
-  const D = spring(0, 95, 15), pull = spring(0, 210, 13), sway = spring(0, 60, 3.2); let held = null, onpull = () => {}, hung = null;
+  const D = spring(0, 34, 11), pull = spring(0, 210, 13), sway = spring(0, 60, 3.2); let held = null, onpull = () => {}, hung = null;
   function hang(t) {  // f: 0 open and tied at the sides, 1 closed
-    const f = Math.max(0, Math.min(1.04, D.v)), at = (a, b) => a + (b - a) * f, wave = calm.matches ? 0 : Math.max(-1.6, Math.min(1.6, D.s * .5)), rows = [[-8, at(.5, 1)], [at(58, 62), at(.2, 1)], [at(112, 115), at(.36, 1)]];
+    const f = Math.max(0, Math.min(1.04, D.v)), at = (a, b) => a + (b - a) * f, wave = Math.max(-2.2, Math.min(2.2, D.s * .9)), air = i => calm.matches ? 0 : Math.sin(t * 1.15 + i * 2.1) * (i === 2 ? 1.5 : .5), rows = [[-8, at(.5, 1)], [at(58, 62), at(.2, 1)], [at(112, 115), at(.36, 1)]];
     for (const side of [0, 1]) {
-      const X = (k, w) => side ? 117 - k * 67.500 * w : -17 + k * 67.500 * w, line = k => rows.map(([y, w], i) => [X(k, w) + (side ? 1 : -1) * wave * i * 1.6, y + (i === 2 ? 2.2 * Math.sin(k * 15.7) : 0)]), q = ([a, b, c], go) => `${go}${a[0].toFixed(1)} ${a[1].toFixed(1)}C${a[0].toFixed(1)} ${(a[1] + 30).toFixed(1)} ${b[0].toFixed(1)} ${(b[1] - 26).toFixed(1)} ${b[0].toFixed(1)} ${b[1].toFixed(1)}S${c[0].toFixed(1)} ${(c[1] - 24).toFixed(1)} ${c[0].toFixed(1)} ${c[1].toFixed(1)}`, foot = [];
+      const X = (k, w) => side ? 117 - k * 67.500 * w : -17 + k * 67.500 * w, line = k => rows.map(([y, w], i) => [X(k, w) + (side ? 1 : -1) * wave * i * 1.6 + air(i) * (i ? 1 : 0), y + (i === 2 ? 2.2 * Math.sin(k * 15.7) : 0)]), q = ([a, b, c], go) => `${go}${a[0].toFixed(1)} ${a[1].toFixed(1)}C${a[0].toFixed(1)} ${(a[1] + 30).toFixed(1)} ${b[0].toFixed(1)} ${(b[1] - 26).toFixed(1)} ${b[0].toFixed(1)} ${b[1].toFixed(1)}S${c[0].toFixed(1)} ${(c[1] - 24).toFixed(1)} ${c[0].toFixed(1)} ${c[1].toFixed(1)}`, foot = [];
       for (let i = 0; i < 5; i++) { const l = line(i / 5), r = line((i + 1) / 5 + .012); cloth[side * 5 + i].setAttribute('d', q(l, 'M') + q([...r].reverse().map((p, j, a) => p), 'L').replace(/^L(\S+) (\S+)C(\S+) (\S+) (\S+) (\S+) (\S+) (\S+)S(\S+) (\S+) (\S+) (\S+)$/, (m, x1, y1, a, b, c, d, x2, y2, e, g, x3, y3) => `L${x1} ${y1}C${x1} ${(+y1 - 24).toFixed(1)} ${x2} ${(+y2 + 26).toFixed(1)} ${x2} ${y2}S${x3} ${(+y3 + 30).toFixed(1)} ${x3} ${y3}z`)); foot.push(l[2], r[2]); }
       hems[side].setAttribute('d', 'M' + foot.map(p => `${p[0].toFixed(1)} ${(p[1] - .8).toFixed(1)}`).join('L'));
       const b = line(0)[1], e = line(1)[1]; bands[side].setAttribute('d', `M${b[0].toFixed(1)} ${(b[1] - 2).toFixed(1)}Q${((b[0] + e[0]) / 2).toFixed(1)} ${b[1] + 4} ${e[0].toFixed(1)} ${(b[1] - 1).toFixed(1)}`); bands[side].style.opacity = Math.max(0, 1 - f * 3.5);
@@ -55,11 +55,11 @@ const Bot = (() => {
   async function swap(change) {
     const nap = n => new Promise(r => setTimeout(r, n)); if (hung) await hung;
     hung = (async () => {
-      if (small || calm.matches) return change(); pull.to = 12; await nap(140); pull.to = 0; sway.s += 20; D.to = 1; await nap(720);
+      if (small) return change(); pull.to = 14; await nap(180); pull.to = 0; sway.s += 24; D.to = 1; await nap(1150);  // it answers a press, so it also moves for people who asked for less motion
       const at = drape.getBoundingClientRect(), shade = drape.cloneNode(true); change();
-      if (!small) { await nap(160); D.to = 0; return nap(560); }
+      if (!small) { await nap(200); D.to = 0; return nap(1000); }
       shade.style.cssText = `position:fixed;left:${at.left}px;top:${at.top}px;width:${at.width}px;height:${at.height}px;overflow:visible;z-index:7;pointer-events:none`; shade.classList.add('shade'); shade.querySelector('#fold').id = 'fold2'; for (const c of shade.querySelectorAll('.cloth')) c.style.fill = 'url(#fold2)'; document.body.append(shade);
-      await shade.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, easing: 'ease-in', fill: 'forwards' }).finished; shade.remove();
+      await shade.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: 'ease-in', fill: 'forwards' }).finished; shade.remove();
     })(); const mine = hung; await mine; if (hung === mine) hung = null;
   }
   const grip = e => { held = e.clientY; box.setPointerCapture(e.pointerId); e.preventDefault(); }, scale = () => 100 / (box.getBoundingClientRect().width || 100); let pulled = false;
@@ -101,7 +101,7 @@ const Bot = (() => {
     cup.setAttribute('transform', `translate(${50 + S.x.v + H[1][0].v - 8} ${60 + S.y.v + H[1][1].v - 1}) rotate(${Math.min(0, H[1][1].v - 20) * 1.6}) scale(${Math.max(0, S.cup.v) * 1.1})`);
   }
   function frame(ms) {
-    requestAnimationFrame(frame); if (calm.matches || document.hidden) { t0 = ms; return; }
+    requestAnimationFrame(frame); if (calm.matches && !hung || document.hidden) { t0 = ms; return; }
     const dt = Math.min(.05, (ms - t0) / 1000); t0 = ms; orbit += dt * 1.9; blink -= dt; if (blink < 0) blink = Math.random() < .2 ? .34 : 2.2 + Math.random() * 3;  // now and then twice
     if ((still -= dt) < 0) { still = .9 + Math.random() * 2.2; roam = Math.random() < .35 ? [0, 0] : [Math.random() * 1.8 - .9, Math.random() * 1.1 - .5]; }  // nobody moves the pointer: the eyes wander
     for (let i = 0; i < 3; i++) for (const p of [...Object.values(S), ...P.flat(), ...H.flat(), D, sway, ...(held === null ? [pull] : [])]) run(p, dt / 3);

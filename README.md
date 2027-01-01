@@ -4,7 +4,7 @@ Say where you want to go and what you can spend. Bille, our Royal butler, finds 
 
 <img src="media/page.gif" width="820" alt="Delhi to Goa for 30,000 rupees: Bille finds a cheaper room, compares the bus, plans three days, and adds a friend">
 
-Goa for ₹20,000: the flight does not fit, so Bille looks for a way that does. The waiting is cut, the prices are real answers of earlier searches.
+Goa for ₹30,000: the first plan costs more, so Bille looks for a way that fits. The recording runs three times as fast, and the prices are saved answers of real searches.
 
 ## Architecture
 
@@ -24,7 +24,7 @@ Seven trips inside India, searched live on 1 January 2027 with the version in th
 |---|---|
 | Flights with a price for the exact day | 14 of 14, each at two sellers or more |
 | Trips with a hotel we can name | 5 of 7. For Srinagar and one Jaipur trip there was only an average price, so the room is not in the total |
-| Time for a bill | 6 to 10 seconds |
+| Time for a bill | 6 to 11 seconds |
 | Searches for a bill | 13 to 19 |
 
 In the first try of that morning Produck gave errors for the Srinagar trip, and its bill stayed empty. The numbers are from the repeat a few minutes later. All bills, with a quote and a source for every fare, are in `gate_result.json` and `gate_more.json`.
@@ -42,7 +42,7 @@ More in [docs/DETAILS.md](docs/DETAILS.md).
 
 ## Run it
 
-You need Python 3.10 or newer and a Produck API key. No other packages.
+You need Python 3.10 or newer and a Produck API key. No other packages, only speaking needs one.
 
 ```bash
 export PRODUCK_API_KEY=...
@@ -68,7 +68,7 @@ claude mcp add trip-bill -e PRODUCK_API_KEY=$PRODUCK_API_KEY -e PYTHONPATH=$PWD 
 | `web/` | the page, `bot.js` is Bille |
 | `tests/` | offline tests, they spend nothing |
 | `tools/` | scripts that made the lists of cities and pictures |
-| `docs/` | details, write-up and the plan for the video |
+| `docs/` | [write-up](docs/WRITEUP.md), [details](docs/DETAILS.md), the [video](docs/VIDEO.md) and our log |
 | `gate.py` | the live test, with the story of its failures |
 
 ## Credits
