@@ -103,11 +103,19 @@ def _open(p, day):
     return (min(a for a, _ in mine), max(b for _, b in mine)) if mine else None
 
 
+def middle(to):
+    """(latitude, longitude) of the city: the middle of its sights on our cards, else asked for once."""
+    at = [w for c in sights.look(to)['see'] if (w := sights.where(c['name'], to))]
+    if at: return tuple(sorted(v)[len(at) // 2] for v in zip(*at))
+    city = places.STAY.get(to, to)
+    return B.memo(('spot', city), lambda: places.WHERE.get(to) or S.locate(city))
+
+
 def maps(state, x, run):
     """(words, pages, places) from Google Maps, or None: places that are open when the person is free, near each other, the one that closes first comes first.
     run(tool, arguments, seconds) is apps.run, which needs the Produck program on this computer."""
-    eat = bool(re.search(FOOD, x) or re.search(r'\b(?:restaurants?|cafes?|dhabas?)\b', x))
-    if not (eat or re.search(SEE, x) or re.search(FREE, x)) or _bill(x): return None
+    if re.search(FOOD, x) or re.search(r'\b(?:restaurants?|cafes?|dhabas?)\b', x): return None  # web() names the dishes too, and Maps once gave restaurants in San Francisco for Jaipur
+    if not (re.search(SEE, x) or re.search(FREE, x)) or _bill(x): return None
     t, g = state['trip'], dict(state.get('guide') or {}); name = area(x, False)
     if name: g['name'] = name.title()
     if free := re.search(FREE, x):
@@ -115,23 +123,25 @@ def maps(state, x, run):
     side, _, at = (g.get('free') or '').partition(' '); hour = _hour(at)
     after, before = (hour, 24.0) if hour is not None and side in ('after', 'from', 'by', 'at') else (9.0, hour) if hour is not None else (None, None)
     day = next((d for i in range((t['back'] - t['go']).days + 1) if (d := t['go'] + D.timedelta(i)).day == int((re.search(r'\bon (?:the )?(\d\d?)\b(?! ?(?:am|pm|:))', x) or [0, 0])[1])), t['go'])
-    r = run(MAPS, dict(textQuery=f"{'restaurants for local food' if eat else 'tourist attractions'} {'near ' + g['name'] + ', ' if g.get('name') else 'in '}{t['to']}", maxResultCount=12, fieldMask=FIELDS), 5)
+    r = run(MAPS, dict(textQuery=f"tourist attractions {'near ' + g['name'] + ', ' if g.get('name') else 'in '}{t['to']}{', India' if places.country(t['to']) == 'IN' else ''}", maxResultCount=12, fieldMask=FIELDS), 5)
     seen = g.get('seen', []) if re.search(r'\b(?:more|other|else|another|different)\b', x) else []
-    rows = []
+    city, rows = middle(t['to']), []
+    if not city: return None  # then we could not tell a place in another country
     for p in (r or {}).get('places') or []:
         n, w, o = (p.get('displayName') or {}).get('text'), p.get('location') or {}, _open(p, day)
         if not n or n in seen or p.get('businessStatus') != 'OPERATIONAL' or not o or 'latitude' not in w or not str(p.get('googleMapsUri', '')).startswith('https://maps.google.com/') or p.get('rating', 0) < 4 or p.get('userRatingCount', 0) < 100: continue
+        if B.road_km(city, (w['latitude'], w['longitude'])) > 80: continue
         if after is not None and (o[0] > min(before, max(after, 18.0)) or o[1] < after + 1.5): continue  # shut, or shut too soon
         rows.append(dict(name=n, at=(w['latitude'], w['longitude']), closes=o[1], url=p['googleMapsUri'], rating=p['rating']))
     if len(rows) < 2: return None
     span = lambda way: max(B.road_km(a['at'], b['at']) for a in way for b in way)
-    way = rows[:3] if eat else min(itertools.combinations(rows[:7], min(3, len(rows))), key=span)
-    if not eat: way = sorted(way, key=lambda p: p['closes'])
+    way = min(itertools.combinations(rows[:7], min(3, len(rows))), key=span)
+    way = sorted(way, key=lambda p: p['closes'])
     until = lambda p: 'always open' if p['closes'] == 24 else f"open until {_clock(p['closes'])}"
     said = [f"{p['name']} ({until(p)})" for p in way]
-    words = ('For local food: ' if eat else f"Free {g['free']}: " if g.get('free') else '') + f"{', '.join(said[:-1])} and {said[-1]}."
-    if not eat: words += f" About {max(1, round(span(way) / 1.35))} km apart on the map; the road can be longer."  # road_km is 1.35 times the straight line, and a fort on a hill is much further by road
-    if not eat and re.search(r'\b(?:taxi|cab|night|late|auto)\b', x): words += ' Go back before it is late: I have no night prices for taxis.'
+    words = (f"Free {g['free']}: " if g.get('free') else '') + f"{', '.join(said[:-1])} and {said[-1]}."
+    words += f" About {max(1, round(span(way) / 1.35))} km apart on the map; the road can be longer."  # road_km is 1.35 times the straight line, and a fort on a hill is much further by road
+    if re.search(r'\b(?:taxi|cab|night|late|auto)\b', x): words += ' Go back before it is late: I have no night prices for taxis.'
     g['seen'] = seen + [p['name'] for p in way]; state['guide'] = g
     same = lambda c: next((p for p in way if c['name'].split(' (')[0].lower().removeprefix('the ') in p['name'].lower() or p['name'].lower().removeprefix('the ') in c['name'].lower()), None)
     pics = [dict({k: c[k] for k in ('name', 'img', 'file', 'author', 'licence', 'licence_url')}, fee=fee(c).strip(' ()')) for c in sights.look(t['to'])['see'] if same(c)]

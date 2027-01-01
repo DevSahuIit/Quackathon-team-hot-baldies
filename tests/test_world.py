@@ -182,7 +182,7 @@ if __name__ == '__main__':
     ok('an agent can confirm by the full name', T.confirmed('Machu Picchu (15th-century Inca citadel in Peru)') and T.confirmed('Machu Picchu (a pizza place)') is None)
     ok('Goa has no famous place service', chat('Mumbai to Goa ' + DATES)[1]['bill']['trip']['place_by'] is None)
     KNOWN.setdefault('dinner|', [dict(name='Dinner Island', admin1='Florida', country_code='US', feature_code='ISL', latitude=29.7, longitude=-81.3)]); s, r = chat('Delhi to Goa ' + DATES + ' for 2', 'ok lets go to dinner'); ok('dinner is no island', 'Island' not in r['text'] and s['trip']['to'] == 'Goa')
-    ARTICLES.pop('wayanad'); s, r = chat('Delhi to Wayanad ' + DATES); ok('an unknown place: the town near it', 'near' in r['text'] and r['bill'] is None); r = T.say(s, 'Kochi'); ok('then it is planned', r['bill'] and s['trip']['to'] == 'Kochi' and str(s['trip']['go']) == '2027-01-20')
+    ARTICLES.pop('wayanad'); s, r = chat('Delhi to Wayanad ' + DATES); ok('an unknown place: the town near it', 'near' in r['text'] and r['bill'] is None); r = T.say(s, 'Kochi'); ok('then it is planned', r['bill'] and s['trip']['to'] == 'Kochi' and str(s['trip']['go']) == str(GO))
     # by road: near places without a big airport
     ids = lambda r: {l['id'] for l in r['bill']['lines']}
     s, r = chat('okay i want to travel to mathura'); ok('Mathura gets a bill at once', s['trip']['to'] == 'Mathura' and r['bill'] and 'by road' in r['text'] and 120 < r['bill']['trip']['road'] < 220)
