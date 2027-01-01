@@ -96,6 +96,8 @@ h2 b { font-weight: 600; color: var(--text); }
 #bot .lens { fill: none; stroke: #e3b94f; stroke-width: 2.2; stroke-linecap: round; }
 #bot .lens path { stroke-width: 1.2; }
 #bot .tie { fill: #e3b94f; }
+#bot .brow { fill: none; stroke: #d3daea; stroke-width: 2.5; stroke-linecap: round; }
+#bot .tache { fill: #d3daea; stroke: #d3daea; stroke-width: .8; stroke-linejoin: round; }
 #bot .dots circle { fill: #21409a; opacity: 0; transition: opacity .3s, fill .3s; }
 #bot[data-mood=look] .dots circle { opacity: .35; }
 #bot[data-mood=look] .dots .on { fill: #e3a51f; opacity: 1; }
