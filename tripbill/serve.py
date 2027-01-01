@@ -115,6 +115,6 @@ if __name__ == '__main__':
     port = int(os.environ.get('PORT') or (sys.argv[1] if len(sys.argv) > 1 else 8000))
     if S.mode() != 'saved':
         S.key()
-        threading.Thread(target=S.warm, daemon=True).start(); threading.Thread(target=apps.start, daemon=True).start()
+        S.REMEMBER[0] = S.mode() == 'live'; threading.Thread(target=S.warm, daemon=True).start(); threading.Thread(target=apps.start, daemon=True).start()
     print(f'Open http://127.0.0.1:{port}' + ('  (saved answers, not live)' if S.mode() == 'saved' else ''))
     ThreadingHTTPServer(('127.0.0.1', port), Handler).serve_forever()

@@ -189,8 +189,9 @@ def deal(f):
     seller = lambda url: SELLER.get(fares.site(url), fares.site(url))
     day = lambda d: f'{D.date.fromisoformat(d):%-d %B}'
     c, low = f.get('chosen'), f['offers'][0] if f.get('offers') else dict(rs=f['likely'], url=f['url'])
-    out = f"This flight: ₹{c['rs']:,} a person at {seller(c['url'])}. " if c and c['rs'] > low['rs'] else ''
-    out += f"Cheapest we found: ₹{low['rs']:,} a person at {seller(low['url'])}" + (f", the dearest of {f['sellers']} sellers is ₹{f['high']:,}." if f['high'] > low['rs'] else '.')
+    c = c or dict(rs=f['likely'], url=f['url']); when = lambda u: f", {S.fresh(u)}" if S.fresh(u) else ''
+    out = f"{'This flight' if f.get('chosen') else 'In the plan'}: ₹{c['rs']:,} a person at {seller(c['url'])}{when(c['url'])}. " if c['rs'] > low['rs'] else ''
+    out += f"Cheapest we found: ₹{low['rs']:,} a person at {seller(low['url'])}{when(low['url'])}" + (f", the dearest of {f['sellers']} sellers is ₹{f['high']:,}." if f['high'] > low['rs'] else '.')
     s = f['season']
     if s and s['here']:
         x = s['here'] / s['usual']
@@ -255,7 +256,7 @@ def make(frm, to, go, back, people, budget=None, choice=None, style='usual', eld
         f, g = best[k], got[k]
         if f.get('rs') and g and g.get('likely'):
             got[k] = dict(g, chosen=dict(flight=f['flight'], rs=f['rs'], url=f['url'], quote=f['quote']), likely=f['rs'], high=max(g['high'], f['rs']), low=min(g['low'], f['rs']), airport=(f['frm'], f['to']), by_address=None, seen=None, exact=True, day=str(trip['go' if k == 'out' else 'back']), url=f['url'], quote=f['quote'],
-                          picked=f" This is the fare of {f['name']}." + (f" The cheapest we found that day: {g['likely']:,} at {g['offers'][0]['seller']}." if g['exact'] and g['likely'] < f['rs'] else ''))
+                          picked=f" This is the fare of {f['name']}." + (f" The cheapest we found that day: {g['offers'][0]['rs']:,} at {g['offers'][0]['seller']}." if g['exact'] and g['offers'][0]['rs'] < f['rs'] else ''))
     n_rooms, cars, days = n if how_['own_room'] else -(-n // 2), -(-n // 4), nights + 1
     lean = lambda v: (v[0], {'low': v[0], 'high': v[2]}.get(how_['end'], v[1]), v[2])
     said = {'low': ' Saving: the low end is the likely one.', 'high': ' Comfort: the high end is the likely one.'}.get(how_['end'], '')
@@ -284,7 +285,7 @@ def make(frm, to, go, back, people, budget=None, choice=None, style='usual', eld
             L.append(line('flight_' + k, must, name, None, None, f'No dated one-way fare found for {day}.', dep))
             continue
         air = ' to '.join(places.NAME.get(c, c) for c in f['airport']) if f['airport'] else 'airport not stated with this fare'
-        note = f"{f['likely']:,} a person, {'one way' if 'way' in f['quote'].lower() else 'read as one way'}, " + ('exact day' if f['exact'] else f"NEARBY DATE {f['day']}") + f". {f['sellers']} seller(s). {air}. " + (f'Asked live on {today} at Ignav, a service for flight prices, which calls this price verified. Prices move.' if f.get('live') else f'From a stored copy of the page read {today}' + (f", which says: {f['seen']}" if f['seen'] else ', which gives no date for its prices') + '. Prices move.')
+        note = f"{f['likely']:,} a person, {'one way' if 'way' in f['quote'].lower() else 'read as one way'}, " + ('exact day' if f['exact'] else f"NEARBY DATE {f['day']}") + f". {f['sellers']} seller(s). {air}. " + (f'Asked live on {today} at Ignav, a service for flight prices, which calls this price verified. Prices move.' if f.get('live') else f'From a stored copy of the page read {today}' + (f", which says: {f['seen']}" if f['seen'] else ', which gives no date for its prices' if not S.fresh(f['url']) else f": {S.fresh(f['url'])}") + '. Prices move.')
         note += f.get('picked', '')
         other = re.search(r'From\s*(?!INR)([A-Z]{3})\s?\d', f['quote'])
         if other: note += f' The page gives it in {other[1]}, changed to rupees with the rate of today.'
@@ -297,7 +298,7 @@ def make(frm, to, go, back, people, budget=None, choice=None, style='usual', eld
                     note += ' DIFFERENT AIRPORT: ' + w.format(places.NAME.get(x, x), places.NAME.get(y, y))
         if f['doubt']: note += f" We left out {f['doubt']['rs']:,} at {fares.site(f['doubt']['url'])}: far below every other seller, so more likely misread than a bargain."
         L.append(line('flight_' + k, must, name, [f[x] * n for x in ('low', 'likely', 'high')], 'found', note, dep, f['url'], f['day'], quote=f['quote'], nearby=None if f['exact'] else f['day']))
-        L[-1].update(deal=deal(f), offers=f['offers'], chosen=f.get('chosen'))
+        L[-1].update(fresh=S.fresh(f['url']), deal=deal(f), offers=f['offers'], chosen=f.get('chosen'))
 
     for k, a, b in (('out', frm, to), ('back', to, frm)) if ride else ():
         word = 'bus' if by == 'bus' else 'train'
@@ -355,7 +356,7 @@ def make(frm, to, go, back, people, budget=None, choice=None, style='usual', eld
         rn, v = n_rooms * nights, (hotel['rs'], hotel['rs'], hotel['rs'] if yours_ else round(hotel['rs'] * hotels.OTHER_DAY))
         L.append(line('room', must, f"{hotel['name']}, {nights} night{'s' * (nights > 1)}", [x * rn for x in v], 'calculated', f"{hotel['rs']:,} a room and night before tax, {n_rooms} room(s). " + (f"{dict(saving='The cheapest', luxury='The best rated').get(style, 'The best value from price, rating and distance')} of the hotels here that we can name, rated 7 or better, from {how_['band'][0]:,} to {how_['band'][1]:,} a night. " if ours else '') + (f"Guests rate it {hotel['rating']:g} out of 10 on {hotel.get('on', 'Expedia')}. " if hotel['rating'] else '')
                       + ('' if yours_ else 'Your nights can cost more: the high end adds a quarter, our own allowance.') + ('Google does not say if the tax is in this price, so we add it.' if hotel.get('on') else ''), dep, hotel['url'], hotel['day'], quote=hotel['quote'], nearby=None if yours_ else hotel['day']))
-        L[-1].update(offers=[dict(seller='Google Hotels' if hotel.get('on') else 'expedia.co.in', rs=hotel['rs'], url=hotel['url'], quote=hotel['quote'], day=hotel['day'])],
+        L[-1].update(fresh=S.fresh(hotel['url']), offers=[dict(seller='Google Hotels' if hotel.get('on') else 'expedia.co.in', rs=hotel['rs'], url=hotel['url'], quote=hotel['quote'], day=hotel['day'])],
                      deal=room_deal(hotel, least, got['hotels'][0])
                      + (f" {other['name']}, rated {other['rating']:g}, was ₹{other['rs']:,} a night on {D.date.fromisoformat(other['day']):%-d %B}. That is not a price for your nights, so it is not in the bill: worth a look." if other else ''))
         L.append(tax_line(v, rn, 'calculated', hotel.get('tax')))

@@ -156,6 +156,8 @@ def ignav(a, b, day):
     ask = lambda x, y: apps.run('IGNAV_FLIGHTS_SEARCH_ONE_WAY_FARES', dict(origin=x, destination=y, departure_date=str(day), market='IN', adults=1), 11)  # it takes 4 to 10 seconds. A slow airport does not lose the others: they are handed over together after 11
     pairs = [(x, y) for x in codes(a)[:2] for y in codes(b)[:2]]
     with ThreadPoolExecutor(len(pairs)) as pool: got = list(pool.map(lambda p: ask(*p), pairs))
+    for (x, y), r in zip(pairs, got):
+        if isinstance(r, dict): S.DATED[f'{IGNAV}#{x}-{y}-{day}'] = r.get('kept') or str(D.date.today())
     return [(f'{IGNAV}#{x}-{y}-{day}', json.dumps(r)) for (x, y), r in zip(pairs, got) if isinstance(r, dict) and r.get('itineraries')]
 
 
@@ -272,6 +274,7 @@ def page_fares(url, text, a, b, want, today=None):
     if not date and out and min(x['day'] for x in out) < today:  # a price calendar starts on the day it was made
         date = min(x['day'] for x in out)
         words = f'its calendar starts on {date.day} {date:%b %Y}'
+    if date: S.DATED[url] = str(date)  # what the page says itself counts more than the day of the copy
     if date and (today - date).days > OLDEST:
         return []
     return [dict(x, seen=x['seen'] or words) for x in out]
@@ -323,9 +326,18 @@ def season(pages, a, b, want, weeks=3):
 DOUBT = .7  # a lone price below this part of the next seller, and of what is usual, is more likely misread than a bargain
 
 
+FRESH = 3  # days
+
+
+def stage(url):
+    """0: a price of today, 1: at most 3 days old, 2: older, or nobody says how old."""
+    n = S.days_old(S.DATED.get(url)); return 2 if n is None or n > FRESH else min(n, 1)
+
+
 def choose(pages, a, b, want, usd):
     """Turn the pages into one fare: the cheapest seller for the exact day when there is one, else for the nearest day up to 3 days away, else None.
-    'likely' is the cheapest we can trust, 'high' the dearest seller. 'offers' has one row for each seller, 'season' what is usual on this route."""
+    Freshness comes first: a price of today, then one of the last 3 days, then the rest.
+    'likely' is the cheapest of the freshest, 'high' the dearest seller. 'offers' has one row for each seller, 'season' what is usual on this route."""
     found, flights, own = [], [], []
     for u, t in dict.fromkeys(pages):  # two searches can return the same page with other text: keep both
         if 'exa.ai/library' in u:
@@ -337,6 +349,7 @@ def choose(pages, a, b, want, usd):
         else:
             f = read_once(u, t, a, b, want)
         found += [dict(x, url=u) for x in f]
+    if own and flights and stage(own[0]['url']) > stage(flights[0].get('url') or ''): own = []  # an older answer does not replace a newer one
     flights = sorted(own, key=lambda f: f['rs']) or flights  # the only source with a price for every flight
     usual = season(pages, a, b, want)
     for off in range(4):
@@ -347,9 +360,9 @@ def choose(pages, a, b, want, usd):
         for x in sorted(hit, key=lambda x: (x['rs'], x['airport'] is None)): offers.setdefault(site(x['url']), x)
         offers, doubt = list(offers.values()), None
         if len(offers) > 1 and offers[0]['rs'] < DOUBT * offers[1]['rs'] and (not usual or offers[0]['rs'] < DOUBT * usual['low']): doubt = offers.pop(0)
-        best, v = offers[0], [x['rs'] for x in offers]
-        row = lambda x: dict(seller=site(x['url']), rs=x['rs'], url=x['url'], quote=x['quote'], day=str(x['day']))
-        return dict(sellers=len(v), low=v[0], high=v[-1], likely=v[0], range=v[-1] > 1.5 * v[0], exact=off == 0, day=str(best['day']), url=best['url'], quote=best['quote'], airport=best['airport'],
-                    by_address=best.get('by_address'), seen=best.get('seen'), live=best.get('live'), offers=[row(x) for x in offers], doubt=doubt and row(doubt), season=usual,
+        best, v = min(offers, key=lambda x: (stage(x['url']), x['rs'])), [x['rs'] for x in offers]
+        row = lambda x: dict(seller=site(x['url']), rs=x['rs'], url=x['url'], quote=x['quote'], day=str(x['day']), fresh=S.fresh(x['url']))
+        return dict(sellers=len(v), low=v[0], high=v[-1], likely=best['rs'], range=v[-1] > 1.5 * v[0], exact=off == 0, day=str(best['day']), url=best['url'], quote=best['quote'], airport=best['airport'],
+                    by_address=best.get('by_address'), seen=best.get('seen'), live=best.get('live') and S.days_old(S.DATED.get(best['url'])) in (None, 0), fresh=S.fresh(best['url']), offers=[row(x) for x in offers], doubt=doubt and row(doubt), season=usual,
                     others=sorted({(site(x['url']), x['rs']) for x in hit}), flights=flights)
     return dict(found=False, flights=flights) if flights else None

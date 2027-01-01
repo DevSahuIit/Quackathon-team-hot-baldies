@@ -86,16 +86,25 @@ def whole(text):
         return {m[1]: rows, 'cut': True}
 
 
+def _old(answer, day):
+    """An answer from before, with its day on it."""
+    return dict(answer, kept=day) if isinstance(answer, dict) and day else answer
+
+
 def run(tool, args, seconds=9):
     """The answer of a tool as data, or None."""
     file = _file(tool, args)
-    if S.mode() == 'mix' and file.exists(): return json.loads(file.read_text())['answer']
-    if S.mode() == 'saved' and (file.exists() or not (tool.startswith('GOOGLE_MAPS') and S.asks())): return json.loads(file.read_text())['answer'] if file.exists() else None  # TRIPBILL_ASK=live: places are asked for, prices are not
-    if not ON[0] or empty(): return None
+    kept = lambda: _old(*S.last(file.name)) if not tool.startswith('GOOGLE_MAPS') else None  # places change slowly and Google asks not to store them
+    if S.mode() == 'mix' and file.exists(): o = json.loads(file.read_text()); return _old(o['answer'], o['at'][:10])
+    if S.mode() == 'saved' and (file.exists() or not (tool.startswith('GOOGLE_MAPS') and S.asks())):
+        if not file.exists(): return None
+        o = json.loads(file.read_text()); return _old(o['answer'], o.get('at', '')[:10])  # TRIPBILL_ASK=live: places are asked for, prices are not
+    if not ON[0]: return None
+    if empty(): return kept()
     t0, out, why = time.time(), None, None
     try:
         p = _program(seconds)
-        if not p: return None  # nobody was asked
+        if not p: return kept()  # nobody was asked
         r = _send(p, 'tools/call', dict(name='produck_run_app_tool', arguments=dict(tool=tool, arguments=args)), seconds - (time.time() - t0))
         text = ''.join(c.get('text', '') for c in ((r or {}).get('result') or {}).get('content', []))
         if text.startswith('Produck ran ') and '{' in text: out = whole(text[text.index('{'):])
@@ -105,4 +114,6 @@ def run(tool, args, seconds=9):
     else: FAILED.pop(tool.split('_')[0].lower(), None)
     with S._lock: S.CALLS.append(dict(service=tool.split('_')[0].lower(), seconds=round(time.time() - t0, 1), ok=out is not None, status=200 if out is not None else 0, why=why))
     if out is not None and S.mode() in ('save', 'mix') or out is not None and tool.startswith('GOOGLE_MAPS') and S.mode() == 'saved': S.SAVED.mkdir(exist_ok=True); file.write_text(json.dumps(dict(tool=tool, asked=args, at=time.strftime('%Y-%m-%d %H:%M'), answer=out), ensure_ascii=False))
+    if out is None: return kept()
+    if not tool.startswith('GOOGLE_MAPS'): S.remember(file.name, dict(tool=tool, asked=args, answer=out))
     return out

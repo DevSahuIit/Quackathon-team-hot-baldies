@@ -5,7 +5,7 @@ import time
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 
-from . import apps
+from . import apps, services as S
 
 TOOL, SECONDS = 'SERPAPI_HOTEL_SEARCH', 12
 ASK = (dict(min_price=1500, max_price=7500, rating=8), dict(min_price=900, max_price=3000, rating=8, sort_by='3'), dict(min_price=7500, max_price=20000, rating=8))  # best value, cheapest, comfort; 8 is four stars of five from the guests
@@ -31,4 +31,5 @@ def read(answer, stay, go, back, near_to=None, km=None):
     if not name or not isinstance(night, (int, float)) or not isinstance(total, (int, float)) or abs(total - night * n) > .03 * total + n or not p.get('overall_rating'): return None  # two numbers that do not agree are not a price
     if near_to and ('latitude' not in at or km(near_to, (at['latitude'], at['longitude'])) > 40): return None
     nights = f"{n} night{'s' * (n > 1)}"
-    return dict(name=name, rs=round(total / n), day=str(go), url='https://www.google.com/travel/search?' + urllib.parse.urlencode(dict(q=f'{name}, {stay}')), quote=f"₹{round(total):,} for {nights}, {go:%-d %B} to {back:%-d %B}", tax=None, rating=round(2 * p['overall_rating'], 1), near={}, on='Google', here=True)
+    url = 'https://www.google.com/travel/search?' + urllib.parse.urlencode(dict(q=f'{name}, {stay}')); S.DATED[url] = answer.get('kept') or time.strftime('%Y-%m-%d')
+    return dict(name=name, rs=round(total / n), day=str(go), url=url, quote=f"₹{round(total):,} for {nights}, {go:%-d %B} to {back:%-d %B}", tax=None, rating=round(2 * p['overall_rating'], 1), near={}, on='Google', here=True)

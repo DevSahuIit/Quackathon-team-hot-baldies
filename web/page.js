@@ -33,7 +33,7 @@ function line(l, v) {
   if (found) more.append(el('p', '', `Between ${rs(v.low)} and ${rs(v.high)}.`));
   const [note, airport] = l.note.split('DIFFERENT AIRPORT: ');
   more.append(el('p', '', note));
-  if (l.offers?.length > 1) more.append(el('ul', 'offers', ...l.offers.map(o => el('li', '', link(new URL(o.url).hostname.replace('www.', ''), o.url), ` ${rs(o.rs)} a person`))));
+  if (l.offers?.length > 1) more.append(el('ul', 'offers', ...l.offers.map(o => el('li', '', link(new URL(o.url).hostname.replace('www.', ''), o.url), ` ${rs(o.rs)} a person${o.fresh ? ', ' + o.fresh : ''}`))));
   if (l.quote) more.append(el('p', '', 'The page says: ', el('q', '', l.quote)));
   if (/^https?:\/\//.test(l.source || '')) {
     const a = el('a', '', 'Open the page at ' + new URL(l.source).hostname.replace('www.', ''));
@@ -406,12 +406,13 @@ function travel() {
   const draw = () => {
     const by = m => all.filter(x => x.icon === m), price = m => { const v = by(m).filter(x => x.rs !== null).map(x => x.rs), on = by(m).find(x => x.now); return on ? on.rs === null ? 'no price' : rs(on.rs) : v.length ? (v.length > 1 ? 'from ' : '') + rs(Math.min(...v)) : ''; };
     tabs.replaceChildren(...Object.keys(MODE).filter(m => by(m).length).map(m => { const b = button('mode' + (m === shown ? ' on' : ''), '', () => { shown = m; draw(); }, icon(m), el('b', '', MODE[m]), el('span', '', price(m))); b.setAttribute('aria-pressed', m === shown); return b; }));
+    const ages = now === 'plane' ? [...new Set(ls.map(l => l.fresh).filter(Boolean))] : [], age = !ages.length ? '' : ages.length === 1 ? ages[0][0].toUpperCase() + ages[0].slice(1) + '. ' : `There: ${ages[0]}. Back: ${ages[1]}. `;
     list.replaceChildren(...by(shown).map(x => {
       const f = x.flights || [], name = f.length ? el('span', 'name', ...f.filter(Boolean).map((y, i) => el('span', 'leg', el('b', '', `${y.leaves} to ${y.lands}`), ` ${i ? 'back' : 'there'}, ${y.airline}${y.flight && !/^of /.test(y.flight) ? ' ' + y.flight : ''}`))) : el('span', 'name', el('b', '', x.icon === 'plane' ? 'Cheapest fare of the day' : x.name || MODE[x.icon]), el('small', '', x.rs === null ? 'No page gave a price for these days' : [hoursText(x.hours), x.km ? `${x.km} km each way` : ''].filter(Boolean).join(', ')));
       const end = el('span', 'num', x.rs === null ? '' : (x.guess ? 'about ' : '') + rs(x.rs), x.rs === null ? null : el('small', '', bill.trip.people === 1 ? 'there and back' : `all ${bill.trip.people}, there and back`));
       const row = el('div', 'class' + (x.now ? ' on' : ''), name, end, x.now ? el('span', 'mine', 'In your plan') : button('take', 'Choose', () => send(x.say)));
       return row;
-    }), shown === now && bill.trip.ground?.tight ? el('p', 'hint warn', bill.trip.ground.tight) : '', el('p', 'hint', shown === 'plane' ? button('plain', 'Other flight times', () => ask('wish')) : shown === 'car' ? 'Our own rate for a car with driver. ' : shown === 'bus' ? 'The lowest fare, for no fixed day. Seats are not checked. ' : 'The usual fare, for no fixed day. Seats are not checked. ',
+    }), shown === now && bill.trip.ground?.tight ? el('p', 'hint warn', bill.trip.ground.tight) : '', el('p', 'hint', shown === 'plane' ? age : '', shown === 'plane' ? button('plain', 'Other flight times', () => ask('wish')) : shown === 'car' ? 'Our own rate for a car with driver. ' : shown === 'bus' ? 'The lowest fare, for no fixed day. Seats are not checked. ' : 'The usual fare, for no fixed day. Seats are not checked. ',
       ((x = by(shown).find(x => x.now) || by(shown)[0]) => x?.page && !x.guess ? why('How we know', x.page, x.quote, shown === 'plane' && ls.length > 1 && ls[1].quote && ls[1].quote !== x.quote ? 'Back: ' + ls[1].quote : '') : null)()));
   };
   draw(); box.append(tabs, list);

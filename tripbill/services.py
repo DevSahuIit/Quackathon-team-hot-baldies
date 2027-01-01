@@ -1,5 +1,5 @@
 """Calls to services through Produck. Standard library only. The key never leaves this file."""
-import hashlib, http.client, json, os, re, socket, threading, time, unicodedata, urllib.error, urllib.parse, urllib.request
+import datetime, hashlib, http.client, json, os, re, socket, threading, time, unicodedata, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 
 BASE = 'https://agentic.tryproduck.com/api/v1/'
@@ -12,6 +12,40 @@ _lock, _kept = threading.Lock(), set()
 
 HOST = BASE.split('/')[2]
 _addresses = {}  # host: its addresses, the one that worked last comes first
+
+
+LAST, KEEP_DAYS = Path.home() / '.cache' / 'tripbill' / 'last', 14  # the last good answers of the price services on this computer
+REMEMBER = [False]  # the page turns it on. A test never does
+DATED = {}  # address of a page: the day its prices are from, 'YYYY-MM-DD'. A page that gives no day is not in here
+
+
+def remember(name, entry):
+    """Keep a good answer, for a day when the service does not answer. A disk that cannot be written is no reason to stop."""
+    if not REMEMBER[0]: return
+    try: LAST.mkdir(parents=True, exist_ok=True); part = LAST / f'{name}.{os.getpid()}-{threading.get_ident()}'; part.write_text(json.dumps({**entry, 'at': time.strftime('%Y-%m-%d %H:%M')}, ensure_ascii=False)); part.replace(LAST / name)
+    except OSError: pass
+
+
+def last(name):
+    """(answer, day) of the newest good answer to exactly this question, at most 14 days old, or (None, None)."""
+    best = (None, None)
+    for folder in (LAST, SAVED) if REMEMBER[0] else ():
+        try: o = json.loads((folder / name).read_text()); day = o['at'][:10]; old = days_old(day)
+        except (OSError, ValueError, KeyError, TypeError): continue
+        if old is not None and 0 <= old <= KEEP_DAYS and (not best[1] or day > best[1]): best = o['answer'], day
+    return best
+
+
+def days_old(day):
+    """Days since this day, or None when there is no day. The services write the day in world time, so tomorrow counts as today."""
+    try: return max(0, (datetime.date.today() - datetime.date.fromisoformat(day[:10])).days)
+    except (TypeError, ValueError): return None
+
+
+def fresh(url):
+    """How new the prices of this page are, in words. '' when nothing says it."""
+    n = days_old(DATED.get(url)); d = n is not None and datetime.date.fromisoformat(DATED[url])
+    return '' if n is None else 'price of today' if n == 0 else 'price from yesterday' if n == 1 else f'price from {n} days ago' if n <= KEEP_DAYS else f'page of {d.day} {d:%B}'
 
 
 def _connect(where, timeout=20, source=None):
@@ -111,7 +145,10 @@ def call(route, args, timeout=12):
         _kept.add(file.name)
         SAVED.mkdir(exist_ok=True)
         file.write_text(json.dumps(dict(route=route, asked=args, at=time.strftime('%Y-%m-%d %H:%M'), answer=out), ensure_ascii=False))
-    return out if good else None
+    if good: remember(file.name, dict(route=route, asked=args, answer=out)); return out
+    old, day = last(file.name)
+    for x in old.get('results', []) if isinstance(old, dict) and day else (): x['publishedDate'] = x.get('publishedDate') or day
+    return old  # better a price of some days ago, with its day, than none
 
 
 def once(route, args, timeout):
@@ -132,6 +169,8 @@ def once(route, args, timeout):
 def _pages(reply, field):
     if reply is None:
         return None  # the search failed, which is not the same as finding nothing
+    for x in reply.get('results', []):
+        if re.match(r'20\d\d-\d\d-\d\d', x.get('publishedDate') or ''): DATED[x['url']] = x['publishedDate'][:10]
     return [(x['url'], re.sub(r'[ \t\r\n]+', ' ', x.get(field) or '')) for x in reply.get('results', [])]
 
 
