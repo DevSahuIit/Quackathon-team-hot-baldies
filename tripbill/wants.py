@@ -52,7 +52,7 @@ def look(name, to):
 
 
 # "any nice tea garden to visit", "where can i buy spices", "is there a temple nearby": the map is asked with the words themselves
-OWN = r"\W*(?:(?:is|are) there |do you know |can you (?:find|suggest|recommend) (?:me )?|(?:show|find|suggest|recommend)(?: me)? |which |what |any )+(?:an? |any |some |the )?(?P<a>[a-z][a-z' -]{2,50}?) (?:to (?:visit|see|go)|near(?:by| (?:me|us|here|there|the hotel|my hotel|our hotel))|around(?: (?:here|there|us|the hotel))?|close by|(?:can|should) (?:i|we) (?:visit|see|go to))\W*|\W*where (?:can|could|should|do|to) (?:i |we )?(?P<b>(?:buy|rent|see|find|get|watch|do|try|play|swim|hike|trek|ski|surf|shop for|drink|taste) [a-z][a-z' -]{2,40}?)(?: (?:there|here|nearby|near (?:the|my|our) hotel))?\W*"
+OWN = r"\W*(?:(?:is|are) there |do you know |can you (?:find|suggest|recommend) (?:me )?|(?:show|find|suggest|recommend)(?: me)? |which |what |any )+(?:an? |any |some |the )?(?P<a>[a-z][a-z' -]{2,50}?) (?:to (?:visit|see|go)|near(?:by| (?:me|us|here|there|the hotel|my hotel|our hotel))|around(?: (?:here|there|us|the hotel))?|close by|(?:can|should) (?:i|we) (?:visit|see|go to))\W*|\W*where (?:can|could|should|do|to) (?:i |we )?(?P<b>(?:buy|eat|have|rent|see|find|get|watch|do|try|play|swim|hike|trek|ski|surf|shop for|drink|taste) [a-z][a-z' -]{2,40}?)(?: (?:there|here|nearby|near (?:the|my|our) hotel))?\W*"
 
 
 def own(x):

@@ -572,7 +572,7 @@ def ask_hotel(state, new, make, old=None):
     in_bill = lambda b: next((l['name'].rsplit(',', 1)[0] for l in b['lines'] if l['id'] == 'room'), None)
     def options(band):
         b = make(t['style'], same_flights=True)
-        here = lambda h: h['away'] or not t['near'] and rooms.about(h['url'], places.NAMES.get(stay, (stay,)))  # near a place somebody asked for: only with a distance
+        here = lambda h: h['away'] or not t['near'] and (h.get('here') or rooms.about(h['url'], places.NAMES.get(stay, (stay,))))  # near a place somebody asked for: only with a distance
         ok = [h for h in b['hotels']['all'] if here(h) and (h['rating'] or 0) >= 7 and band[0] <= h['rs'] <= band[1]] \
             or [h for h in b['hotels']['all'] if h['away'] and not h['rating'] and band[0] <= h['rs'] <= band[1]]  # no rated one: show one without a rating and say so
         if t['budget']: ok = [h for h in ok if make(t['style'], same_flights=True, hotel=h)['budget']['fits']] or ok
@@ -589,12 +589,12 @@ def ask_hotel(state, new, make, old=None):
         if old and h['name'] == in_bill(old) == in_bill(b):  # never the one that the person has already: the next price up
             h = min([o for o in b['hotels']['all'] if o['name'] != h['name'] and o['rs'] >= h['rs'] and (o['rating'] or 0) >= 7 and (o['away'] or not t['near'])], key=lambda o: o['rs'], default=h)
         state['pair'] = [h]
-        return f"One hotel I can show you: {h['name']}, {_far(h, sight)}, {format(h['rating'], 'g') + ' out of 10 on Expedia' if h['rating'] else 'no guest rating on its page'}. The trip would be about {_rs(make(t['style'], same_flights=True, hotel=h)['total']['likely'])}. Shall I take it?"
+        return f"One hotel I can show you: {h['name']}, {_far(h, sight)}, {format(h['rating'], 'g') + ' out of 10 on ' + h.get('on', 'Expedia') if h['rating'] else 'no guest rating on its page'}. The trip would be about {_rs(make(t['style'], same_flights=True, hotel=h)['total']['likely'])}. Shall I take it?"
     a, z, why = two; state['pair'] = [a, z]
     d = make(t['style'], same_flights=True, hotel=a)['total']['likely'] - make(t['style'], same_flights=True, hotel=z)['total']['likely']
     other = any(not str(t['go']) <= h['day'] < str(t['back']) for h in two[:2])
     when = lambda h: '' if str(t['go']) <= h['day'] < str(t['back']) else f", its price is from {D.date.fromisoformat(h['day']):%-d %B}"
-    return (f"\n{a['name']}: {_far(a, sight)}, {a['rating']:g} out of 10 on Expedia{when(a)}.\n{z['name']}: {_far(z, sight)}, {z['rating']:g} out of 10, and the whole trip costs {_rs(abs(d))} {'less' if d > 0 else 'more'}{when(z)}.\nWhich one do you prefer?" + (' Prices for your nights can differ.' if other else ''))
+    return (f"\n{a['name']}: {_far(a, sight)}, {a['rating']:g} out of 10 on {a.get('on', 'Expedia')}{when(a)}.\n{z['name']}: {_far(z, sight)}, {z['rating']:g} out of 10, and the whole trip costs {_rs(abs(d))} {'less' if d > 0 else 'more'}{when(z)}.\nWhich one do you prefer?" + (' Prices for your nights can differ.' if other else ''))
 
 
 CLOCK = r'(\d{1,2})(?::([0-5]\d))?\s*(am|pm|a\.m\.|p\.m\.|o\'?clock)?'
@@ -904,7 +904,7 @@ def _small(state, text):
     if re.fullmatch(r"\W*(?:ok(?:ay)? )?(?:thanks?|thank you|thx|shukriya|dhanyavaad|bye)\b.{0,30}", x):
         state['waiting'], state['offers'] = None, []
         return dict(text=f"You are welcome. The total is {_rs(b['total']['likely'])}. Open each page once more before you book.", question=None, bill=b, changed=[], calls=0)
-    if re.search(r'\b(?:trust|reliable|real|fake|genuine)\b.*\b(?:rating|review)s?\b', x): return _ask(state, 'The ratings are from guests on Expedia, out of 10. I show them as they stand there, and I say it when a hotel has none.')
+    if re.search(r'\b(?:trust|reliable|real|fake|genuine)\b.*\b(?:rating|review)s?\b', x): return _ask(state, 'The ratings are from guests on Expedia or Google, out of 10. I show them as they stand there, and I say it when a hotel has none.')
     if m := re.search(rf"\b(?:one|a|an|my|our|1|2|two|some)(?: of (?:us|them|my friends))? ?(?:\w+ )?(?:{_THEIR}|person|people)? (?:is|are|will be|will|would)? ?(?:coming|come|flying|fly|joining|join|travelling|starting|start)\w* from ({_KNOWN})\b", x):
         if not re.search(r'\bwe\b', x) and m[1] != t['from'].lower(): return _ask(state, f"In this bill everyone starts from {t['from']}. For somebody who starts from {m[1].title()}, open a second trip with that city, and add the two totals.")
     if m := re.fullmatch(r'\W*(?:what if |and if |if |can )?(?:we|i) (?:leave|start|go|fly|travel|depart)(?: out)?(?: on)? (?:the )?(\d\d?)(?:st|nd|rd|th)?(?: instead)?\W*', x):  # the day alone: the month and the nights stay

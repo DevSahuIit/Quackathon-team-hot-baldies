@@ -7,7 +7,7 @@ import math
 import re
 import threading
 from concurrent.futures import ThreadPoolExecutor
-from . import loop, fares, fit, ground, hotels, places, rooms, services as S, world
+from . import loop, fares, fit, ground, hotels, nights as night_prices, places, rooms, services as S, world
 
 MEMO, _lock = {}, threading.Lock()
 LAST = {}  # the fares of the bill before, also the ones not sure enough to remember
@@ -145,7 +145,11 @@ def look_up(trip, pool, same_flights=False, known=False):
     r['room'] = rooms.choose(here((pages or []) + rich), go, back, today, places.NAMES.get(stay, (stay,)), trip['band'], tax=tax)
     if pages and 'room' in got and (whole['room'] or r['room'] and r['room']['exact'] == 0):  # the pages serve every style, so changing the style asks nothing
         memo(room_key, lambda: pages)
-    r['hotels'] = hotels.measure(hotels.read(here((pages or []) + rich + (MEMO.get(('hotels', stay, f'{go:%B %Y}')) or [])), today, go, band('luxury', None, trip['to'])[1] if lux else max(20000, band('comfort', None, trip['to'])[1]), tax), trip['near'])
+    listed = hotels.read(here((pages or []) + rich + (MEMO.get(('hotels', stay, f'{go:%B %Y}')) or [])), today, go, band('luxury', None, trip['to'])[1] if lux else max(20000, band('comfort', None, trip['to'])[1]), tax)
+    exact = ('nights', stay, go, back)
+    if land == 'IN' and not trip['near'] and not lux and spot.result() and (exact in MEMO or not known) and not hotels.room(hotels.measure(listed)[1], (1000, 7500), go, back, places.NAMES.get(stay, (stay,)))[0]:  # no hotel we can name near these nights: ask for exactly these
+        listed = sorted([*listed, *(memo(exact, lambda: night_prices.search(stay, go, back, tuple(spot.result()), road_km) or None) or [])], key=lambda h: h['rs'])
+    r['hotels'] = hotels.measure(listed, trip['near'])
     r['coin'] = coin and coin.result() and (money, coin.result())
     r['steps'] = {k: v[2] for k, v in done.items() if v[2]}  # what was asked for each flight and why it stopped; empty when remembered
     return r, spot.result(), stay
@@ -341,9 +345,9 @@ def make(frm, to, go, back, people, budget=None, choice=None, style='usual', eld
     if hotel:
         yours_ = str(trip['go']) <= hotel['day'] < str(trip['back'])
         rn, v = n_rooms * nights, (hotel['rs'], hotel['rs'], hotel['rs'] if yours_ else round(hotel['rs'] * hotels.OTHER_DAY))
-        L.append(line('room', must, f"{hotel['name']}, {nights} night{'s' * (nights > 1)}", [x * rn for x in v], 'calculated', f"{hotel['rs']:,} a room and night before tax, {n_rooms} room(s). " + (f"{dict(saving='The cheapest', luxury='The best rated').get(style, 'The best value from price, rating and distance')} of the hotels here that we can name, rated 7 or better, from {how_['band'][0]:,} to {how_['band'][1]:,} a night. " if ours else '') + (f"Guests rate it {hotel['rating']:g} out of 10 on Expedia. " if hotel['rating'] else '')
-                      + ('' if yours_ else 'Your nights can cost more: the high end adds a quarter, our own allowance.'), dep, hotel['url'], hotel['day'], quote=hotel['quote'], nearby=None if yours_ else hotel['day']))
-        L[-1].update(offers=[dict(seller='expedia.co.in', rs=hotel['rs'], url=hotel['url'], quote=hotel['quote'], day=hotel['day'])],
+        L.append(line('room', must, f"{hotel['name']}, {nights} night{'s' * (nights > 1)}", [x * rn for x in v], 'calculated', f"{hotel['rs']:,} a room and night before tax, {n_rooms} room(s). " + (f"{dict(saving='The cheapest', luxury='The best rated').get(style, 'The best value from price, rating and distance')} of the hotels here that we can name, rated 7 or better, from {how_['band'][0]:,} to {how_['band'][1]:,} a night. " if ours else '') + (f"Guests rate it {hotel['rating']:g} out of 10 on {hotel.get('on', 'Expedia')}. " if hotel['rating'] else '')
+                      + ('' if yours_ else 'Your nights can cost more: the high end adds a quarter, our own allowance.') + ('Google does not say if the tax is in this price, so we add it.' if hotel.get('on') else ''), dep, hotel['url'], hotel['day'], quote=hotel['quote'], nearby=None if yours_ else hotel['day']))
+        L[-1].update(offers=[dict(seller='Google Hotels' if hotel.get('on') else 'expedia.co.in', rs=hotel['rs'], url=hotel['url'], quote=hotel['quote'], day=hotel['day'])],
                      deal=room_deal(hotel, least, got['hotels'][0])
                      + (f" {other['name']}, rated {other['rating']:g}, was ₹{other['rs']:,} a night on {D.date.fromisoformat(other['day']):%-d %B}. That is not a price for your nights, so it is not in the bill: worth a look." if other else ''))
         L.append(tax_line(v, rn, 'calculated', hotel.get('tax')))
