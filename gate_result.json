@@ -1,5 +1,5 @@
 {
- "when": "2027-01-01T02:39:24+00:00",
+ "when": "2027-01-01T03:42:24+00:00",
  "passed": true,
  "trips": [
   {
@@ -10,7 +10,7 @@
     "2027-01-12",
     2
    ],
-   "seconds": 9.5,
+   "seconds": 10.5,
    "calls": 19,
    "failed_calls": 0,
    "problems": [],
@@ -42,7 +42,7 @@
       "likely": 18340,
       "high": 18340,
       "label": "found",
-      "note": "9,170 a person, read as one way, exact day. 5 seller(s). Delhi (DEL) to Goa Dabolim (GOI, south). From a stored copy of the page read 2027-01-01, which gives no date for its prices. Prices move. This is the fare of IndiGo 6E 2150, 17:10 Delhi (DEL) to 19:45 Goa Dabolim (GOI, south). The cheapest we found that day: 8,020 at easemytrip.com.",
+      "note": "9,170 a person, read as one way, exact day. 5 seller(s). Delhi (DEL) to Goa Dabolim (GOI, south). From a stored copy of the page read 2027-01-01: price of today. Prices move. This is the fare of IndiGo 6E 2150, 17:10 Delhi (DEL) to 19:45 Goa Dabolim (GOI, south). The cheapest we found that day: 8,020 at easemytrip.com.",
       "source": "https://exa.ai/library/flights/trip/DEL,DXN,HDO-GOI,GOX?date=2027-01-08",
       "date": "2027-01-08",
       "quote": "6E 2150 DEL → GOI $98",
@@ -54,42 +54,48 @@
       ],
       "included": true,
       "nearby": null,
-      "deal": "This flight: ₹9,170 a person at Exa flights. Cheapest we found: ₹8,020 a person at EaseMyTrip, the dearest of 5 sellers is ₹9,170. The usual fare on this route in these weeks is ₹7,346, so this is an ordinary day. On 11 January: ₹7,029.",
+      "fresh": "price of today",
+      "deal": "This flight: ₹9,170 a person at Exa flights, price of today. Cheapest we found: ₹8,020 a person at EaseMyTrip, the dearest of 5 sellers is ₹9,170. The usual fare on this route in these weeks is ₹7,346, so this is an ordinary day. On 11 January: ₹7,029.",
       "offers": [
        {
         "seller": "easemytrip.com",
         "rs": 8020,
         "url": "https://www.easemytrip.com/flights/delhi-del-to-goa-goi/",
         "quote": "Jan 8 ₹8,020",
-        "day": "2027-01-08"
+        "day": "2027-01-08",
+        "fresh": ""
        },
        {
         "seller": "makemytrip.com",
         "rs": 8256,
         "url": "https://www.makemytrip.com/flights/new_delhi-goa-flight-schedule.html",
         "quote": "₹ 8,256 Oneway fare on 8 January",
-        "day": "2027-01-08"
+        "day": "2027-01-08",
+        "fresh": "price from yesterday"
        },
        {
         "seller": "airindiaexpress.com",
         "rs": 8661,
         "url": "https://flights.airindiaexpress.com/en/delhi-to-goa-flights",
         "quote": "(DEL)to Goa (GOX) Depart: Fri, Jan 08 2027 One Way / Economy From ₹8,661",
-        "day": "2027-01-08"
+        "day": "2027-01-08",
+        "fresh": ""
        },
        {
         "seller": "ixigo.com",
         "rs": 8729,
-        "url": "https://www.ixigo.com/flight-schedule/new-delhi-goa-del-goi",
+        "url": "https://www.ixigo.com/cheap-flights/new-delhi-goa-del-goi",
         "quote": "Fri, 08 Jan ₹8,729",
-        "day": "2027-01-08"
+        "day": "2027-01-08",
+        "fresh": "price of today"
        },
        {
         "seller": "exa.ai",
         "rs": 9170,
         "url": "https://exa.ai/library/flights/trip/DEL,DXN,HDO-GOI,GOX?date=2027-01-08",
         "quote": "6E 2150 DEL → GOI $98",
-        "day": "2027-01-08"
+        "day": "2027-01-08",
+        "fresh": "price of today"
        }
       ],
       "chosen": {
@@ -119,21 +125,24 @@
       ],
       "included": true,
       "nearby": null,
-      "deal": "Cheapest we found: ₹7,965 a person at ixigo, the dearest of 2 sellers is ₹8,184. The usual fare on this route in these weeks is ₹7,939, so this is an ordinary day. On 14 January: ₹7,389.",
+      "fresh": "price of today",
+      "deal": "Cheapest we found: ₹7,965 a person at ixigo, price of today, the dearest of 2 sellers is ₹8,184. The usual fare on this route in these weeks is ₹7,939, so this is an ordinary day. On 14 January: ₹7,389.",
       "offers": [
        {
         "seller": "ixigo.com",
         "rs": 7965,
         "url": "https://www.ixigo.com/flights/goa-new_delhi-indigo-6e-flights",
         "quote": "Tue, 12 Jan ₹7,965",
-        "day": "2027-01-12"
+        "day": "2027-01-12",
+        "fresh": "price of today"
        },
        {
         "seller": "airindiaexpress.com",
         "rs": 8184,
         "url": "https://www.airindiaexpress.com/en/book-flights/goa-to-delhi-flights",
         "quote": "GOI–DEL, Tue, Jan 12 2027: From ₹8,184",
-        "day": "2027-01-12"
+        "day": "2027-01-12",
+        "fresh": "price from yesterday"
        }
       ],
       "chosen": null
@@ -235,6 +244,7 @@
       ],
       "included": true,
       "nearby": "2027-01-19",
+      "fresh": "",
       "offers": [
        {
         "seller": "expedia.co.in",
@@ -954,47 +964,6 @@
        "away": null
       },
       {
-       "name": "Novotel Goa Candolim Hotel",
-       "rs": 9500,
-       "day": "2027-01-07",
-       "url": "https://www.expedia.co.in/Candolim-Hotels-Novotel-Goa-Candolim-Hotel.h6603432.Hotel-Information",
-       "quote": "price is ₹9,500 ₹11,210 total includes taxes & fees 7 Jan - 8 Jan 2027",
-       "tax": 0.17999999999999994,
-       "rating": null,
-       "near": {
-        "Candolim Beach": {
-         "minutes": 5,
-         "by": "drive",
-         "km": 1.8
-        },
-        "Calangute Beach": {
-         "minutes": 6,
-         "by": "drive",
-         "km": 2.4
-        },
-        "St. Anthony's Chapel": {
-         "minutes": 16,
-         "by": "walk",
-         "km": 1.4
-        },
-        "St. Alex Church": {
-         "minutes": 5,
-         "by": "drive",
-         "km": 2.4
-        },
-        "Poriat Football Ground": {
-         "minutes": 6,
-         "by": "drive",
-         "km": 2.4
-        }
-       },
-       "away": {
-        "minutes": 6,
-        "by": "drive",
-        "km": 2.4
-       }
-      },
-      {
        "name": "Novotel Goa Resort & Spa Candolim",
        "rs": 9500,
        "day": "2027-01-26",
@@ -1028,59 +997,6 @@
        "rating": 9.2,
        "near": {},
        "area": "Panaji",
-       "away": null
-      },
-      {
-       "name": "Hotel Pajaros Blu",
-       "rs": 13500,
-       "day": "2027-01-07",
-       "url": "https://www.expedia.co.in/Calangute-Hotels-Hotel-Pajaros-Blu.h137227213.Hotel-Information",
-       "quote": "price is ₹13,500 ₹15,930 total includes taxes & fees 7 Jan - 8 Jan 2027",
-       "tax": 0.17999999999999994,
-       "rating": 9.0,
-       "near": {
-        "Baga Beach": {
-         "minutes": 12,
-         "by": "walk",
-         "km": 1.1
-        },
-        "Calangute Beach": {
-         "minutes": 15,
-         "by": "walk",
-         "km": 1.3
-        },
-        "Casino Palms": {
-         "minutes": 11,
-         "by": "walk",
-         "km": 0.9
-        },
-        "Calangute Market": {
-         "minutes": 15,
-         "by": "walk",
-         "km": 1.3
-        },
-        "Titos Lane": {
-         "minutes": 18,
-         "by": "walk",
-         "km": 1.6
-        }
-       },
-       "away": {
-        "minutes": 15,
-        "by": "walk",
-        "km": 1.3
-       }
-      },
-      {
-       "name": "The Westin Goa",
-       "rs": 13500,
-       "day": "2027-01-14",
-       "url": "https://www.expedia.co.in/Calangute-Hotels-Luxury-Hotel.0-0-d6084566-tLuxuryHotel.Travel-Guide-Filter-Hotels",
-       "quote": "price is ₹13,500 ₹15,930 total includes taxes & fees 14 Jan - 15 Jan 2027",
-       "tax": 0.17999999999999994,
-       "rating": 9.0,
-       "near": {},
-       "area": "Anjuna",
        "away": null
       },
       {
@@ -1145,7 +1061,7 @@
       "The bill has the fare of the flight there. For the way back it has the cheapest fare of the day, and the flight named here can cost more."
      ]
     },
-    "made": "2027-01-01T02:39:13+00:00",
+    "made": "2027-01-01T03:42:13+00:00",
     "plan": {
      "low": 9232,
      "likely": 19804,
@@ -1206,21 +1122,24 @@
       ],
       "included": true,
       "nearby": null,
-      "deal": "Cheapest we found: ₹3,696 a person at ixigo. The usual fare on this route in these weeks is ₹3,276, so this is a dear day. On 19 January: ₹2,500.",
+      "fresh": "price of today",
+      "deal": "Cheapest we found: ₹3,696 a person at ixigo, price of today. The usual fare on this route in these weeks is ₹3,276, so this is a dear day. On 19 January: ₹2,500.",
       "offers": [
        {
         "seller": "ixigo.com",
         "rs": 3696,
         "url": "https://www.ixigo.com/flight-schedule/bengaluru-goa-blr-goi",
         "quote": "Fri, 22 Jan ₹3,696",
-        "day": "2027-01-22"
+        "day": "2027-01-22",
+        "fresh": "price of today"
        },
        {
         "seller": "easemytrip.com",
         "rs": 3696,
         "url": "https://www.easemytrip.com/flights/bangalore-blr-to-goa-goi/",
         "quote": "Jan 22 ₹3,696",
-        "day": "2027-01-22"
+        "day": "2027-01-22",
+        "fresh": ""
        }
       ],
       "chosen": null
@@ -1245,21 +1164,24 @@
       ],
       "included": true,
       "nearby": null,
-      "deal": "Cheapest we found: ₹3,500 a person at ixigo. The usual fare on this route in these weeks is ₹4,001, so this is a cheap day. On 22 January: ₹2,500.",
+      "fresh": "price of today",
+      "deal": "Cheapest we found: ₹3,500 a person at ixigo, price of today. The usual fare on this route in these weeks is ₹4,001, so this is a cheap day. On 22 January: ₹2,500.",
       "offers": [
        {
         "seller": "ixigo.com",
         "rs": 3500,
         "url": "https://www.ixigo.com/flight-schedule/goa-bengaluru-goi-blr",
         "quote": "Mon, 25 Jan ₹3,500",
-        "day": "2027-01-25"
+        "day": "2027-01-25",
+        "fresh": "price of today"
        },
        {
         "seller": "easemytrip.com",
         "rs": 3500,
         "url": "https://www.easemytrip.com/flights/goa-goi-to-bangalore-blr/",
         "quote": "Jan 25 ₹3,500",
-        "day": "2027-01-25"
+        "day": "2027-01-25",
+        "fresh": ""
        }
       ],
       "chosen": null
@@ -1361,6 +1283,7 @@
       ],
       "included": true,
       "nearby": "2027-01-11",
+      "fresh": "",
       "offers": [
        {
         "seller": "expedia.co.in",
@@ -2127,7 +2050,7 @@
      ]
     },
     "fit": null,
-    "made": "2027-01-01T02:39:18+00:00",
+    "made": "2027-01-01T03:42:18+00:00",
     "plan": {
      "low": 7432,
      "likely": 16504,
@@ -2144,7 +2067,7 @@
     "2027-01-17",
     2
    ],
-   "seconds": 6.3,
+   "seconds": 6.1,
    "calls": 13,
    "failed_calls": 0,
    "problems": [],
@@ -2188,21 +2111,24 @@
       ],
       "included": true,
       "nearby": null,
-      "deal": "Cheapest we found: ₹5,870 a person at ixigo. The usual fare on this route in these weeks is ₹5,684, so this is an ordinary day.",
+      "fresh": "price of today",
+      "deal": "Cheapest we found: ₹5,870 a person at ixigo, price of today. The usual fare on this route in these weeks is ₹5,684, so this is an ordinary day.",
       "offers": [
        {
         "seller": "ixigo.com",
         "rs": 5870,
         "url": "https://www.ixigo.com/flight-schedule/mumbai-udaipur-bom-udr",
         "quote": "Thu, 14 Jan ₹5,870",
-        "day": "2027-01-14"
+        "day": "2027-01-14",
+        "fresh": "price of today"
        },
        {
         "seller": "easemytrip.com",
         "rs": 5870,
         "url": "https://www.easemytrip.com/flights/mumbai-bom-to-udaipur-udr/",
         "quote": "Jan 14 ₹5,870",
-        "day": "2027-01-14"
+        "day": "2027-01-14",
+        "fresh": ""
        }
       ],
       "chosen": null
@@ -2227,21 +2153,24 @@
       ],
       "included": true,
       "nearby": null,
-      "deal": "Cheapest we found: ₹5,953 a person at ixigo. The usual fare on this route in these weeks is ₹5,939, so this is an ordinary day.",
+      "fresh": "price from 6 days ago",
+      "deal": "Cheapest we found: ₹5,953 a person at ixigo, price from 6 days ago. The usual fare on this route in these weeks is ₹5,939, so this is an ordinary day.",
       "offers": [
        {
         "seller": "ixigo.com",
         "rs": 5953,
         "url": "https://www.ixigo.com/flights/udaipur-udr-to-navi-mumbai-nmi-distance",
         "quote": "Sun, 17 Jan ₹5,953",
-        "day": "2027-01-17"
+        "day": "2027-01-17",
+        "fresh": "price from 6 days ago"
        },
        {
         "seller": "easemytrip.com",
         "rs": 5953,
         "url": "https://www.easemytrip.com/flights/udaipur-udr-to-mumbai-bom/",
         "quote": "Jan 17 ₹5,953",
-        "day": "2027-01-17"
+        "day": "2027-01-17",
+        "fresh": "price from 8 days ago"
        }
       ],
       "chosen": null
@@ -2325,15 +2254,15 @@
      {
       "id": "room",
       "group": "must pay",
-      "name": "HOTEL MAHENDRA PRAKASH, 3 nights",
-      "low": 14040,
-      "likely": 14040,
-      "high": 17550,
+      "name": "Mewar Haveli, 3 nights",
+      "low": 12600,
+      "likely": 12600,
+      "high": 15750,
       "label": "calculated",
-      "note": "4,680 a room and night before tax, 1 room(s). The best value from price, rating and distance of the hotels here that we can name, rated 7 or better, from 1,000 to 7,500 a night. Guests rate it 10 out of 10 on Expedia. Your nights can cost more: the high end adds a quarter, our own allowance.",
-      "source": "https://www.expedia.co.in/Udaipur-City-Centre-Udaipur-Hotels-Hotel-With-A-View.0-n6052927-0-thotelwithaview.Travel-Guide-Filter-Hotels",
-      "date": "2027-01-06",
-      "quote": "price is ₹4,680 ₹4,914 total includes taxes & fees 6 Jan - 7 Jan 2027",
+      "note": "4,200 a room and night before tax, 1 room(s). The best value from price, rating and distance of the hotels here that we can name, rated 7 or better, from 1,000 to 7,500 a night. Guests rate it 8.4 out of 10 on Expedia. Your nights can cost more: the high end adds a quarter, our own allowance.",
+      "source": "https://www.expedia.co.in/Udaipur-City-Centre-Udaipur-Hotels-Hotel-With-Restaurant.0-n6052927-0-thotelwithrestaurant.Travel-Guide-Filter-Hotels",
+      "date": "2027-01-12",
+      "quote": "price is ₹4,200 ₹4,410 total includes taxes & fees 12 Jan - 13 Jan 2027",
       "depends_on": [
        "people",
        "to",
@@ -2342,25 +2271,26 @@
        "style"
       ],
       "included": true,
-      "nearby": "2027-01-06",
+      "nearby": "2027-01-12",
+      "fresh": "",
       "offers": [
        {
         "seller": "expedia.co.in",
-        "rs": 4680,
-        "url": "https://www.expedia.co.in/Udaipur-City-Centre-Udaipur-Hotels-Hotel-With-A-View.0-n6052927-0-thotelwithaview.Travel-Guide-Filter-Hotels",
-        "quote": "price is ₹4,680 ₹4,914 total includes taxes & fees 6 Jan - 7 Jan 2027",
-        "day": "2027-01-06"
+        "rs": 4200,
+        "url": "https://www.expedia.co.in/Udaipur-City-Centre-Udaipur-Hotels-Hotel-With-Restaurant.0-n6052927-0-thotelwithrestaurant.Travel-Guide-Filter-Hotels",
+        "quote": "price is ₹4,200 ₹4,410 total includes taxes & fees 12 Jan - 13 Jan 2027",
+        "day": "2027-01-12"
        }
       ],
-      "deal": "Rated 10 out of 10, in Udaipur City Centre, distance not given. The cheapest near your dates is Mewar Haveli: ₹480 a night less, rated 8.4 out of 10, in Udaipur City Centre, distance not given, price of 12 January."
+      "deal": "Rated 8.4 out of 10, 0.1 km from Lake Pichola."
      },
      {
       "id": "room_tax",
       "group": "must pay",
       "name": "Room tax (GST)",
-      "low": 702,
-      "likely": 702,
-      "high": 878,
+      "low": 630,
+      "likely": 630,
+      "high": 788,
       "label": "calculated",
       "note": "5% for a room up to 7,500 a night, 18% above.",
       "source": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2163555",
@@ -2474,9 +2404,9 @@
      }
     ],
     "total": {
-     "low": 38388,
-     "likely": 38388,
-     "high": 42074
+     "low": 36876,
+     "likely": 36876,
+     "high": 40184
     },
     "missing": [],
     "unpriced": [
@@ -2484,7 +2414,7 @@
     ],
     "coin": null,
     "complete": false,
-    "flights_and_room": 37686,
+    "flights_and_room": 36246,
     "budget": null,
     "not_checked": [
      "Trains: not checked",
@@ -2599,14 +2529,14 @@
        "leg": "Mumbai to Udaipur",
        "service": "Exa",
        "asked": "pages about that day",
-       "found": "the exact day, but no new seller",
+       "found": "the exact day, 2 sellers so far",
        "answered": true
       },
       {
        "leg": "Mumbai to Udaipur",
        "service": "Exa",
        "asked": "the cheapest days on five ticket sites",
-       "found": "the exact day, 2 sellers so far",
+       "found": "the exact day, but no new seller",
        "answered": true
       },
       {
@@ -2635,7 +2565,7 @@
        "leg": "Udaipur to Mumbai",
        "service": "Exa",
        "asked": "pages about that day",
-       "found": "no fare near that day",
+       "found": "only a nearby day, 2027-01-14",
        "answered": true
       },
       {
@@ -2676,45 +2606,16 @@
        "away": null
       },
       {
-       "name": "The Lake View Hotel – On Lake Pichola",
-       "rs": 2182,
-       "day": "2027-01-06",
-       "url": "https://www.expedia.co.in/Udaipur-District-Hotels-Lake-View-Hotel.h44815956.Hotel-Information",
-       "quote": "price is ₹2,182 ₹2,291 total includes taxes & fees 6 Jan - 7 Jan 2027",
-       "tax": 0.04995417048579287,
+       "name": "Banjara Heritage",
+       "rs": 3355,
+       "day": "2027-01-21",
+       "url": "https://www.expedia.co.in/Udaipur-City-Centre-Udaipur-Hotels-Hotel-Suites.0-n6052927-0-thotelsuites.Travel-Guide-Filter-Hotels",
+       "quote": "price is ₹3,355 ₹3,523 total includes taxes & fees 21 Jan - 22 Jan 2027",
+       "tax": 0.050074515648286244,
        "rating": null,
-       "near": {
-        "Jagdish Temple": {
-         "minutes": 1,
-         "by": "walk",
-         "km": 0.1
-        },
-        "Lake Pichola": {
-         "minutes": 2,
-         "by": "walk",
-         "km": 0.2
-        },
-        "Gangaur Ghat": {
-         "minutes": 2,
-         "by": "walk",
-         "km": 0.2
-        },
-        "City Palace": {
-         "minutes": 9,
-         "by": "walk",
-         "km": 0.8
-        },
-        "Lake Fateh Sagar": {
-         "minutes": 4,
-         "by": "drive",
-         "km": 2.1
-        }
-       },
-       "away": {
-        "minutes": 2,
-        "by": "walk",
-        "km": 0.2
-       }
+       "near": {},
+       "area": "Udaipur City Centre",
+       "away": null
       },
       {
        "name": "Wonder View Palace - A Lake Pichola Hotel Near Ambrai Ghat, Udaipur",
@@ -2732,7 +2633,7 @@
        "name": "Madri Haveli",
        "rs": 4016,
        "day": "2027-01-06",
-       "url": "https://www.expedia.co.in/Udaipur-City-Centre-Udaipur-Hotels-Hotel-With-A-View.0-n6052927-0-thotelwithaview.Travel-Guide-Filter-Hotels",
+       "url": "https://www.expedia.co.in/Udaipur-City-Centre-Udaipur-Hotels-Hotel-With-Restaurant.0-n6052927-0-thotelwithrestaurant.Travel-Guide-Filter-Hotels",
        "quote": "price is ₹4,016 ₹4,217 total includes taxes & fees 6 Jan - 7 Jan 2027",
        "tax": 0.05004980079681265,
        "rating": null,
@@ -2744,19 +2645,49 @@
        "name": "Mewar Haveli",
        "rs": 4200,
        "day": "2027-01-12",
-       "url": "https://www.expedia.co.in/Udaipur-City-Centre-Udaipur-Hotels-Hotel-With-A-View.0-n6052927-0-thotelwithaview.Travel-Guide-Filter-Hotels",
+       "url": "https://www.expedia.co.in/Udaipur-City-Centre-Udaipur-Hotels-Hotel-With-Restaurant.0-n6052927-0-thotelwithrestaurant.Travel-Guide-Filter-Hotels",
        "quote": "price is ₹4,200 ₹4,410 total includes taxes & fees 12 Jan - 13 Jan 2027",
        "tax": 0.050000000000000044,
        "rating": 8.4,
-       "near": {},
+       "near": {
+        "Gangaur Ghat": {
+         "minutes": 1,
+         "by": "walk",
+         "km": 0.1
+        },
+        "Lake Pichola": {
+         "minutes": 1,
+         "by": "walk",
+         "km": 0.1
+        },
+        "Jagdish Temple": {
+         "minutes": 2,
+         "by": "walk",
+         "km": 0.2
+        },
+        "City Palace": {
+         "minutes": 11,
+         "by": "walk",
+         "km": 0.9
+        },
+        "Bagore-ki-Haveli Museum": {
+         "minutes": 1,
+         "by": "walk",
+         "km": 0.0
+        }
+       },
        "area": "Udaipur City Centre",
-       "away": null
+       "away": {
+        "minutes": 1,
+        "by": "walk",
+        "km": 0.1
+       }
       },
       {
        "name": "Kotra Haveli A Boutique Hotel By The Lake Pichola",
        "rs": 4230,
        "day": "2027-01-19",
-       "url": "https://www.expedia.co.in/Udaipur-City-Centre-Udaipur-Hotels-Hotel-With-A-View.0-n6052927-0-thotelwithaview.Travel-Guide-Filter-Hotels",
+       "url": "https://www.expedia.co.in/Udaipur-City-Centre-Udaipur-Hotels-Hotel-With-Restaurant.0-n6052927-0-thotelwithrestaurant.Travel-Guide-Filter-Hotels",
        "quote": "price is ₹4,230 ₹4,230 ₹4,442 total includes taxes & fees 19 Jan - 20 Jan 2027",
        "tax": 0.050118203309692744,
        "rating": 9.0,
@@ -2804,7 +2735,7 @@
        "name": "Jaiwana Haveli",
        "rs": 4950,
        "day": "2027-01-08",
-       "url": "https://www.expedia.co.in/Udaipur-City-Centre-Udaipur-Hotels-Hotel-With-A-View.0-n6052927-0-thotelwithaview.Travel-Guide-Filter-Hotels",
+       "url": "https://www.expedia.co.in/Udaipur-Hotels.d3610.Travel-Guide-Hotels",
        "quote": "price is ₹4,950 ₹4,950 ₹5,197 total includes taxes & fees 8 Jan - 9 Jan 2027",
        "tax": 0.04989898989898989,
        "rating": 8.8,
@@ -2868,6 +2799,18 @@
        "quote": "price is ₹7,626 ₹7,626 ₹8,999 total includes taxes & fees 8 Jan - 9 Jan 2027",
        "tax": 0.18004196170993958,
        "rating": 8.8,
+       "near": {},
+       "area": "Udaipur City Centre",
+       "away": null
+      },
+      {
+       "name": "THE MANGAL VIEW RESIDENCY - A Luxury Boutique Business Hotel",
+       "rs": 8436,
+       "day": "2027-01-08",
+       "url": "https://www.expedia.co.in/Udaipur-City-Centre-Udaipur-Hotels-Hotel-Suites.0-n6052927-0-thotelsuites.Travel-Guide-Filter-Hotels",
+       "quote": "price is ₹8,436 ₹9,955 total includes taxes & fees 8 Jan - 9 Jan 2027",
+       "tax": 0.18006164058795648,
+       "rating": 8.0,
        "near": {},
        "area": "Udaipur City Centre",
        "away": null
@@ -2953,7 +2896,7 @@
      ]
     },
     "fit": null,
-    "made": "2027-01-01T02:39:24+00:00",
+    "made": "2027-01-01T03:42:24+00:00",
     "plan": {
      "low": 7360,
      "likely": 16400,
