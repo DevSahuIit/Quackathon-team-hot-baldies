@@ -345,9 +345,9 @@ def read_dates(x, trip, today):
         a = _date({'e': 5, 's': 5, 'b': 5, 'm': 15, 'l': 25}[m[1][0]] if m[1] != 'end of' else 25, m[2], None, today)
         return a, a + D.timedelta(nights)
     day, year = r'(\d{1,2})(?:st|nd|rd|th)?', r'(?:,?\s+(20\d\d)(?![\d,]*\d))?'
-    til = r'\s*(?:to|-|–|until|till|and)\s*'
+    til = r'\s*(?:to|-|–|until|till|and|through)\s*(?:the\s+)?'
     stay = re.search(rf'\b{NUM}\s+nights?\b', x)
-    two = re.search(rf'\b{day}\s+{MONTH}{year}{til}{day}\s+{MONTH}{year}', x)
+    two = re.search(rf'\b{day}\s+(?:of\s+)?{MONTH}{year}{til}{day}\s+(?:of\s+)?{MONTH}{year}', x)
     if two:
         a, b = _date(two[1], two[2], two[3] or two[6], today), _date(two[4], two[5], two[6], today)
         if a and b and b < a and not two[6] and two[2][:3] != two[5][:3]:
@@ -396,7 +396,7 @@ LONG = 'January February March April May June July August September October Nove
 def bad_day(x, today):
     """'31 February' when a day is named that does not exist, else None."""
     day, year = r'(\d{1,2})(?:st|nd|rd|th)?', r'(?:,?\s+(20\d\d)(?![\d,]*\d))?'
-    til = r'\s*(?:to|-|–|until|till|and)\s*'
+    til = r'\s*(?:to|-|–|until|till|and|through)\s*(?:the\s+)?'
     named = [(d, m[3], m[4]) for m in re.finditer(rf'\b(?:{day}{til})?{day}\s+(?:of\s+)?{MONTH}\b{year}', x) for d in (m[1], m[2]) if d]
     named += [(d, m[1], m[4]) for m in re.finditer(rf'\b{MONTH}\s+{day}(?!\d)(?:{til}{day}(?!\d)(?!\s+{MONTH}))?{year}', x) for d in (m[2], m[3]) if d]
     named += [(m[3], M[int(m[2]) - 1], m[1]) for m in re.finditer(r'\b(20\d\d)-(\d\d)-(\d\d)\b', x) if 1 <= int(m[2]) <= 12]

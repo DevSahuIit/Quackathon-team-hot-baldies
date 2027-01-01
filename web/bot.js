@@ -51,12 +51,15 @@ const Bot = (() => {
     }
     const y = 44 + pull.v; cord.setAttribute('transform', `translate(111 -7) rotate(${(sway.v + (calm.matches ? 0 : Math.sin(t * 1.3) * .8)).toFixed(2)})`); string.setAttribute('d', `M0 0V${y.toFixed(1)}`); tassel.setAttribute('transform', `translate(0 ${(y + 2).toFixed(1)})`); ring.setAttribute('cy', y.toFixed(1));
   }
-  // Pull the cord, close, change what is behind, and open again. Whoever watches sees one room become the next.
+  // Only on the first screen: the curtain slides shut over him, and behind it the next page comes. There he has no curtain.
   async function swap(change) {
     const nap = n => new Promise(r => setTimeout(r, n)); if (hung) await hung;
     hung = (async () => {
-      if (calm.matches) return change(); drape.classList.add('on'); pull.to = 17; await nap(170); pull.to = 0; sway.s += 26; D.to = 1; await nap(520);
-      change(); await nap(small ? 430 : 120); D.to = 0; await nap(620); if (small) drape.classList.remove('on');
+      if (small || calm.matches) return change(); pull.to = 12; await nap(140); pull.to = 0; sway.s += 20; D.to = 1; await nap(720);
+      const at = drape.getBoundingClientRect(), shade = drape.cloneNode(true); change();
+      if (!small) { await nap(160); D.to = 0; return nap(560); }
+      shade.style.cssText = `position:fixed;left:${at.left}px;top:${at.top}px;width:${at.width}px;height:${at.height}px;overflow:visible;z-index:7;pointer-events:none`; shade.classList.add('shade'); shade.querySelector('#fold').id = 'fold2'; for (const c of shade.querySelectorAll('.cloth')) c.style.fill = 'url(#fold2)'; document.body.append(shade);
+      await shade.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, easing: 'ease-in', fill: 'forwards' }).finished; shade.remove();
     })(); const mine = hung; await mine; if (hung === mine) hung = null;
   }
   const grip = e => { held = e.clientY; box.setPointerCapture(e.pointerId); e.preventDefault(); }, scale = () => 100 / (box.getBoundingClientRect().width || 100); let pulled = false;
@@ -131,5 +134,5 @@ const Bot = (() => {
   setInterval(() => { if (!busy && mood !== 'look' && !document.hidden && !calm.matches) act((small ? ['aside', 'nod', 'aside', 'hop'] : ['sip', 'aside', 'sip', 'lens'])[done++ % 4]); }, 7000);  // left alone, it looks around
   set('idle'); draw(0); requestAnimationFrame(t => { t0 = t; frame(t); }); setTimeout(() => { if (!busy && mood === 'idle') act('bow'); }, 700);
   drape.classList.add('on');
-  return { set, act, swap, pulled: f => { onpull = f; }, size: v => { if (small === v) return; small = v; box.dataset.small = v; if (!busy) want(); }, write: k => write(Math.min(3, k)), facts: f => { facts = f; n = 0; }, get mood() { return mood; } };
+  return { set, act, swap, pulled: f => { onpull = f; }, size: v => { if (small === v) return; small = v; drape.classList.toggle('on', !v); D.v = D.to = D.s = 0; box.dataset.small = v; if (!busy) want(); }, write: k => write(Math.min(3, k)), facts: f => { facts = f; n = 0; }, get mood() { return mood; } };
 })();

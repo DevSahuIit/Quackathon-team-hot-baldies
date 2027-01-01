@@ -343,11 +343,11 @@ h1, .lead, .small { text-wrap: balance; }
 
 /* the small curtain in front of Bille */
 #bot { position: relative; }
-#bot .drape { position: absolute; inset: 0; width: 100%; overflow: visible; opacity: 0; transition: opacity .3s; pointer-events: none; }
-#bot .drape.on { opacity: 1; }
+#bot .drape { position: absolute; inset: 0; width: 100%; overflow: visible; display: none; pointer-events: none; }
+#bot .drape.on { display: block; }
 .drape .cloth { fill: url(#fold); } .drape .hem { fill: none; stroke: #e3b94f; stroke-width: 2.600; stroke-linejoin: round; } .drape .band { fill: none; stroke: #e3b94f; stroke-width: 3; stroke-linecap: round; }
 .drape .rod { fill: none; stroke: #e3b94f; stroke-width: 3; stroke-linecap: round; } .drape .knob, .drape .tassel { fill: #e3b94f; } .drape .string { fill: none; stroke: #b98f2e; stroke-width: 1.300; }
-.drape .reach { fill: none; stroke: transparent; stroke-width: 18; } .stage .drape .cord { pointer-events: all; cursor: grab; } .seat .drape .cord { display: none; }
+.drape .reach { fill: none; stroke: transparent; stroke-width: 18; } .stage .drape .cord { pointer-events: all; cursor: grab; }
 .stage > *, .sheet > *, .speech { transition: opacity .3s; }
 .dim .stage > :not(#bot), .dim .speech { opacity: 0; }
 .stage #bot { width: 190px; margin: 26px 0 14px; }

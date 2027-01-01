@@ -35,7 +35,7 @@ In the first try of that morning Produck gave errors for the Srinagar trip, and 
 - Train and bus fares have no date, free seats are not checked, and with one change the times of the two parts are not matched.
 - A price of today counts first, then one of the last three days, then an older page, and the bill says how old each one is when the page tells. When a price service does not answer, its last good answer comes back, at most 14 days old. We say "cheapest we found", never "best price". Look again before you book.
 - It works best inside India. Abroad a fare is often not found.
-- Speaking needs Chrome or Edge on `localhost` or a safe address, and is not tested with a real microphone yet.
+- To speak with Bille, open the page on `localhost` and run `pip install faster-whisper` once: your voice is then turned into text on your own computer, in any browser. Without it, Chrome and Edge use their own speech service. Tested with recorded voices through the browser's microphone, not yet with people in a noisy room.
 - It does not book anything.
 
 More in [docs/DETAILS.md](docs/DETAILS.md).

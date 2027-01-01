@@ -239,10 +239,11 @@ function show(v) {
   if (view() !== v && v !== 'full' && view() !== 'full') { const s = $('stage'); s.classList.remove('in'); void s.offsetWidth; s.classList.add('in'); }
   document.body.dataset.view = v; $('result').hidden = v !== 'result'; scrollTo(0, 0); seat(v !== 'start');
 }
-// Bille stands large above the first question. Then he glides to the field where the person writes, and stays there, small.
+// Bille stands large above the first question. Then he sits at the field where the person writes, small.
 function seat(small) {
   const b = $('bot'), from = b.getBoundingClientRect(); if ((b.parentNode === $('seat')) === small) return;
-  small ? $('seat').prepend(b) : $('ask').before(b); Bot.size(small);
+  const hidden = small && Curtain.now; small ? $('seat').prepend(b) : $('ask').before(b); Bot.size(small);
+  if (hidden) return b.animate([{ transform: 'translateY(70%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 520, delay: 120, fill: 'backwards', easing: 'cubic-bezier(.2, .8, .2, 1)' });  // behind the curtain he went to his next place
   const to = b.getBoundingClientRect(); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) b.animate([{ transformOrigin: '0 0', transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})` }, { transformOrigin: '0 0', transform: 'none' }], { duration: 620, easing: 'cubic-bezier(.3, 0, .15, 1)' });
 }
 const button = (cls, text, f, ...kids) => { const b = el('button', cls, text, ...kids); b.type = 'button'; b.onclick = f; return b; };
@@ -508,7 +509,7 @@ async function send(text) {
   if (key && bill) text = ASKS[key].full(text);  // a value that is changed later: "Mumbai" becomes "from Mumbai"
   busy = true; document.body.classList.add('busy'); $('text').value = ''; $('text').readOnly = true; $('send').disabled = true; log('me', text);
   const look_ = () => { if (!busy) return; if (from !== 'full') { show('wait'); $('ask').textContent = less && bill.budget && totals().total.likely > bill.budget.amount ? `Looking for a way for ${rs(bill.budget.amount)}` : less ? 'Looking for savings' : 'Looking for real prices'; $('lead').textContent = less ? 'Looking at other days, trains, buses and rooms' : 'on ticket and hotel pages, through Produck'; } Bot.set('look'); };
-  const wait = from === 'start' ? Curtain.swap(look_) && 0 : setTimeout(() => { if (less || from === 'full') look_(); else Curtain.swap(look_); }, 350);
+  const wait = from === 'start' ? Curtain.swap(look_) && 0 : setTimeout(() => { look_(); }, 350);
   const poll = setInterval(async () => {
     try { const p = await (await fetch('/progress?chat=' + chat)).json(); if (busy && p.services.length) { if (from !== 'full' && !less) $('lead').textContent = progress(p.services); Bot.write(p.services.reduce((a, x) => a + x.answered, 0) / 3); steps($('steps'), p.steps); } } catch { /* the answer itself will say what is wrong */ }
   }, 700);
@@ -566,7 +567,33 @@ async function ideas() {
 }
 // Speaking. One press begins a conversation: Bille listens, answers aloud and listens again, until the next press or "thank you, that is all".
 // The browser turns the voice into text, and the text stands in the field for a moment before it is sent.
-const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+let Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+// An ear of our own: it records one sentence, until the person is quiet, and the program on this computer turns it into text. It works like the ear of a browser.
+class Ear {
+  async start() {
+    const open = this.open = {}, done = (wrong, text) => { if (this.open !== open) return; this.stop(); if (wrong) this.onerror?.({ error: wrong }); else if (text) this.onresult?.({ results: [[{ transcript: text }]] }); this.onend?.(); };
+    let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }); } catch (e) { return done(e.name === 'NotFoundError' ? 'audio-capture' : 'not-allowed'); }
+    const ctx = new AudioContext(), node = ctx.createScriptProcessor(2048, 1, 1), step = 2048 / ctx.sampleRate, kept = []; let floor = .02, loud = 0, still = 0, time = 0, top = 0, spoke = false;
+    open.close = () => { node.onaudioprocess = null; stream.getTracks().forEach(t => t.stop()); ctx.close().catch(() => {}); open.close = null; $('mic').style.removeProperty('--level'); };
+    if (this.open !== open) return open.close();
+    node.onaudioprocess = async e => {
+      const d = e.inputBuffer.getChannelData(0).slice(), v = Math.hypot(...d) / Math.sqrt(d.length), on = v > Math.max(.008, Math.min(.05, floor * 3)); time += step; top = Math.max(top, v); kept.push(d);
+      if (!on) floor = floor * .9 + v * .1; $('mic').style.setProperty('--level', Math.min(1, v * 8).toFixed(2));
+      loud = on ? loud + step : 0; still = on ? 0 : still + step; if (loud > .12) spoke = true;
+      if (!spoke) { if (kept.length * step > .6) kept.shift(); if (time > 8) done(top < .0008 ? 'mute' : 'no-speech'); return; }
+      if (still < .9 && kept.length * step < 25) return;
+      const rate = ctx.sampleRate; open.close(); $('text').placeholder = 'One moment';
+      const all = new Float32Array(kept.length * 2048); kept.forEach((k, i) => all.set(k, i * 2048));
+      const out = new Int16Array(Math.floor(all.length * 16000 / rate)), by = rate / 16000;
+      for (let i = 0; i < out.length; i++) { const a = Math.floor(i * by), b = Math.max(a + 1, Math.floor((i + 1) * by)); let s = 0; for (let j = a; j < b; j++) s += all[j]; out[i] = Math.max(-1, Math.min(1, s / (b - a))) * 32767; }
+      try { const r = await fetch('/hear', { method: 'POST', headers: { 'Content-Type': 'audio/l16' }, body: out }), o = await r.json(); done(r.ok ? '' : 'silent', o.text); } catch { done('silent'); }
+    };
+    ctx.createMediaStreamSource(stream).connect(node); node.connect(ctx.destination); this.onstart?.();
+  }
+  stop() { const o = this.open; this.open = null; o?.close?.(); }
+  abort() { this.stop(); }
+}
+
 const Voice = (() => {
   const mic = $('mic'); let on = false, ear = null, level = null, hint = '', quiet = 0, timer = 0;
   const say = text => new Promise(done => {
@@ -577,7 +604,7 @@ const Voice = (() => {
   const tell = text => { $('lead').textContent = text; };
   async function meter() {  // shows that a sound arrives, and says so when none does
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true }); if (!on) { stream.getTracks().forEach(t => t.stop()); return; }
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true }); if (!on || Speech === Ear) { stream.getTracks().forEach(t => t.stop()); return; }
       const ctx = new AudioContext(), a = ctx.createAnalyser(), d = new Uint8Array(a.fftSize = 512); ctx.createMediaStreamSource(stream).connect(a); let top = 0; const t0 = Date.now(), name = stream.getAudioTracks()[0]?.label || 'the microphone';
       const run = setInterval(() => { a.getByteTimeDomainData(d); const v = Math.max(...d.map(x => Math.abs(x - 128))) / 128; top = Math.max(top, v); mic.style.setProperty('--level', Math.min(1, v * 3).toFixed(2)); if (top < .012 && Date.now() - t0 > 5000) { top = 1; tell(`No sound comes from ${name}. Choose another microphone at the left of the address bar, or type.`); } }, 80);
       level = () => { clearInterval(run); stream.getTracks().forEach(t => t.stop()); ctx.close(); level = null; };
@@ -585,24 +612,25 @@ const Voice = (() => {
   }
   function listen() {
     if (!on || ear || busy) return; let heard = '', wrong = ''; ear = new Speech(); ear.lang = 'en-IN'; ear.interimResults = true; mic.classList.add('on'); $('text').value = ''; $('text').placeholder = 'Listening';
-    let guard = 0; const watch = ms => { clearTimeout(guard); guard = setTimeout(() => { const e = ear; wrong = heard ? '' : 'silent'; try { e?.abort(); } catch { /* it ended by itself */ } setTimeout(() => { if (ear === e) e?.onend(); }, 400); }, ms); }; watch(9000);  // some browsers never answer: nobody waits for ever
-    ear.onresult = e => { watch(4000); heard = [...e.results].map(r => r[0].transcript).join(' ').trim(); $('text').value = heard; };
+    let guard = 0; const watch = ms => { clearTimeout(guard); guard = setTimeout(() => { const e = ear; wrong = heard ? '' : 'silent'; try { e?.abort(); } catch { /* it ended by itself */ } setTimeout(() => { if (ear === e) e?.onend(); }, 400); }, ms); }; if (Speech !== Ear) watch(9000);  // some browsers never answer: nobody waits for ever
+    ear.onresult = e => { if (Speech !== Ear) watch(4000); heard = [...e.results].map(r => r[0].transcript).join(' ').trim(); $('text').value = heard; };
     ear.onerror = e => { wrong = e.error; };
     ear.onend = () => {
       if (!ear) return; clearTimeout(guard); ear = null; mic.classList.remove('on'); $('text').placeholder = hint; if (!on) return;
       if (heard) { quiet = 0; timer = setTimeout(() => { if (/^\W*(?:ok |okay |no )*(?:thank you|thanks|that is all|that's all|stop|goodbye|bye)\b.{0,25}$/i.test(heard)) { $('text').value = ''; stop(); tell('My pleasure. Your list stays here.'); Bot.act('bow'); say('My pleasure.'); } else send(heard); }, 650); return; }
       if ((wrong === 'no-speech' || !wrong) && quiet++ < 1) return listen();
-      stop(); tell({ 'not-allowed': 'The browser does not allow the microphone here. Press the sign at the left of the address bar to allow it.', 'audio-capture': 'I find no microphone on this computer.', network: 'The browser could not reach its speech service. You can type instead.', silent: 'This browser gives me no words back. Chrome or Edge on this computer should, or type and I go on.' }[wrong] || 'I heard nothing. Press the microphone when you want to speak.');
+      stop(); tell({ 'not-allowed': 'The browser does not allow the microphone here. Press the sign at the left of the address bar to allow it.', 'audio-capture': 'I find no microphone on this computer.', mute: 'No sound comes from the microphone. Choose another one at the left of the address bar, or type.', network: 'The browser could not reach its speech service. You can type instead.', silent: 'This browser gives me no words back. Chrome or Edge on this computer should, or type and I go on.' }[wrong] || 'I heard nothing. Press the microphone when you want to speak.');
     };
     try { ear.start(); } catch { ear = null; stop(); }
   }
   function start() {
     if (!isSecureContext) return tell(`Browsers allow the microphone only on a safe address. On this computer, open http://localhost:${location.port || 80}`);
     if (!Speech) return tell('This browser cannot turn a voice into text. Chrome and Edge can.');
-    on = true; quiet = 0; hint = $('text').placeholder; mic.setAttribute('aria-label', 'Stop the conversation'); document.body.classList.add('talking'); meter(); listen();
+    on = true; quiet = 0; hint = $('text').placeholder; mic.setAttribute('aria-label', 'Stop the conversation'); document.body.classList.add('talking'); if (Speech !== Ear) meter(); listen();
   }
-  function stop() { on = false; clearTimeout(timer); level?.(); ear?.stop(); window.speechSynthesis?.cancel(); mic.classList.remove('on'); mic.style.removeProperty('--level'); document.body.classList.remove('talking'); mic.setAttribute('aria-label', 'Speak with Bille'); }
+  function stop() { on = false; clearTimeout(timer); level?.(); const e = ear; ear = null; e?.stop(); if (e) $('text').placeholder = hint; window.speechSynthesis?.cancel(); mic.classList.remove('on'); mic.style.removeProperty('--level'); document.body.classList.remove('talking'); mic.setAttribute('aria-label', 'Speak with Bille'); }
   mic.hidden = false; mic.title = 'Speak with Bille. Your browser turns the voice into text; in Chrome, Google does this.'; mic.setAttribute('aria-label', 'Speak with Bille'); mic.onclick = () => on ? stop() : start(); window.speechSynthesis?.getVoices();
+  if (navigator.mediaDevices || !isSecureContext) fetch('/hear').then(r => r.json()).then(r => { if (r.ready) { Speech = Ear; mic.title = 'Speak with Bille. Your voice stays on this computer.'; } }).catch(() => {});
   return { get on() { return on; }, async reply(text) { if (!on || busy) return; await say(text); hint = $('text').placeholder; listen(); } };
 })();
 // What Bille says aloud: what stands on the page, in two sentences.

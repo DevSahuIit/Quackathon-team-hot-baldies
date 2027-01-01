@@ -9,7 +9,7 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
-from . import apps, around, bill, find, loop, services as S, sights, talk
+from . import apps, around, bill, find, hear, loop, services as S, sights, talk
 
 WEB = Path(__file__).parent.parent / 'web'
 CHATS, OFF, one_at_a_time = {}, set(), threading.Lock()
@@ -89,6 +89,9 @@ class Handler(BaseHTTPRequestHandler):
             if not state: return self.send(200, [])
             try: return self.send(200, around.ways(dict(state), one_at_a_time) if path == '/ways' else around.near(dict(state), q.get('kind', [''])[0]))
             except (KeyError, TypeError, ValueError, AttributeError): return self.send(200, [])  # the bill stands without them
+        if path == '/hear':
+            if hear.ready(): threading.Thread(target=hear.load, daemon=True).start()  # so that the first sentence does not wait for the model
+            return self.send(200, dict(ready=hear.ready()))
         if path == '/sights':
             to = parse_qs(urlsplit(self.path).query).get('to', [''])[0][:60]
             return self.send(200, sights.look(to))
@@ -98,6 +101,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send(200, file.read_bytes(), {'.woff2': 'font/woff2'}.get(file.suffix) or (mimetypes.guess_type(file.name)[0] or 'text/plain') + '; charset=utf-8')
 
     def do_POST(self):
+        if self.local() and self.path == '/hear' and self.headers.get('Content-Type') == 'audio/l16' and hear.ready():  # this type is stopped by the browser too, when another site sends it
+            try: return self.send(200, dict(text=hear.words(self.rfile.read(min(int(self.headers.get('Content-Length', 0)), 2 * hear.RATE * hear.LONGEST)))))
+            except Exception as e: print('hear:', type(e).__name__, e, file=sys.stderr); return self.send(500, {'error': 'I could not hear that.'})  # the model can fail to load: the page then says so
         # only this page may ask: a JSON body from another site is stopped by the browser
         if not self.local() or self.path != '/say' or 'application/json' not in self.headers.get('Content-Type', ''):
             return self.send(404, {'error': 'not found'})
