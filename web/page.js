@@ -106,7 +106,7 @@ function draw(open) {
   s.append(box, el('p', 'foot', 'Prices move, so look again before you book.'));
   result();
   const left = bill.budget && !bill.missing.length ? bill.budget.amount - total.likely - plan.likely : null;
-  Bot.set(left === null ? 'idle' : left < 0 ? 'worry' : 'happy');
+  Bot.set(left === null || left < 0 && totals().total.likely <= bill.budget.amount ? 'idle' : left < 0 ? 'worry' : 'happy');
   Bot.facts(() => facts(total, plan, left));
 }
 
@@ -606,10 +606,11 @@ const Voice = (() => {
   return { get on() { return on; }, async reply(text) { if (!on || busy) return; await say(text); hint = $('text').placeholder; listen(); } };
 })();
 // What Bille says aloud: what stands on the page, in two sentences.
+const near100 = s => s.replace(/₹([\d,]+)/, (_, n) => { n = +n.replace(/,/g, ''); return rs(n < 1000 ? n : Math.round(n / 100) * 100); });  // the exact number is on the page
 function aloud() {
   const v = view(), a = $('ask').textContent, b = $('lead').textContent, sum = $('tips').querySelector('.plan .sum')?.textContent, gives = [...$('tips').querySelectorAll('.plan .part .name')].map(x => x.firstChild.textContent).join(', ');
   const m = bill && reply.match(/New total: about (₹[\d,]*\d)(?:, (₹[\d,]*\d (?:less|more)))?/), b0 = bill?.budget, left = b0 ? b0.amount - totals().total.likely - totals().plan.likely : 0, first = reply.slice(0, reply.indexOf('New total')).split(/(?<=[.!?]) /)[0];
-  if (v === 'result' && m) return `${first.length < 70 ? first : ''} ${m[1]} now${m[2] ? `, ${m[2]}` : ''}. ${!b0 ? '' : left >= 0 ? 'It fits your budget.' : totals().total.likely <= b0.amount ? `With food and rides it is about ${rs(Math.round(-left / 100) * 100)} over.` : 'It is over your budget.'}`.trim();
+  if (v === 'result' && m) return `${first.length < 70 ? first : ''} About ${near100(m[1])} now${m[2] ? `, ${near100(m[2])}` : ''}. ${!b0 ? '' : left >= 0 ? 'It fits your budget.' : totals().total.likely <= b0.amount ? `With food and rides it is about ${rs(Math.round(-left / 100) * 100)} over.` : 'It is over your budget.'}`.trim();
   return v === 'result' ? short(reply) : last?.guide ? b.split(/(?<=[.!?])\s+(?=[A-Z])/)[0] : sum ? `${a}: ${sum}. ${gives}.` : [b, a].filter(Boolean).join(' ');
 }
 Bot.pulled(() => { if ($('text').value.trim()) send($('text').value); else Curtain.swap(() => { $('ask').textContent = $('ask').textContent === 'Where do you want to go?' ? 'What will the trip really cost?' : 'Where do you want to go?'; Bot.act('sip'); }); });
